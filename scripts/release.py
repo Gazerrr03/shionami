@@ -1,0 +1,107 @@
+"""Reproducible source, studio and demonstration package. No state or model weights."""
+
+import os
+from hashlib import sha256
+from pathlib import Path
+from shutil import copyfileobj
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+ZIP = ROOT / "output/Shionami.zip"
+STORED = {".png", ".webp", ".mp4", ".mp3", ".zip", ".blend"}
+BASE = """
+README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
+.gitignore .env.example 启动潮间.command 连接Quest.command public/credits.txt
+tests/audio/arrival.wav tests/audio/README.md
+studio/Mio.blend studio/Mio-Rig.blend studio/Shionami.blend studio/Evening.blend studio/Window.blend
+studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
+output/导览.html output/rex/Mio.zip output/playwright/results.json output/showcase/Duet.mp4
+output/showcase/Evening.mp4 output/showcase/Shionami.mp4 output/showcase/Stereo.mp4 output/showcase/Call.mp4
+output/showcase/Recital.mp4 output/showcase/Walk.mp4 output/showcase/Window.mp4
+"""
+# Use shallow globs in source folders only. The application data directory,
+# private test fixtures, certificates, browser profiles and logs have no match.
+GLOBS = """
+docs/*.md public/*.js public/*.svg public/*.png public/*.webmanifest
+public/art/*.webp public/audio/*.mp3 public/models/*.glb
+src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag
+server/*.mjs studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
+tests/*.mjs tests/browser/*.mjs tests/browser/*.html tests/rex/*.mjs tests/rex/*.py
+output/rex/Mio/*.vrm output/rex/Mio/*.vrma output/rex/Mio/*.glb output/rex/Mio/avatar.json
+output/qa/*.json output/qa/quality/*.json output/qa/quality/*.png
+"""
+STILLS = """
+street room studio records porch stairs dining song tide door entry tray bread furin loaf strings whale
+full portrait threequarter profile blink
+opening listen smile tea sip together balcony turn rig-idle rig-wave rig-pat rig-listen
+prelude pluck neck look rehearsal curtain evening lacquer cadence answer echo
+"""
+EVIDENCE = """
+desktop-wave desktop-bay desktop-steps desktop-held mobile-portrait mobile-memory
+phone-held xr-hand xr-stereo xr-aim xr-held xr-activities xr-treasure xr-land
+hearing-pause heard-first-pause together water-tap attention-guitar postcard-quote vinyl-disc
+arrival-pause desktop-star phone-meteor xr-star xr-listener xr-reply phone-return
+xr-upright xr-tilt-right xr-tilt-left story-look story-bell phone-story xr-story-menu xr-story
+call-invitation call-guitar call-record call-cup call-plush call-bell call-bike call-plush-night call-bike-answer
+call-guitar-wide call-record-wide call-cup-wide call-plush-wide call-bell-wide call-bike-wide
+call-light-bell call-light-bike call-light-plush stair-opening
+phone-five phone-glass floor xr-curious
+xr-touch xr-hands-open xr-hands-curl xr-hands-pinch xr-hands-contact xr-hands-lost xr-hands-menu
+xr-move-menu xr-move-locked xr-move-moving xr-move-rest
+recital-desktop-answer recital-desktop-invite recital-desktop recital-phone-night recital-phone-stand
+recital-phone-wide recital-phone recital-phone-listen recital-xr-menu recital-xr-seated recital-xr-stop recital-xr
+walk-desktop-answer walk-desktop-bay walk-desktop-entry walk-desktop-invite walk-desktop-pace
+walk-desktop-passage walk-desktop-path walk-desktop-shore walk-desktop-stairs walk-desktop-start
+walk-desktop-wait walk-desktop-pause walk-phone-pause walk-phone-bay walk-phone-entry
+walk-phone-passage walk-phone-path walk-phone-shore walk-phone-stairs walk-phone-start
+walk-reduced-invite walk-reduced-shore walk-reduced-start walk-xr-cue walk-xr-menu walk-xr-shore
+walk-xr-stairs walk-xr-start walk-desktop-listen walk-phone-listen
+webkit-hello webkit-deck rex0 tour-wide-0 tour-hand-1
+"""
+
+
+def files():
+    paths = {ROOT / name for name in BASE.split()}
+    paths.update(ROOT / "output/renders" / f"{name}.png" for name in STILLS.split())
+    paths.update(ROOT / "output/playwright" / f"{name}.png" for name in EVIDENCE.split())
+    for mask in GLOBS.split():
+        paths.update(ROOT.glob(mask))
+    for path in sorted(paths):
+        name = path.relative_to(ROOT)
+        if path.resolve() != path or not path.is_file() or path.stat().st_size < 1:
+            raise ValueError(f"Missing, empty or redirected file: {name}")
+        if name.as_posix() not in (".env.example", ".gitignore") and any(p.startswith(".") for p in name.parts):
+            raise ValueError(f"Unexpected hidden file: {name}")
+        yield path, "Shionami/" + name.as_posix()
+
+
+def write_package():
+    archive = ZIP.with_suffix(".zip.part")
+    try:
+        with ZipFile(archive, "w") as output:
+            for src, name in files():
+                info = ZipInfo(name)
+                info.create_system = 3
+                mode = 0o755 if src.suffix in {".command", ".sh"} else 0o644
+                info.external_attr = (0o100000 | mode) << 16
+                info.compress_type = ZIP_STORED if src.suffix in STORED else ZIP_DEFLATED
+                with src.open("rb") as stream, output.open(info, "w") as dest:
+                    copyfileobj(stream, dest, 1024 * 1024)
+        with ZipFile(archive) as package:
+            bad = package.testzip()
+            if bad:
+                raise ValueError(f"Damaged entry: {bad}")
+            count = len(package.namelist())
+        checksum = sha256()
+        with archive.open("rb") as stream:
+            for piece in iter(lambda: stream.read(1024 * 1024), b""):
+                checksum.update(piece)
+        os.replace(archive, ZIP)
+        ZIP.with_suffix(".zip.sha256").write_text(f"{checksum.hexdigest()}  {ZIP.name}\n")
+        print(f"{ZIP.name}   {count} files   {ZIP.stat().st_size / 2**20:.1f} MiB   {checksum.hexdigest()}")
+    finally:
+        archive.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    write_package()

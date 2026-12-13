@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh"><meta charset="utf-8" /><link rel="icon" href="/mark.svg">
+<title>潮间 · 机位复核</title>
+<style>body {margin:0}canvas{display:block;width:100vw;height:100vh}</style>
+<canvas></canvas>
+<script type="module">
+import { stage } from '/src/world/stage.ts'
+import { Body } from '/src/game/body.ts'
+import { locations } from '/src/game/home.ts'
+import { Vector3, MeshBasicMaterial, Color, Mesh, CapsuleGeometry, Line, BufferGeometry, LineBasicMaterial } from 'three'
+import { routeTo } from '/src/game/walk.ts'
+const world=await stage(document.querySelector('canvas'))
+const {scene,renderer,camera,draw,actor,house}=world
+const body = new Body(actor)
+let frame=1
+const original=new Map(),markers=[]
+const clay=new MeshBasicMaterial({color:0xbbb6ac})
+function cone(ground,tint,r=.22,height=1.77) {
+ const mesh=new Mesh(new CapsuleGeometry(r,height-r*2,6,24),new MeshBasicMaterial({color:tint}))
+ mesh.position.fromArray(ground); mesh.position.y+=height*.5
+ markers.push(mesh);scene.add(mesh)
+}
+function pair(marks){
+ for(const o of markers){scene.remove(o);o.geometry.dispose();o.material.dispose()}
+ markers.length=0
+ if(!marks)return
+ for(const [index,m] of marks.entries())cone(m,index?0x448999:0xe79a5b,index?.32:.22,index?1.64:1.77)
+}
+window.space=({eye,focus,fov=58,night=0,mio=false,look=true,turn,grey=false,marks,light=false,second=1,expression})=>{
+ if(world.screen.light!==light)world.screen.toggle()
+ world.night.value=night
+ actor.visible=!!mio
+ world.time.value=second
+ pair(marks)
+ camera.position.fromArray(eye)
+ camera.fov=fov
+ camera.updateProjectionMatrix()
+ camera.lookAt(...focus)
+ draw?.view(camera.position)
+ if(mio){
+  actor.position.fromArray(mio===true?locations.room.partner:mio)
+  actor.rotation.y=turn??Math.atan2(eye[0]-actor.position.x,eye[2]-actor.position.z)
+  if(expression)body.react(expression)
+  for(let k=0;k<64;k++)body.update(.016,camera.position,false,undefined,actor.position.y)
+  world.sunlight.update(frame++,night)
+ }else world.sunlight.uniforms.castStep.value=0
+ house.traverse(item=>{
+  if(!item.isMesh)return
+  if(!original.has(item))original.set(item,item.material)
+  item.material=original.get(item)
+ })
+ const batch=scene.children.find(n=>n.isBatchedMesh)
+ if(batch){if(!original.has(batch))original.set(batch,batch.material);batch.material=original.get(batch)}
+ if(grey){
+  const material=house.getObjectByName("Furin").material
+  if(!material.userData.untinted){
+   material.userData.untinted=material.fragmentShader
+   material.userData.grey=material.fragmentShader.replace("gl_FragColor=vec4(light,1.);","gl_FragColor=vec4(vec3(.18+.7*dot(light,vec3(.2126,.7152,.0722))),1.);")
+  }
+  material.fragmentShader=material.userData.grey;material.needsUpdate=true
+ }
+ renderer.render(scene,camera)
+ const data=renderer.domElement.toDataURL().split(',')[1]
+ if(grey){
+  const material=house.getObjectByName("Furin").material
+  material.fragmentShader=material.userData.untinted
+  material.needsUpdate=true
+ }
+ return {data,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}
+}
+</script></html>

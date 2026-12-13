@@ -1,0 +1,67 @@
+{
+  "phone": {
+    "recitals": 3,
+    "voiceInputs": 0,
+    "queries": [],
+    "sound": {
+      "seconds": 23.380498866213152,
+      "quiet": 0,
+      "channels": 2
+    },
+    "stopped": 6.672131519274377,
+    "listened": true
+  },
+  "xr": {
+    "recitals": 1,
+    "voiceInputs": 0,
+    "queries": [],
+    "sound": {
+      "seconds": 23.380498866213152,
+      "quiet": 0,
+      "channels": 2
+    },
+    "stopped": 4.872585034013605
+  },
+  "desktop": {
+    "recitals": 2,
+    "voiceInputs": 0,
+    "queries": [
+      {
+        "invite": "recital",
+        "playing": false,
+        "seated": false
+      },
+      {
+        "invite": "recital",
+        "playing": false,
+        "seated": false
+      },
+      {
+        "playing": false,
+        "seated": true,
+        "recital": "playing"
+      },
+      {
+        "playing": false,
+        "seated": true,
+        "recital": "playing"
+      },
+      {
+        "playing": false,
+        "seated": true,
+        "recital": "rest"
+      },
+      {
+        "playing": false,
+        "seated": true
+      }
+    ],
+    "sound": {
+      "seconds": 23.380498866213152,
+      "quiet": 0,
+      "channels": 2
+    },
+    "stopped": 12.198480725623583,
+    "fullLength": 23.38469387755102
+  }
+}

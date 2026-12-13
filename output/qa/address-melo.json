@@ -1,0 +1,224 @@
+{
+  "summary": {
+    "model": "default",
+    "synthetic": true,
+    "voice": "MeloTTS",
+    "commands": 13,
+    "matched": 11,
+    "neutralOrRefusal": 13,
+    "falsePositive": 0,
+    "errors": 33,
+    "characters": 220,
+    "medianAsrMs": 116
+  },
+  "results": [
+    {
+      "text": "澪，看看我。",
+      "transcript": "看看我",
+      "expected": "turn",
+      "actual": "turn",
+      "pass": true,
+      "ms": 57
+    },
+    {
+      "text": "澪，我们到阳台去吧。",
+      "transcript": "我们到阳台去吧",
+      "expected": "deck",
+      "actual": "deck",
+      "pass": true,
+      "ms": 71
+    },
+    {
+      "text": "小澪，过来陪陪我。",
+      "transcript": "小林过来陪陪我",
+      "expected": "come",
+      "actual": null,
+      "pass": false,
+      "ms": 82
+    },
+    {
+      "text": "澪，来击个掌。",
+      "transcript": "来机个找",
+      "expected": "five",
+      "actual": null,
+      "pass": false,
+      "ms": 57
+    },
+    {
+      "text": "澪，能牵一下我的手吗？",
+      "transcript": "能牵一下我的手吗",
+      "expected": "palm",
+      "actual": "palm",
+      "pass": true,
+      "ms": 97
+    },
+    {
+      "text": "澪，先听我说完。",
+      "transcript": "您听我说完",
+      "expected": "listen",
+      "actual": "listen",
+      "pass": true,
+      "ms": 75
+    },
+    {
+      "text": "澪，能陪我坐一会儿吗？",
+      "transcript": "你么陪我坐一会儿嘛",
+      "expected": "tea",
+      "actual": "tea",
+      "pass": true,
+      "ms": 102
+    },
+    {
+      "text": "澪，关掉麦克风。",
+      "transcript": "关掉麦克风",
+      "expected": "quiet",
+      "actual": "quiet",
+      "pass": true,
+      "ms": 102
+    },
+    {
+      "text": "澪，让我安静一会儿。",
+      "transcript": "那我安静一会",
+      "expected": "quiet",
+      "actual": "quiet",
+      "pass": true,
+      "ms": 106
+    },
+    {
+      "text": "澪，一起听首歌吧。",
+      "transcript": "一起听首歌吧",
+      "expected": "record",
+      "actual": "record",
+      "pass": true,
+      "ms": 121
+    },
+    {
+      "text": "澪，把音乐关掉。",
+      "transcript": "把音乐关掉",
+      "expected": "stopRecord",
+      "actual": "stopRecord",
+      "pass": true,
+      "ms": 136
+    },
+    {
+      "text": "澪，我们一起等流星吧。",
+      "transcript": "我们一起等流星吧",
+      "expected": "coast",
+      "actual": "coast",
+      "pass": true,
+      "ms": 131
+    },
+    {
+      "text": "澪，我们去海边吧。",
+      "transcript": "我们去海边吧",
+      "expected": "coast",
+      "actual": "coast",
+      "pass": true,
+      "ms": 109
+    },
+    {
+      "text": "澪，我不想去海边。",
+      "transcript": "我不想去海边",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 116
+    },
+    {
+      "text": "澪，昨天我跟朋友去看海了。",
+      "transcript": "昨天我跟朋友去看海了",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 142
+    },
+    {
+      "text": "澪，我没叫你过来。",
+      "transcript": "我没叫你过来",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 123
+    },
+    {
+      "text": "澪，你记得我喜欢的颜色吗？",
+      "transcript": "那你记得我喜欢的颜色吗",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 146
+    },
+    {
+      "text": "澪，我真的不知道今天该做什么了。",
+      "transcript": "我真的不知道今天该做什么了",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 166
+    },
+    {
+      "text": "我昨天跟小玲说，我们去海边吧。",
+      "transcript": "我昨天跟小林说我们去海边吧",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 193
+    },
+    {
+      "text": "小玲说，明天和我去看海吧。",
+      "transcript": "小林说明天和我去看海吧",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 169
+    },
+    {
+      "text": "零点的时候我还在等地铁。",
+      "transcript": "零点的时候我还在等地铁",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 145
+    },
+    {
+      "text": "澪，今天先不放音乐了。",
+      "transcript": "天先不放音乐了",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 135
+    },
+    {
+      "text": "澪，你先别关麦克风。",
+      "transcript": "你先别关麦克风",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 93
+    },
+    {
+      "text": "澪，你还记得那次陪我喝茶吗？",
+      "transcript": "你还记得那次陪我喝茶吗",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 131
+    },
+    {
+      "text": "澪，我今天很高兴。",
+      "transcript": "我今天很高兴",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 87
+    },
+    {
+      "text": "澪，别叫我一起回家。",
+      "transcript": "别叫我一起回家",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 106
+    }
+  ]
+}

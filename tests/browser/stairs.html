@@ -1,0 +1,61 @@
+<!doctype html> <meta charset="utf-8" /><link rel="icon" href="/mark.svg" />
+<title>潮间 · 楼梯视野对照</title>
+<style>
+  body {
+    margin: 0;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+<canvas></canvas>
+<script type="module">
+  import { stage } from '/src/world/stage.ts'
+  import { Vector3 } from 'three'
+  import layout from '/src/game/layout.json'
+  const world = await stage(document.querySelector('canvas'))
+  const { scene, renderer, draw, actor, camera, screen } = world
+  actor.visible = false
+  const gl = renderer.getContext()
+  // An eye at the slab height disables floor rejection without changing
+  // frustum tests, transforms, geometry, lights or the camera.
+  const open = new Vector3(0, layout.storey - layout.slab.drop, 0)
+  const pixels = () => {
+    renderer.render(scene, camera)
+    const { drawingBufferWidth: w, drawingBufferHeight: h } = gl
+    const bytes = new Uint8Array(w * h * 4)
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
+    return bytes
+  }
+  window.compare = ({ position, target, light, offset, save }) => {
+    if (light !== screen.light) screen.toggle()
+    const eye = new Vector3(...position)
+    camera.position.copy(eye)
+    camera.fov = 76
+    camera.updateProjectionMatrix()
+    camera.lookAt(...target)
+    camera.translateX(offset)
+    draw.view(open)
+    const a = pixels()
+    draw.view(eye)
+    const b = pixels()
+    const batch = scene.children.find((o) => o.isBatchedMesh)
+    let hidden = 0,
+      changed = 0,
+      maximum = 0
+    for (let i = 0; i < batch.instanceCount; i++) if (!batch.getVisibleAt(i)) hidden++
+    for (let i = 0; i < a.length; i++)
+      if (a[i] !== b[i]) {
+        changed++
+        maximum = Math.max(maximum, Math.abs(a[i] - b[i]))
+      }
+    return {
+      hidden,
+      changed,
+      maximum,
+      screenshot: save ? renderer.domElement.toDataURL().split(',')[1] : undefined,
+    }
+  }
+</script>

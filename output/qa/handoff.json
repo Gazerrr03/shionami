@@ -1,0 +1,13 @@
+{
+  "headset": "IWER",
+  "microphone": "synthetic",
+  "hardware": false,
+  "model": "Qwen 本地 4B",
+  "greeted": true,
+  "combined": "我今天加班到很晚\n回到家屋里安静的有点不习惯",
+  "reply": "加班到很晚，回家觉得屋里太安静了，有点不习惯。",
+  "played": true,
+  "systemOverlayClosedMic": true,
+  "leavingXRClosedMic": true,
+  "returned": true
+}

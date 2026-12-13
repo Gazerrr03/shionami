@@ -1,0 +1,78 @@
+{
+  "model": "Qwen 本地 4B",
+  "synthetic": true,
+  "unit": "ms",
+  "sameInput": true,
+  "hardwareOutputLatencyIncluded": false,
+  "median": 2561.5,
+  "min": 2005,
+  "max": 2691,
+  "samples": [
+    {
+      "heard": "今天心情有点跌落陪我聊一会儿好吗",
+      "recognitionStarts": 459,
+      "recognition": 121,
+      "lastLoudPacketToChat": 765,
+      "firstText": 876,
+      "synthesis": 800,
+      "playbackSetup": 3,
+      "leadingSilence": 106,
+      "lastLoudPacketToVoice": 2549
+    },
+    {
+      "heard": "今天心情有点跌落陪我聊一会儿好吗",
+      "recognitionStarts": 459,
+      "recognition": 130,
+      "lastLoudPacketToChat": 763,
+      "firstText": 919,
+      "synthesis": 803,
+      "playbackSetup": 3,
+      "leadingSilence": 86,
+      "lastLoudPacketToVoice": 2574
+    },
+    {
+      "heard": "今天心情有点跌落陪我聊一会儿好吗",
+      "recognitionStarts": 460,
+      "recognition": 147,
+      "lastLoudPacketToChat": 764,
+      "firstText": 742,
+      "synthesis": 682,
+      "playbackSetup": 3,
+      "leadingSilence": 98,
+      "lastLoudPacketToVoice": 2288
+    },
+    {
+      "heard": "今天心情有点跌落陪我聊一会儿好吗",
+      "recognitionStarts": 459,
+      "recognition": 131,
+      "lastLoudPacketToChat": 762,
+      "firstText": 644,
+      "synthesis": 501,
+      "playbackSetup": 3,
+      "leadingSilence": 95,
+      "lastLoudPacketToVoice": 2005
+    },
+    {
+      "heard": "今天心情有点跌落陪我聊一会儿好吗",
+      "recognitionStarts": 459,
+      "recognition": 156,
+      "lastLoudPacketToChat": 763,
+      "firstText": 778,
+      "synthesis": 933,
+      "playbackSetup": 2,
+      "leadingSilence": 108,
+      "lastLoudPacketToVoice": 2584
+    },
+    {
+      "heard": "今天心情有点跌落陪我聊一会儿好吗",
+      "recognitionStarts": 460,
+      "recognition": 164,
+      "lastLoudPacketToChat": 764,
+      "firstText": 883,
+      "synthesis": 921,
+      "playbackSetup": 3,
+      "leadingSilence": 121,
+      "lastLoudPacketToVoice": 2691
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "summary": {
+    "model": "sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03",
+    "synthetic": true,
+    "voice": "MeloTTS",
+    "commands": 14,
+    "matched": 12,
+    "neutralOrRefusal": 17,
+    "falsePositive": 0,
+    "errors": 7,
+    "characters": 270,
+    "medianAsrMs": 121,
+    "environment": "clean",
+    "before": 11,
+    "oldFalsePositive": 1
+  },
+  "results": [
+    {
+      "text": "来击个掌。",
+      "transcript": "来机个找",
+      "expected": "five",
+      "actual": null,
+      "pass": false,
+      "ms": 71
+    },
+    {
+      "text": "过来陪陪我。",
+      "transcript": "过来陪陪我",
+      "expected": "come",
+      "actual": "come",
+      "pass": true,
+      "ms": 67
+    },
+    {
+      "text": "今天好累，能陪我坐一会儿吗？",
+      "transcript": "今天好累能陪我坐一会儿吗",
+      "expected": "tea",
+      "actual": "tea",
+      "pass": true,
+      "ms": 131
+    },
+    {
+      "text": "我们一起去看看夜光浪吧。",
+      "transcript": "我们一起去看开夜光浪吧",
+      "expected": "coast",
+      "actual": "coast",
+      "pass": true,
+      "ms": 99
+    },
+    {
+      "text": "好呀。",
+      "transcript": "好呀",
+      "expected": "accept",
+      "actual": "accept",
+      "pass": true,
+      "ms": 42
+    },
+    {
+      "text": "捡起海玻璃。",
+      "transcript": "气海玥璃",
+      "expected": "pick",
+      "actual": null,
+      "pass": false,
+      "ms": 72
+    },
+    {
+      "text": "我们一起去海边踩踩水吧。",
+      "transcript": "我们一起去海边踩踩水吧",
+      "expected": "tide",
+      "actual": "tide",
+      "pass": true,
+      "ms": 114
+    },
+    {
+      "text": "我们回家吧。",
+      "transcript": "我们回家吧",
+      "expected": "room",
+      "actual": "room",
+      "pass": true,
+      "ms": 81
+    },
+    {
+      "text": "把它挂到风铃上。",
+      "transcript": "把它挂到风铃上",
+      "expected": "hang",
+      "actual": "hang",
+      "pass": true,
+      "ms": 108
+    },
+    {
+      "text": "我们去阳台吧。",
+      "transcript": "我们去阳台吧",
+      "expected": "deck",
+      "actual": "deck",
+      "pass": true,
+      "ms": 92
+    },
+    {
+      "text": "一起看一会儿海吧。",
+      "transcript": "一起看一会海吧",
+      "expected": "watch",
+      "actual": "watch",
+      "pass": true,
+      "ms": 121
+    },
+    {
+      "text": "看看我。",
+      "transcript": "看看我",
+      "expected": "turn",
+      "actual": "turn",
+      "pass": true,
+      "ms": 81
+    },
+    {
+      "text": "让我安静一会儿。",
+      "transcript": "让我安静一会儿",
+      "expected": "quiet",
+      "actual": "quiet",
+      "pass": true,
+      "ms": 130
+    },
+    {
+      "text": "先别过来。",
+      "transcript": "先别过来",
+      "expected": "wait",
+      "actual": "wait",
+      "pass": true,
+      "ms": 82
+    },
+    {
+      "text": "我不想去海边。",
+      "transcript": "我不想去海边",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 101
+    },
+    {
+      "text": "我不是要叫你过来。",
+      "transcript": "我不是要叫你过来",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 114
+    },
+    {
+      "text": "我今天心情有点低落。",
+      "transcript": "我今天心情有点低落",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 128
+    },
+    {
+      "text": "好久没听到风铃了。",
+      "transcript": "好久没听到风铃了",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 127
+    },
+    {
+      "text": "别叫我一起回家。",
+      "transcript": "别叫我一起回家",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 102
+    },
+    {
+      "text": "我不太想去海边。",
+      "transcript": "我不太想去海边",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 95
+    },
+    {
+      "text": "如果我们一起回家会怎么样？",
+      "transcript": "如果我们一起回家会怎么样",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 177
+    },
+    {
+      "text": "我下班回家之后就不想动了。",
+      "transcript": "我下班回家之后就不想动了",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 182
+    },
+    {
+      "text": "今天开会的时候我一句话也没说。",
+      "transcript": "今天开会的时候我一句话也没说",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 242
+    },
+    {
+      "text": "现在我只想让你听我说完。",
+      "transcript": "现在我只想让你听我说完",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 241
+    },
+    {
+      "text": "你能不能别总是给我建议？",
+      "transcript": "你能不能别总是给我建议",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 269
+    },
+    {
+      "text": "今天过得不太好，能听我说一会儿吗？",
+      "transcript": "今天过得不太好能听我说一会儿吗",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 617
+    },
+    {
+      "text": "昨天晚上我去海边散步了。",
+      "transcript": "昨天晚上我去海边散步了",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 233
+    },
+    {
+      "text": "请记住，以后叫我小树。",
+      "transcript": "请记住以后叫我小树",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 279
+    },
+    {
+      "text": "你还记得我的名字吗？",
+      "transcript": "你还记得我的名字吗",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 226
+    },
+    {
+      "text": "不是不想和你聊天，我只是不知道该说什么。",
+      "transcript": "不是不想和你聊天我只是不知道该说什么",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 349
+    },
+    {
+      "text": "现在已经好多了，谢谢你听我说。",
+      "transcript": "现在已经好多了谢谢你听我说",
+      "expected": null,
+      "actual": null,
+      "pass": true,
+      "ms": 387
+    }
+  ]
+}

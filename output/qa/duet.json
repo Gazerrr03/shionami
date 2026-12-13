@@ -1,0 +1,27 @@
+{
+  "source": "script",
+  "model": null,
+  "spokenParts": 2,
+  "strings": 15,
+  "bellSecondsAfterFirstString": 3.4226,
+  "target": 3.42,
+  "turns": 1,
+  "saved": 0,
+  "followedByRecord": true,
+  "shortcuts": {
+    "phone": {
+      "request": "换你说一会儿",
+      "text": "小鲸鱼的白肚皮像团米饭，我就叫它饭团。它是我的第一个听众。弹错了，我就把它翻个面，重新来。",
+      "micRequests": 0
+    },
+    "xr": {
+      "request": "换你说一会儿",
+      "text": "我给这段吉他留了个空。你听，最后一拍。听见了吗？风铃刚好接上了。",
+      "micRequests": 0
+    }
+  },
+  "afterInterruption": {
+    "bells": 0,
+    "additionalLines": 0
+  }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#192034" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/mark-192.png" />
+    <link rel="icon" href="/mark.svg" />
+    <title>潮间 · 和澪在海边</title>
+    <link rel="stylesheet" href="/src/app/style.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="海边小屋。拖动看四周，点澪的头发打招呼。"></canvas>
+    <div id="fade"></div>
+    <div id="stick" aria-hidden="true" hidden><i></i></div>
+    <main id="hud" hidden>
+      <header>
+        <button id="where" aria-label="一起换个地方" class="glass">
+          <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+            <circle cx="16" cy="12" r="7" fill="var(--gold)" />
+            <path
+              d="M2 18Q9 13 16 18T30 18M2 24Q9 19 16 24T30 24"
+              fill="none"
+              stroke="white"
+              stroke-linecap="round"
+              stroke-width="2"
+            />
+          </svg>
+          <b>潮间</b><i></i><span id="place">客厅</span><span data-icon="ChevronDown"></span>
+        </button>
+        <nav class="glass">
+          <button id="vr" aria-label="进入 VR" hidden>
+            <span data-icon="Glasses"></span><span>VR</span>
+          </button>
+          <button id="day" aria-label="切到夜晚"></button>
+          <button id="speaker" aria-label="静音"></button>
+          <button id="journal" aria-label="聊天与收藏"><span data-icon="BookHeart"></span></button>
+          <button id="settings" aria-label="控制与设置"><span data-icon="Settings2"></span></button>
+        </nav>
+      </header>
+      <button id="peek" class="glass" hidden><span data-icon="Video"></span><b></b></button>
+      <aside id="offer" class="glass" hidden>
+        <button id="accept">
+          <span data-icon="HandHeart"></span
+          ><span><span id="proposal"></span><small id="verbatim" hidden></small></span>
+        </button>
+        <button id="decline" aria-label="暂时不用"><span data-icon="X"></span></button>
+      </aside>
+      <section id="caption" aria-live="polite">
+        <div id="who"></div>
+        <div id="words"></div>
+      </section>
+      <aside id="status" role="status"><i></i><span>在线</span><time></time></aside>
+      <footer>
+        <div id="dock" class="glass">
+          <button id="moments" aria-label="一起做点什么"><span data-icon="HandHeart"></span></button>
+          <button id="type" aria-label="打字"><span data-icon="MessageCircle"></span></button>
+          <form id="chat" autocomplete="off">
+            <input
+              id="message"
+              maxlength="400"
+              placeholder="和澪说点什么…"
+              aria-label="消息"
+              enterkeyhint="send"
+            />
+            <button id="send" aria-label="发送"><span data-icon="ArrowUp"></span></button>
+          </form>
+          <button id="mic" aria-label="打开麦克风"></button>
+          <button id="stop" aria-label="打断" hidden><span data-icon="Square"></span></button>
+          <button id="focus" aria-label="看向澪"><span data-icon="ScanFace"></span></button>
+          <button id="hang" aria-label="结束通话"><span data-icon="PhoneOff"></span></button>
+        </div>
+        <div id="hint"></div>
+      </footer>
+    </main>
+    <section id="lobby">
+      <div class="sunrise"></div>
+      <h1>潮间</h1>
+      <p id="loading">正在打开海边的家…</p>
+      <form id="pair" hidden>
+        <label for="pin">输入 Mac 上显示的 8 位配对码</label>
+        <input
+          id="pin"
+          minlength="8"
+          maxlength="8"
+          required
+          inputmode="numeric"
+          autocomplete="off"
+          pattern="[0-9]{8}"
+        />
+        <button class="primary" type="submit">连接</button>
+      </form>
+      <button id="again" class="primary" hidden>重新连接</button>
+    </section>
+    <dialog id="sheet">
+      <div class="heading">
+        <h2></h2>
+        <button id="close" aria-label="关闭"><span data-icon="X"></span></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast" role="alert" hidden></div>
+    <noscript>请使用开启了 JavaScript 和 WebGL 2 的浏览器。</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

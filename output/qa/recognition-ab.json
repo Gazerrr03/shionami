@@ -1,0 +1,38 @@
+{
+  "scope": "Synthetic only. Same saved utterances, MeloTTS and Tingting, clean and reflections + 18 dB SNR. The comparison uses text only. No weights included.",
+  "source": "FunAudioLLM / Alibaba Group · SenseVoiceSmall · sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 · https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE",
+  "summary": [
+    {
+      "group": "activities",
+      "model": "Zipformer CTC 2025-07-03",
+      "commands": 72,
+      "matched": 62,
+      "neutral": 64,
+      "unexpectedActions": 0
+    },
+    {
+      "group": "activities",
+      "model": "SenseVoiceSmall 2024-07-17 · zh",
+      "commands": 72,
+      "matched": 55,
+      "neutral": 64,
+      "unexpectedActions": 0
+    },
+    {
+      "group": "everyday",
+      "model": "Zipformer CTC 2025-07-03",
+      "commands": 56,
+      "matched": 51,
+      "neutral": 68,
+      "unexpectedActions": 0
+    },
+    {
+      "group": "everyday",
+      "model": "SenseVoiceSmall 2024-07-17 · zh",
+      "commands": 56,
+      "matched": 47,
+      "neutral": 68,
+      "unexpectedActions": 0
+    }
+  ]
+}

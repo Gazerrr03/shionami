@@ -1,0 +1,13 @@
+{
+  "blender": "5.2.1 LTS",
+  "scene": "71a291adc9d6b9625cbb539f780cdb3936aeb755a72bbdd672facae4a6a43b4a",
+  "height": 1080,
+  "width": 1920,
+  "samples": 32,
+  "fps": 24,
+  "count": 787,
+  "folder": "b9af28ae4ae62254",
+  "audioSeconds": 32.8106875,
+  "sha256": "ac4d7454af609b04ec7892348318f067ff24a8b3de7dc2f2d76bd74d5795e7b8",
+  "bytes": 24580682
+}

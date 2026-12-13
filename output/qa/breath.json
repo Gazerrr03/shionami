@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "model": "Qwen 本地 4B",
+  "pauses": [
+    1.15
+  ],
+  "lines": [
+    "我其实想",
+    "回去看看外婆。"
+  ],
+  "recognized": [
+    "我其实想",
+    "我其实想回去看看外婆"
+  ],
+  "turns": 1,
+  "reply": "外婆最近身体还好吗？"
+}

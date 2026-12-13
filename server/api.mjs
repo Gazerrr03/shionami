@@ -1,0 +1,204 @@
+import { clauses, createJournal, messages, situation } from './agent.mjs'
+import { provider, startModel, streamText } from './model.mjs'
+import { hasSpeech, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
+import { recall, record, greetingName } from './recall.mjs'
+import { presence, spoken } from './presence.mjs'
+import { herDay } from './stories.mjs'
+import { changes } from './changes.mjs'
+import { serial } from './serial.mjs'
+import { mkdirSync } from 'node:fs'
+
+async function read(req, limit) {
+  let size = 0
+  const chunks = []
+  for await (const chunk of req) {
+    size += chunk.length
+    if (size > limit) throw new Error('limit')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks)
+}
+
+export function api({ statePath = '.local/keepsakes.json', config = provider() } = {}) {
+  mkdirSync('.local', { mode: 0o700, recursive: true })
+  const journal = createJournal(statePath)
+  const clock = changes()
+  const current = () => ({ ...journal.snapshot(), ...clock.state() })
+  if (config?.local) {
+    config.ready = startModel(config)
+    // Cache the constant local system prompt while the 3D world loads.
+    const wake = async () => {
+      const prefix = messages({ text: '你好' }, [], [])
+      for await (const _ of streamText(config, prefix, AbortSignal.timeout(15000))) break
+    }
+    wake().catch(() => console.warn('本地模型预热未完成，可在开始对话时重试'))
+  }
+  const ready =
+    config &&
+    warmup()?.catch(() => {
+      console.warn('本地语音模型载入失败，请重新安装模型')
+    })
+  const synth = serial()
+  const listen = serial(2)
+  let busy = false
+  return async function route(req, res, path, paired = false) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    const send = (status, value) => {
+      res.statusCode = status
+      res.end(JSON.stringify(value))
+    }
+    const abort = new AbortController()
+    res.on('close', () => abort.abort())
+    try {
+      if (req.method === 'GET' && path === '/api/state') {
+        const state = current()
+        return send(200, {
+          paired,
+          model: config?.name ?? null,
+          speech: hasSpeech,
+          greetingName: greetingName(state),
+          ...state,
+        })
+      }
+      if (req.method === 'GET' && path === '/api/changes') {
+        await clock.wait(req.headers['x-mio-version'], abort.signal)
+        if (!abort.signal.aborted) send(200, clock.state())
+        return
+      }
+      if (req.method !== 'POST') return send(405, {})
+      if (path === '/api/hear') {
+        if (!hasSpeech) return send(503, {})
+        const raw = await read(req, 16000 * 2 * 35)
+        if (raw.length < 3200 || raw.length % 2) return send(400, {})
+        return await listen(async () => {
+          await ready
+          if (!config) await warmup()
+          const pcm = Float32Array.from(
+            new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)),
+            (x) => x / 32768,
+          )
+          return send(200, { text: await recognize(pcm) })
+        }, abort.signal)
+      }
+      const data = JSON.parse((await read(req, 8192)).toString())
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return send(400, {})
+      if (path === '/api/event') {
+        return send(typeof data.name === 'string' && record(journal.moments, data.name) ? 200 : 400, {})
+      }
+      if (path === '/api/moment') {
+        if (!journal.advance(data.action)) return send(409, current())
+        clock.publish()
+        return send(200, current())
+      }
+      if (path === '/api/star' && typeof data.id === 'string' && typeof data.value === 'boolean') {
+        journal.star(data.id, data.value === true)
+        clock.publish()
+        return send(200, current())
+      }
+      // Keep the two destructive operations distinct. A stale or missing
+      // turn identifier must never turn a single removal into a full reset.
+      if (path === '/api/remove' || path === '/api/forget') {
+        const single = path === '/api/remove'
+        if (data.confirm !== true || (single ? typeof data.id !== 'string' || !data.id : 'id' in data))
+          return send(400, {})
+        if (busy) return send(409, {})
+        if (!single) journal.forget()
+        else if (!journal.remove(data.id)) return send(404, {})
+        clock.publish(true)
+        return send(200, current())
+      }
+      if (
+        typeof data.text !== 'string' ||
+        !data.text.trim() ||
+        data.text.length > (path === '/api/talk' && data.held === true ? 1200 : 400)
+      )
+        return send(400, {})
+      if (path === '/api/say') {
+        if (!hasSpeech) return send(503, {})
+        if (data.text.length > 128 || !/[\p{L}\d]/u.test(data.text)) return send(400, {})
+        const audio =
+          preset(data) ||
+          (await synth(async () => {
+            await ready
+            return wav(await synthesize(data.text, pace(data.mood)))
+          }, abort.signal))
+        if (abort.signal.aborted) return
+        res.setHeader('Content-Type', 'audio/wav')
+        return res.end(audio)
+      }
+      if (path !== '/api/talk') return send(404, {})
+      if (
+        ![undefined, 'rest', 'playing'].includes(data.recital) ||
+        ![undefined, 'leading', 'waiting', 'paused'].includes(data.stroll) ||
+        [data.section, data.companionSection].some(
+          (s) => ![undefined, '楼梯', '走廊', '玄关', '厨房'].includes(s),
+        ) ||
+        [data.place, data.event, data.invite, data.companion, data.backdrop, data.subject].some(
+          (v) => v !== undefined && typeof v !== 'string',
+        )
+      )
+        return send(400, {})
+      if (busy) return send(409, {})
+      busy = true
+      try {
+        res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+        const emit = (payload) => res.write(JSON.stringify(payload) + '\n')
+        const snapshot = journal.snapshot()
+        if (data.reference !== undefined && !snapshot.saved.some((t) => t.id === data.reference)) {
+          emit({ error: 'unstarred' })
+          return
+        }
+        const fact = situation(data, snapshot.story) ?? herDay(data, snapshot)
+        const matched = fact ?? recall(data, snapshot, journal.moments)
+        if (matched) {
+          for (const line of matched.lines ?? [matched]) emit({ line })
+          emit({
+            turn: journal.add(data, matched.text, matched.mood),
+            offerSave: matched.offerSave,
+            source: fact ? 'scene' : 'recall',
+          })
+          clock.publish()
+          return
+        }
+        const { recent, saved, story } = snapshot
+        const stream = streamText(config, messages(data, recent, saved, story), abort.signal)
+        let text = '',
+          mood = 'soft'
+        const style = presence(data, recent)
+        const reviewSentence = style.tender || style.justListen || style.denied.length > 0
+        for await (const line of spoken(clauses(stream, reviewSentence), style)) {
+          if (abort.signal.aborted) return
+          text += line.text
+          mood = line.mood
+          emit({ line })
+        }
+        if (!text) throw new Error('empty')
+        if (!abort.signal.aborted) {
+          emit({ turn: journal.add(data, text, mood), source: 'model' })
+          clock.publish()
+        }
+      } catch (err) {
+        if (!abort.signal.aborted)
+          res.write(
+            JSON.stringify({
+              error: ['credentials', 'unconfigured'].includes(err.message) ? err.message : 'unavailable',
+            }) + '\n',
+          )
+      } finally {
+        busy = false
+        res.end()
+      }
+    } catch (err) {
+      if (!res.headersSent && !abort.signal.aborted)
+        send(
+          err.message === 'busy'
+            ? 503
+            : err instanceof SyntaxError || err.message === 'limit'
+              ? 400
+              : 500,
+          {},
+        )
+    }
+  }
+}

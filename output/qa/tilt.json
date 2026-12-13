@@ -1,0 +1,20 @@
+{
+  "hardware": false,
+  "runtime": "IWER",
+  "turnedAway": 21,
+  "sides": [
+    {
+      "headset": -0.313,
+      "reply": -0.14869171645320312,
+      "secondsToVisible": 0.2982000000029803,
+      "held": 0.004904195539541278
+    },
+    {
+      "headset": 0.313,
+      "reply": 0.1182152146134983,
+      "secondsToVisible": 0.398,
+      "held": 0.0245691511301174
+    }
+  ],
+  "posts": []
+}

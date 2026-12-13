@@ -1,0 +1,714 @@
+{
+  "source": "Kagurazaka_完整项目.zip",
+  "sha256": "ac9c15102aca7c0a3b0674e801745479284163a9cdcea027d348b0f816198303",
+  "sourceFolder": "Kagurazaka/03_Game/",
+  "units": "meters; glTF +Y up; -Z into house; same local origin for both GLBs",
+  "sourceGLB": {
+    "sha256": "801d9dd920d514248e24580884395241c1905dbd23c374fb330c448f8d51690f",
+    "bytes": 11304348,
+    "nodes": 34,
+    "meshes": 34,
+    "primitives": 90,
+    "triangles": 122156,
+    "materials": [
+      "KG_Palette",
+      "KG_Walnut",
+      "KG_City",
+      "KG_Oak",
+      "KG_Hinoki",
+      "KG_Print",
+      "KG_Glow"
+    ],
+    "textures": 6,
+    "boundsMeters": {
+      "min": [
+        -41.199130058288574,
+        -0.24000000208616257,
+        -43.84587478637695
+      ],
+      "max": [
+        42.2665376663208,
+        15.570037841796875,
+        39.84587478637695
+      ]
+    },
+    "validator": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 3,
+      "infoCodes": [
+        "UNUSED_OBJECT"
+      ]
+    }
+  },
+  "sourceFBX": "edaa13bfb023d8fed748815878c3ddfcea415730eb456096748b42facb4a5c6d",
+  "removedFromVisual": [
+    "Adjoining_Tokyo_houses",
+    "Machiya_rooftop_details",
+    "Poles_and_wires",
+    "Roji_paving",
+    "Street_gardens_and_signs"
+  ],
+  "retainedGeometry": "Compared node matrices, primitive modes, vertex attribute arrays, index arrays, material names and embedded texture bytes against the original.",
+  "house": {
+    "sha256": "de37044faa431f980109b9abbdff0c3854da4b4b8893ccc75bd41d82dd440fc0",
+    "bytes": 5772912,
+    "nodes": 29,
+    "meshes": 29,
+    "primitives": 80,
+    "triangles": 59836,
+    "materials": [
+      "KG_Palette",
+      "KG_Walnut",
+      "KG_Oak",
+      "KG_Hinoki",
+      "KG_Print",
+      "KG_Glow"
+    ],
+    "textures": 5,
+    "boundsMeters": {
+      "min": [
+        -1.8613355457782745,
+        -0.24000000208616257,
+        -6.650000095367432
+      ],
+      "max": [
+        1.841335505247116,
+        11.012459754943848,
+        0.8500001430511475
+      ]
+    },
+    "validator": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 3,
+      "infoCodes": [
+        "UNUSED_OBJECT"
+      ]
+    }
+  },
+  "collision": {
+    "sha256": "b477da96f37ab599d77e0afc137d340002bb7a04d0fa8d11aa85d3725d69a644",
+    "bytes": 157340,
+    "nodes": 18,
+    "meshes": 18,
+    "primitives": 18,
+    "triangles": 11852,
+    "materials": [],
+    "textures": 0,
+    "boundsMeters": {
+      "min": [
+        -1.8250000476837158,
+        -0.24000060558319092,
+        -6.650001049041748
+      ],
+      "max": [
+        1.8250000476837158,
+        10.739999771118164,
+        0.8500001430511475
+      ]
+    },
+    "validator": {
+      "errors": 0,
+      "warnings": 0,
+      "infos": 0,
+      "infoCodes": []
+    }
+  },
+  "collisionNotes": "Collision only. Excludes COL_Roji_paving, non-mesh locators, and six exterior boxes in COL_Safety_and_boundaries. Component lists use original Blender XYZ (Z up); all other bounds use glTF XYZ (Y up). No in-game traversal test.",
+  "removedComponentsBlenderXYZ": [
+    [
+      [
+        -12.06,
+        -7.7,
+        0
+      ],
+      [
+        -11.94,
+        -0.1,
+        2
+      ]
+    ],
+    [
+      [
+        11.94,
+        -7.7,
+        0
+      ],
+      [
+        12.06,
+        -0.1,
+        2
+      ]
+    ],
+    [
+      [
+        -12,
+        -7.36,
+        0
+      ],
+      [
+        12,
+        -7.24,
+        2
+      ]
+    ],
+    [
+      [
+        -11.76,
+        -0.215,
+        0
+      ],
+      [
+        -1.94,
+        0.055,
+        4
+      ]
+    ],
+    [
+      [
+        1.94,
+        -0.215,
+        0
+      ],
+      [
+        11.76,
+        0.055,
+        4
+      ]
+    ],
+    [
+      [
+        -1.95,
+        6.81,
+        0
+      ],
+      [
+        1.95,
+        6.91,
+        3.4
+      ]
+    ]
+  ],
+  "retainedComponentsBlenderXYZ": [
+    [
+      [
+        -0.045,
+        0.78,
+        5.09
+      ],
+      [
+        1.605,
+        0.82,
+        7.55
+      ]
+    ],
+    [
+      [
+        -0.045,
+        0.78,
+        7.58
+      ],
+      [
+        1.605,
+        0.82,
+        9.75
+      ]
+    ],
+    [
+      [
+        -1.65,
+        6.46,
+        1
+      ],
+      [
+        1.65,
+        6.5,
+        2.31
+      ]
+    ],
+    [
+      [
+        -1.65,
+        6.46,
+        4.22
+      ],
+      [
+        1.65,
+        6.5,
+        4.91
+      ]
+    ],
+    [
+      [
+        -1.65,
+        6.46,
+        6.16
+      ],
+      [
+        1.65,
+        6.5,
+        7.35
+      ]
+    ],
+    [
+      [
+        -1.65,
+        6.46,
+        8.56
+      ],
+      [
+        1.65,
+        6.5,
+        10.2
+      ]
+    ],
+    [
+      [
+        -1.635,
+        3.0125,
+        5.395
+      ],
+      [
+        1.635,
+        3.0675,
+        6.325
+      ]
+    ],
+    [
+      [
+        0.5175,
+        3.12,
+        7.595
+      ],
+      [
+        0.5625,
+        3.83,
+        8.485
+      ]
+    ],
+    [
+      [
+        0.5175,
+        4.56,
+        7.595
+      ],
+      [
+        0.5625,
+        6.4,
+        8.485
+      ]
+    ],
+    [
+      [
+        -1.59,
+        3.072,
+        7.6
+      ],
+      [
+        0.49,
+        3.112,
+        8.5
+      ]
+    ]
+  ],
+  "colliders": {
+    "COL_Black_spindle_and_treads": {
+      "triangles": 300,
+      "boundsMeters": [
+        [
+          -0.4371,
+          -0.052,
+          -4.495
+        ],
+        [
+          0.58,
+          7.6,
+          -3.885
+        ]
+      ]
+    },
+    "COL_Continuous_living_floor": {
+      "triangles": 816,
+      "boundsMeters": [
+        [
+          -1.638,
+          3.05,
+          -6.475
+        ],
+        [
+          1.638,
+          3.2,
+          -0.03
+        ]
+      ]
+    },
+    "COL_Dining_nook": {
+      "triangles": 24,
+      "boundsMeters": [
+        [
+          -1.035,
+          3.233,
+          -1.34
+        ],
+        [
+          1.315,
+          3.942,
+          -0.055
+        ]
+      ]
+    },
+    "COL_Front_fold_and_recess": {
+      "triangles": 60,
+      "boundsMeters": [
+        [
+          -1.675,
+          0,
+          -0.795
+        ],
+        [
+          1.693,
+          10.66,
+          0.035
+        ]
+      ]
+    },
+    "COL_Futon_and_reading_corner": {
+      "triangles": 12,
+      "boundsMeters": [
+        [
+          0.5025,
+          5.404,
+          -6.36
+        ],
+        [
+          1.5575,
+          5.634,
+          -4.6
+        ]
+      ]
+    },
+    "COL_Garden_entry_portal": {
+      "triangles": 72,
+      "boundsMeters": [
+        [
+          -1.62,
+          0,
+          -3.02
+        ],
+        [
+          1.63,
+          3.04,
+          -0.13
+        ]
+      ]
+    },
+    "COL_Grade_and_studio": {
+      "triangles": 12,
+      "boundsMeters": [
+        [
+          -1.74,
+          -0.24,
+          -6.65
+        ],
+        [
+          1.74,
+          0,
+          0.85
+        ]
+      ]
+    },
+    "COL_Half_plate_sleeping_loft": {
+      "triangles": 816,
+      "boundsMeters": [
+        [
+          -1.638,
+          5.25,
+          -6.475
+        ],
+        [
+          1.638,
+          5.4,
+          -3.02
+        ]
+      ]
+    },
+    "COL_L_kitchen_and_joinery": {
+      "triangles": 36,
+      "boundsMeters": [
+        [
+          -1.59,
+          3.2,
+          -6.42
+        ],
+        [
+          1.625,
+          5.05,
+          -4.765
+        ]
+      ]
+    },
+    "COL_Landing_protection": {
+      "triangles": 480,
+      "boundsMeters": [
+        [
+          -1.56,
+          3.2,
+          -5.2541
+        ],
+        [
+          0.5155,
+          6.31,
+          -3.1259
+        ]
+      ]
+    },
+    "COL_Porcelain_bath_and_fittings": {
+      "triangles": 92,
+      "boundsMeters": [
+        [
+          0.29,
+          7.6,
+          -2.57
+        ],
+        [
+          1.43,
+          8.22,
+          -0.65
+        ]
+      ]
+    },
+    "COL_Roof_and_rear_lights": {
+      "triangles": 204,
+      "boundsMeters": [
+        [
+          -1.825,
+          0,
+          -6.65
+        ],
+        [
+          1.825,
+          10.74,
+          0.05
+        ]
+      ]
+    },
+    "COL_Safety_and_boundaries": {
+      "triangles": 120,
+      "boundsMeters": [
+        [
+          -1.65,
+          1,
+          -6.5
+        ],
+        [
+          1.65,
+          10.2,
+          -0.78
+        ]
+      ]
+    },
+    "COL_Smooth_spiral": {
+      "triangles": 8736,
+      "boundsMeters": [
+        [
+          -1.53,
+          -0.08,
+          -5.23
+        ],
+        [
+          0.5097,
+          7.6,
+          -3.15
+        ]
+      ]
+    },
+    "COL_Twin_skins": {
+      "triangles": 24,
+      "boundsMeters": [
+        [
+          -1.6675,
+          0,
+          -6.555
+        ],
+        [
+          1.6675,
+          10.67,
+          -0.005
+        ]
+      ]
+    },
+    "COL_Washer_and_linen": {
+      "triangles": 12,
+      "boundsMeters": [
+        [
+          0.83,
+          7.6,
+          -6.225
+        ],
+        [
+          1.53,
+          8.52,
+          -5.535
+        ]
+      ]
+    },
+    "COL_Wet_room_and_laundry_bridge": {
+      "triangles": 24,
+      "boundsMeters": [
+        [
+          -1.64,
+          7.43,
+          -6.46
+        ],
+        [
+          1.64,
+          7.6,
+          -0.635
+        ]
+      ]
+    },
+    "COL_Writing_bench_and_drafts": {
+      "triangles": 12,
+      "boundsMeters": [
+        [
+          1.09,
+          0.694,
+          -6.25
+        ],
+        [
+          1.63,
+          0.766,
+          -4.15
+        ]
+      ]
+    }
+  },
+  "threeProbe": {
+    "method": "Three.js GLTFLoader in Node, texture bytes decoded with sharp. Downward double-sided rays against each named floor pair in local coordinates. No GPU, head tracking, object clearance or path tests.",
+    "textures": [
+      [
+        256,
+        256
+      ],
+      [
+        1024,
+        512
+      ],
+      [
+        1024,
+        512
+      ],
+      [
+        1024,
+        512
+      ],
+      [
+        2048,
+        2048
+      ]
+    ],
+    "levels": [
+      {
+        "name": "Grade_and_studio",
+        "top": 0,
+        "matches": 967,
+        "samples": [
+          {
+            "x": -1.3,
+            "z": -6.2,
+            "visualY": 0,
+            "collisionY": -0.000001
+          },
+          {
+            "x": -0.1,
+            "z": -4.5,
+            "visualY": 0,
+            "collisionY": 0
+          },
+          {
+            "x": 1.3,
+            "z": 0,
+            "visualY": 0,
+            "collisionY": 0
+          }
+        ]
+      },
+      {
+        "name": "Continuous_living_floor",
+        "top": 3.2,
+        "matches": 1346,
+        "samples": [
+          {
+            "x": -1.3,
+            "z": -6.2,
+            "visualY": 3.2,
+            "collisionY": 3.2
+          },
+          {
+            "x": 0.2,
+            "z": -2.2,
+            "visualY": 3.2,
+            "collisionY": 3.2
+          },
+          {
+            "x": 1.3,
+            "z": -0.1,
+            "visualY": 3.2,
+            "collisionY": 3.200001
+          }
+        ]
+      },
+      {
+        "name": "Half_plate_sleeping_loft",
+        "top": 5.4,
+        "matches": 536,
+        "samples": [
+          {
+            "x": -1.3,
+            "z": -6.2,
+            "visualY": 5.4,
+            "collisionY": 5.4
+          },
+          {
+            "x": 0.5,
+            "z": -4.9,
+            "visualY": 5.4,
+            "collisionY": 5.4
+          },
+          {
+            "x": 1.3,
+            "z": -3.1,
+            "visualY": 5.4,
+            "collisionY": 5.400001
+          }
+        ]
+      },
+      {
+        "name": "Wet_room_and_laundry_bridge",
+        "top": 7.6,
+        "matches": 859,
+        "samples": [
+          {
+            "x": -1.3,
+            "z": -3.1,
+            "visualY": 7.6,
+            "collisionY": 7.6
+          },
+          {
+            "x": 0.4,
+            "z": -2.7,
+            "visualY": 7.6,
+            "collisionY": 7.6
+          },
+          {
+            "x": 1.3,
+            "z": -0.7,
+            "visualY": 7.6,
+            "collisionY": 7.6
+          }
+        ]
+      }
+    ]
+  }
+}

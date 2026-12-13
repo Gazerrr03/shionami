@@ -1,0 +1,17 @@
+{
+  "paired": true,
+  "secureContext": true,
+  "controllerStatus": 403,
+  "microphone": true,
+  "cookieReadable": false,
+  "removeOne": true,
+  "synchronized": true,
+  "latePermissions": true,
+  "hangup": {
+    "state": "suspended",
+    "frames": 0
+  },
+  "stargazingStopsCapture": true,
+  "fakeMicrophoneRevoked": true,
+  "hardware": false
+}

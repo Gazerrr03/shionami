@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8" /><link rel="icon" href="/mark.svg" /><title>
+  潮间 · VRM 导出预览
+</title>
+<body style="background: #647a9e; margin: 0">
+  <script type="module">
+    import * as T from 'three'
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+    import { VRMLoaderPlugin } from '@pixiv/three-vrm'
+    import {
+      VRMAnimationLoaderPlugin,
+      createVRMAnimationClip,
+      VRMLookAtQuaternionProxy,
+    } from '@pixiv/three-vrm-animation'
+    const gltf = new GLTFLoader()
+      .register((p) => new VRMLoaderPlugin(p))
+      .register((p) => new VRMAnimationLoaderPlugin(p))
+    const dir = '/output/rex/Mio/'
+    const pack = await (await fetch(dir + 'avatar.json')).json()
+    const [model, scene, ...clips] = await Promise.all(
+      [pack.vrm, pack.backgrounds[0].glb, pack.vrma_idle, ...pack.gestures.map((g) => g.vrma)].map(
+        (path) => gltf.loadAsync(dir + path),
+      ),
+    )
+    const vrm = model.userData.vrm
+    const proxy = new VRMLookAtQuaternionProxy(vrm.lookAt)
+    proxy.name = 'Look'
+    vrm.scene.add(proxy)
+    const renderer = new T.WebGLRenderer({ antialias: true })
+    renderer.setSize(innerWidth, innerHeight)
+    document.body.append(renderer.domElement)
+    const world = new T.Scene()
+    world.add(vrm.scene, scene.scene)
+    const camera = new T.PerspectiveCamera(44, innerWidth / innerHeight, 0.02, 250)
+    const mixer = new T.AnimationMixer(vrm.scene)
+    const animations = clips.map((c) =>
+      mixer.clipAction(createVRMAnimationClip(c.userData.vrmAnimations[0], vrm)),
+    )
+    let frame = 0,
+      paused = false
+    window.play = (id, time = 0, full = false) => {
+      paused = true
+      mixer.stopAllAction()
+      if (id !== -1) animations[id].play()
+      camera.position.set(0, full ? 1.09 : 1.532, full ? 2.34 : 1.25)
+      camera.lookAt(0, full ? 0.873 : 1.348, 0)
+      mixer.setTime(time)
+      vrm.update(0.01)
+      renderer.render(world, camera)
+      return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }
+    }
+    play(1, 0.68)
+    paused = false
+    const clock = new T.Timer()
+    renderer.setAnimationLoop((ms) => {
+      if (paused) {
+        renderer.render(world, camera)
+        return
+      }
+      clock.update(ms)
+      const dt = Math.min(0.05, clock.getDelta())
+      frame += dt
+      if (frame > 2.35) {
+        play(0)
+        paused = false
+        frame = -1e6
+      }
+      mixer.update(dt)
+      vrm.update(dt)
+      renderer.render(world, camera)
+    })
+  </script>
+</body>

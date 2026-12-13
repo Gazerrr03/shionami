@@ -1,0 +1,175 @@
+{
+  "unit": "Chrome WebGL2, pinned pose. Indexed draws and triangles include actor and sky. No hardware FPS estimate.",
+  "width": 1044,
+  "height": 624,
+  "results": {
+    "high-room": {
+      "fallback": {
+        "calls": 57,
+        "triangles": 333566,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 46,
+        "triangles": 187224,
+        "blocks": 190
+      },
+      "meanAbsoluteError": 0.0002,
+      "over28Percent": 0
+    },
+    "high-studio": {
+      "fallback": {
+        "calls": 56,
+        "triangles": 331730,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 45,
+        "triangles": 185165,
+        "blocks": 189
+      },
+      "meanAbsoluteError": 0.0001,
+      "over28Percent": 0
+    },
+    "high-garden": {
+      "fallback": {
+        "calls": 65,
+        "triangles": 342562,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 53,
+        "triangles": 260508,
+        "blocks": 382
+      },
+      "meanAbsoluteError": 0.0003,
+      "over28Percent": 0
+    },
+    "high-deck": {
+      "fallback": {
+        "calls": 55,
+        "triangles": 318530,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 45,
+        "triangles": 167180,
+        "blocks": 145
+      },
+      "meanAbsoluteError": 0.0001,
+      "over28Percent": 0
+    },
+    "high-coast": {
+      "fallback": {
+        "calls": 50,
+        "triangles": 179058,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 46,
+        "triangles": 134132,
+        "blocks": 20
+      },
+      "meanAbsoluteError": 0,
+      "over28Percent": 0
+    },
+    "high-night": {
+      "fallback": {
+        "calls": 50,
+        "triangles": 179058,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 46,
+        "triangles": 134132,
+        "blocks": 20
+      },
+      "meanAbsoluteError": 0,
+      "over28Percent": 0
+    },
+    "light-room": {
+      "fallback": {
+        "calls": 47,
+        "triangles": 163379,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 36,
+        "triangles": 91919,
+        "blocks": 197
+      },
+      "meanAbsoluteError": 0.0002,
+      "over28Percent": 0
+    },
+    "light-studio": {
+      "fallback": {
+        "calls": 46,
+        "triangles": 161543,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 35,
+        "triangles": 88180,
+        "blocks": 193
+      },
+      "meanAbsoluteError": 0.0003,
+      "over28Percent": 0.0002
+    },
+    "light-garden": {
+      "fallback": {
+        "calls": 51,
+        "triangles": 169447,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 39,
+        "triangles": 128326,
+        "blocks": 363
+      },
+      "meanAbsoluteError": 0.0003,
+      "over28Percent": 0
+    },
+    "light-deck": {
+      "fallback": {
+        "calls": 45,
+        "triangles": 154091,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 35,
+        "triangles": 78137,
+        "blocks": 147
+      },
+      "meanAbsoluteError": 0.0001,
+      "over28Percent": 0
+    },
+    "light-coast": {
+      "fallback": {
+        "calls": 40,
+        "triangles": 80547,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 36,
+        "triangles": 56936,
+        "blocks": 20
+      },
+      "meanAbsoluteError": 0,
+      "over28Percent": 0
+    },
+    "light-night": {
+      "fallback": {
+        "calls": 40,
+        "triangles": 80547,
+        "blocks": 0
+      },
+      "multi": {
+        "calls": 36,
+        "triangles": 56936,
+        "blocks": 20
+      },
+      "meanAbsoluteError": 0,
+      "over28Percent": 0
+    }
+  }
+}

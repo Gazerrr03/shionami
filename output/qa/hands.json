@@ -1,0 +1,19 @@
+{
+  "micAttemptsUnderOverlay": 0,
+  "dayChanged": false,
+  "micAttemptsDuringTrackingLoss": 0,
+  "newPressAttempts": 1,
+  "sources": [
+    [
+      "left",
+      25
+    ],
+    [
+      "right",
+      25
+    ]
+  ],
+  "handOnlyRequest": true,
+  "held": 1,
+  "releasedOnTrackingLoss": true
+}

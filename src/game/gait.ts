@@ -1,0 +1,156 @@
+import { Group, MathUtils } from 'three'
+import { ground, routeTo } from './walk.ts'
+import { descent, footing } from './descent.ts'
+import type { Spot } from './home'
+import type { Stroll } from './stroll.ts'
+
+const { clamp, damp } = MathUtils
+const tau = 2 * Math.PI
+const angle = (r: number) => Math.atan2(Math.sin(r), Math.cos(r))
+
+// One trip is tied to the point where the player called. No perpetual following.
+export class Gait {
+  private path: Spot[] = []
+  private speed = 0
+  private phase = 0
+  private slope = 0
+  private treads: ReturnType<typeof descent>
+  private parked = false
+  private settle = 0
+  private sinceStep = 1
+  landed?: 'ShoeL' | 'ShoeR'
+  weight = 0
+  stroll?: Stroll
+  private root: Group
+  constructor(root: Group) {
+    this.root = root
+  }
+  get moving() {
+    return this.path.length > 0 && !this.stroll?.paused
+  }
+  get onSteps() {
+    return !!this.treads
+  }
+  get onRoute() {
+    return this.parked || !!this.stroll
+  }
+  stop(mode?: 'relocate') {
+    this.parked = mode !== 'relocate' && this.onRoute
+    if (!this.parked) {
+      this.treads = undefined
+      this.settle = this.weight = 0
+    }
+    this.stroll = undefined
+    this.speed = 0
+    this.path = []
+  }
+  invite(to: Spot, radius?: number) {
+    const { x, y, z } = this.root.position
+    const route = routeTo([x, y, z], to, radius)
+    this.stop(route?.length ? 'relocate' : undefined)
+    this.path = route ?? []
+    return route !== null
+  }
+  step(dt: number, viewer: Spot) {
+    const before = this.phase < 0.5
+    const pace = this.stroll?.pace ?? 1
+    this.landed = undefined
+    const pause = this.parked || !!this.stroll?.paused
+    if (this.stroll && !pause && !this.path.length) this.path = this.stroll.proceed(dt, viewer)
+    // Reverse the settling motion before advancing across the next riser.
+    this.settle = this.treads ? clamp(this.settle + dt * (pause ? 2.8 : -4), 0, 1) : 0
+    const pos = this.root.position,
+      waypoint = pause || this.settle > 0 ? undefined : this.path[0]
+    let uphill = 0
+    if (waypoint) {
+      const dx = waypoint[0] - pos.x,
+        dz = waypoint[2] - pos.z
+      const gap = Math.hypot(dx, dz)
+      const turn = angle(Math.atan2(dx, dz) - this.root.rotation.y)
+      this.root.rotation.y += clamp(turn, -3.52 * dt, 3.52 * dt)
+      // While leading, the player can follow close behind. Stop if they
+      // overtake Mio and stand in her way, not when they catch up to her.
+      const close =
+        Math.abs(pos.y - viewer[1]) < 0.52 &&
+        Math.hypot(pos.x - viewer[0], pos.z - viewer[2]) < 0.71 &&
+        (!this.stroll || (viewer[0] - pos.x) * dx + (viewer[2] - pos.z) * dz > 0)
+      const ramp = Math.abs(waypoint[1] - pos.y) > 0.078
+      const speed =
+        Math.abs(turn) > (this.stroll ? 0.23 : 0.755)
+          ? 0
+          : this.treads && pos.z < 0
+            ? 0.486
+            : ramp
+              ? 0.74
+              : 1.24
+      this.speed = damp(this.speed, speed * pace, 11, dt)
+      const step = Math.min(gap, dt * this.speed)
+      const f = gap > 0 ? step / gap : 1
+      const x = pos.x + dx * f,
+        z = pos.z + dz * f
+      const y = ground(x, z, pos.y, true)
+      if (y === null || (close && !this.stroll)) this.stop()
+      else if (close) this.speed = 0
+      else {
+        uphill = step > 0.001 ? (y - pos.y) / step : 0
+        pos.set(x, y, z)
+        if (step >= gap) this.path.shift()
+        this.phase = (this.phase + step / (ramp ? 0.723 : 1.039)) % 1
+      }
+    } else this.speed = 0
+    this.weight = damp(this.weight, Math.min((this.speed * 1.64) / pace, 1), 12, dt)
+    this.slope = damp(this.slope, uphill, 7, dt)
+    this.treads = this.onRoute || this.moving ? descent(pos, this.settle) : undefined
+    if (this.treads) {
+      const target = this.treads.phase
+      const distance = angle(tau * (target - this.phase)) / tau
+      this.phase = (this.phase + this.treads.blend * distance + 1) % 1
+    }
+    this.sinceStep += dt
+    if (before !== this.phase < 0.5 && this.sinceStep > 0.24 && this.speed > 0.2) {
+      this.landed = before ? 'ShoeR' : 'ShoeL'
+      this.sinceStep = 0
+    }
+  }
+  private onStep(normal: number, target = normal) {
+    return this.treads ? MathUtils.lerp(normal, target, this.treads.blend) : normal
+  }
+  get sway() {
+    return this.weight * Math.cos(tau * this.phase)
+  }
+  get lift() {
+    let h = this.weight * (-0.029 - 0.021 * Math.cos(tau * 2 * this.phase))
+    const { z } = this.root.position
+    if (this.onRoute && this.root.position.y < 0.35) {
+      const smooth = MathUtils.smoothstep
+      h += 0.029 * (smooth(z, 2.18, 2.48) - smooth(z, 3.46, 3.822))
+      h -= (0.046 + 0.037 * this.weight) * (smooth(z, 10.59, 10.94) - smooth(z, 14.93, 15.45))
+    }
+    return this.onStep(h, this.treads?.lift)
+  }
+  // Two-link leg IK. A planted foot travels back at walking speed, then lifts.
+  leg(side: number) {
+    const t = (this.phase + (side > 0 ? 0.5 : 0)) % 1
+    const swing = clamp((t - 0.5) * 2, 0, 1)
+    const span = 0.26 - 0.077 * Math.abs(this.slope)
+    const foot = this.treads?.foot(side)
+    const { z, y } = this.root.position
+    const floor = this.onRoute && y < 0.35 && ((z > 1.89 && z < 3.93) || z > 5.49)
+    const stride = this.weight
+    const reach = this.onStep(
+      stride * span * (t < 0.5 ? 1 - 4 * t : MathUtils.smoothstep(swing, 0, 1) * 2 - 1),
+      foot?.reach,
+    )
+    const sole = floor ? footing(z, this.root.rotation.y + 0.051, side, reach) : undefined
+    const raise = Math.sin(Math.PI * swing) * (0.106 + 0.063 * Math.abs(this.slope))
+    const elevation = sole ? sole.sole - y : Math.max(0, this.slope * reach) * 0.68
+    const drop = this.onStep(0.806 + this.lift - (raise + 0.002) * stride - elevation, foot?.drop)
+    const a = 0.428,
+      b = 0.378
+    const knee = Math.acos(clamp((drop * drop + reach * reach - a * a - b * b) / (2 * a * b), -0.7, 1))
+    const hip = -Math.atan2(reach, drop) - Math.atan2(b * Math.sin(knee), a + b * Math.cos(knee))
+    const pitch =
+      this.onStep(0.184 * stride * Math.sin(2 * Math.PI * swing), foot?.pitch) + (sole?.pitch ?? 0)
+    return [hip, knee, pitch - hip - knee, sole?.roll ?? 0]
+  }
+}

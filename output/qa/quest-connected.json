@@ -1,0 +1,14 @@
+{
+  "scope": "Physical Quest 3 over USB. Observed only this application in the headset browser. No recording, controller, hand, microphone, performance or immersive session result implied.",
+  "observedAt": "2026-12-13T06:57:16.988Z",
+  "page": "Shionami",
+  "quest": true,
+  "secure": true,
+  "visible": "visible",
+  "pairedHUD": true,
+  "pairing": false,
+  "offeredVR": true,
+  "supportsVR": true,
+  "width": 1280,
+  "height": 587
+}

@@ -1,0 +1,12 @@
+{
+  "scope": "IWER Quest 3 on Chromium. Only virtual inputs and view matrices.",
+  "lockedSticks": true,
+  "blockedGrip": true,
+  "trackedMm": 180,
+  "persisted": true,
+  "heldOnSwitch": true,
+  "peakObserved": 0.8175044619925985,
+  "afterStop": 0.012244249042983832,
+  "snap": true,
+  "grip": true
+}

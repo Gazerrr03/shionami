@@ -1,0 +1,54 @@
+[
+  {
+    "environment": "clean",
+    "model": "default",
+    "synthetic": true,
+    "voice": "MeloTTS",
+    "commands": 18,
+    "matched": 16,
+    "neutralOrRefusal": 16,
+    "falsePositive": 0,
+    "errors": 9,
+    "characters": 258,
+    "medianAsrMs": 57
+  },
+  {
+    "environment": "clean",
+    "model": "default",
+    "synthetic": true,
+    "voice": "Tingting (Chinese (China mainland))",
+    "commands": 18,
+    "matched": 17,
+    "neutralOrRefusal": 16,
+    "falsePositive": 0,
+    "errors": 8,
+    "characters": 258,
+    "medianAsrMs": 70
+  },
+  {
+    "environment": "synthetic reflections + 18 dB SNR",
+    "model": "default",
+    "synthetic": true,
+    "voice": "MeloTTS",
+    "commands": 18,
+    "matched": 13,
+    "neutralOrRefusal": 16,
+    "falsePositive": 0,
+    "errors": 14,
+    "characters": 258,
+    "medianAsrMs": 44
+  },
+  {
+    "environment": "synthetic reflections + 18 dB SNR",
+    "model": "default",
+    "synthetic": true,
+    "voice": "Tingting (Chinese (China mainland))",
+    "commands": 18,
+    "matched": 16,
+    "neutralOrRefusal": 16,
+    "falsePositive": 0,
+    "errors": 9,
+    "characters": 258,
+    "medianAsrMs": 55
+  }
+]

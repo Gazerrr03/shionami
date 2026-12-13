@@ -1,0 +1,104 @@
+// Single-household server. Loopback by default. --lan adds paired HTTPS.
+import { createServer as http } from 'node:http'
+import { devices } from './devices.mjs'
+import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs'
+import { extname, resolve, sep } from 'node:path'
+import { api } from './api.mjs'
+
+const mime = {
+  '.mp3': 'audio/mpeg',
+  '.webmanifest': 'application/manifest+json',
+  '.txt': 'text/plain; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.html': 'text/html',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.glb': 'model/gltf-binary',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.json': 'application/json',
+}
+const localPort = Number(process.env.PORT || 5173)
+const lan = process.argv.includes('--lan')
+const preview = process.argv.includes('--preview')
+const root = resolve(preview && process.argv.includes('--staged') ? '.work/dist-check' : 'dist')
+if (preview) mkdirSync('.work', { recursive: true, mode: 0o700 })
+const links = devices(serve, preview)
+let route
+
+function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
+  return (req, res) => {
+    const fail = (n) => {
+      res.writeHead(n)
+      res.end()
+    }
+    if (!hosts.includes(req.headers.host)) return fail(403)
+    const origin = scheme + '://' + req.headers.host
+    if (req.headers.origin && req.headers.origin !== origin) return fail(403)
+    let path
+    try {
+      const url = new URL(req.url, origin)
+      if (url.origin !== origin || !req.url.startsWith('/')) return fail(400)
+      path = url.pathname
+    } catch {
+      return fail(400)
+    }
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    res.setHeader('X-Frame-Options', 'DENY')
+    res.setHeader('Permissions-Policy', 'camera=(),microphone=(self),xr-spatial-tracking=(self)')
+    if (path.startsWith('/api/')) {
+      if (req.headers['x-mio'] !== '1') return fail(403)
+      res.setHeader('Cache-Control', 'no-store')
+      if (remote && !remote(req, res, path)) return
+      if (path === '/api/devices') return links.route(req, res)
+      if (path === '/api/health') return res.end('shionami')
+      return route(req, res, path, !!remote)
+    }
+    if (vite) return vite.middlewares(req, res)
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:",
+    )
+    if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405)
+    const file = resolve(root, '.' + (path === '/' ? '/index.html' : path))
+    const type = mime[extname(file)]
+    // Finder may add a hidden metadata file even after a clean build.
+    if (!type || path.split('/').some((name) => name.startsWith('.'))) return fail(404)
+    if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) return fail(404)
+    res.setHeader('Content-Type', type)
+    res.setHeader(
+      'Cache-Control',
+      path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+    )
+    res.setHeader('Content-Length', statSync(file).size)
+    createReadStream(file)
+      .on('error', () => res.destroy())
+      .pipe(res)
+  }
+}
+const vite = process.argv.includes('--dev')
+  ? await (
+      await import('vite')
+    ).createServer({
+      server: { middlewareMode: true, hmr: false },
+    })
+  : null
+if (!vite && !existsSync(resolve(root, 'index.html'))) throw Error('请先运行 npm run build')
+const local = http(serve(['127.0.0.1:' + localPort, 'localhost:' + localPort], false, vite))
+local.once('error', (e) => {
+  console.error(
+    e.code === 'EADDRINUSE' ? '本地端口已占用，请检查潮间是否已经打开。' : '无法启动本机服务。',
+  )
+  process.exit(1)
+})
+local.listen(localPort, '127.0.0.1', async () => {
+  route = api({
+    statePath: preview ? '.work/test-notes-' + localPort + '.json' : undefined,
+    config: preview && process.argv.includes('--graphics-only') ? null : undefined,
+  })
+  console.log('潮间  http://127.0.0.1:' + localPort)
+  if (lan) await links.toggle(true).catch(() => console.warn('局域网未打开，请检查 Wi-Fi 和 8443 端口。'))
+})
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => process.exit())

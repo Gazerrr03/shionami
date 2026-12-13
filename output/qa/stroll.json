@@ -1,0 +1,83 @@
+{
+  "scope": "Chromium desktop, emulated touch viewport and IWER Quest 3. No real HMD or microphone.",
+  "tests": {
+    "desktop": {
+      "stops": [
+        "客厅",
+        "客厅",
+        "楼梯",
+        "走廊",
+        "玄关",
+        "庭院",
+        "海边"
+      ],
+      "events": [
+        "stroll"
+      ],
+      "mic": 0,
+      "errors": [],
+      "paused": true,
+      "listened": true,
+      "footsteps": 0
+    },
+    "phone": {
+      "stops": [
+        "客厅",
+        "客厅",
+        "楼梯",
+        "走廊",
+        "玄关",
+        "庭院",
+        "海边"
+      ],
+      "events": [
+        "stroll"
+      ],
+      "mic": 0,
+      "errors": [],
+      "paused": true,
+      "listened": true,
+      "footsteps": 78
+    },
+    "xr": {
+      "stops": [
+        "客厅",
+        "客厅",
+        "楼梯",
+        "走廊",
+        "走廊",
+        "玄关",
+        "玄关",
+        "庭院",
+        "庭院",
+        "海边"
+      ],
+      "events": [
+        "stroll"
+      ],
+      "mic": 0,
+      "errors": [],
+      "footsteps": 0
+    },
+    "reduced": {
+      "stops": [
+        "客厅",
+        "客厅",
+        "楼梯",
+        "走廊",
+        "走廊",
+        "玄关",
+        "玄关",
+        "庭院",
+        "庭院",
+        "海边"
+      ],
+      "events": [
+        "stroll"
+      ],
+      "mic": 0,
+      "errors": [],
+      "footsteps": 0
+    }
+  }
+}

@@ -1,0 +1,33 @@
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  resolve: { dedupe: ['three'] },
+  // Cache the renderer separately. A script or costume change need not
+  // invalidate the large, infrequently changing Three.js implementation.
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'three-core', test: /three\/build\/three\.core/ },
+            { name: 'webgl', test: /three\/build\/three\.module/ },
+            { name: 'loaders', test: /three\/examples\/jsm/ },
+          ],
+        },
+      },
+    },
+  },
+  optimizeDeps: {
+    include: [
+      'three',
+      'three/addons/loaders/GLTFLoader.js',
+      'three/addons/libs/meshopt_decoder.module.js',
+      '@pixiv/three-vrm',
+      '@pixiv/three-vrm-animation',
+      'lucide',
+    ],
+  },
+  server: {
+    fs: { deny: ['**/.local/**', '**/.work/**', '**/.env*', '**/.git/**', '**/*.{pem,crt,key}'] },
+  },
+})

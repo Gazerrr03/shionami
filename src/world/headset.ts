@@ -1,0 +1,379 @@
+import { wear } from './wrist'
+import { watchMenu, type Commands } from './panel'
+import * as T from 'three'
+import { teleport } from './teleport'
+import { shade, Sticks } from './locomotion'
+import { hands } from './hands'
+import { Wave } from '../game/wave'
+import type { Stage } from './stage'
+import type { Player } from './player'
+import type { Conversation } from '../app/conversation'
+import { type EventName } from '../game/home'
+
+const fingertip = new T.Vector3(),
+  head = new T.Vector3(),
+  left = new T.Vector3(),
+  right = new T.Vector3()
+const ray = new T.Raycaster()
+
+export function headset(world: Stage, player: Player, chat: Conversation, cmd: Commands) {
+  const { renderer, rig, camera } = world
+  const xr = renderer.xr
+  const sticks = new Sticks(matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const vignette = shade(camera)
+  const menu = watchMenu(player, chat, cmd, sticks, () => void xr.getSession()?.end())
+  const watch = wear(menu)
+  const { panel } = menu
+  rig.add(menu.dial, panel)
+  camera.add(menu.caption)
+  // A head-locked blink masks jumps between floors. It never moves the user's eyes.
+  const curtain = new T.Mesh(
+    new T.PlaneGeometry(2, 2),
+    new T.MeshBasicMaterial({
+      depthTest: false,
+      depthWrite: false,
+      transparent: true,
+      opacity: 0,
+      color: 0x111929,
+    }),
+  )
+  curtain.position.z = -0.15
+  curtain.visible = false
+  curtain.renderOrder = 1000
+  camera.add(curtain)
+  let pending: (() => void) | undefined
+  function blink(run: () => void) {
+    pending = run
+    curtain.visible = true
+  }
+  const jump = teleport(world, player, blink)
+  const handMat = new T.MeshBasicMaterial({
+    color: 0xc1f2ff,
+    transparent: true,
+    opacity: 0.71,
+    depthWrite: false,
+  })
+  const fingers = hands(rig, world.night)
+  let revision = -1
+  let lastButton = new WeakMap<XRInputSource, boolean[]>()
+  let greetings = new WeakMap<XRInputSource, Wave>()
+  let active = false
+  const enabled = () => active && xr.getSession()?.visibilityState === 'visible'
+  let pressed = false,
+    contact = false,
+    cooldown = 0
+  function pulse(input: XRInputSource, power = 0.16, duration = 22) {
+    const motor = input.gamepad?.hapticActuators?.[0]
+    if (motor?.pulse) void motor.pulse(power, duration).catch(() => {})
+  }
+  const wands = [0, 1].map((i) => {
+    const pointer = xr.getController(i)
+    const grip = xr.getControllerGrip(i)
+    const marker = new T.Mesh(new T.SphereGeometry(0.005, 12, 8), handMat)
+    const tip = new T.Mesh(new T.SphereGeometry(0.011, 12, 8), handMat)
+    const beam = new T.Line(
+      new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(0, 0, -1.7)]),
+      new T.LineBasicMaterial({ color: 0xffdea9, transparent: true, opacity: 0.45 }),
+    )
+    pointer.add(beam, marker)
+    grip.add(tip)
+    let owner: XRInputSource | undefined,
+      since = Infinity,
+      holding = false
+    let target = '',
+      startRevision = -1,
+      lastHover = ''
+    pointer.addEventListener('connected', (e) => {
+      owner = e.data
+      tip.visible = !owner.hand
+    })
+    rig.add(pointer, grip)
+    pointer.visible = grip.visible = marker.visible = beam.visible = false
+    const aim = () => {
+      pointer.updateWorldMatrix(true, false)
+      ray.ray.origin.setFromMatrixPosition(pointer.matrixWorld)
+      ray.ray.direction.set(0, 0, -1).transformDirection(pointer.matrixWorld)
+      if (menu.open && owner?.handedness !== menu.side) return ray.intersectObject(panel, false)[0]
+    }
+    function button(hit?: T.Intersection) {
+      return hit?.uv ? menu.press(hit.uv.x, hit.uv.y) : ''
+    }
+    const release = () => {
+      if (holding) player.body.palm.release()
+    }
+    function cancel() {
+      release()
+      holding = false
+      since = Infinity
+      target = lastHover = ''
+      marker.visible = beam.visible = false
+    }
+    pointer.addEventListener('selectstart', (e) => {
+      cancel()
+      if (!enabled() || !pointer.visible || jump.visible || curtain.visible || watch.blocks(e.data))
+        return
+      since = performance.now()
+      const hit = aim()
+      startRevision = menu.revision
+      if (menu.open) target = button(hit)
+      else holding = player.pressPalm(ray)
+    })
+    pointer.addEventListener('selectend', release)
+    pointer.addEventListener('disconnected', () => {
+      owner = undefined
+      cancel()
+      watch.clear()
+    })
+    pointer.addEventListener('select', (e) => {
+      if (!enabled() || !pointer.visible || since === Infinity) return
+      const held = performance.now() - since > 530
+      since = Infinity
+      if (holding) {
+        release()
+        holding = false
+        return
+      }
+      if (jump.visible || curtain.visible || menu.revision !== startRevision || watch.blocks(e.data))
+        return
+      const hit = aim()
+      if (menu.open) {
+        if (target && target === button(hit)) {
+          pulse(e.data, 0.27, 32)
+          menu.confirm(target)
+        }
+        return
+      }
+      if (held && player.point(ray)) return
+      const name = player.aim(ray)
+      if (name) cmd.fire(name)
+    })
+    function project() {
+      if (!pointer.visible || !owner) {
+        cancel()
+        return ''
+      }
+      const hit = menu.open ? aim() : undefined
+      const current = button(hit)
+      marker.visible = beam.visible = !!hit && !watch.hover
+      if (hit) {
+        beam.scale.z = hit.distance / 1.7
+        marker.position.z = -hit.distance
+      }
+      if (current && lastHover !== current) pulse(owner)
+      lastHover = current
+      return current
+    }
+    return { pointer, grip, cancel, project }
+  })
+  // A system panel can leave XR animation frames running, even with a
+  // physical button held. Never treat its release as a new gesture.
+  function pause() {
+    active = pressed = contact = player.body.patted = false
+    lastButton = new WeakMap()
+    greetings = new WeakMap()
+    watch.clear()
+    sticks.suspend()
+    jump.cancel()
+    pending = undefined
+    curtain.visible = menu.caption.visible = false
+    curtain.material.opacity = 0
+    vignette()
+    for (const w of wands) w.cancel()
+    fingers.finish()
+    player.body.palm.stop()
+    chat.closeMic()
+    chat.cancel()
+    chat.audio.stopMusic()
+  }
+  function neutral(input: XRInputSource) {
+    const pad = input.gamepad
+    return (
+      !pad ||
+      (!pad.buttons.some((b) => b.pressed) && Math.hypot(pad.axes[2] ?? 0, pad.axes[3] ?? 0) <= 0.2)
+    )
+  }
+  function touch(vertex: T.Vector3) {
+    if (player.body.palm.touch(vertex, left)) return 'hold'
+    if (vertex.distanceToSquared(head) < 0.151 ** 2) return 'pat'
+    if (
+      vertex.distanceToSquared(right) < 0.121 ** 2 ||
+      (!player.body.palm.offered && vertex.distanceToSquared(left) < 0.121 ** 2)
+    )
+      return 'hand'
+  }
+  function frame(dt: number, frame: XRFrame) {
+    const ref = xr.getReferenceSpace()
+    const view = ref && frame.session.visibilityState === 'visible' ? frame.getViewerPose(ref) : null
+    if (!ref || !view) {
+      if (active || chat.live) pause()
+      return
+    }
+    if (!active) {
+      for (const input of frame.session.inputSources) if (!neutral(input)) return
+      active = true
+    }
+    if (curtain.visible) {
+      const m = curtain.material
+      m.opacity = T.MathUtils.clamp(m.opacity + dt * (pending ? 7.5 : -5.7), 0, 1)
+      if (pending && m.opacity === 1) {
+        const action = pending
+        pending = undefined
+        action()
+      }
+      curtain.visible = m.opacity > 0 || !!pending
+    }
+    const roll = player.xrPose(view.transform)
+    rig.updateMatrixWorld(true)
+    let xKey = false,
+      bKey = false,
+      aKey = false,
+      yKey = false
+    for (const input of frame.session.inputSources) {
+      const pad = input.gamepad
+      if (input.hand || !pad || input.handedness === 'none') continue
+      const prev = lastButton.get(input) ?? []
+      for (const index of [4, 5]) {
+        const down = pad.buttons[index]?.pressed ?? false
+        if (!prev[index] && down) {
+          if (input.handedness === 'left') {
+            if (index === 4) xKey = true
+            else yKey = true
+          } else if (index === 4) aKey = true
+          else bKey = true
+        }
+        prev[index] = down
+      }
+      lastButton.set(input, prev)
+    }
+    const wasOpen = menu.open
+    if (bKey) menu.back()
+    if (aKey) void chat.mic()
+    watch.update(dt, frame, ref, view.transform, xKey && !bKey && !curtain.visible)
+    const changed = revision !== menu.revision
+    if (changed) {
+      revision = menu.revision
+      jump.cancel()
+      pressed = false
+      greetings = new WeakMap()
+      for (const w of wands) w.cancel()
+    }
+    const ui = wasOpen || changed || watch.occupied
+    if (!ui && yKey && !curtain.visible) cmd.fire('come')
+    player.body.position('Head', head).y += 0.112
+    player.body.handCenter('L', left)
+    player.body.handCenter('R', right)
+    const { offer } = cmd.read()
+    let touching: EventName | 'hold' | undefined
+    const rotate = !ui && sticks.turn(frame.session.inputSources)
+    const aiming = jump.visible || curtain.visible || ui
+    let side = 0,
+      forward = 0
+    let wave = false,
+      rightPad = false
+    for (const input of frame.session.inputSources) {
+      const wasTouching = !!touching
+      const pad = input.gamepad
+      let hand: { x: number; y: number; z: number } | undefined
+      if (input.hand && frame.getJointPose) {
+        hand = fingers.track(input.hand, frame, ref, (p) => {
+          if (aiming) return false
+          const hit = touch(fingertip.copy(p).applyMatrix4(rig.matrixWorld))
+          if (hit === 'hold' || !touching) touching = hit
+          return !!hit
+        })
+      } else if (pad) {
+        if (input.gripSpace && !aiming) {
+          const grip = frame.getPose(input.gripSpace, ref)
+          if (grip) {
+            hand = grip.transform.position
+            touching ??= touch(fingertip.copy(hand).applyMatrix4(rig.matrixWorld))
+          }
+        }
+        const [, , x = 0, y = 0] = pad.axes
+        if (input.handedness === 'left') {
+          side = x
+          forward = -y
+        }
+        if (input.handedness === 'right' && rotate) {
+          rightPad = !curtain.visible
+          const pose =
+            rightPad && (jump.visible || y < -0.67) ? frame.getPose(input.targetRaySpace, ref) : null
+          const pointing = rightPad && jump.aim(x, y, pose ?? null, frame.predictedDisplayTime)
+          if (!pressed && rightPad && !pointing && Math.abs(x) > 0.7) {
+            player.snap(Math.sign(x))
+            pressed = true
+          }
+          if (Math.abs(x) < 0.3) pressed = false
+        }
+      }
+      if (hand && !aiming && !chat.busy && !player.body.listening && !offer) {
+        let greet = greetings.get(input)
+        if (!greet) greetings.set(input, (greet = new Wave()))
+        if (greet.sample(frame.predictedDisplayTime, hand, view.transform.position)) wave = true
+      }
+      if (touching && !wasTouching && !contact) pulse(input, 0.22, 62)
+    }
+    if (!rightPad) jump.cancel()
+    const gain = sticks.gain(side, forward, aiming || jump.visible || curtain.visible)
+    const moved = gain ? player.navigate(side * gain, forward * gain, dt) : 0
+    vignette(sticks.mode === 'shade' && dt ? moved / dt : 0, dt)
+    let hover = watch.hover
+    for (const w of wands) hover = w.project() || hover
+    cooldown -= dt
+    if (touching && touching !== 'hold' && !contact && cooldown <= 0) {
+      cmd.fire(touching)
+      cooldown = 1.33
+    } else if (
+      wave &&
+      !touching &&
+      cooldown <= 0 &&
+      player.eyes.distanceTo(player.body.root.position) < 4.2
+    ) {
+      cmd.fire('wave')
+      cooldown = 0.35
+    }
+    player.body.patted = touching === 'pat'
+    contact = !!touching
+    fingers.finish()
+    menu.draw(hover, world.night.value > 0.5, watch.visible)
+    if (!jump.visible && !curtain.visible && !offer && !ui) return roll
+  }
+  let prior = false
+  xr.addEventListener('sessionend', () => {
+    chat.audio.headset(false)
+    pause()
+    for (const { pointer, grip } of wands) pointer.visible = grip.visible = false
+    camera.rotation.set(0, 0, 0)
+    player.callMode(prior)
+    world.resize()
+  })
+  async function enter() {
+    if (!navigator.xr) {
+      cmd.toast('请在 Quest 浏览器的 HTTPS 页面进入 VR')
+      return
+    }
+    chat.audio.enable()
+    try {
+      prior = player.phone
+      const session = await navigator.xr.requestSession('immersive-vr', {
+        requiredFeatures: ['local-floor'],
+        optionalFeatures: ['hand-tracking', 'bounded-floor'],
+      })
+      session.addEventListener('visibilitychange', () => {
+        if (session.visibilityState !== 'visible') pause()
+      })
+      try {
+        await xr.setSession(session)
+        chat.audio.headset(true)
+        xr.setFoveation(0.65)
+        player.callMode(false)
+      } catch (e) {
+        await session.end()
+        throw e
+      }
+    } catch {
+      cmd.toast('没有进入 VR。请检查头显对沉浸模式的授权。')
+    }
+  }
+  return { enter, frame, blink }
+}

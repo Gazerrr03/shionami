@@ -1,0 +1,483 @@
+import { Sound } from './sound'
+import { Utterance } from './listen'
+import type { Body } from '../game/body'
+import type { EventName, Mood, Place } from '../game/home'
+import type { Item } from '../world/attention'
+import { locations, reactions } from '../game/home'
+
+export type Line = { text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet' }
+export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
+export type Story = 'beach' | 'bag' | 'chime'
+export type Info = {
+  version: number
+  cleared: number
+  story: Story
+  paired?: boolean
+  greetingName?: string
+  model: string | null
+  speech: boolean
+  recent: Turn[]
+  saved: Turn[]
+}
+export type Hooks = {
+  context: (text: string) => {
+    subject?: string
+    reference?: string
+    place: Place
+    night: boolean
+    invite?: Place | 'record' | 'tea' | 'stars' | 'recital' | 'stroll'
+    seated: boolean
+    companion: Place
+    backdrop?: Place
+  }
+  action: (text: string, voice: boolean) => (() => void) | undefined
+  glance: (item?: Item) => void
+  ring: () => void
+  suggestSave: (id: string) => void
+  replyFinished: () => void
+  collect: (pcm: ArrayBuffer) => boolean
+  caption: (name: string, text: string, ttl?: number) => void
+  status: (label: string, busy: boolean, mic: boolean) => void
+  toast: (text: string) => void
+  cleared: () => void
+  change: () => void
+}
+export async function request(
+  path: string,
+  body?: unknown,
+  signal?: AbortSignal,
+  extra?: Record<string, string>,
+) {
+  const res = await fetch('/api/' + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: { 'X-Mio': '1', ...extra },
+    body: body instanceof ArrayBuffer ? body : JSON.stringify(body),
+    signal,
+  })
+  if (!res.ok) throw Error(String(res.status))
+  return res
+}
+export async function transcribe(pcm: ArrayBuffer, signal: AbortSignal): Promise<string> {
+  return (await (await request('hear', pcm, signal)).json()).text
+}
+async function* records(r: Response) {
+  const reader = r.body!.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buf += value
+      const pieces = buf.split('\n')
+      buf = pieces.pop()!
+      for (const line of pieces)
+        if (line)
+          yield JSON.parse(line) as { line?: Line; turn?: Turn; error?: string; offerSave?: boolean }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}
+export class Conversation {
+  private active?: AbortController
+  private gate = new Utterance()
+  private echoUntil = 0
+  private last?: { name: EventName; time: number }
+  private capture?: AbortController
+  private readLock: Promise<unknown> = Promise.resolve()
+  private silenced = false
+  readonly audio = new Sound()
+  live = false
+  interruptible = false
+  paused = false
+  private greeting = false
+  constructor(
+    readonly info: Info,
+    private body: Body,
+    private hooks: Hooks,
+  ) {}
+  private status(label = '') {
+    this.hooks.status(
+      label ||
+        (this.live ? (this.paused ? '暂停聆听' : '正在听') : this.info.model ? '在线' : '未接入模型'),
+      !!this.active,
+      this.live,
+    )
+  }
+  get busy() {
+    return !!this.active
+  }
+  get muted() {
+    return this.silenced
+  }
+  soundOff(value: boolean) {
+    this.silenced = value
+    this.audio.mute(value)
+    if (value) this.audio.stop()
+  }
+  closeMic() {
+    this.live = false
+    this.capture?.abort()
+    this.capture = undefined
+    this.gate.reset()
+    this.audio.close()
+    this.body.listening = false
+    this.status()
+  }
+  async mic() {
+    if (this.capture) {
+      this.closeMic()
+      return
+    }
+    this.cancel()
+    if (!this.info.speech) {
+      this.hooks.toast('本机未安装语音包，可以先打字')
+      return
+    }
+    // An older permission prompt can settle after a newer stream is live.
+    // Its result, errors and delayed audio frames belong only to that prompt.
+    const { signal } = (this.capture = new AbortController())
+    this.status('正在打开麦克风')
+    try {
+      await this.audio.open(
+        signal,
+        (frame) => {
+          if (
+            signal.aborted ||
+            !this.live ||
+            this.paused ||
+            (this.active && !this.interruptible) ||
+            performance.now() < this.echoUntil
+          )
+            return
+          const { talking, pause, end } = this.gate.accept(
+            frame,
+            this.body.holding ? undefined : transcribe,
+          )
+          if (talking && this.active) this.cancel(true)
+          if (this.body.listening !== talking) {
+            this.body.listening = talking
+            this.status(talking ? '听你说' : '')
+          }
+          if (pause) this.body.acknowledge()
+          if (end) void this.sendVoice()
+        },
+        () => {
+          if (!signal.aborted) this.closeMic()
+        },
+      )
+      if (signal.aborted) return
+      this.live = true
+      this.status()
+    } catch {
+      if (signal.aborted) return
+      this.closeMic()
+      this.hooks.toast('麦克风未开启。请检查网站授权和 HTTPS，或先打字。')
+    }
+  }
+  private async sendVoice() {
+    const reading = this.gate.takeReading()
+    const chunk = this.gate.finish()
+    if (!chunk || this.hooks.collect(chunk.buffer)) {
+      reading?.stop.abort()
+      return
+    }
+    const task = this.begin()
+    if (reading) task.signal.addEventListener('abort', () => reading.stop.abort(), { once: true })
+    this.status('辨认语音中')
+    try {
+      const text = (await reading?.result) ?? (await transcribe(chunk.buffer, task.signal))
+      if (task.signal.aborted) return
+      if (!text) {
+        this.hooks.toast('没听清，请再说一遍')
+        return
+      }
+      await this.say(text, task, true)
+    } catch {
+      if (!task.signal.aborted) this.hooks.toast('语音识别失败，请重试')
+    } finally {
+      this.end(task)
+    }
+  }
+  pauseMic(paused: boolean) {
+    this.paused = paused
+    this.gate.reset()
+    this.body.listening = false
+    if (!this.active) this.status(paused && this.live ? '暂停聆听' : '')
+  }
+  cancel(preserveInput = false) {
+    this.hooks.glance()
+    this.active?.abort()
+    this.audio.stop()
+    this.active = undefined
+    this.body.speaking = this.body.waiting = this.body.listening = false
+    this.body.mood = 'soft'
+    this.body.gesture.release()
+    if (!preserveInput) this.gate.reset()
+    this.greeting = false
+    this.echoUntil = preserveInput ? 0 : performance.now() + 181
+    this.status()
+  }
+  private begin() {
+    this.cancel()
+    this.audio.enable()
+    return (this.active = new AbortController())
+  }
+  private end(task: AbortController) {
+    if (this.active !== task) return
+    this.active = undefined
+    this.greeting = false
+    this.body.speaking = this.body.waiting = false
+    this.echoUntil = performance.now() + 306
+    this.status()
+    setTimeout(() => {
+      if (!this.active) this.body.mood = 'soft'
+    }, 2700)
+  }
+  // Queue synthesis separately. The next sentence can be rendered during playback.
+  private async prepare(line: Line, signal: AbortSignal) {
+    if (this.muted || !this.info.speech) return
+    const run = async () => {
+      if (signal.aborted) return
+      try {
+        return await (await request('say', line, signal)).arrayBuffer()
+      } catch {
+        if (!signal.aborted) this.hooks.toast('声音暂时不可用，保留字幕')
+      }
+    }
+    const clip = this.readLock.then(run)
+    this.readLock = clip
+    return clip
+  }
+  private async read(
+    line: Line,
+    clip: Promise<ArrayBuffer | undefined>,
+    signal: AbortSignal,
+    accent = false,
+  ) {
+    if (signal.aborted) return
+    if (line.look) {
+      this.hooks.glance(line.look)
+      signal.addEventListener('abort', () => this.body.stopLooking(), { once: true })
+    }
+    if (line.sound === 'duet' && !this.muted) {
+      this.status('听，最后一拍')
+      await this.audio.interlude(signal)
+      if (signal.aborted) return
+    }
+    if (line.sound) {
+      this.hooks.ring()
+      this.audio.effect('chime')
+      if (!this.muted) await new Promise((resolve) => setTimeout(resolve, 352))
+      if (signal.aborted) return
+    }
+    this.hooks.caption('澪', line.text, 17000)
+    this.body.mood = line.mood
+    const audio = await clip
+    if (signal.aborted) return
+    if (accent) this.body.gesture.start(line.mood)
+    if (audio && !this.muted) {
+      try {
+        await this.audio.play(audio, signal, () => {
+          this.body.waiting = false
+          this.body.speaking = true
+          this.status('澪在说话')
+        })
+      } catch {
+        this.hooks.toast('播放失败，请检查声音权限')
+      }
+      if (!signal.aborted) this.body.speaking = false
+    } else {
+      this.body.waiting = false
+      this.status('澪')
+      await new Promise((resolve) => setTimeout(resolve, Math.min(4100, line.text.length * 105 + 359)))
+    }
+    if (!signal.aborted) this.hooks.caption('澪', line.text, 5500)
+  }
+  async say(text: string, task = this.begin(), voice = false, held = false) {
+    const action = !held && this.hooks.action(text, voice)
+    if (action) {
+      this.end(task)
+      action()
+      return
+    }
+    const { signal } = task
+    if (!voice) this.body.acknowledge()
+    this.body.waiting = true
+    this.body.mood = 'think'
+    this.status('澪在想')
+    this.hooks.caption('你', text, 18000)
+    const event = this.last && performance.now() - this.last.time < 55000 ? this.last.name : undefined
+    try {
+      const response = await request(
+        'talk',
+        {
+          text,
+          event,
+          voice,
+          held,
+          holdingHand: this.body.palm.connected,
+          playing: this.audio.record.playing,
+          recital: this.body.guitar ? (this.audio.guitar.playing ? 'playing' : 'rest') : undefined,
+          stroll: this.body.gait.stroll?.state,
+          ...this.hooks.context(held ? '' : text),
+        },
+        signal,
+      )
+      let played = Promise.resolve(),
+        first = true
+      for await (const { line, turn, error, offerSave } of records(response)) {
+        if (error) throw Error(error)
+        if (signal.aborted) return
+        if (line) {
+          const clip = this.prepare(line, signal)
+          const accent = first
+          first = false
+          played = played.then(() => this.read(line, clip, signal, accent))
+        }
+        if (turn) {
+          if (!this.info.recent.some((t) => t.id === turn.id))
+            this.info.recent = [...this.info.recent.slice(-11), turn]
+          if (offerSave) this.hooks.suggestSave(turn.id)
+          this.hooks.change()
+        }
+      }
+      await played
+      if (!signal.aborted) this.hooks.replyFinished()
+    } catch (error) {
+      if (signal.aborted) return
+      this.cancel()
+      const code = (error as Error).message
+      this.hooks.toast(
+        code === 'credentials'
+          ? 'DeepSeek 凭据无效，请检查 Mac 上的 .env'
+          : code === 'unstarred'
+            ? '这张明信片已取消收藏，刚才的话没有发给模型。'
+            : code === 'unconfigured'
+              ? '未安装本地模型，也没有配置 DeepSeek'
+              : code === '409'
+                ? '另一端正在说话，请稍后重试'
+                : '暂时没有收到回复，请再试一下',
+      )
+    } finally {
+      this.end(task)
+    }
+  }
+  async script(line: Line) {
+    const task = this.begin()
+    this.status('澪在回应')
+    try {
+      await this.read(line, this.prepare(line, task.signal), task.signal)
+    } finally {
+      this.end(task)
+    }
+  }
+  arrive(place: Place) {
+    this.last = undefined
+    void this.script({ text: locations[place].line, mood: 'soft' })
+    this.greeting = true
+  }
+  async record(on = !this.audio.record.playing) {
+    if (!on) {
+      this.audio.record.stop()
+      return
+    }
+    if (this.muted) {
+      this.hooks.toast('声音已关闭。打开声音后就可以听唱片。')
+      return
+    }
+    try {
+      if (await this.audio.startMusic('record')) await this.interact('record')
+    } catch {
+      this.hooks.toast('唱片没能播放，请再试一次。')
+    }
+  }
+  async recital() {
+    if (!this.body.guitar || this.audio.guitar.playing) return
+    if (this.muted) {
+      this.hooks.toast('打开声音后就能听澪弹琴。')
+      return
+    }
+    try {
+      if (await this.audio.startMusic('guitar')) {
+        this.hooks.toast('《给窗留一条缝》 · 澪')
+      }
+    } catch {
+      this.hooks.toast('琴声没能加载，可以请澪再弹一遍。')
+    }
+  }
+  async interact(name: EventName) {
+    this.audio.enable()
+    this.body.react(name)
+    if (this.last?.name === name && performance.now() - this.last.time < 4200) return
+    if (this.last?.name === 'five' && name === 'hand' && this.active) this.cancel()
+    this.audio.effect(name)
+    this.last = { name, time: performance.now() }
+    if (['wave', 'tea', 'music', 'chime', 'pat', 'hand', 'tide', 'record', 'stroll'].includes(name))
+      void request('event', { name }).catch(() => {})
+    if (this.greeting) this.cancel()
+    if (this.active || this.body.listening) return
+    await this.script(reactions[name])
+  }
+  async moment(action: 'pick' | 'hang') {
+    try {
+      const result = await request('moment', { action })
+      this.apply(await result.json())
+      await this.interact(action)
+    } catch {
+      await this.refresh().catch(() => {})
+      this.hooks.toast('进度有变化，请再试一次')
+    }
+  }
+  private apply(state: Info) {
+    // A slower response must never restore a removed star or an erased chat.
+    if (state.version < this.info.version) return
+    const cleared = state.cleared > this.info.cleared
+    // An absent greeting means the nickname may have been withdrawn.
+    delete this.info.greetingName
+    Object.assign(this.info, state)
+    if (cleared) {
+      this.last = undefined
+      this.cancel()
+      this.closeMic()
+      this.hooks.cleared()
+    }
+    this.hooks.change()
+  }
+  async refresh(signal?: AbortSignal) {
+    this.apply(await (await request('state', undefined, signal)).json())
+  }
+  async sync(lost: () => void) {
+    while (true) {
+      try {
+        const signal = AbortSignal.timeout(20000)
+        const result = await request('changes', undefined, signal, {
+          'X-Mio-Version': String(this.info.version),
+        })
+        const { version } = await result.json()
+        if (version > this.info.version) await this.refresh(signal)
+        else if (version < this.info.version) continue
+      } catch {
+        this.closeMic()
+        if (this.info.paired) {
+          lost()
+          return
+        }
+        this.hooks.toast('与本机服务的连接已中断，正在重连。')
+        await new Promise((resolve) => setTimeout(resolve, 5000))
+      }
+    }
+  }
+  async memory(id: string, keep = !this.info.saved.some((t) => t.id === id)) {
+    const r = await request('star', { id, value: keep })
+    this.apply(await r.json())
+    if (keep && !this.info.saved.some((t) => t.id === id)) throw Error('expired')
+  }
+  async erase(target: 'all' | { id: string }) {
+    const r =
+      target === 'all'
+        ? await request('forget', { confirm: true })
+        : await request('remove', { id: target.id, confirm: true })
+    this.apply(await r.json())
+  }
+}

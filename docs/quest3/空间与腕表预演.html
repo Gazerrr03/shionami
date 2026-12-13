@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>潮间 · Quest 3 方向预演</title>
+<style>
+:root{--fg:#172c3c;--muted:#546976;--paper:#f6f5f0;--ink:#114f61;--edge:#d2dbd9;--coral:#9b4828;--sea:#247881}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--fg);font:15px/1.72 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}main{max-width:1230px;margin:0 auto;padding:22px 42px 32px}button,a{font:inherit;color:inherit}a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:4px}button{cursor:pointer;border:0;background:none;padding:10px 14px;border-radius:8px}button:hover{background:#dfeae9}button:focus-visible,a:focus-visible{outline:3px solid #ca804f;outline-offset:2px}header,nav,.foot,.bar,.keys,.sub{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header,.foot,.bar{justify-content:space-between}header{padding-bottom:16px;border-bottom:1px solid var(--edge)}.brand{display:flex;align-items:center;gap:14px;font-size:18px;font-weight:660}.brand svg{width:44px;color:#277886}.tag{letter-spacing:.14em;color:var(--sea);font:600 11px/1.6 ui-monospace,monospace}.solid{color:white;background:#154857;font-size:14px;padding:9px 17px}.solid:hover{background:#226776}h1,h2,h3,p{margin:0}h1,h2{font-family:"Songti SC","STSong",serif;font-weight:650;line-height:1.35}h1{font-size:clamp(26px,3vw,38px);margin:24px 0 6px}h2{font-size:26px;margin:4px 0 12px}h3{font-size:16px}p{color:var(--muted)}.intro{margin-bottom:18px}nav{gap:20px;border-bottom:1px solid var(--edge);margin-bottom:19px}nav button{font-weight:550;padding:8px 4px 11px;border-radius:0;position:relative;color:var(--muted)}nav button[aria-pressed=true]{color:var(--ink)}nav button[aria-pressed=true]:after{content:"";position:absolute;border-bottom:3px solid var(--ink);bottom:-1px;left:0;right:0}nav button:hover{background:transparent;color:var(--ink)}.grid{display:grid;grid-template-columns:1.46fr 1fr;gap:30px;align-items:start}.card{border:1px solid var(--edge);background:#fffefb;border-radius:16px;overflow:hidden}.plan svg{width:100%;display:block;max-height:538px}.key{cursor:pointer;padding:12px 14px;text-align:left;display:block;width:100%;margin:7px 0;background:#fffefa;border:1px solid #dae0dd;border-radius:10px}.key b{display:block;font-size:16px}.key span{display:block;font-size:14px;color:var(--muted);margin-top:3px}.key[aria-pressed=true]{background:#e2edeb;border-color:#91b4b2}.key:hover{border-color:var(--sea)}.key[aria-pressed=true] b{color:var(--ink)}.trace{display:none;fill:none;stroke:#b75532;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 9;marker-end:url(#end)}.trace.on{display:inline}.hint{font-size:13px;color:var(--muted);line-height:1.65}.caption{padding:11px 16px;border-top:1px solid var(--edge);display:flex;gap:20px;flex-wrap:wrap}.caption span:before{content:"";display:inline-block;width:10px;height:10px;background:#e8d8b8;margin-right:6px}.caption span:nth-child(2):before{background:#9ac8bc}.caption span:nth-child(3):before{background:#b75532}.notes{padding:5px 0 0}.note{border-left:3px solid #cda07b;padding:2px 0 2px 12px;margin:14px 0;font-size:14px}.foot{border-top:1px solid var(--edge);padding-top:14px;margin-top:20px;font-size:13px;color:var(--muted)}.foot a{margin-left:12px}.mock{position:relative;aspect-ratio:1.36;background:url('references/kagurazaka-living.png') center center/cover;border-radius:16px;isolation:isolate;overflow:hidden;display:flex;align-items:end;justify-content:center}.mock.night{background-image:linear-gradient(120deg,#08203785,#12182cca),url('references/kagurazaka-living.png')}.watch{position:absolute;width:44px;height:44px;left:15%;bottom:7%;padding:0;background:#182d37;color:#fff;border-radius:16px;border:3px solid #a2b4bd;box-shadow:0 4px 14px #0003}.watch:hover{background:#2c5961}.watch svg{width:22px;display:block;margin:auto}.glass{position:absolute;left:12%;bottom:21%;width:min(76%,380px);padding:13px;color:white;background:linear-gradient(142deg,#f1ffff3b,#fff0 45%),#10283482;border:1px solid #fff9;border-top-color:white;box-shadow:inset 0 1px 3px #ffffff70,0 8px 32px #11293638;backdrop-filter:blur(17px) saturate(135%);-webkit-backdrop-filter:blur(17px) saturate(135%);border-radius:25px;text-shadow:0 1px 3px #082c3a66}.glass #choices{display:flex;gap:5px}.glass button{border-radius:18px;padding:11px 4px;flex:1;color:white;font-weight:560;text-shadow:0 1px 2px #09223480}.glass button:hover{background:#ffffff38}.glass button:active{background:#ffffff54}.glass .sub{justify-content:space-between;font-size:12px;padding:0 10px 6px}.glass .sub button{flex:none;padding:2px 8px}.keys{margin:10px 0}.keys button{border:1px solid #c9d6d5;border-radius:12px;padding:6px 10px;font-size:14px}.keys b{display:inline-flex;justify-content:center;align-items:center;width:23px;height:23px;border-radius:50%;background:#184956;color:white;font-size:12px;margin-right:5px}.keys button[aria-pressed=true]{background:#d2e9e6}.ref{display:grid;grid-template-columns:1fr 2.2fr;gap:14px}.ref img{width:100%;display:block}.ref .old{height:100%;object-fit:cover;object-position:49% center}.ref figure{margin:0;display:flex;flex-direction:column}.ref figure a{background:white;display:block;flex:1;min-height:0;overflow:hidden}.ref figcaption{padding:10px 14px;background:#fffefb;font-size:13px}.ref .oldbox{flex:1;position:relative;overflow:hidden}.ref .oldbox img{position:absolute;inset:0}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:16px}.shots p{font-size:14px;margin-top:5px}dialog{width:min(730px,94vw);border:1px solid var(--edge);border-radius:16px;background:var(--paper);color:var(--fg);padding:22px}dialog::backdrop{background:#0f283a78}textarea{background:#fffefa;color:var(--fg);width:100%;height:54vh;font:14px/1.75 system-ui;border:1px solid var(--edge);border-radius:10px;padding:16px;resize:vertical;margin:10px 0}#status{font-size:14px;font-weight:550;color:var(--ink)}[hidden]{display:none!important}
+@media(max-width:840px){main{padding:16px 18px}.grid{grid-template-columns:1fr;gap:14px}.shots{grid-template-columns:1fr;gap:12px}.foot a{margin:0 10px 0 0}.ref{grid-template-columns:1fr}.ref .oldbox{height:162px;flex:none}.tag{letter-spacing:.07em}.brand{gap:7px;font-size:15px}.brand svg{width:33px}header .tag{display:none}.glass{width:88%;left:6%;bottom:28%;font-size:14px}.watch{bottom:4%;width:38px;height:38px}.intro{font-size:14px}nav{gap:12px}nav button{font-size:14px}h2{font-size:24px}.caption{gap:10px}}
+</style>
+<main><header><div class="brand"><svg viewBox="0 0 48 30" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M2 14Q10 8 18 14T34 14T46 12M2 21Q10 15 18 21T34 21T46 19M11 8Q21 -3 30 8"/></svg>潮间 <span class="tag">QUEST 3　 /　方向预演</span></div><button class="solid" id="direct">复制给原会话的指令 ↗</button></header>
+<h1>在同一间屋子里，先把一句话说完。</h1>
+<p class="intro">她从厨房转身，看向你。你可以走近、打断她，或一起坐到窗边。只有主动看表时，菜单才出现。</p>
+<nav><button aria-pressed="true" data-page="floor">住宅动线</button><button aria-pressed="false" data-page="wrist">腕表交互</button><button aria-pressed="false" data-page="looks">角色与光影</button></nav>
+<section id="floor" class="grid"><div class="card plan">
+<svg viewBox="0 0 620 648" role="img" aria-label="起居层概念平面。海在下方，原有长屋居右，左侧增加并坐和错身空间。">
+<defs><pattern id="plank" width="34" height="22" patternUnits="userSpaceOnUse"><path d="M0 0H34" stroke="#a2846333" stroke-width="1"/></pattern><marker id="end" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L12 6L0 12Z" fill="#b75532"/></marker></defs>
+<g font-size="16" fill="#263f47" text-anchor="middle">
+<rect x="295" y="42" width="271" height="518" fill="#f2e9d7"/>
+<rect x="48" y="154" width="247" height="406" fill="#d3e8de"/>
+<path d="M48 560V154H295V42H566V560Z" fill="url(#plank)" stroke="#364e51" stroke-width="5"/>
+<path d="M295 154V560" stroke="#999984" stroke-width="1.5" stroke-dasharray="4 4"/>
+<g stroke="#526865" stroke-width="1.6" fill="#cfb795">
+<path d="M304 52H555V164H512V96H304Z"/><rect x="323" y="61" width="59" height="25" rx="4" fill="#f6f5ef"/><circle cx="452" cy="74" r="11"/><circle cx="483" cy="74" r="9"/>
+<rect x="63" y="178" width="76" height="169" rx="12" fill="#edf3ea"/><rect x="68" y="187" width="17" height="149" rx="5" fill="#b4cfc5"/><path d="M85 263H139"/>
+<circle cx="192" cy="264" r="32" fill="#d6bd93"/><circle cx="191" cy="251" r="8" fill="#fefefa"/><circle cx="202" cy="270" r="7" fill="#fefefa"/>
+<rect x="413" y="432" width="104" height="58" rx="10"/><rect x="439" y="392" width="49" height="29" rx="7" fill="#faf7ee"/><rect x="439" y="501" width="49" height="29" rx="7" fill="#faf7ee"/>
+<rect x="71" y="435" width="172" height="69" rx="9" fill="#f0f4e8"/><path d="M160 435V505M71 450H243"/>
+<circle cx="390" cy="225" r="83" fill="#fffbf2"/><circle cx="390" cy="225" r="15" fill="#677472"/>
+<path d="M390 210V142" transform="rotate(0 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(22.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(45 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(67.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(90 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(112.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(135 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(157.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(180 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(202.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(225 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(247.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(270 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(292.5 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(315 390 225)" stroke="#928b77" stroke-width="1.3"/><path d="M390 210V142" transform="rotate(337.5 390 225)" stroke="#928b77" stroke-width="1.3"/>
+</g>
+<path d="M100 560H223M330 560H543" stroke="#fcfbf4" stroke-width="7"/>
+<path d="M330 558H543M330 564H543" stroke="#6094af" stroke-width="2"/>
+<path d="M47 576H566V616H47Z" fill="#e0edf0"/><path d="M47 614H566" stroke="#6b98a2" stroke-width="3"/>
+<text x="432" y="28" font-size="15">原型轴线宽 3.39 m</text>
+<text x="151" y="133" fill="#22786c">向旧宅宽度内扩展</text>
+<g font-size="16" font-weight="550"><text x="440" y="122">后厨</text><rect x="338" y="246" width="104" height="26" rx="9" fill="#fffdf5" stroke="#dfd6bc"/><text x="390" y="265">旋梯 / 挑空</text><text x="466" y="468">餐桌</text><text x="165" y="374">双人让行</text><text x="185" y="204">茶座</text><text x="156" y="528">并坐看海</text><text x="432" y="550">通高海窗</text></g>
+<text x="305" y="601">接原阳台　·　朝海 ↓</text>
+<text x="305" y="641" font-size="14" fill="#5c6b73">动线草案　/　空间关系示意，尺寸待灰模验证</text>
+<path id="route0" class="trace on" d="M481 141Q503 198 504 241T488 340Q465 366 397 398L398 451"/>
+<path id="route1" class="trace" d="M462 154Q487 201 490 244C500 344 369 368 298 317Q242 276 250 206"/>
+<path id="route2" class="trace" d="M398 457Q363 385 310 402T195 420"/>
+</g></svg><div class="caption hint"><span>原型主体</span><span>新共处区</span><span>选中路径</span></div></div>
+<div class="notes"><div class="tag">01　/　空间</div><h2>把空间留给两个人。</h2><p>保留神乐坂之家的旋梯、挑空和纵深。向阳台侧加一个并坐区，让端杯的人和走动的人能互相让开。</p>
+<button class="key" data-route="0" aria-pressed="true"><b>01　从灶台到餐桌</b><span>端杯走过旋梯旁，试着从她身后经过。桌子、椅背和尾巴都要留出距离。</span></button>
+<button class="key" data-route="1" aria-pressed="false"><b>02　打照面，侧身让路</b><span>在平台多留一块转身位置。旋梯上前后走，玩家停下时她能等。</span></button>
+<button class="key" data-route="2" aria-pressed="false"><b>03　从餐桌到海窗</b><span>两个人可以分别坐下、起身。低背座椅给长发与鲸尾留空间，阳台仍接向原来的海。</span></button>
+<p class="note">原起居层与旧阳台相差 26 厘米。先试调整宅内高度和踏步，外部庭院与海岸的坐标保持不动。</p>
+<div class="hint"><a href="references/kagurazaka-overview.jpg" target="_blank">看神乐坂原型</a>　/　<a href="kagurazaka/audit.json" target="_blank">住宅资产检查</a></div></div></section><section id="wrist" hidden class="grid"><div>
+<div class="mock" id="mock"><button hidden id="watch" class="watch" title="点表收起" aria-label="点表收起"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="11"/><path d="M14 7V14L20 16"/></svg></button><div id="glass" class="glass" hidden><div class="sub"><span id="heading">潮间</span><button id="back">收起 ×</button></div><div id="choices"></div></div></div>
+<div class="keys"><button data-cmd="x"><b>X</b> 唤表 / 收表</button><button data-cmd="b"><b>B</b> 打断 / 返回</button><button data-cmd="a"><b>A</b> 麦克风</button><button data-cmd="y"><b>Y</b> 叫澪</button></div>
+<div class="bar"><span id="status" role="status">菜单隐藏，按 X 试试。</span><button id="dim" class="hint">预览暗背景</button></div>
+<p class="hint">原包起居室静帧 + 桌面交互示意。可以直接按键盘 A、B、X、Y。不会启动麦克风或连接设备。</p></div>
+<div class="notes"><div class="tag">02　/　交互</div><h2>表在手边，视线留给她。</h2>
+<p>进入房间、转头、指向空处，都不弹出操作条。高频动作有按键。想换地点、一起做点事或调整设置时，再按 X 或主动点表。</p>
+<p class="note">实际 VR 中投影会跟随非惯用手的腕部姿态稳定展开。收腕即隐藏，支持左右手对调。此页仅预演显隐和层级。</p>
+<h3>操作时只保留一层玻璃</h3><p>淡色透光层，窄边缘反光，亮窗前提高文字对比。打开后扳机只确认所指选项，不穿透到场景。菜单收起后恢复指物和牵手。</p>
+<div style="margin-top:14px" class="hint"><a href="../../output/playwright/xr-activities.png" target="_blank">查看旧版双眼菜单</a></div>
+</div></section>
+<section id="looks" hidden><div class="ref">
+<figure class="card"><a class="oldbox" href="../../output/playwright/full.png" target="_blank"><img class="old" alt="旧版短发水手服澪" src="../../output/playwright/full.png"></a><figcaption>旧版游戏画面　/　留作差距对照</figcaption></figure>
+<figure class="card"><a href="references/whale-maid.png" target="_blank"><img src="references/whale-maid.png" alt="用户提供的鲸鱼女仆四视图和表情"></a><figcaption>建模依据　/　用户提供的原画，点开查看原图</figcaption></figure></div>
+<div class="shots"><div><h3>先对脸和轮廓</h3><p>用正、侧、背三面看脸型、蓝灰长发、环形呆毛、鳍耳和尾根。抬手的四分之三视图留作复核。要求有实际扩散模型生成的原始三维网格。</p></div>
+<div><h3>再看三渲二</h3><p><a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=8s" target="_blank">00:08</a> 看睫毛和肤色，<a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=39s" target="_blank">00:39</a> 看视线和转头。眼睑要真正合拢，侧脸能读出口型，刘海暗部随朝向稳定移动。</p></div>
+<div><h3>最后看她是否在房间里</h3><p><a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=63s" target="_blank">01:03</a> 看餐厨背光，<a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=55s" target="_blank">00:55</a> 看夜灯范围。窗光、衣料和脚下阴影要相互呼应。保留自由视角，验证左右眼画面。</p></div></div></section>
+<div class="foot"><span>方向讨论稿　·　未接入游戏　·　2026.12.13</span><div><a href="../../output/qa/quest-dialogue-review/试听与动作调研/澪的声音试听.html" target="_blank">中日试听</a><a href="../../output/qa/quest-dialogue-review/试听与动作调研/澪的自主动作与通用骨骼.md" target="_blank">动作与骨骼</a><a href="方向校准.md" target="_blank">完整验收说明</a><a href="给原会话的指令.txt" target="_blank">纯文本指令</a></div></div>
+</main>
+<dialog id="pop"><div class="bar"><h2>给原会话的纠偏指令</h2><button id="close">关闭 ×</button></div><p>已包含人物、住宅、腕表、对话、语音与动作。复制全文后粘贴到「拆解猫娘 VR 陪伴项目」。此处不会自动发送。</p><textarea id="prompt" aria-label="给原会话的指令" readonly>请立即校正《潮间》的工作方向。以这条消息和 /Users/qizhi_dong/ImmersiveChat/docs/quest3/方向校准.md 为本阶段依据。先读文档及同目录的「空间与腕表预演.html」，核对当前文件和中断任务，保留旧版回退。暂停新增剧情、吉他曲目、手指微调、散步扩展、手机端和展示视频。保住现有对话、打断、动作、记忆与存档。
+
+第一份可评审成果是 Quest 3 第一人称下的一段连续相处。玩家在神乐坂住宅的餐桌旁，看见澪迎着窗光转身、对视、说话，能靠近侧移看清脸和背后的鲸尾，随时打断她。全程默认无菜单，主动唤表后可操作，收腕回到房间。最终目标是脱离 Mac、断网可运行的 Android 独立应用。
+
+1. 人物只认 docs/quest3/references/whale-maid.png 原画，正侧背和表情严格对齐。必须真实使用多视图扩散模型生成 3D 底模。核查 Tripo、Meshy 的具体版本，无法确认扩散架构时选有技术说明的 Hunyuan3D-2mv 等。记录输入、版本、任务号或本地运行记录、原网格与转台。再用 Blender 精修脸、眼、长发、鳍耳、裙装和立体鲸尾，重拓扑、绑骨、表情、口型，复用 VRM 动作。旧水手服、小包、程序拼模或二维效果图不能替代交付。需要登录、付费或缺少素材外传授权时说明具体缺口，继续推进住宅和 UI。
+
+2. 人物与室内以 https://www.youtube.com/watch?v=qzN8u9TtaGA&amp;t=11s 为 1:1 风格验收目标。看 00:08、00:39 的脸与发束，00:11 的反光，01:03 的餐厨逆光，00:55 的夜灯。三渲二，保留本项目人物、场景和构图。交付同条件实时对照与连续转头画面，说明差距，风格由我验收。
+
+3. 只重做民宅。以项目根目录 Kagurazaka_完整项目.zip 的可编辑工程和原始平剖为依据。保留旋梯、挑空、窗匣和前起居后厨房的动线，按做饭、喝茶、并坐和错身局部扩宽。先解决 3.20 米与旧阳台 2.94 米高差、上下层导航、碰撞与交互点。保留外部庭院、道路、海岸和灯塔，只做接口必需的最小调整。不可整包替换世界。
+
+4. VR 移除常驻贴脸操作条、悬停和空点弹菜单。按键优先，默认 A 麦克风、B 打断或返回、X 显隐腕表、Y 叫澪过来。保留摇杆移动、转向、瞬移及扳机指物。腕表首层仅地点、一起做、设置，借鉴 Vision Pro 的轻薄玻璃、边缘高光和可读性。用真机检查误触、遮脸、左右眼与跟踪丢失。
+
+沿用已经完成的调研，先读项目内 output/qa/quest-dialogue-review/ 下的《澪的本地配置清单.md》《检查报告.md》《汐诺评论区与澪的动作设计.md》，以及其「试听与动作调研」子目录中的《澪的声音试听.html》《试听说明与参数.md》《澪的自主动作与通用骨骼.md》。以下候选用于分阶段验证。先做人物、住宅、腕表小样，再把一句话、一个眼神、一次打断串起来。不要为此批量装模型或重写动作系统。
+
+5. 对话先区分听错、记错、模型答错和程序改错。对照识别文本、召回内容、原始回复与实际出声，查 agent、recall、presence 的提示词和分流。澪是成年女性，温柔俏皮，用玩家当下的中文或日语简短口语回应，接住具体细节，有自己的偏好。允许成年人之间自愿的暧昧、调情与亲密关系，不描写露骨性行为，犹豫或拒绝就停。测试否定、改名、主客体、时间、跨六轮记忆和「只听我说→换你问我」，以最新明确表达为准。
+
+6. 保留 Mac 的 Qwen3.5-4B Q4_K_M 做质量基准。独立版先试 llama.cpp + Qwen3.5-2B Q4_K_M，上下文 2048、关闭思考、CPU 2/4 线程对比，核实实际加载的模型。用同题同提示词与 4B 对照。理解力仍不足才评估 Gemma 4 E2B-it + LiteRT-LM。优先本地运行，不自动转云端。
+
+7. 识别保留中文 Zipformer CTC INT8，对照 sherpa-onnx 的 SenseVoice Small INT8 中日双语。合成中文指令命中 113/128 对 102/128，需用 Quest 麦克风重测人名、否定、停顿、插话和中日切换。先分语言再清洗文本，修复日文假名被过滤的问题，排查开头漏读，保证字幕与朗读语义一致。
+
+8. 声音沿用 Mac 本地 A–G 共 27 段试听。优先盲听 GPT-SoVITS v2 的 D（Irodori Anime 合成参考，甜妹）和 C（Supertonic F1 合成参考，柔和日常），各自用同一参考声说中日两语。用日语 F/G（Irodori v4.1 Small/Anime）比较表演。端侧先测中文 A MeloTTS、B Kokoro v1.1-zh INT8 和日语 E Supertonic 3 INT8 F1。比较迎接、挽留、安慰的停顿、咬字、情绪、换语言后是否像同一个人。仅用合成或有授权的参考声。最终音色由我试听决定，真机实时性另验。
+
+9. 自主动作先验证「指眼前的琴，先看琴再看我」与「回忆童年的琴，不转头」。再试动作创建工具 compose_motion，允许无动作，也能临场规划新轨迹，不限于预设动作名。模型给意图、身体部位、相对目标与路径、节拍、接触和退出条件。游戏检查可见性、空手、可达性、平衡与碰撞，按实际出声同步视线、表情、口型与手势，不等动作才开口。普通游玩按 B、说停或撤回同意时，按轮次取消语音和待执行动作，平稳收手、保持持杯。开表时 B 只返回。移动和接触遵守已有玩家授权。
+
+10. 通用骨骼用 VRM 1.0 Humanoid 统一关节含义，VRMA 复用片段。各角色保留自己的骨架与蒙皮，校准身材、手心、脚底和表情后用逆向运动学（IK）修正接触点，发裙尾单独控制。先复用现有四段 VRMA 和手腕求解。验证不预存画心片段，端杯时用空手画一个偏左的心，换手、变大小、被打断，再换两种身材复测。动作默认临时，验证后按需收藏、打标签、去重、检索、停用、回滚和删除。复杂全身动作可在开发期用动捕、关键帧或 ARDY 离线制作，暂不在头显常驻动作大模型。
+
+11. 现阶段用现有实时项目做小样和专用着色器，尽早在 Quest 上验证。暂不自研 C++ 引擎。先交原画与新模型多视角对照、双人动线灰模、无 UI 与抬腕对照，再交一段真实连续运行记录。区分离线渲染、桌面、头显浏览器、真机沉浸和独立 APK。标明阻塞与未测项，未达到参考时继续修差距，不以测试数量代替验收。独立包阶段断网、拔线、关 Mac 冷启动，中日各聊一轮，再连续 30 分钟至少 20 轮。分段记录说完到识别、首段文字、首段音频和实际出声的耗时，以及掉帧、峰值内存、发热和打断残留。现在按此优先级推进，后续选型试验不阻塞首轮美术验收。</textarea><div class="bar"><span id="copystatus" class="hint">也可选中文本手动复制。</span><button class="solid" id="copy">复制全文</button></div></dialog>
+<script>
+const $=id=>document.getElementById(id), all=q=>Array.from(document.querySelectorAll(q))
+let active='floor',tab='',mic=false
+function state(group,b){all(group).forEach(n=>n.setAttribute('aria-pressed',String(n===b)))}
+all('[data-page]').forEach(b=>b.onclick=()=>{active=b.dataset.page;state('[data-page]',b);all('main>section').forEach(s=>s.hidden=s.id!==active);menu('')})
+all('[data-route]').forEach(b=>b.onclick=()=>{state('[data-route]',b);all('.trace').forEach(p=>p.classList.toggle('on',p.id==='route'+b.dataset.route))})
+const options={'首页':['地点','一起做','设置'],'地点':['餐桌','窗边','庭院','海边'],'一起做':['喝茶','听歌','散步'],'设置':['字幕','移动','昼夜','退出 VR']}
+function feedback(m){$('status').textContent=m}
+function menu(t){
+ tab=t;$('glass').hidden=$('watch').hidden=!t
+ $('heading').textContent=(t==='首页'?'潮间':t)+'　/　'+(mic?'麦克风开':'麦克风关')
+ $('back').textContent=t==='首页'?'收起 ×':'返回 ‹'
+ $('choices').replaceChildren()
+ document.querySelector('[data-cmd=x]').setAttribute('aria-pressed',!!t)
+ for(const o of options[t]||[]){const b=document.createElement('button');b.textContent=o
+ b.onclick=()=>{if(t==='首页')menu(o);else{menu('');feedback('已选择「'+o+'」，仅作预演。')}};$('choices').append(b)}
+ feedback(t?'已打开'+t+'，按 B 返回。':'菜单隐藏，按 X 试试。')
+}
+function cmd(k){
+ if(k==='x')menu(tab?'':'首页')
+ if(k==='b'){if(tab)menu(tab==='首页'?'':'首页');else feedback('打断本轮对话与动作（模拟）')}
+ if(k==='a'){mic=!mic;menu(tab);feedback('麦克风'+(mic?'开':'关')+'（模拟）');document.querySelector('[data-cmd=a]').setAttribute('aria-pressed',mic)}
+ if(k==='y')feedback(tab?'腕表操作中，场景召唤暂停。':'请澪来身边（模拟）')
+}
+all('[data-cmd]').forEach(b=>b.onclick=()=>cmd(b.dataset.cmd))
+$('watch').onclick=()=>cmd('x');$('back').onclick=()=>cmd('b')
+$('dim').onclick=()=>{$('dim').textContent=$('mock').classList.toggle('night')?'恢复亮背景':'预览暗背景'}
+document.addEventListener('keydown',e=>{if(!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&active==='wrist'&&!$('pop').open)cmd(e.key.toLowerCase())})
+$('direct').onclick=()=>{$('pop').showModal();$('prompt').select();$('copystatus').textContent='已选中全文，可直接复制。'}
+$('close').onclick=()=>$('pop').close()
+$('copy').onclick=async()=>{const box=$('prompt');box.select();let ok=false;try{await navigator.clipboard.writeText(box.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('copystatus').textContent=ok?'已复制，可以粘贴到原会话。':'已全选，请按 ⌘C 或 Ctrl+C。'}
+</script></html>

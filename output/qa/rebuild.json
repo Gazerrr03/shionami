@@ -1,0 +1,30 @@
+{
+  "blender": "Blender 5.2.1 LTS",
+  "inputs": [
+    "studio/*.py",
+    "studio/art",
+    "src/game/layout.json"
+  ],
+  "rawGLB": {
+    "house": {
+      "original": "a0bffdd8f3348263ce8a4a840a139300d051b2988117e581963b903530aa86f1",
+      "clean": "a0bffdd8f3348263ce8a4a840a139300d051b2988117e581963b903530aa86f1",
+      "runtime": {
+        "sha256": "7e2bc48d4766d5b21d8e3ad71ff6434b07553939bae3189327c49be3e3e16ab2",
+        "high": 224648,
+        "light": 118194,
+        "bytes": 4800196
+      }
+    },
+    "mio": {
+      "original": "b2b30c4d5a635baaf42039eeb5c9f70f3f50cbe368c5dfb130c2e054601ae8e4",
+      "clean": "b2b30c4d5a635baaf42039eeb5c9f70f3f50cbe368c5dfb130c2e054601ae8e4",
+      "runtime": {
+        "sha256": "7d7513155d042d55c69afdd4b4fe5f015dd7be06a0e795c628f2156e3708cc5b",
+        "high": 70219,
+        "light": 45199,
+        "bytes": 1450172
+      }
+    }
+  }
+}

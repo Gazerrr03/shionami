@@ -1,0 +1,58 @@
+{
+  "unit": "Simulated 72 Hz. Millimetres between the lower sole and the top surface under its rim. Positive means above the floor. No GPU timing.",
+  "outline": 22,
+  "guided": {
+    "checks": 489327,
+    "clips": {},
+    "views": 2588,
+    "obstructed": {},
+    "steps": {
+      "timber": 48,
+      "paving": 16,
+      "sand": 14
+    },
+    "cuts": 1,
+    "pauses": 0,
+    "worstRest": 0,
+    "frames": 3147,
+    "min": 0,
+    "max": 24,
+    "p95": 8
+  },
+  "waiting": {
+    "checks": 821011,
+    "clips": {},
+    "views": 0,
+    "obstructed": {},
+    "steps": {
+      "timber": 48,
+      "paving": 16,
+      "sand": 14
+    },
+    "cuts": 10,
+    "pauses": 0,
+    "worstRest": 0,
+    "frames": 5383,
+    "min": -2,
+    "max": 22,
+    "p95": 7
+  },
+  "interrupted": {
+    "checks": 1215970,
+    "clips": {},
+    "views": 6882,
+    "obstructed": {},
+    "steps": {
+      "timber": 48,
+      "paving": 16,
+      "sand": 14
+    },
+    "cuts": 1,
+    "pauses": 16,
+    "worstRest": 5,
+    "frames": 7441,
+    "min": 0,
+    "max": 38,
+    "p95": 6
+  }
+}
