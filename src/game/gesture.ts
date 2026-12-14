@@ -26,9 +26,10 @@ export class Gesture {
   private stop = 0
   amount = 0
   start(mood: Mood) {
-    if (this.kind || !(mood === 'care' || mood === 'bright')) return
+    if (this.kind || !(mood === 'care' || mood === 'bright')) return false
     this.kind = mood
     this.time = this.stop = 0
+    return true
   }
   release() {
     if (this.kind && !this.stop) this.stop = this.time || 0.001

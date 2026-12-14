@@ -1,3 +1,4 @@
+import type { Vector3 } from 'three'
 import { checkSkill, performanceTake, samplePerformance } from './performance.mjs'
 import type { FacePose } from './mio-face.ts'
 
@@ -14,6 +15,32 @@ export class MioPerformance {
   private fading?: { pose: Accent, duration: number }
   private value: Accent = rest
   private generation = 0
+
+  private color?: { eyes: string, blush: number, start: number }
+
+  colorFace(eyes: string, blush: number) {
+    if (!['natural','heart','star'].includes(eyes) || !Number.isFinite(blush)) return
+    this.color = { eyes, blush: Math.max(0, Math.min(1, blush)), start:this.clock }
+  }
+  tint(target: Vector3, allowed: boolean) {
+    const c = this.color
+    if (!allowed || !c || this.clock - c.start > 4.8) {
+      this.color = undefined
+      return target.set(0,0,0)
+    }
+    const t = this.clock - c.start
+    const ramp = Math.min(1, t/.28, (4.8-t)/1.1)
+    const w = ramp*ramp*(3-2*ramp)
+    return target.set(c.eyes==='heart' ? w : 0, c.eyes==='star' ? w : 0, c.blush*w)
+  }
+
+  // Private session cues are fixed accents, never a draft or a library lookup.
+  private feeling?: { shy: boolean, start: number, strength: number }
+  express(face: string, strength: number) {
+    if ((face !== 'warmth' && face !== 'bashful') || !Number.isFinite(strength) || this.busy) return false
+    this.feeling = { shy: face === 'bashful', start: this.clock, strength: Math.min(1, Math.max(0, strength)) }
+    return true
+  }
 
   get token() { return this.generation }
   get active() { return this.current?.skill.id as string | undefined }
@@ -49,6 +76,7 @@ export class MioPerformance {
   }
 
   release() {
+    this.feeling = this.color = undefined
     this.generation++
     this.settle()
   }
@@ -66,6 +94,7 @@ export class MioPerformance {
   }
 
   reset() {
+    this.feeling = this.color = undefined
     this.generation++
     this.current = this.fading = undefined
     this.value = rest
@@ -95,6 +124,16 @@ export class MioPerformance {
         this.current = undefined
         this.value = rest
       } else this.value = samplePerformance(skill, phase, strength)
+    }
+    if (this.feeling) {
+      const { shy, start, strength } = this.feeling
+      const phase = (this.clock - start) / 1.8
+      if (phase >= 1 || this.busy) this.feeling = undefined
+      else {
+        const w = strength * Math.sin(phase * Math.PI) ** 2
+        return { smile: .58*w, eyes: -.35*w, warm: .72*w, blush: .5*w,
+          down: shy ? .56*w : 0, avert: shy ? .31*w : 0, fins: (shy ? -.28 : .27)*w }
+      }
     }
     return this.value
   }

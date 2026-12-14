@@ -3,6 +3,7 @@ import type { Vector3 } from 'three'
 // Interrupting a sentence must not restart the music. Download on demand
 // and let the audio clock drive both the record and the guitarist's hands.
 export class Playback {
+  ended = 0
   constructor(private file: 'record' | 'guitar') {}
   private track?: { source: AudioBufferSourceNode; gain: GainNode; pan: StereoPannerNode; at: number }
   private loading?: AbortController
@@ -28,7 +29,10 @@ export class Playback {
       gain.gain.value = 0
       source.connect(pan).connect(gain).connect(out)
       source.onended = () => {
-        if (this.track?.source === source) this.track = undefined
+        if (this.track?.source === source) {
+          this.ended++
+          this.track = undefined
+        }
         source.disconnect()
         pan.disconnect()
         gain.disconnect()

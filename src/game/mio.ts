@@ -1,6 +1,7 @@
 import { Group, MathUtils, MeshBasicMaterial, Object3D, Quaternion, Vector3, type SkinnedMesh } from 'three'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { bindMioFace } from './mio-face.ts'
+import { bindIris } from './mio-iris.ts'
 import { bindHair, detailBone, type HairCue } from './mio-hair.ts'
 import { walkingSkirt } from './mio-skirt.ts'
 
@@ -87,6 +88,7 @@ export class Mio extends Group {
   readonly controls = gestureControls()
   readonly bones: Record<string, Object3D> = {}
   readonly face: ReturnType<typeof bindMioFace>
+  readonly emotion: Vector3
   readonly hair: ReturnType<typeof bindHair>
   private sample: ((t: number) => void)[] = []
   private limbs: ((arms: number, legs: number, seated: boolean) => void)[] = []
@@ -97,6 +99,7 @@ export class Mio extends Group {
     super()
     const face = scene.getObjectByName('Face') as SkinnedMesh
     this.face = bindMioFace(face)
+    this.emotion = bindIris(face)
     const bones = this.bones
     for (const bone of face.skeleton.bones) bones[bone.name] = bone
     this.hair = bindHair(bones)

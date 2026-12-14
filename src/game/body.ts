@@ -663,6 +663,7 @@ export class Body {
       const flinch=senses.kind==='pinch'?feedback:0
       const lift = .12 * this.happy + .47 * this.delight + .48*flinch
       const inner = this.empathy * .81 + this.question * .39
+      const tint = this.performance.tint(this.root.emotion, this.motion.adult && !still && !reaction?.active)
       const pose = layerFace({
         'Blink.L': Math.max(blink, this.motion.eyesClosed, signal('hand', .59),flinch*.75),
         'Blink.R': Math.max(blink, this.motion.eyesClosed, flinch*.46),
@@ -672,7 +673,7 @@ export class Body {
         'Lid.Wide.L': this.delight * .36, 'Lid.Wide.R': this.delight * .36,
         'Lip.Smile.L': this.happy+feedback*.37, 'Lip.Smile.R': this.happy+feedback*.31,
         LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
-        Blush: pat * .83 + this.happy * .16 + this.motion.warmth + feedback*.32,
+        Blush: Math.max(tint.z, pat * .83 + this.happy * .16 + this.motion.warmth + feedback*.32),
       }, accent, canLook && !reaction?.active)
       this.root.face.apply(reaction?.face(pose) ?? pose, { open: this.mouth, round: vowel })
     }
