@@ -32,7 +32,7 @@ const textures = rooms.map(url => {
 const positions = new Map()
 const menus = {
   home: ['潮间', '地点', '一起做', '设置'],
-  settings: ['设置', '关闭字幕', '移动方式', '切换昼夜', '改戴右手', '固定投影', '改说日语', '退出 VR'],
+  settings: ['设置', '关闭字幕', '移动方式', '切换昼夜', '改戴右手', '固定投影', '改说日语', '身体互动', '退出 VR'],
 }
 let hover = 1, frame = 0, page
 function refresh() {
