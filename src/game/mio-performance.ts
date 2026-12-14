@@ -31,6 +31,11 @@ export class MioPerformance {
 
   release() {
     this.generation++
+    this.settle()
+  }
+
+  // A change of meaning can end one accent without cancelling the turn.
+  settle() {
     if (!this.current) return
     this.fading = { pose: this.value, duration: this.current.skill.release }
     this.current = undefined

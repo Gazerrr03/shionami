@@ -1,3 +1,5 @@
+import { Acting } from './acting'
+import { repertoire } from '../game/expression-library.mjs'
 import { Sound } from './sound'
 import { Utterance } from './listen'
 import type { Body } from '../game/body'
@@ -87,6 +89,7 @@ export class Conversation {
   private readLock: Promise<unknown> = Promise.resolve()
   private silenced = false
   readonly audio = new Sound()
+  readonly acting: Acting
   live = false
   interruptible = false
   paused = false
@@ -95,7 +98,11 @@ export class Conversation {
     readonly info: Info,
     private body: Body,
     private hooks: Hooks,
-  ) {}
+    library: () => ReturnType<typeof repertoire> = repertoire,
+  ) {
+    const enabled = new URLSearchParams(globalThis.location?.search).get('acting') !== 'off'
+    this.acting = new Acting(body.performance, enabled ? library : () => [])
+  }
   private status(label = '') {
     this.hooks.status(
       label ||
@@ -113,7 +120,10 @@ export class Conversation {
   soundOff(value: boolean) {
     this.silenced = value
     this.audio.mute(value)
-    if (value) this.audio.stop()
+    if (value) {
+      this.acting.cancel(true)
+      this.audio.stop()
+    }
   }
   closeMic() {
     this.live = false
@@ -212,7 +222,7 @@ export class Conversation {
     this.active = undefined
     this.body.speaking = this.body.waiting = this.body.listening = false
     this.body.mood = 'soft'
-    this.body.performance.release()
+    this.acting.cancel()
     this.body.gesture.release()
     if (!preserveInput) this.gate.reset()
     this.greeting = false
@@ -255,6 +265,7 @@ export class Conversation {
     clip: Promise<ArrayBuffer | undefined>,
     signal: AbortSignal,
     accent = false,
+    cue?: { user: string, place: Place, token: number },
   ) {
     if (signal.aborted) return
     if (line.look) {
@@ -272,27 +283,43 @@ export class Conversation {
       if (!this.muted) await new Promise((resolve) => setTimeout(resolve, 352))
       if (signal.aborted) return
     }
-    this.hooks.caption('澪', line.text, 17000)
-    this.body.mood = line.mood
     const audio = await clip
     if (signal.aborted) return
-    if (accent) this.body.gesture.start(line.mood)
+    let finishCue: (() => void) | undefined
+    const onset = (source: 'audio' | 'caption') => {
+      this.hooks.caption('澪', line.text, 17000)
+      this.body.mood = line.mood
+      if (accent) this.body.gesture.start(line.mood)
+      if (!cue || this.muted || signal.aborted || (source === 'caption' && this.info.speech)) return
+      finishCue = this.acting.present({
+        speaker: 'mio', place: cue.place, text: line.text, mood: line.mood,
+        history: [{ speaker: 'user', text: cue.user }],
+      }, source, cue.token)
+    }
+    let started = false
     if (audio && !this.muted) {
       try {
         await this.audio.play(audio, signal, () => {
+          started = true
+          onset('audio')
           this.body.waiting = false
           this.body.speaking = true
           this.status('澪在说话')
         })
       } catch {
+        if (signal.aborted) return
+        this.acting.cancel(true)
         this.hooks.toast('播放失败，请检查声音权限')
       }
       if (!signal.aborted) this.body.speaking = false
-    } else {
+    }
+    if (!started && !signal.aborted) {
+      onset('caption')
       this.body.waiting = false
       this.status('澪')
       await new Promise((resolve) => setTimeout(resolve, Math.min(4100, line.text.length * 105 + 359)))
     }
+    finishCue?.()
     if (!signal.aborted) this.hooks.caption('澪', line.text, 5500)
   }
   async say(text: string, task = this.begin(), voice = false, held = false) {
@@ -310,6 +337,8 @@ export class Conversation {
     this.hooks.caption('你', text, 18000)
     const event = this.last && performance.now() - this.last.time < 55000 ? this.last.name : undefined
     try {
+      const context = this.hooks.context(held ? '' : text)
+      const cue = { user: text, place: context.place, token: this.body.performance.token }
       const response = await request(
         'talk',
         {
@@ -321,7 +350,7 @@ export class Conversation {
           playing: this.audio.record.playing,
           recital: this.body.guitar ? (this.audio.guitar.playing ? 'playing' : 'rest') : undefined,
           stroll: this.body.gait.stroll?.state,
-          ...this.hooks.context(held ? '' : text),
+          ...context,
         },
         signal,
       )
@@ -334,7 +363,7 @@ export class Conversation {
           const clip = this.prepare(line, signal)
           const accent = first
           first = false
-          played = played.then(() => this.read(line, clip, signal, accent))
+          played = played.then(() => this.read(line, clip, signal, accent, cue))
         }
         if (turn) {
           if (!this.info.recent.some((t) => t.id === turn.id))
