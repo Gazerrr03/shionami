@@ -35,6 +35,7 @@ export class Utterance {
   private segmented = false
   private readonly onProgress?: (event: SpeechProgress) => void
   private utteranceId = 1
+  get currentId() { return this.utteranceId }
   private revision = 0
   private visible?: { text: string; audioMs: number }
   private probe?: AbortController

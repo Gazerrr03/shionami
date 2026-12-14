@@ -1,0 +1,100 @@
+import type { SpeechProgress } from './listen.ts'
+import type { MioPerformance } from '../game/mio-performance.ts'
+import { routePerformance, skipListening } from '../game/performance-router.mjs'
+
+type Cue = { id: string, version: number, status: string }
+const quiet = /没说|关麦|安静|别反应|不用回应|不要回应|别做表情|别说话|只听|先听我说完/
+const unsure = /要是|万一|会不会|还没出|希望|差点|是不是|怀疑|谁被|听说|举例|例如|假设/
+const transition = /结果|后来|最后|实际上|不对|说错了|更正一下|其实|但是|可是/
+
+function reliable(text: string) {
+  if (quiet.test(text) || skipListening(text) || unsure.test(text)) return ''
+  // “以为最后被录取了” is speculation. A completed prediction followed
+  // by a distinct outcome such as “以为没戏，结果录取了” can be acted on.
+  const prediction = text.split('以为')
+  if (prediction.length > 2) return ''
+  if (prediction.length === 2) {
+    const prior = prediction[1].split(transition)[0].replace(/[\p{P}\s]/gu, '')
+    if (!transition.test(prediction[1]) || !/(?:没戏|能过|没过|失败|没希望|落选|通过|录取|成功)了?$/.test(prior)) return ''
+  }
+  const last = text.split(transition).at(-1)!.trim()
+  if (/没想到$|不过$|但$|却$/.test(last)) return ''
+  return last
+}
+
+export class ListeningReaction {
+  private actor: MioPerformance
+  private pool: Cue[]
+  private utterance = 0
+  private revision = 0
+  private previous?: string
+  private closed = false
+  private seen = new Set<string>()
+
+  constructor(actor: MioPerformance, pool: Cue[]) {
+    this.actor = actor
+    this.pool = pool
+  }
+
+  private choose(text: string) {
+    const clause = reliable(text)
+    if (!clause) return
+    const choice = routePerformance({ text: clause, speaker: 'user' }, this.pool)
+    if (choice.action === 'play' && 'skill' in choice) return choice
+  }
+
+  private withdraw() {
+    if (this.previous && this.actor.active === this.previous) this.actor.release()
+    this.previous = undefined
+  }
+
+  update(event: SpeechProgress) {
+    if (event.utteranceId < this.utterance) return 'stale'
+    if (event.utteranceId !== this.utterance) {
+      this.withdraw()
+      this.utterance = event.utteranceId
+      this.seen.clear()
+      this.revision = 0
+      this.closed = false
+    }
+    if (this.closed || event.revision < this.revision) return 'stale'
+    if (event.kind === 'revoke') {
+      this.closed = event.reason === 'finish' || event.reason === 'reset'
+      this.revision = event.revision
+      this.withdraw()
+      return 'revoked'
+    }
+    if (this.revision === event.revision) return 'stale'
+    this.revision = event.revision
+    const choice = event.audioMs >= 900 ? this.choose(event.text) : undefined
+    if (!choice) {
+      this.withdraw()
+      return 'listen'
+    }
+    const id = choice.skill.id
+    if (this.previous && this.previous !== id) this.withdraw()
+    if (this.seen.has(id)) return 'hold'
+    const result = this.actor.play(choice, this.actor.token, this.seen.size ? 'correction' : 'fresh')
+    if (result === 'started') {
+      this.previous = id
+      this.seen.add(id)
+    }
+    return result
+  }
+
+  // Called before finish() releases the gate. Only a reaction actually seen
+  // during this utterance can consume the answering accent.
+  handoff(utteranceId: number) {
+    const shown = !this.closed && this.utterance === utteranceId &&
+      (this.actor.active === undefined || this.actor.displaying) ? this.previous : undefined
+    return (final: string, reply: string) => {
+      if (!shown) return false
+      const choice = this.choose(final)
+      if (!choice || choice.skill.id !== shown) return false
+      // A short fragment like “原来” alone cannot veto “原来你还记得”.
+      const line = reply.replace(/[呀啦呢啊吧！。，…\s]+$/gu, '')
+      return choice.skill.reply.some((cue: string) =>
+        cue.length > 2 ? reply.includes(cue) : line.endsWith(cue))
+    }
+  }
+}
