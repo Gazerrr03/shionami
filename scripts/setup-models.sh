@@ -15,14 +15,26 @@ download() {
 }
 speech() {
   local archive=".local/$2.tbz2"
-  if [ ! -f ".local/speech/$2/tokens.txt" ] || [ ! -f ".local/speech/$2/$4" ]; then
+  if [ ! -s ".local/speech/$2/tokens.txt" ] || [ ! -s ".local/speech/$2/$4" ]; then
     download "$archive" "https://github.com/k2-fsa/sherpa-onnx/releases/download/$1/$2.tar.bz2" "$3"
     tar -xjf "$archive" -C .local/speech
     rm "$archive"
   fi
 }
 speech asr-models sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03 f3ad1814fea34c407eab0cc3df6f6b625419ac9a60d8aebd8efe772a8e85ef67 model.int8.onnx
-speech tts-models vits-melo-tts-zh_en e58351ed7149f290a54534538badd4077cdbe6fddc964b24d0bee870415d1514 model.onnx
+if ! node scripts/check-voice.mjs model; then
+  if ! command -v uv >/dev/null; then
+    echo "安装本机语音需要 uv。请先安装 uv，再重新打开潮间。" >&2
+    exit 1
+  fi
+  if [ ! -x .local/speech/tts-venv/bin/python ]; then
+    uv venv .local/speech/tts-venv --python 3.12
+  fi
+  uv pip install --python .local/speech/tts-venv/bin/python mlx-audio==0.6.10 soundfile
+  model=$(node --input-type=module -e "import { chineseModel } from './server/voices.mjs'; console.log(chineseModel)")
+  .local/speech/tts-venv/bin/python -c 'import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1])' "$model"
+  node scripts/check-voice.mjs model
+fi
 if [ "${1:-}" = "--local" ]; then
   if [ "$(uname -sm)" != 'Darwin arm64' ]; then echo 'Install llama.cpp manually on this platform.'; exit 1; fi
   if [ ! -f .local/llama/llama-server ]; then
@@ -39,4 +51,4 @@ if [ "${1:-}" = "--local" ]; then
   fi
 fi
 
-node --experimental-strip-types scripts/prepare-lines.mjs
+echo "本机模型已就绪。可另用 npm run voice:lines 预生成固定台词。"

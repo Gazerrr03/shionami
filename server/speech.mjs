@@ -1,23 +1,29 @@
 // Only raw PCM reaches the recognizer. No microphone recordings are saved.
-import { existsSync, readFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import {
+  chineseModel, chinesePython, chinesePath, chineseAnchor, hasChineseVoice,
+} from './voices.mjs'
+import { dirname, join } from 'node:path'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
 import sherpa from 'sherpa-onnx-node'
+import { pronunciation, speechLanguage } from './language.mjs'
 
 const dir = '.local/speech'
 const zipformer = join(dir, 'sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03')
 const small = join(dir, 'sherpa-onnx-paraformer-zh-small-2024-03-09')
 const asr = existsSync(join(zipformer, 'model.int8.onnx')) ? zipformer : small
-const tts = join(dir, 'vits-melo-tts-zh_en')
-const { OfflineRecognizer, OfflineTts } = sherpa
-let recognizer, voice
-export const hasSpeech = [
-  join(asr, 'model.int8.onnx'),
-  join(asr, 'tokens.txt'),
-  join(tts, 'model.onnx'),
-  join(tts, 'tokens.txt'),
-  join(tts, 'lexicon.txt'),
-].every((f) => existsSync(f))
+const server = dirname(fileURLToPath(import.meta.url))
+const worker = join(server, 'tts-worker.py')
+const chinese = { python: chinesePython, language: 'zh', path: chinesePath }
+const voices = new Map()
+const { OfflineRecognizer } = sherpa
+let recognizer
+export const hasRecognizer = [join(asr, 'model.int8.onnx'), join(asr, 'tokens.txt')].every((f) => existsSync(f))
+
+export { hasRecognizer as hasSpeech }
 
 export function openRecognizer(
   folder = asr,
@@ -35,57 +41,125 @@ export function openRecognizer(
   })
 }
 
-function openVoice() {
-  return OfflineTts.createAsync({
-    model: {
-      vits: {
-        model: join(tts, 'model.onnx'),
-        tokens: join(tts, 'tokens.txt'),
-        lexicon: join(tts, 'lexicon.txt'),
-        noiseScale: 0.52,
-        noiseScaleW: 0.67,
+function openVoice({ python, language, path }, onClose, warm) {
+  const args = [worker, language, path]
+  if (warm) args.push('--warm')
+  const child = spawn(python, args, { stdio: ['pipe', 'pipe', 'inherit'] })
+  const pending = new Map()
+  let nextId = 1
+
+  // A ready, idle worker must not keep a CLI script (or a test) alive.
+  function retain(active) {
+    const method = active ? 'ref' : 'unref'
+    for (const handle of [child, child.stdin, child.stdout]) handle[method]?.()
+  }
+  return new Promise((resolve, reject) => {
+    const timeout = () => fail(Error(`${worker} timed out`))
+    const loading = setTimeout(timeout, 120_000)
+    const fail = (error) => {
+      clearTimeout(loading)
+      onClose()
+      for (const item of pending.values()) {
+        item.dispose()
+        item.reject(error)
+      }
+      pending.clear()
+      reject(error)
+      if (child.exitCode === null && !child.killed) child.kill()
+    }
+    const ready = {
+      synthesize(text, { onChunk, signal } = {}) {
+        signal?.throwIfAborted()
+        const id = nextId++
+        retain(true)
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(timeout, 90_000)
+          const cancel = () => child.stdin.write(JSON.stringify({ cancel: id }) + '\n')
+          const dispose = () => {
+            clearTimeout(timer)
+            signal?.removeEventListener('abort', cancel)
+          }
+          pending.set(id, { resolve, reject, dispose, onChunk, signal })
+          signal?.addEventListener('abort', cancel, { once: true })
+          child.stdin.write(JSON.stringify({ id, text, stream: !!onChunk }) + '\n')
+        })
       },
-      numThreads: 4,
-      provider: 'cpu',
-    },
-    ruleFsts: ['date', 'phone', 'number'].map((n) => join(tts, n + '.fst')).join(','),
-    maxNumSentences: 1,
+    }
+    createInterface({ input: child.stdout }).on('line', (line) => {
+      let msg
+      try {
+        msg = JSON.parse(line)
+      } catch {
+        return
+      }
+      if (msg.ready) {
+        clearTimeout(loading)
+        retain(false)
+        resolve(ready)
+        return
+      }
+      const req = pending.get(msg.id)
+      if (!req) return
+      if (req.onChunk && msg.pcm) {
+        if (!req.signal?.aborted) req.onChunk({ sampleRate: msg.sampleRate, pcm: msg.pcm })
+        return
+      }
+      pending.delete(msg.id)
+      req.dispose()
+      if (!pending.size) retain(false)
+      if (req.signal?.aborted) return req.reject(req.signal.reason)
+      if (msg.error) return req.reject(Error(msg.error))
+      if (msg.done && req.onChunk) return req.resolve()
+      const buf = Buffer.from(msg.pcm || '', 'base64')
+      if (!buf.length || buf.length % 4 || !Number.isInteger(msg.sampleRate))
+        return req.reject(Error('invalid audio'))
+      const samples = new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)
+      req.resolve({ sampleRate: msg.sampleRate, samples })
+    })
+    child.stdin.on('error', fail)
+    child.on('error', fail)
+    child.on('close', (code) => fail(Error(`${worker} exited with code ${code}`)))
   })
 }
 
-export function warmup() {
-  if (!hasSpeech) return
-  recognizer ??= openRecognizer()
-  voice ??= openVoice()
-  return Promise.all([recognizer, voice])
+function voice(profile, warm = false) {
+  if (!voices.has(profile)) {
+    const loading = openVoice(profile, () => {
+      if (voices.get(profile) === loading) voices.delete(profile)
+    }, warm)
+    voices.set(profile, loading)
+  }
+  return voices.get(profile)
 }
 
-export async function recognize(samples, model = recognizer) {
-  const engine = await model
+function microphone() {
+  recognizer ??= openRecognizer().catch((error) => {
+    recognizer = undefined
+    throw error
+  })
+  return recognizer
+}
+
+export function warmup() {
+  return Promise.all([hasRecognizer && microphone(), hasChineseVoice && voice(chinese, true)])
+}
+
+export async function recognize(samples, model) {
+  const engine = await (model ?? microphone())
   const stream = engine.createStream()
   stream.acceptWaveform({ sampleRate: 16000, samples })
   const { text } = await engine.decodeAsync(stream)
   return text.trim()
 }
 
-// The bundled Chinese voice defaults to dàn and diào for isolated characters.
-// Give only the voice a reading hint. Never rewrite dialogue, captions or ASR.
-export function pronunciation(text) {
-  return text
-    .replace(/调(?=弦)/g, '条')
-    .replace(/弹(?=给|错|过|琴|奏|吉他|一小?段|一遍|一会|一?首|两下|几个音|，琴)/g, '谈')
-}
+export { pronunciation }
 
-export async function synthesize(text, speed = 1) {
-  voice ??= openVoice()
-  const engine = await voice
-  const spoken = pronunciation(text)
-    .replace(/[—–]+/g, '，')
-    .replace(/[^\p{Script=Han}A-Za-z0-9，。？！.,!?：；…\s]/gu, ' ')
-    .trim()
-  if (!spoken) throw Error('unsupported')
-  const { sampleRate, samples } = await engine.generateAsync({ text: spoken, sid: 0, speed })
-  return { sampleRate, samples }
+export async function synthesize(text, _speed = 1, language = speechLanguage(text), options) {
+  const spoken = pronunciation(text, language)
+  if (!/[\p{L}\d]/u.test(spoken)) throw Error('unsupported')
+  if (language !== 'zh') throw Error('unsupported')
+  if (!hasChineseVoice) throw Error('missing voice')
+  return (await voice(chinese)).synthesize(spoken, options)
 }
 
 export function wav({ sampleRate, samples, channels = 1 }) {
@@ -112,12 +186,13 @@ export const pace = (mood) => (mood === 'care' ? 0.947 : mood === 'bright' ? 1.0
 // Files are created only from the public screenplay by scripts/prepare-lines.mjs.
 export function presetPath({ text, mood }) {
   const hash = createHash('sha256')
-    .update([tts, pace(mood), pronunciation(text)].join('/'))
+    .update([chineseModel, chineseAnchor, pace(mood), text].join('/'))
     .digest('hex')
   return '.local/lines/' + hash + '.wav'
 }
 
 export function preset(line) {
+  if (speechLanguage(line.text, line.language) !== 'zh') return null
   const path = presetPath(line)
   return existsSync(path) ? readFileSync(path) : null
 }

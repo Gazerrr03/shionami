@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { preview, probe } from './server.mjs'
 import { wav } from '../../server/speech.mjs'
+import { chineseModel } from '../../server/voices.mjs'
 import sherpa from 'sherpa-onnx-node'
 
 const shots = 'output/playwright/'
@@ -849,7 +850,7 @@ async function together(browser) {
 }
 
 // Fake input is a fictional TTS line. The browser cannot select a hardware mic.
-import { measureCall, breakdown } from './timing.mjs'
+import { measureAgentReply, measureCall, breakdown } from './timing.mjs'
 async function speech(browser) {
   const p = await browser.newPage({ viewport: { width: 1188, height: 756 } })
   await p.addInitScript(measureCall)
@@ -952,15 +953,22 @@ try {
       const samples = []
       for (let i = 0; i < 6; i++) {
         assert.ok((await server.call('forget', { confirm: true })).ok)
-        await speech(browser)
-        const { voiceStagesMs, heard } = checks
-        samples.push({ heard, ...voiceStagesMs })
+        const page = await browser.newPage({ viewport: { width: 1188, height: 756 } })
+        monitor(page)
+        page.setDefaultTimeout(90000)
+        try {
+          samples.push(await measureAgentReply(page, server.local))
+        } finally {
+          await page.close()
+        }
         console.log(i + 1, samples.at(-1))
       }
       const times = samples.map((s) => s.lastLoudPacketToVoice).sort((a, b) => a - b)
       const { model } = await state()
       const summary = {
         model,
+        voice: chineseModel,
+        reply: 'pi',
         synthetic: true,
         unit: 'ms',
         sameInput: true,
@@ -971,7 +979,7 @@ try {
       }
       console.log(summary)
       mkdirSync('output/qa', { recursive: true })
-      writeFileSync('output/qa/latency.json', JSON.stringify({ ...summary, samples }, null, 2) + '\n')
+      writeFileSync('output/qa/latency-qwen-base.json', JSON.stringify({ ...summary, samples }, null, 2) + '\n')
       continue
     }
     await flow(browser)

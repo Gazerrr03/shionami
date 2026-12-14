@@ -6,9 +6,11 @@ import { situation } from '../server/agent.mjs'
 import { episodes } from '../server/recall.mjs'
 import { windowLines } from './film.mjs'
 import { storyLines } from '../server/stories.mjs'
-import { presetPath, hasSpeech, synthesize, pace, wav } from '../server/speech.mjs'
+import { presetPath, synthesize, pace, wav } from '../server/speech.mjs'
 
-if (!hasSpeech) throw Error('Install the speech models first.')
+import { hasChineseVoice } from '../server/voices.mjs'
+
+if (!hasChineseVoice) throw Error('Check the Chinese model and .local/speech/voice-ref files first.')
 mkdirSync('.local/lines', { recursive: true })
 // Ask the same deterministic branches the game uses. The only inputs here
 // are public screenplay cues. No model, save slot, or microphone is opened.

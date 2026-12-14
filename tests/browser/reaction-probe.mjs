@@ -80,7 +80,8 @@ async function replay(enabled, renderer, scene, camera, rig) {
     if (STEREO && !xrFrame) return
     const t = now(), dt = (t - last) / 1000
     last = t
-    body.amplitude = audio.update(relative, relative, 'room', false)
+    body.amplitude = audio.speechFrame()
+    audio.update(relative, relative, 'room', false)
     body.rounding = audio.rounding
     body.update(Math.min(.1, dt), eyes)
     submitted = false

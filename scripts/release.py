@@ -33,7 +33,7 @@ mate-console/*.html mate-console/*.css mate-console/*.mjs mate-console/*.svg
 docs/*.md public/*.js public/*.svg public/*.png public/*.webmanifest
 public/art/*.webp public/audio/*.mp3 public/models/*.glb
 src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag
-server/*.mjs studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
+server/*.mjs server/*.py studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
 tests/*.mjs tests/browser/*.mjs tests/browser/*.html tests/rex/*.mjs tests/rex/*.py
 output/rex/Mio/*.vrm output/rex/Mio/*.vrma output/rex/Mio/*.glb output/rex/Mio/avatar.json
 output/qa/*.json output/qa/quality/*.json output/qa/quality/*.png

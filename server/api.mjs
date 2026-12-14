@@ -1,6 +1,8 @@
 import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
-import { hasSpeech, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
+import { hasRecognizer, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
+import { hasChineseVoice } from './voices.mjs'
+import { speechLanguage } from './language.mjs'
 import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
 import { byokConfigPath, resolveProvider } from './byok.mjs'
@@ -44,11 +46,7 @@ export function api({
     }
     wake().catch(() => console.warn('本地模型预热未完成，可在开始对话时重试'))
   }
-  const ready =
-    config &&
-    warmup()?.catch(() => {
-      console.warn('本地语音模型载入失败，请重新安装模型')
-    })
+  if (config) warmup().catch(() => console.warn('本地语音预热未完成，使用时会重试'))
   const synth = serial()
   const listen = serial(2)
   let busy = false
@@ -70,7 +68,8 @@ export function api({
           consolePath: !paired && settingsPath ? '/console' : null,
           model: selected?.name ?? null,
           externalProvider: Boolean(selected && !selected.local),
-          speech: hasSpeech,
+          speech: hasRecognizer,
+          chineseVoice: hasChineseVoice,
           greetingName: greetingName(state),
           ...state,
         })
@@ -82,12 +81,10 @@ export function api({
       }
       if (req.method !== 'POST') return send(405, {})
       if (path === '/api/hear') {
-        if (!hasSpeech) return send(503, {})
+        if (!hasRecognizer) return send(503, {})
         const raw = await read(req, 16000 * 2 * 35)
         if (raw.length < 3200 || raw.length % 2) return send(400, {})
         return await listen(async () => {
-          await ready
-          if (!config) await warmup()
           const pcm = Float32Array.from(
             new Int16Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length)),
             (x) => x / 32768,
@@ -134,15 +131,26 @@ export function api({
         data.text.length > (path === '/api/talk' && data.held === true ? 1200 : 400)
       )
         return send(400, {})
+      if (![undefined, 'zh'].includes(data.language)) return send(400, {})
       if (path === '/api/say') {
-        if (!hasSpeech) return send(503, {})
+        const language = speechLanguage(data.text, data.language)
+        if (language !== 'zh' || !hasChineseVoice) return send(503, {})
         if (data.text.length > 128 || !/[\p{L}\d]/u.test(data.text)) return send(400, {})
-        const audio =
-          preset(data) ||
-          (await synth(async () => {
-            await ready
-            return wav(await synthesize(data.text, pace(data.mood)))
-          }, abort.signal))
+        // A model reply is always synthesized live, even if its wording
+        // happens to match a line from the game script.
+        const cached = data.scripted === true ? preset(data) : null
+        if (!cached && data.stream === true) {
+          res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
+          await synth(() => synthesize(data.text, pace(data.mood), language, {
+            signal: abort.signal,
+            onChunk(chunk) {
+              if (!abort.signal.aborted) res.write(JSON.stringify(chunk) + '\n')
+            },
+          }), abort.signal)
+          return res.end()
+        }
+        const audio = cached || await synth(async () =>
+          wav(await synthesize(data.text, pace(data.mood), language, { signal: abort.signal })), abort.signal)
         if (abort.signal.aborted) return
         res.setHeader('Content-Type', 'audio/wav')
         return res.end(audio)
@@ -172,7 +180,7 @@ export function api({
         const scripted = scriptedReply(data, snapshot, journal.moments)
         if (scripted) {
           const { matched, source } = scripted
-          for (const line of matched.lines ?? [matched]) emit({ line })
+          for (const line of matched.lines ?? [matched]) emit({ line, scripted: true })
           emit({
             turn: journal.add(data, matched.text, matched.mood),
             offerSave: matched.offerSave,
@@ -214,6 +222,8 @@ export function api({
         res.end()
       }
     } catch (err) {
+      // Once PCM has begun a JSON error would be mistaken for another packet.
+      if (res.headersSent && !res.writableEnded) return res.destroy()
       if (!res.headersSent && !abort.signal.aborted)
         send(
           err.message === 'busy'

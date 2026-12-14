@@ -218,9 +218,10 @@ for (const { text, expected, pcm } of lines) {
     transcript,
     expected === 'pick' || expected === 'hang' ? expected : !activities,
     true,
+    '澪',
   )
   const actual =
-    (activities ? walkingPace(transcript, true) : undefined) ??
+    (activities ? walkingPace(transcript, true, '澪') : undefined) ??
     (typeof action === 'object'
       ? ['tea', 'tide', 'recital', 'stroll'].find((k) => action[k]) || action.place
       : action)
@@ -234,7 +235,7 @@ const characters = results.reduce((n, r) => n + normalized(r.text).length, 0)
 const summary = {
   model: asr ? basename(asr) : 'default',
   synthetic: true,
-  voice: voice ?? 'MeloTTS',
+  voice: voice ?? 'Qwen3-TTS-12Hz-0.6B-Base-8bit',
   commands: results.length - negative.length,
   matched: results.filter((r) => r.expected !== null && r.pass).length,
   neutralOrRefusal: negative.length,
@@ -244,7 +245,7 @@ const summary = {
   medianAsrMs: results.map((r) => r.ms).sort((a, b) => a - b)[Math.floor(results.length / 2)],
 }
 mkdirSync('output/qa', { recursive: true })
-const suffix = voice ? 'system' : 'melo'
+const suffix = voice ? 'system' : 'qwen3'
 const report =
   out ||
   (activities
