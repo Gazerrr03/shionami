@@ -2,6 +2,7 @@ import { Group, MathUtils, Mesh, Object3D, Vector3, Quaternion } from 'three'
 import { Tea, sofa } from './tea.ts'
 import type { Guitar } from './guitar'
 import { Palm } from './palm.ts'
+import { MioPerformance } from './mio-performance.ts'
 import { Gesture } from './gesture.ts'
 import { HeadTilt } from './tilt.ts'
 import type { Stars } from './stars'
@@ -34,6 +35,7 @@ export class Body {
   readonly gait: Gait
   readonly palm = new Palm()
   readonly gesture = new Gesture()
+  readonly performance = new MioPerformance()
   private tilt = new HeadTilt()
   sky?: Stars
   private metAt = -20
@@ -105,6 +107,7 @@ export class Body {
   // A cut between rooms ends the physical interaction at the previous
   // location. Within a room, arms still settle naturally after a release.
   relocate() {
+    this.performance.reset()
     this.guitar = undefined
     this.stopLooking()
     this.gait.stop('relocate')
@@ -504,7 +507,14 @@ export class Body {
       hair.rotation.z = (this.spring - this.roll) * 0.55 + s * 0.026 * breath
       hair.rotation.x = -b.Head.rotation.x * 0.618 + 0.016 * breath
     }
-    b.Fringe.rotation.x = -0.022 * pat - 0.014 * breath
+    // This rig has fringe and eyes, but no fin bones. Leave missing channels
+    // alone. Looking at a prop, the visitor's hand, or stars owns gaze.
+    const accent = this.performance.step(dt, still || !!this.costume)
+    const canLook = !glanceAt && pat < .1 && !stargazing && !meeting && !this.palm.offered &&
+      !this.palm.connected && this.showing < .01 && !lookDown && !playing && !touch
+    const emphasis = (accent.eyes ?? 0)
+    const brow = (accent.brow ?? 0)
+    b.Fringe.rotation.x = -0.022 * pat - 0.014 * breath - .045 * (accent.curl ?? 0)
     if (t > this.nextBlink + 0.233) this.nextBlink = t + 2.116 + Math.random() * 3.15
     const blink = Math.max(
       pat,
@@ -518,7 +528,7 @@ export class Body {
     }
     for (const side of ['L', 'R']) {
       const wink = side === 'R' ? signal('hand', 0.59) : 0
-      const closed = Math.max(blink, wink, 0.095 * this.happy + 0.044 * this.empathy)
+      const closed = Math.max(blink, wink, 0.095 * this.happy + 0.044 * this.empathy, -.38 * emphasis)
       const lift =
         Math.max(pat, wink, 0.137 * this.happy + 0.19 * this.delight, 0.72 * closed * this.happy) *
         (1 - sip)
@@ -526,11 +536,11 @@ export class Body {
         this.shape(part + side, 'blink', closed)
         this.shape(part + side, 'cheer', lift)
       }
-      this.shape('Brow' + side, 'concern', this.empathy * 0.85 + this.question * 0.314)
+      this.shape('Brow' + side, 'concern', this.empathy * 0.85 + this.question * 0.314 + Math.max(0, -brow))
       this.shape(
         'Brow' + side,
         'lift',
-        this.delight * 0.71 + this.question * (side === 'R' ? 0.81 : 0.09) + this.happy * 0.11,
+        this.delight * 0.71 + this.question * (side === 'R' ? 0.81 : 0.09) + this.happy * 0.11 + Math.max(0, brow),
       )
       const iris = b['Iris' + side]
       const eyesOnly = (relative - offset) * glanceAt
@@ -539,13 +549,13 @@ export class Body {
         : 0
       iris.position.x = damp(
         iris.position.x,
-        (this.lookX + focus + (peek ? -0.002 : 0)) * (1 - closed),
+        (this.lookX + focus + (peek ? -0.002 : 0) + (canLook ? .0018 * (accent.avert ?? 0) : 0)) * (1 - closed),
         20,
         dt,
       )
       iris.position.y = damp(
         iris.position.y,
-        (this.lookY +
+        (this.lookY - (canLook ? .0014 * (accent.down ?? 0) : 0) +
           dip * 0.006 +
           this.question * 0.0011 -
           0.0018 * (lookDown + playing) -
@@ -560,7 +570,8 @@ export class Body {
     const vowel = (this.vowel = damp(this.vowel, clamp(this.rounding, 0.045, 0.9), 18, dt))
     this.shape('Voice', 'aa', this.mouth * (1 - vowel))
     this.shape('Voice', 'oh', this.mouth * vowel)
-    this.shape('Voice', 'smile', this.happy * (1 - 0.52 * this.mouth))
+    const smile = this.happy + (1 - this.happy) * (accent.smile ?? 0)
+    this.shape('Voice', 'smile', smile * (1 - 0.52 * this.mouth))
     this.shape('Voice', 'sad', this.empathy * 0.71)
     this.costume?.update(dt)
   }

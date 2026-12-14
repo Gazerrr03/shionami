@@ -212,6 +212,7 @@ export class Conversation {
     this.active = undefined
     this.body.speaking = this.body.waiting = this.body.listening = false
     this.body.mood = 'soft'
+    this.body.performance.release()
     this.body.gesture.release()
     if (!preserveInput) this.gate.reset()
     this.greeting = false
