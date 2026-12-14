@@ -1,6 +1,8 @@
-import { glass } from './watchFace'
+import { watchFace } from './watchFace'
+import { lensCaption } from '../ui/caption'
+import type { LiquidGlass } from '../ui/liquidGlass'
 import type { Player } from './player'
-import type { Conversation } from '../app/conversation'
+import type { Conversation, Speaker } from '../app/conversation'
 import { locations, type Place, type EventName } from '../game/home'
 import { stargazing, type Trip } from '../game/intent'
 import { controls, type Sticks } from './locomotion'
@@ -10,7 +12,7 @@ export type Commands = {
   fire: (event: EventName) => void
   day: () => void
   go: (p: Place, options?: Trip) => void
-  read: () => { text: string; status: string; offer: string; notice?: string }
+  read: () => { text: string; speaker: Speaker; status: string; offer: string; notice: string }
   accept: () => void
   decline: () => void
   listen: () => void
@@ -49,9 +51,11 @@ export function watchMenu(
   chat: Conversation,
   cmd: Commands,
   sticks: Sticks,
+  glass: LiquidGlass,
   exit: () => void,
 ) {
-  const view = glass()
+  const view = watchFace(glass)
+  const subtitle = lensCaption(glass)
   const stack: Tab[] = []
   const tab = () => stack.at(-1)
   let onRight = read('right'),
@@ -228,7 +232,7 @@ export function watchMenu(
   return {
     panel: view.panel,
     dial: view.dial,
-    caption: view.caption,
+    caption: subtitle.mesh,
     get side() {
       return onRight ? 'right' : 'left'
     },
@@ -264,10 +268,11 @@ export function watchMenu(
       const prompt =
         state.status === '正在打开麦克风'
           ? state.status
-          : state.notice?.match(/麦克风|语音包/)
+          : /麦克风|语音包|没有收到回复|另一端正在说话|语音识别失败|没听清/.test(state.notice)
             ? state.notice
             : ''
-      view.subtitle(prompt || (!page && captions ? state.text || state.offer : ''))
+      const line = state.text || state.notice || (page ? '' : state.offer)
+      subtitle.draw(prompt || (captions ? line : ''), prompt ? '' : state.speaker, chat.mateName)
     },
   }
 }

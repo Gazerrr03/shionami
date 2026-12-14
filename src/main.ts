@@ -151,10 +151,9 @@ async function boot() {
     day,
     go,
     read: () => ({
-      text: ui.inWorldText,
+      ...ui.inWorldCaption,
       status: ui.state,
       offer: director.label,
-      notice: el('toast').hidden ? '' : (el('toast').textContent ?? ''),
     }),
     accept: director.accept,
     decline: director.decline,
@@ -307,7 +306,7 @@ async function boot() {
     // The headset draws its subtitle inside vr.frame. Advance the voice
     // first, then position the audio using this frame's tracked head pose.
     body.amplitude = chat.audio.speechFrame()
-    const headRoll = frame && player.xr ? vr.frame(dt, frame) : undefined
+    const headRoll = frame && player.xr ? vr.frame(dt, frame, reduced) : undefined
     if (where.textContent !== player.label) where.textContent = player.label
     if (world.meteors.active && !document.hidden) {
       const facing = camera.getWorldDirection(looking).dot(lightHouse) > 0.811
