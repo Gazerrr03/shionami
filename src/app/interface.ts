@@ -1,5 +1,7 @@
 import {
+  ArrowUpRight,
   ChevronRight,
+  SlidersHorizontal,
   Monitor,
   Wind,
   Ear,
@@ -392,6 +394,19 @@ export class Hud {
     this.openTitle('控制与设置')
     this.sheet.scrollTop = 0
     this.nameEditor()
+    if (host && info.consolePath) {
+      const link = document.createElement('a')
+      link.className = 'mate-console'
+      link.href = info.consolePath
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.setAttribute('aria-label', 'Mate 控制台')
+      const hint = document.createElement('small')
+      hint.textContent = '人设 · 记忆 · 技能'
+      link.append(icon(SlidersHorizontal), 'Mate 控制台', hint, icon(ArrowUpRight))
+      this.panel.append(link)
+    }
+
     const switches = document.createElement('div')
     switches.className = 'settings-switches'
     const toggle = (symbol: IconNode, label: string, get: () => boolean, set: () => void) => {
@@ -513,7 +528,7 @@ export class Hud {
         : '对话在 Mac 上处理。',
       (info.speech ? '录音片段交给 Mac 识别，不保存录音。' : '语音识别未安装。') +
         '麦克风默认关闭，配对设备共享会话。',
-      '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会保留名字。',
+      '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会保留名字及控制台里的常驻记忆。',
       `${mateName} 是 AI，可能记错或误解你的话。`,
     ])
     const stats = this.controls.screen.report()

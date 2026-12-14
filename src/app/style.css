@@ -528,6 +528,7 @@ h2 {
   color: #ffffff90;
   cursor: default;
 }
+#content .mate-console,
 #content .settings-info summary,
 #content .settings-switches button,
 #content .settings-action {
@@ -538,16 +539,30 @@ h2 {
   font-size: 14px;
   padding: 6px 10px;
 }
+#content .mate-console {
+  color: var(--gold);
+  text-decoration: none;
+  border-radius: 11px;
+  background: #ffda9f17;
+  font-weight: 600;
+  min-height: 46px;
+}
+#content .mate-console small,
 #content .settings-info small {
   margin-left: auto;
   color: #c7d2de;
   font-weight: 400;
   user-select: none;
 }
-#content .settings-info summary:focus-visible {
+#content .mate-console:hover {
+  background: #ffda9f29;
+}
+#content .settings-info summary:focus-visible,
+#content .mate-console:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
+#content .mate-console svg,
 #content .settings-action svg,
 #content .settings-switches svg,
 #content .settings-shortcuts svg {
@@ -639,6 +654,10 @@ h2 {
   }
   #content .settings-shortcuts button {
     font-size: 13px;
+  }
+  #content .mate-console {
+    gap: 5px;
+    padding-inline: 6px;
   }
 }
 #content .danger {

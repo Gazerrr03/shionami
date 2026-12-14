@@ -11,7 +11,7 @@ ZIP = ROOT / "output/Shionami.zip"
 STORED = {".png", ".webp", ".mp4", ".mp3", ".zip", ".blend"}
 BASE = """
 README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
-.gitignore .env.example 启动潮间.command 连接Quest.command public/credits.txt
+.gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command public/credits.txt
 tests/audio/arrival.wav tests/audio/README.md
 tests/fixtures/performance-contexts.mjs
 docs/performance-eval/README.md docs/performance-eval/run.jsonl docs/performance-eval/rehearsal.jsonl
@@ -29,6 +29,7 @@ output/showcase/Recital.mp4 output/showcase/Walk.mp4 output/showcase/Window.mp4
 # Use shallow globs in source folders only. The application data directory,
 # private test fixtures, certificates, browser profiles and logs have no match.
 GLOBS = """
+mate-console/*.html mate-console/*.css mate-console/*.mjs mate-console/*.svg
 docs/*.md public/*.js public/*.svg public/*.png public/*.webmanifest
 public/art/*.webp public/audio/*.mp3 public/models/*.glb
 src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag

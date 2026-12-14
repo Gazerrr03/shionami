@@ -17,11 +17,17 @@ if shionami_ready; then
   if [[ "$1" != --no-open ]]; then /usr/bin/open "$url"; fi
   exit 0
 fi
-if ! command -v npm >/dev/null || ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit(major>22||major===22&&minor>=16?0:1)' ; then
+# A pre-rename server is still serving its own UI and unsaved recent turns.
+if [[ "$(/usr/bin/curl --noproxy '*' --max-time 2 -fs -H 'X-Mio: 1' "${url}api/health")" == shionami ]]; then
+  echo "旧版潮间还在运行  $url"
+  echo '请先收藏想留下的对话，在原启动窗口按 Control + C 停止，再重新启动以使用伴侣改名。'
+  exit 0
+fi
+if ! command -v npm >/dev/null || ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit(major>22||major===22&&minor>=19?0:1)' ; then
   echo '请先安装 Node.js 24 LTS，然后重新打开潮间。'
   exit 1
 fi
-if [[ ! -x node_modules/.bin/tsc ]]; then
+if [[ ! -x node_modules/.bin/tsc || ! -f node_modules/@earendil-works/pi-agent-core/dist/index.js ]]; then
   echo '首次运行，正在安装项目依赖…'
   npm ci --no-fund --no-audit
 fi

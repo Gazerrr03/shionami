@@ -38,11 +38,11 @@ function transcript(prompt, model) {
 
 // One run belongs to one /talk request. Only the final words are fed to the
 // normal speech pipeline. The Pi transcript disappears when the run ends.
-export async function* mateLoop(config, input, snapshot, signal, trace) {
+export async function* mateLoop(config, input, snapshot, signal, trace, settingsSnapshot) {
   if (!config) throw new Error('unconfigured')
   if (config.local) await config.ready
   const state = snapshot()
-  const { tools, prompt } = prepareTurn(input, state, snapshot)
+  const { tools, prompt } = prepareTurn(input, state, settingsSnapshot, snapshot)
   const model = piModel(config)
   const history = transcript(prompt, model)
   const user = history.pop()

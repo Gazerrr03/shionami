@@ -18,6 +18,7 @@ export type Info = {
   cleared: number
   story: Story
   paired?: boolean
+  consolePath?: '/console' | null
   greetingName?: string
   model: string | null
   speech: boolean

@@ -3,6 +3,7 @@ import { provider, startModel, streamText } from './model.mjs'
 import { hasSpeech, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
 import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
+import { gameSettings, mateConfigPath } from './mate-config.mjs'
 import { mateLoop } from './loop.mjs'
 import { scriptedReply } from './mate-context.mjs'
 import { changes } from './changes.mjs'
@@ -20,16 +21,22 @@ async function read(req, limit) {
   return Buffer.concat(chunks)
 }
 
-export function api({ statePath = '.local/keepsakes.json', config = provider() } = {}) {
+export function api({
+  statePath = '.local/keepsakes.json',
+  config = provider(),
+  settingsPath = statePath === '.local/keepsakes.json' ? mateConfigPath : null,
+} = {}) {
   mkdirSync('.local', { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
+  const readSettings = gameSettings(settingsPath)
+  const startup = readSettings()
   const clock = changes()
   const current = () => ({ ...journal.snapshot(), ...clock.state() })
   if (config?.local) {
     config.ready = startModel(config)
     // Cache the constant local system prompt while the 3D world loads.
     const wake = async () => {
-      const prefix = messages({ text: '你好' }, [], [], 'beach', journal.snapshot().mate.name)
+      const prefix = messages({ text: '你好' }, [], [], 'beach', journal.snapshot().mate.name, startup.config)
       for await (const _ of streamText(config, prefix, AbortSignal.timeout(15000))) break
     }
     wake().catch(() => console.warn('本地模型预热未完成，可在开始对话时重试'))
@@ -56,6 +63,7 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
         const state = current()
         return send(200, {
           paired,
+          consolePath: !paired && settingsPath ? '/console' : null,
           model: config?.name ?? null,
           speech: hasSpeech,
           greetingName: greetingName(state),
@@ -169,8 +177,9 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
           return
         }
         const { recent } = snapshot
-        const agent = { runtime: 'pi', steps: 0, tools: [] }
-        const stream = mateLoop(config, data, journal.snapshot, abort.signal, agent)
+        const settings = readSettings()
+        const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
+        const stream = mateLoop(config, data, journal.snapshot, abort.signal, agent, settings.config)
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)

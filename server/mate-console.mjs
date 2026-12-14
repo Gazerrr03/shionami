@@ -1,0 +1,202 @@
+// A separate loopback origin. Never register these routes with the paired game server.
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createHash } from 'node:crypto'
+import { once } from 'node:events'
+import { basename, dirname, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { mateNameHint, validMateName } from '../src/game/mate.mjs'
+import { createJournal } from './agent.mjs'
+import { prepareTurn, scriptedReply } from './mate-context.mjs'
+import {
+  ConfigError,
+  defaultMateConfig,
+  mateConfigPath,
+  readMateConfig,
+  saveMateConfig,
+  skillCatalog,
+  spPresets,
+  validateConfig,
+} from './mate-config.mjs'
+const assets = new Map([
+  ['/', ['index.html', 'text/html']],
+  ['/app.mjs', ['app.mjs', 'text/javascript']],
+  ['/style.css', ['style.css', 'text/css']],
+  ['/tide.svg', ['tide.svg', 'image/svg+xml']],
+])
+
+// The config file may not exist until the first save. Resolve the directory
+// so aliases such as /var and /private/var point to the same household.
+function workspace(path) {
+  const folder = dirname(resolve(path))
+  const canonical = existsSync(folder) ? realpathSync(folder) : folder
+  return createHash('sha256')
+    .update(resolve(canonical, basename(path)))
+    .digest('hex')
+}
+
+async function body(req) {
+  const chunks = []
+  let size = 0
+  for await (const part of req) {
+    size += part.length
+    if (size > 65536) throw new ConfigError('内容过长。')
+    chunks.push(part)
+  }
+  try {
+    const data = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    if (data && typeof data === 'object' && !Array.isArray(data)) return data
+  } catch {}
+  throw new ConfigError('需要 JSON 对象。')
+}
+
+function preview(data, state) {
+  const config = validateConfig(data.config)
+  const { text, place = 'room', language = 'zh' } = data.input ?? {}
+  if (typeof text !== 'string' || !text.trim() || text.length > 400)
+    throw new ConfigError('请输入 1 至 400 个字的测试对话。')
+  if (
+    !['room', 'deck', 'coast', 'garden', 'studio', 'atelier', 'laundry'].includes(place) ||
+    !['zh', 'ja'].includes(language)
+  )
+    throw new ConfigError('地点或语言无效。')
+  const input = { text: text.trim(), place, language }
+  if (data.name) {
+    const name = validMateName(data.name)
+    if (!name) throw new ConfigError(mateNameHint)
+    state.mate.name = name
+  }
+  if (data.useSaved !== true) state.saved = []
+  // The live game's unsaved conversation stays in its own process.
+  if (data.example === true) {
+    state.recent.push({ user: '周末终于有空了。', text: '那就好好放松一下吧。', mood: 'smile' })
+  }
+  const scripted = scriptedReply(input, state)
+  if (scripted) return { source: scripted.source, reply: scripted.matched.text }
+  const { tools, ...result } = prepareTurn(input, state, config)
+  return {
+    source: 'model',
+    ...result,
+    tools: tools.map(({ name, label, required }) => ({ name, label, required })),
+  }
+}
+
+export function createConsoleServer({
+  configPath = mateConfigPath,
+  statePath = '.local/keepsakes.json',
+} = {}) {
+  const snapshot = () => createJournal(statePath).snapshot()
+  return createServer(async (req, res) => {
+    const send = (code, value) => {
+      res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' })
+      res.end(JSON.stringify(value))
+    }
+    res.setHeader('Cache-Control', 'no-store')
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Referrer-Policy', 'no-referrer')
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'",
+    )
+    const { host, origin } = req.headers
+    const port = req.socket.localPort
+    if (
+      !['127.0.0.1:' + port, 'localhost:' + port].includes(host) ||
+      (origin && origin !== 'http://' + host)
+    )
+      return send(403, {})
+    const path = req.url.split('?')[0]
+    try {
+      if (req.method === 'GET' && assets.has(path)) {
+        const [file, type] = assets.get(path)
+        const data = readFileSync(new URL('../mate-console/' + file, import.meta.url))
+        res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' })
+        return res.end(data)
+      }
+      if (req.headers['x-mate-console'] !== '1' || req.headers['sec-fetch-site'] === 'cross-site')
+        return send(403, {})
+      if (req.method === 'GET' && path === '/api/health') {
+        res.setHeader('X-Mate-Workspace', workspace(configPath))
+        return send(200, { service: 'mate-console' })
+      }
+      if (req.method === 'GET' && path === '/api/config') {
+        const { mate, story } = snapshot()
+        return send(200, {
+          ...readMateConfig(configPath),
+          defaults: defaultMateConfig,
+          presets: spPresets,
+          catalog: skillCatalog,
+          mateName: mate.name,
+          story,
+        })
+      }
+      if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(415, {})
+      if (req.method === 'POST' && path === '/api/preview') {
+        const request = await body(req)
+        const state = snapshot()
+        const mateName = state.mate.name
+        return send(200, { mateName, ...preview(request, state) })
+      }
+      if (req.method === 'PUT' && path === '/api/config') {
+        const { config, revision } = await body(req)
+        const result = saveMateConfig(config, revision, configPath)
+        if (!result) return send(409, { error: '另一处已更新配置。请先复制要保留的草稿，再重新载入。' })
+        return send(200, result)
+      }
+      send(404, {})
+    } catch (error) {
+      if (error instanceof ConfigError) return send(400, { error: error.message })
+      send(500, { error: '无法访问本机配置或存档，请检查文件格式和权限。' })
+    }
+  })
+}
+
+// A game owns its listener until exit. If the standalone editor already owns
+// the port, recheck it on navigation so closing it doesn't leave a dead link.
+export function gameConsole(port = Number(process.env.MATE_CONSOLE_PORT || 5190)) {
+  let owned, pending
+  async function start() {
+    const server = createConsoleServer()
+    async function listen(target) {
+      server.listen(target, '127.0.0.1')
+      await once(server, 'listening')
+      owned = 'http://localhost:' + server.address().port + '/'
+      return owned
+    }
+    try {
+      return await listen(port)
+    } catch (err) {
+      if (err.code !== 'EADDRINUSE') throw err
+      // Another checkout or an unrelated app must never receive this link.
+      const response = await fetch('http://127.0.0.1:' + port + '/api/health', {
+        headers: { 'X-Mate-Console': '1' },
+        redirect: 'error',
+        signal: AbortSignal.timeout(750),
+      }).catch(() => null)
+      await response?.body?.cancel()
+      if (response?.ok && response.headers.get('X-Mate-Workspace') === workspace(mateConfigPath))
+        return 'http://localhost:' + port + '/'
+      return listen(0)
+    }
+  }
+  return () => {
+    if (owned) return Promise.resolve(owned)
+    pending ??= start().finally(() => {
+      pending = undefined
+    })
+    return pending
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const server = createConsoleServer()
+  server.once('error', (err) => {
+    console.error(
+      err.code === 'EADDRINUSE' ? '控制台端口已占用，请检查是否已经启动。' : '启动控制台失败。',
+    )
+    process.exitCode = 1
+  })
+  server.listen(Number(process.env.MATE_CONSOLE_PORT || 5190), '127.0.0.1', () => {
+    console.log('潮间 · Mate 控制台  http://localhost:' + server.address().port + '/')
+  })
+}

@@ -4,6 +4,7 @@ import { devices } from './devices.mjs'
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { api } from './api.mjs'
+import { gameConsole } from './mate-console.mjs'
 
 const mime = {
   '.mp3': 'audio/mpeg',
@@ -22,6 +23,7 @@ const mime = {
 const localPort = Number(process.env.PORT || 5173)
 const lan = process.argv.includes('--lan')
 const preview = process.argv.includes('--preview')
+const openConsole = preview ? null : gameConsole()
 const root = resolve(preview && process.argv.includes('--staged') ? '.work/dist-check' : 'dist')
 if (preview) mkdirSync('.work', { recursive: true, mode: 0o700 })
 const links = devices(serve, preview)
@@ -48,6 +50,18 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader('X-Frame-Options', 'DENY')
     res.setHeader('Permissions-Policy', 'camera=(),microphone=(self),xr-spatial-tracking=(self)')
+    if (path === '/console' || path === '/console/') {
+      if (remote || !openConsole) return fail(404)
+      if (!['GET', 'HEAD'].includes(req.method)) return fail(405)
+      res.setHeader('Cache-Control', 'no-store')
+      return openConsole().then((url) => {
+        res.writeHead(302, { Location: url })
+        res.end()
+      }).catch(() => {
+        res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8' })
+        res.end('Mate 控制台未能启动，请检查本机端口设置后重试。')
+      })
+    }
     if (path.startsWith('/api/')) {
       if (req.headers['x-mate'] !== '1') return fail(403)
       res.setHeader('Cache-Control', 'no-store')
@@ -99,6 +113,11 @@ local.listen(localPort, '127.0.0.1', async () => {
     config: preview && process.argv.includes('--graphics-only') ? null : undefined,
   })
   console.log('潮间  http://127.0.0.1:' + localPort)
+  if (openConsole) {
+    openConsole()
+      .then((url) => console.log('Mate 控制台  ' + url))
+      .catch(() => console.warn('Mate 控制台启动失败，可以在设置中重试。'))
+  }
   if (lan) await links.toggle(true).catch(() => console.warn('局域网未打开，请检查 Wi-Fi 和 8443 端口。'))
 })
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(sig, () => process.exit())

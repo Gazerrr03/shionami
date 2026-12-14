@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mate 控制台 · 潮间</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="/tide.svg" />
+    <script type="module" src="/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#126860" />
+            <circle cx="21" cy="13" r="5.2" fill="#ffe5a3" />
+            <path
+              d="M5 19Q11 15 18 19T31 19M5 24Q11 20 18 24T31 24"
+              fill="none"
+              stroke="white"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+          <b>潮间</b><span>Mate 控制台</span>
+        </div>
+        <div class="actions">
+          <span id="status" role="status">载入中</span>
+          <button id="undo" disabled>撤销修改</button>
+          <button class="primary" id="save" title="保存配置 (⌘S / Ctrl+S)" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z M7 3v6h9V3M7 21v-7h10v7"
+              />
+            </svg>
+            保存配置
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="error" role="alert" hidden><span></span><button id="reload">重新载入</button></div>
+      <div class="workspace" hidden>
+        <section class="editor">
+          <div class="profile">
+            <div class="eyebrow">PI AGENT · 本机配置</div>
+            <h1 id="mate"></h1>
+            <p>保存后，下轮自由对话生效。每次启动游戏自动加载。</p>
+          </div>
+          <nav aria-label="配置编辑器">
+            <button data-tab="persona" aria-pressed="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="7" r="4" />
+                <path d="M4 21v-2c0-7 16-7 16 0v2" /></svg
+              >人设 <small>SP</small>
+            </button>
+            <button data-tab="memory" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15" /></svg
+              >记忆 <small>Memory</small>
+            </button>
+            <button data-tab="skills" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m10 3 2.2 6.7L19 12l-6.8 2.3L10 21l-2.2-6.7L1 12l6.8-2.3ZM20 2v6M17 5h6" /></svg
+              >技能 <small>Skills</small>
+            </button>
+          </nav>
+          <div class="panel" id="persona">
+            <div class="row">
+              <h2><label for="sp">系统提示词</label></h2>
+              <span id="length"></span>
+            </div>
+            <p>定义伴侣的性格、说话习惯和与玩家相处的方式。</p>
+            <div class="sp-presets" id="spPresets" aria-label="人设模式"></div>
+            <textarea id="sp" rows="9" maxlength="1200" spellcheck="false"></textarea>
+            <div class="variables">
+              <button id="insert" title="在光标处插入当前存档的名字">＋ {{mate.name}}</button>
+              <span>游戏会自动填入当前存档的名字。</span>
+            </div>
+            <details>
+              <summary>游戏会额外加入哪些规则？</summary>
+              <p>
+                身份称呼、表情标签、事实与感知边界由游戏维护。场景、语言和工具说明按本轮需要加入，可在预览中查看完整提示词。
+              </p>
+            </details>
+          </div>
+          <div class="panel" id="memory" hidden>
+            <h2>带入对话的记忆</h2>
+            <p>限制每轮发给模型的内容。原始存档、主动提问回忆和手动选中的收藏仍会保留。</p>
+            <div class="limits">
+              <label for="recent"
+                >最近对话 <input type="range" id="recent" min="0" max="6" /><output
+                  for="recent"
+                  id="recentCount"
+                ></output
+              ></label>
+              <label for="savedLimit"
+                >相关收藏 <input type="range" id="savedLimit" min="0" max="3" /><output
+                  for="savedLimit"
+                  id="savedCount"
+                ></output
+              ></label>
+            </div>
+            <div class="row">
+              <h2>常驻记忆</h2>
+              <button id="addNote" class="small">＋ 添加记忆</button>
+            </div>
+            <p>最多 8 条，作为日常聊天背景。明确查工具或跟进指定收藏时会略过。</p>
+            <div id="notes"></div>
+          </div>
+          <div class="panel" id="skills" hidden>
+            <h2>游戏工具</h2>
+            <p>仅在本轮满足条件时提供给 Pi。可编辑用法，触发条件和权限由游戏控制。</p>
+            <div id="builtins"></div>
+            <div class="row">
+              <h2>自定义技能</h2>
+              <button id="addSkill" class="small">＋ 添加技能</button>
+            </div>
+            <p>玩家提到触发词时加入指引，每轮最多使用前两个匹配项。只调整回复，不执行脚本。</p>
+            <div id="custom"></div>
+          </div>
+          <div class="bottom">
+            <button id="reset" class="link">恢复默认配置</button>
+            <span>仅修改草稿，保存后写入本机</span>
+          </div>
+        </section>
+        <aside>
+          <div class="row viewbar">
+            <h2>实时预览</h2>
+            <div class="switcher" aria-label="预览方式">
+              <button data-view="context" aria-pressed="true">上下文</button>
+              <button data-view="json" aria-pressed="false">配置 JSON</button>
+            </div>
+          </div>
+          <div id="context">
+            <div id="scenario">
+              <div class="row">
+                <label for="line">玩家说</label>
+                <select id="example" aria-label="填入示例">
+                  <option value="">填入示例</option>
+                  <option value="今天过得好累，想找你聊聊天。">日常闲聊</option>
+                  <option value="现在几点了？">询问时间</option>
+                  <option value="风铃上这颗蓝色的东西是哪来的？">询问纪念物</option>
+                  <option value="帮我摇一下风铃吧。">请求摇铃</option>
+                  <option value="你叫什么名字？">确认名字</option>
+                </select>
+              </div>
+              <input type="text" id="line" maxlength="400" value="今天过得好累，想找你聊聊天。" />
+              <details id="conditions">
+                <summary>预览条件<span id="conditionsLabel"></span></summary>
+                <div class="fields">
+                  <label>临时称呼<input id="name" maxlength="24" /></label>
+                  <label
+                    >地点<select id="place">
+                      <option value="room">客厅</option>
+                      <option value="deck">阳台</option>
+                      <option value="coast">海岸</option>
+                      <option value="garden">庭院</option>
+                      <option value="studio">卧室</option>
+                      <option value="atelier">工作室</option>
+                      <option value="laundry">家务间</option>
+                    </select></label
+                  >
+                  <label
+                    >语言<select id="language">
+                      <option value="zh">中文</option>
+                      <option value="ja">日语</option>
+                    </select></label
+                  >
+                </div>
+                <label class="check"><input id="history" type="checkbox" />带入一轮示例对话</label>
+                <label class="check"
+                  ><input
+                    id="useSaved"
+                    type="checkbox"
+                    autocomplete="off"
+                  />允许本次预览检索本机收藏</label
+                >
+              </details>
+            </div>
+            <div id="result" aria-live="polite"></div>
+            <p class="foot">仅在本机组装上下文，不调用模型、执行工具或写入存档。</p>
+          </div>
+          <div id="json" hidden>
+            <div class="row">
+              <span>当前草稿 · 含停用项</span><button id="copy" class="small">复制 JSON</button>
+            </div>
+            <pre id="raw" tabindex="0"></pre>
+          </div>
+        </aside>
+      </div>
+      <footer>
+        <span>配置文件 <code>.local/mate-config.json</code></span>
+        <span>使用云端模型时，游戏会将本轮提示词和选中的记忆发送给模型服务商。</span>
+      </footer>
+    </main>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
