@@ -71,7 +71,9 @@ export function walk(from: Spot, dx: number, dz: number, avoid: Spot): Spot {
   let [x, y, z] = from
   const attempt = (a: number, b: number) => {
     const h = ground(a, b, y)
-    if (h === null || (Math.abs(h - avoid[1]) < 0.9 && Math.hypot(a - avoid[0], b - avoid[2]) < 0.46))
+    // Someone already inside the comfort radius can always step away.
+    const gap = Math.hypot(a - avoid[0], b - avoid[2])
+    if (h === null || (Math.abs(h - avoid[1]) < 0.9 && gap < 0.46 && gap <= Math.hypot(x - avoid[0], z - avoid[2])))
       return
     x = a
     y = h

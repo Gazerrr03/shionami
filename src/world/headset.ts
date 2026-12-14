@@ -193,11 +193,14 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     )
   }
   function touch(vertex: T.Vector3) {
-    if (player.body.palm.touch(vertex, left)) return 'hold'
+    const palm = player.body.palm
+    if (palm.touch(vertex, palm.side === 'L' ? left : right)) return 'hold'
     if (vertex.distanceToSquared(head) < 0.151 ** 2) return 'pat'
     if (
-      vertex.distanceToSquared(right) < 0.121 ** 2 ||
-      (!player.body.palm.offered && vertex.distanceToSquared(left) < 0.121 ** 2)
+      ((!palm.offered || palm.side !== 'R') && player.body.motion.acceptsTap('R') &&
+        vertex.distanceToSquared(right) < 0.121 ** 2) ||
+      ((!palm.offered || palm.side !== 'L') && player.body.motion.acceptsTap('L') &&
+        vertex.distanceToSquared(left) < 0.121 ** 2)
     )
       return 'hand'
   }

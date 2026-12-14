@@ -1,3 +1,5 @@
+import { motionAccess, stopMotion } from '../game/motion.mjs'
+import { withoutAddress } from '../game/mate.mjs'
 import { records } from './stream'
 import { ListeningReaction } from './listening-reaction'
 import { Acting } from './acting'
@@ -29,6 +31,7 @@ export type Info = {
   chineseVoice?: boolean
   japaneseVoice?: boolean
   hasDrafts?: boolean
+  motion?: boolean
   recent: Turn[]
   saved: Turn[]
 }
@@ -42,7 +45,9 @@ export type Hooks = {
     seated: boolean
     companion: Place
     backdrop?: Place
+    body?: ReturnType<Body['motion']['snapshot']>
   }
+  motion?: (text: string) => (steps: unknown) => boolean
   action: (text: string, voice: boolean) => (() => void) | undefined
   glance: (item?: Item) => void
   nearChime: () => boolean
@@ -75,6 +80,7 @@ export async function transcribe(pcm: ArrayBuffer, signal: AbortSignal): Promise
   return (await (await request('hear', pcm, signal)).json()).text
 }
 type TalkEvent = {
+  motion?: unknown
   line?: Line
   turn?: Turn
   error?: string
@@ -264,7 +270,8 @@ export class Conversation {
     this.body.listening = false
     if (!this.active) this.status(paused && this.live ? '暂停聆听' : '')
   }
-  cancel(preserveInput = false) {
+  cancel(preserveInput = false, stopMovement = true) {
+    if (stopMovement) this.body.motion?.stop()
     this.hooks.glance()
     if (this.active) this.hooks.caption('', '')
     this.active?.abort()
@@ -280,7 +287,7 @@ export class Conversation {
     this.status()
   }
   private begin() {
-    this.cancel()
+    this.cancel(false, false)
     this.audio.enable()
     return (this.active = new AbortController())
   }
@@ -355,7 +362,7 @@ export class Conversation {
       // Keep the caption visible for the whole phrase, even on slow devices.
       this.hooks.caption('mate', line.text, 0)
       this.body.mood = line.mood
-      if (accent) this.body.gesture.start(line.mood)
+      if (accent && !this.body.motion?.active) this.body.gesture.start(line.mood)
       if (line.rehearsal) {
         if (this.actingEnabled && cue && !signal.aborted)
           this.body.performance.rehearse(line.rehearsal, cue.token)
@@ -395,6 +402,15 @@ export class Conversation {
     if (!signal.aborted) this.hooks.caption('mate', line.text, 5500)
   }
   async say(text: string, task = this.begin(), voice = false, held = false, heard?: (final: string, reply: string) => boolean) {
+    const requestText = withoutAddress(text, this.mateName, voice)
+    if (!held && this.body.motion?.active) {
+      if (stopMotion(requestText) || /^(?:请|你)?(?:别|不要|放开|先停|松开|我不想|我反悔)/.test(requestText)) {
+        this.cancel()
+        this.hooks.caption('', '')
+        return
+      }
+      if (motionAccess(requestText).eligible) this.body.motion.stop()
+    }
     const action = !held && this.hooks.action(text, voice)
     if (action) {
       this.end(task)
@@ -412,6 +428,8 @@ export class Conversation {
       // A language change applies to the next turn, never halfway through this one.
       const language = this.dialogueLanguage
       const context = this.hooks.context(held ? '' : text, voice)
+      const propose = !held && this.hooks.motion?.(requestText)
+      let proposed = false
       const cue = { user: text, place: context.place, token: this.body.performance.token }
       const response = await request(
         'talk',
@@ -432,9 +450,13 @@ export class Conversation {
       )
       let played = Promise.resolve(),
         first = true
-      for await (const { line, turn, error, offerSave, scripted } of records<TalkEvent>(response)) {
+      for await (const { line, turn, error, offerSave, scripted, motion } of records<TalkEvent>(response)) {
         if (error) throw Error(error)
         if (signal.aborted) return
+        if (motion && propose && !proposed && this.info.motion) {
+          proposed = true
+          if (!propose(motion)) this.hooks.toast('现在无法完成这个动作。请留一点空间再试。')
+        }
         if (line) {
           const spoken = { language, ...line }
           const clip = this.prepare(spoken, signal, scripted)
@@ -545,6 +567,7 @@ export class Conversation {
     delete this.info.greetingName
     const previousName = this.mateName
     Object.assign(this.info, state)
+    if (state.motion === false) this.body.motion?.stop()
     if (!this.info.japaneseVoice) this.language = 'zh'
     if (this.mateStatus && previousName !== this.mateName) this.status(this.mateStatus)
     if (cleared) {

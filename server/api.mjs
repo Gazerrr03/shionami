@@ -68,6 +68,7 @@ export function api({
         return send(200, {
           paired,
           consolePath: !paired && settingsPath ? '/console' : null,
+          motion: Boolean(selected) && readSettings().config.skills.compose_motion.enabled,
           model: selected?.name ?? null,
           externalProvider: Boolean(selected && !selected.local),
           speech: hasRecognizer,
@@ -189,7 +190,8 @@ export function api({
           clock.publish()
           return
         }
-        const scripted = scriptedReply(data, snapshot, journal.moments)
+        const settings = readSettings()
+        const scripted = scriptedReply(data, snapshot, journal.moments, settings.config)
         if (scripted) {
           const { matched, source } = scripted
           for (const line of matched.lines ?? [matched])
@@ -207,9 +209,12 @@ export function api({
         if (japanese && data.muted !== true)
           warmJapanese()?.catch(() => console.warn('日语音色预热失败，播放时会重试'))
         const { recent } = snapshot
-        const settings = readSettings()
         const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
-        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config, studio)
+        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config, studio,
+          (steps) => {
+            if (!abort.signal.aborted && readSettings().config.skills.compose_motion.enabled)
+              emit({ motion: steps })
+          })
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)

@@ -435,6 +435,11 @@ export class Director {
         if (this.player.current === 'room') void this.chat.record(true)
         else this.offer({ place: 'room', night: false, record: true })
       }
+    // Connected speech and typing share Pi. Keep the local controls for
+    // the offline demo, wrist buttons and immediate release.
+    if (this.chat.info.model && this.chat.info.motion !== undefined && !this.player.body.seated && !this.player.body.sky &&
+        !stroll && !current && ['come', 'five', 'palm', 'turn'].includes(String(kind)))
+      return
     if (kind === 'come') return () => this.fire('come')
     if (kind === 'five') return () => this.fire('five')
     if (kind === 'palm')

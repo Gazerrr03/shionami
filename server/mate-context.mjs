@@ -1,24 +1,34 @@
 import { buildMessages, situation } from './agent.mjs'
 import { defaultMateConfig, activatedSkills } from './mate-config.mjs'
 import { mateTools } from './mate-tools.mjs'
+import { motionTurn, toolInventory } from './motion-tool.mjs'
 import { recall } from './recall.mjs'
 import { herDay } from './stories.mjs'
 
 // Game and preview use the same routing. Constructing a tool never executes it.
-export function scriptedReply(input, state, moments = []) {
+export function scriptedReply(input, state, moments = [], config = defaultMateConfig) {
+  if (!input.held && !input.reference && !input.invite &&
+      /什么工具|哪些工具|能调用.{0,5}工具|工具.{0,6}(?:有哪些|有什么|能用)|どんなツール|使えるツール/.test(input.text)) {
+    const matched = { mood: 'smile', text: toolInventory(input, config), language: input.language }
+    return { source: 'scene', matched }
+  }
   const scene = situation(input, state.story, state.mate.name) ?? herDay(input, state)
   if (scene) return { source: 'scene', matched: scene }
   const matched = recall(input, state, moments)
   return matched ? { source: 'recall', matched } : null
 }
 
-export function selectionPrompt(name, required) {
+export function selectionPrompt(name, required, constraint = '') {
+  if (required.includes('compose_motion'))
+    return `你叫「${name}」。按玩家本轮要求调用${required.join('和')}。只控制自己的身体。用最少步骤，单手优先选right。不要先说话。${constraint}`
   return `你叫「${name}」。先调用${required.join('和')}工具查询或执行对方的请求，不要先说话。`
 }
 
 export function prepareTurn(input, state, config = defaultMateConfig, snapshot = () => state) {
   const { recent, saved, story, mate } = state
   const candidates = mateTools(input, mate.name, snapshot)
+  const motion = motionTurn(input, mate.name, config)
+  if (motion.tool) candidates.push(motion.tool)
   const tools = candidates.filter((t) => config.skills[t.name]?.enabled)
   const disabled = candidates.filter((t) => !config.skills[t.name]?.enabled)
   const required = tools.filter((t) => t.required).map((t) => t.name)
@@ -36,6 +46,8 @@ export function prepareTurn(input, state, config = defaultMateConfig, snapshot =
     direct,
   )
   let system = prompt[0].content
+  if (motion.context) system += '\n' + motion.context
+  if (motion.tool) system += '\n动作由游戏执行，回复只写表情和台词，不输出动作、参数或代号。'
   for (const skill of custom) system += '\n' + skill.name + '：' + skill.instruction
   if (tools.length) {
     system +=
@@ -53,6 +65,6 @@ export function prepareTurn(input, state, config = defaultMateConfig, snapshot =
     memory,
     custom: custom.map((s) => s.name),
     disabled: disabled.map((t) => t.name),
-    selection: direct ? selectionPrompt(mate.name, required) : null,
+    selection: direct ? selectionPrompt(mate.name, required, motion.tool?.constraint) : null,
   }
 }

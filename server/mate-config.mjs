@@ -27,6 +27,7 @@ export const defaultMateConfig = {
     read_clock: { enabled: true, instruction: '报时照抄结果里的数字，精确到分钟，不追问。' },
     inspect_keepsake: { enabled: true, instruction: '鲸鱼包属于你。' },
     ring_chime: { enabled: true, instruction: '' },
+    compose_motion: { enabled: true, instruction: '' },
   },
   customSkills: [],
 }
@@ -73,6 +74,11 @@ export const skillCatalog = {
     title: '轻响风铃',
     scope: '播放声音',
     trigger: '在客厅或阳台明确请求摇铃时，交给游戏检查距离并播放一次。',
+  },
+  compose_motion: {
+    title: '身体动作',
+    scope: '移动与互动',
+    trigger: '按玩家邀请编排脚步、视线和双手。接触由游戏确认。',
   },
 }
 
@@ -168,6 +174,9 @@ export function readMateConfig(path = mateConfigPath) {
     const config = JSON.parse(raw)
     if (config?.version === 1 && !Object.hasOwn(config, 'profile'))
       config.profile = spPresets.find(p => p.systemPrompt === config.systemPrompt)?.id ?? 'companion'
+    // Only update the file when the owner saves the settings.
+    if (config?.version === 1 && config.skills && !Object.hasOwn(config.skills, 'compose_motion'))
+      config.skills.compose_motion = { ...defaultMateConfig.skills.compose_motion }
     return { config: validateConfig(config), revision: revision(raw) }
   } catch (error) {
     throw new ConfigError(

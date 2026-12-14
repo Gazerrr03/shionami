@@ -2,12 +2,14 @@ import { Group, MathUtils, Mesh, Object3D, Vector3, Quaternion } from 'three'
 import { Tea, sofa } from './tea.ts'
 import type { Guitar } from './guitar'
 import { Palm } from './palm.ts'
-import { Mio } from './mio.ts'
-import { layerFace, MioPerformance } from './mio-performance.ts'
 import { Gesture } from './gesture.ts'
 import { HeadTilt } from './tilt.ts'
 import type { Stars } from './stars'
 import { Gait } from './gait.ts'
+import { Motion } from './motion.ts'
+import { Contact } from './contact.ts'
+import { Mio } from './mio.ts'
+import { layerFace, MioPerformance } from './mio-performance.ts'
 import type { EventName, Mood } from './home'
 
 const { damp, clamp } = MathUtils
@@ -35,6 +37,8 @@ export class Body {
   private bones: Record<string, Object3D> = {}
   readonly gait: Gait
   readonly palm = new Palm()
+  readonly senses = new Contact()
+  readonly motion = new Motion(this)
   readonly gesture = new Gesture()
   readonly performance = new MioPerformance()
   private tilt = new HeadTilt()
@@ -108,6 +112,8 @@ export class Body {
   // A cut between rooms ends the physical interaction at the previous
   // location. Within a room, arms still settle naturally after a release.
   relocate() {
+    this.motion.stop(true)
+    this.senses.reset()
     this.performance.reset()
     if (this.root instanceof Mio) this.root.hair.reset()
     this.guitar = undefined
@@ -127,6 +133,7 @@ export class Body {
     if (this.clock - this.heardAt > 2.1 && !this.speaking && !this.patted) this.heardAt = this.clock
   }
   react(signal: EventName) {
+    if (signal === 'hand') this.motion.tapHand()
     this.stopLooking()
     this.gesture.release()
     if (signal === 'palm') this.palm.invite()
@@ -160,7 +167,18 @@ export class Body {
       t = this.clock,
       age = t - this.signalAt
     const gait = this.gait
-    gait.step(dt, [eyes.x, floor, eyes.z])
+    const senses = this.senses
+    senses.player.desktop(eyes, this.root.position)
+    const skeleton = this.root instanceof Mio ? this.root.bones : b
+    skeleton.Spine.localToWorld(senses.center.set(0, 0.032, 0.006))
+    skeleton.Hips.getWorldQuaternion(senses.rotation)
+    senses.update(
+      dt,
+      !this.seated && !this.sky && !this.costume && !gait.stroll && senses.player.source !== 'lost' &&
+        !this.holding && !this.palm.offered && (!gait.moving || this.motion.active),
+    )
+    gait.step(dt, [eyes.x, floor, eyes.z], this.motion.clearance, this.motion.backing)
+    this.motion.update(dt, eyes)
     const walking = gait.weight
     const signal = (name: EventName, d = 1.76) => (this.signal === name ? envelope(age, d) : 0)
     this.contact = damp(this.contact, this.patted ? 1 : 0, 10, dt)
@@ -250,6 +268,7 @@ export class Body {
     )
     const rest = this.resting
     const free =
+      !this.motion.active &&
       !still &&
       !seated &&
       !sea &&
@@ -386,6 +405,16 @@ export class Body {
     b.Hips.position.x = 0.013 * Math.sin(t * 0.708) * (still ? 0 : 1) + gait.sway * 0.013 - 0.046 * shift
     b.Hips.position.y = 0.876 + gait.lift - drop
     b.Hips.rotation.y = seated ? 0 : 0.051 + this.gaze * 0.098
+    this.motion.upper(b.Head, b.Chest, b.Hips)
+    const feedback = senses.reaction
+    if (feedback && !this.motion.fit.touching) {
+      const pinch = senses.kind === 'pinch'
+      const wrap = senses.kind === 'wrap'
+      b.Chest.rotation.x += feedback * (pinch ? -0.125 : wrap ? 0.073 : -0.034)
+      b.Chest.rotation.y += feedback * senses.side * (pinch ? 0.14 : 0.057)
+      b.Head.rotation.x += feedback * (wrap ? 0.086 : 0.17)
+      b.Head.rotation.z -= feedback * (pinch ? 0.112 : 0.054) * (senses.side || 1)
+    }
     b.Skirt.rotation.z = sway * 0.57 + gait.sway * 0.045
     this.shape('Skirt', 'sit', seated ? 1 : 0)
     if (seated) {
@@ -397,6 +426,7 @@ export class Body {
       b.Bag.position.set(0.146, 0.099, 0.105)
       b.Bag.rotation.set(-0.012 + 0.028 * breath + 0.126 * gait.sway, 0, 0)
     }
+    let leftTrack = 0, rightTrack = 0
     for (const s of [-1, 1]) {
       const side = s > 0 ? 'R' : 'L'
       const hi = s < 0 ? wave : 0
@@ -477,7 +507,11 @@ export class Body {
         ? 0
         : 0.364 + 0.061 * breath + 0.146 * fold + (s < 0 ? this.showing * 0.47 : 0)
       const open = cupped * (1 - opening)
-      if (s < 0) this.palm.pose(upper, lower, palm)
+      const reaching = side === this.palm.side
+      if (reaching) this.palm.pose(upper, lower, palm)
+      const track = this.motion.pose(s, upper, lower, palm)
+      if (s < 0) leftTrack = Math.max(track, reaching ? this.palm.reach : 0)
+      else rightTrack = Math.max(track, reaching ? this.palm.reach : 0)
       const pressure = this.guitar?.pose(s, upper, lower, palm) ?? 0
       this.shape('Hand' + side, 'play', this.guitar ? 1 - pressure : 0)
       this.shape('Hand' + side, 'pressure', pressure)
@@ -487,7 +521,7 @@ export class Body {
       this.shape(
         'Hand' + side,
         'cup',
-        s < 0 ? MathUtils.lerp(open, 0.084 + 0.677 * this.palm.curl, this.palm.reach) : open,
+        reaching ? MathUtils.lerp(open, 0.084 + 0.677 * this.palm.curl, this.palm.reach) : open,
       )
       if (seated) {
         b['Thigh' + side].rotation.set(-1.337, -s * 0.062, 0.043 * s)
@@ -586,22 +620,24 @@ export class Body {
       const both = Math.max(legs, rest, this.gesture.amount)
       this.root.animate(
         still ? 0 : dt,
-        Math.max(both, wave, this.greeting, this.showing, this.palm.reach, this.energy),
-        Math.max(both, touch, stargazing && this.sky ? this.sky.point : 0),
+        Math.max(both, wave, this.greeting, this.showing, leftTrack, this.energy),
+        Math.max(both, touch, rightTrack, stargazing && this.sky ? this.sky.point : 0),
         legs, seated, pat, accent, this.view === 'rail' || this.view === 'shore',
       )
-      const lift = .12 * this.happy + .47 * this.delight
+      this.motion.settle(this.root, dt)
+      const flinch=senses.kind==='pinch'?feedback:0
+      const lift = .12 * this.happy + .47 * this.delight + .48*flinch
       const inner = this.empathy * .81 + this.question * .39
       const pose = layerFace({
-        'Blink.L': Math.max(blink, signal('hand', .59)),
-        'Blink.R': blink,
+        'Blink.L': Math.max(blink, signal('hand', .59),flinch*.75),
+        'Blink.R': Math.max(blink, flinch*.46),
         'Brow.Inner.L': inner, 'Brow.Inner.R': inner,
         'Brow.Lift.L': lift + this.question * .5, 'Brow.Lift.R': lift,
         'Lid.Soft.L': this.empathy * .32, 'Lid.Soft.R': this.empathy * .32,
         'Lid.Wide.L': this.delight * .36, 'Lid.Wide.R': this.delight * .36,
-        'Lip.Smile.L': this.happy, 'Lip.Smile.R': this.happy,
+        'Lip.Smile.L': this.happy+feedback*.37, 'Lip.Smile.R': this.happy+feedback*.31,
         LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
-        Blush: pat * .83 + this.happy * .16,
+        Blush: pat * .83 + this.happy * .16 + feedback*.32,
       }, accent, canLook)
       this.root.face.apply(pose, { open: this.mouth, round: vowel })
     }

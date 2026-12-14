@@ -81,7 +81,7 @@ function preview(data, state) {
   if (data.example === true) {
     state.recent.push({ user: '周末终于有空了。', text: '那就好好放松一下吧。', mood: 'smile' })
   }
-  const scripted = scriptedReply(input, state)
+  const scripted = scriptedReply(input, state, [], config)
   if (scripted) return { source: scripted.source, reply: scripted.matched.text }
   const { tools, ...result } = prepareTurn(input, state, config)
   return {

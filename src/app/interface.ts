@@ -802,7 +802,7 @@ export class Hud {
     el('status').querySelector('span')!.textContent = label
     el('mic').classList.toggle('live', mic)
     el('mic').hidden = busy && !mic
-    el('stop').hidden = !busy
+    el('stop').hidden = !busy && !this.player.body.motion.active
     changeIcon('mic', mic ? Mic : MicOff, mic ? '关闭麦克风' : '打开麦克风')
     el('mic').setAttribute('aria-pressed', String(mic))
   }

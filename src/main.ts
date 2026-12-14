@@ -61,10 +61,20 @@ async function boot() {
         place: player.current,
         night,
         invite: director.inviting,
+        body: body.motion.snapshot(player.eyes),
         ...player.situation(),
       }
     },
     action: (text, voice) => director.action(text, voice),
+    motion: (text) => {
+      const here = player.current
+      const eyes = player.eyes.clone()
+      const facing = camera.getWorldDirection(new Vector3())
+      return (steps) => {
+        if (here !== player.current || eyes.distanceTo(player.eyes) > 0.28) return false
+        return body.motion.start(steps, text, player.eyes, world.rig.position.y, facing)
+      }
+    },
     nearChime: () => player.current === 'deck' || player.current === 'room',
     glance: (item) => {
       if (item) player.glance(item)
@@ -213,6 +223,7 @@ async function boot() {
       ui.mode()
     },
     wear: async (file) => {
+      body.motion.stop(true)
       if (player.body.seated) player.travel('room')
       try {
         body.costume?.remove()
@@ -292,6 +303,7 @@ async function boot() {
   const foot = new Vector3()
   const lightHouse = new Vector3(-0.47, 0.31, 0.835).normalize()
   const looking = new Vector3()
+  let moving = false
   const draw: XRFrameRequestCallback = (ms, frame) => {
     const dt = Math.min(0.05, Math.max(0, (ms - last) * 0.001))
     last = ms
@@ -330,6 +342,13 @@ async function boot() {
       void request('event', { name: 'recital' }).catch(() => {})
     body.rounding = chat.audio.rounding
     body.update(dt, player.eyes, reduced, headRoll, world.rig.position.y)
+    if (moving !== body.motion.active) {
+      moving = body.motion.active
+      el('stop').hidden = !moving && !chat.busy
+      if (!moving && body.motion.status === 'blocked') ui.toast('这里走不过去，换个空一点的位置吧。')
+      if (!moving && body.motion.status === 'expired' && Number.isFinite(body.motion.fit.smallest))
+        ui.toast('没能贴合，换个高度或朝向再试。')
+    }
     if (body.gait.landed && !document.hidden)
       chat.audio.step(
         player.relativeSound(foot, body.gait.landed),

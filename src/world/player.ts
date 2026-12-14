@@ -155,7 +155,7 @@ export class Player {
   pressPalm(pointer: Raycaster) {
     if (!this.body.palm.ready) return false
     const { ray } = pointer
-    const palm = this.body.handCenter('L', temp)
+    const palm = this.body.handCenter(this.body.palm.side, temp)
     const d = ray.origin.distanceTo(palm)
     if (d > 2.2 || ray.distanceSqToPoint(palm) > 0.083 ** 2) return false
     const wall = pointer.intersectObject(this.world.house, true)[0]?.distance ?? Infinity
@@ -470,7 +470,8 @@ export class Player {
     check(target, 0.189, 'pat', 2.47)
     if (this.body.guitar)
       check(this.world.guitar.localToWorld(target.set(0, 0.21, 0.047)), 0.161, 'music', 2.34)
-    else for (const side of ['L', 'R']) check(this.body.handCenter(side, target), 0.119, 'hand', 2.34)
+    else for (const side of ['L', 'R'] as const)
+      if (this.body.motion.acceptsTap(side)) check(this.body.handCenter(side, target), 0.119, 'hand', 2.34)
     check(this.body.position('Chest', target), 0.255, 'wave', 3.99)
     for (const p of props)
       if (p.name !== 'music' || !this.body.guitar) check(target.fromArray(p.pos), p.radius, p.name, 4.35)
