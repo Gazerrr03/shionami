@@ -2,6 +2,16 @@
 
 Third-party notices for browser code. Each license applies only to the component it accompanies.
 
+澪 · 动作素材
+=============
+
+ReActIdle 011 (https://github.com/Enekoassets/ReActIdle)
+MIT license distributed with the model in models/quest3/ReActIdle-LICENSE.txt.
+
+CMU Graphics Lab Motion Capture Database (93_08, 93_03, 09_01)
+The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217.
+
 
 three 0.187.0
 =============

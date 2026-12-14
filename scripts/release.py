@@ -32,6 +32,7 @@ GLOBS = """
 mate-console/*.html mate-console/*.css mate-console/*.mjs mate-console/*.svg
 docs/*.md public/*.js public/*.svg public/*.png public/*.webmanifest
 public/art/*.webp public/audio/*.mp3 public/models/*.glb
+public/models/quest3/kagurazaka.glb public/models/quest3/mio.glb public/models/quest3/ReActIdle-LICENSE.txt
 src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag
 server/*.mjs server/*.py studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
 tests/*.mjs tests/browser/*.mjs tests/browser/*.html tests/rex/*.mjs tests/rex/*.py
