@@ -1,0 +1,4 @@
+interface:
+  display_name: "三维角色制作工坊"
+  short_description: "从角色设计、面部诊断到实时互动，分阶段制作与验收三维人物"
+  default_prompt: "用 $character-workshop 带我做一次角色制作练习，保留母版，先比较同机位证据再决定如何修改。"
