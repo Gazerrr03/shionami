@@ -476,6 +476,18 @@ export class Hud {
       () => c.quiet(),
       () => c.toggleQuiet(),
     )
+    toggle(
+      Hand,
+      '允许触碰互动',
+      () => this.player.body.senses.enabled,
+      () => this.player.body.setTouchEnabled(!this.player.body.senses.enabled),
+    )
+    toggle(
+      ScanFace,
+      '身体接触调试',
+      () => this.player.body.senses.debug,
+      () => { this.player.body.senses.debug = !this.player.body.senses.debug },
+    )
     this.panel.append(switches)
 
     const shortcuts = document.createElement('div')

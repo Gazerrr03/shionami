@@ -271,7 +271,10 @@ export class Conversation {
     if (!this.active) this.status(paused && this.live ? '暂停聆听' : '')
   }
   cancel(preserveInput = false, stopMovement = true) {
-    if (stopMovement) this.body.motion?.stop()
+    if (stopMovement) {
+      this.body.motion?.stop()
+      this.body.touches?.reset()
+    }
     this.hooks.glance()
     if (this.active) this.hooks.caption('', '')
     this.active?.abort()

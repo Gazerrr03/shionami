@@ -1,4 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Matrix4 } from 'three'
+import { grabbable, type Hit, type MioSurface } from './mio-surface.ts'
+
 const { clamp, smoothstep } = MathUtils
 const up = new Vector3(0, 1, 0)
 const v = new Vector3()
@@ -117,6 +119,7 @@ export class Hand {
   fingers = false
   pointing = false
   grip?: boolean
+  hit?: Hit
   action?: Exclude<Touch, 'wrap'>
   grabbing = false
   armed = false
@@ -128,7 +131,7 @@ export class Hand {
   start = new Vector3()
   wrapSide = 0
   clear() {
-    this.action = undefined
+    this.hit = this.action = undefined
     this.grabbing = false
     this.armed = this.squeezed = this.near = false
     this.age = this.pressure = this.travel = this.wrapSide = 0
@@ -158,6 +161,7 @@ function skin(p: Vector3, allowance: number) {
   return radial >= 0.62 && radial <= 1 + allowance / belt.z
 }
 export class Contact {
+  surface?: MioSurface
   player = new PlayerFrame()
   left = new Hand()
   right = new Hand()
@@ -219,6 +223,59 @@ export class Contact {
   }
   // On the live Mio rig, accept only the visible garment or exposed skin.
   // Keep the compact belt for other rigs and for the two-palm wrap test.
+  private inspectSurface(h: Hand, dt: number, surface: MioSurface) {
+    const p = h.pointing ? h.index : h.palm
+    const pad = h.grip !== undefined
+    // A missing thumb can still leave a valid index touch. Reacquiring
+    // the same hand closed must not turn that touch into a pinch.
+    if (!pad && !h.fingers) h.armed = false
+    const width = pad ? (h.grip ? 0 : 0.06) : h.fingers ? h.index.distanceTo(h.thumb) : Infinity
+    if (width > 0.044) {
+      h.squeezed = h.grabbing = false
+      h.pressure = 0
+    }
+    if (h.grabbing && h.hit) {
+      const { mesh, index } = h.hit
+      const anchor = mesh.getVertexPosition(index, local).applyMatrix4(mesh.matrixWorld)
+      if (p.distanceToSquared(anchor) < 0.102 ** 2) return
+      h.clear()
+      return
+    }
+    const hit = surface.near(p, h.near ? 0.033 : h.pointing ? 0.023 : 0.028)
+    if (!hit || hit.zone === 'hand' || hit.zone === 'crown') {
+      h.clear()
+      return
+    }
+    if (hit.zone !== h.hit?.zone || (hit.side !== h.hit.side && !grabbable(hit.zone)))
+      h.clear()
+    h.hit = hit
+    localIndex.subVectors(p, this.center).applyQuaternion(inverse)
+    if (!h.near) h.start.copy(localIndex)
+    h.near = true
+    h.age += dt
+    const cloth = grabbable(hit.zone)
+    if (cloth && width > 0.044 && width < 0.105 && (pad || surface.near(h.thumb, 0.042)?.zone === hit.zone))
+      h.armed = true
+    const closed = cloth && width < 0.026 && (pad || surface.near(h.thumb, 0.033)?.zone === hit.zone)
+    if (!closed) h.pressure = 0
+    if (closed && !h.armed) h.squeezed = true
+    if (closed && h.armed && !h.squeezed) {
+      h.pressure += dt
+      if (h.pressure >= 0.055) {
+        h.armed = false
+        h.squeezed = h.grabbing = true
+        h.action = 'pinch'
+      }
+    }
+    if (!closed && !h.squeezed) {
+      const old = h.travel
+      h.travel = Math.max(h.travel, h.start.distanceTo(localIndex))
+      if (h.travel >= 0.052 && old < 0.052 && h.age >= 0.085) h.action = 'stroke'
+      else if (h.age >= 0.052 && h.age - dt < 0.052) h.action = 'touch'
+    }
+    // Only the established abdominal gesture vocabulary goes to dialogue.
+    if (hit.zone === 'apron' && h.action) this.apron(h.action, hit.side)
+  }
   private inspect(h: Hand, dt: number) {
     h.action = undefined
     h.wrapSide = 0
@@ -236,6 +293,14 @@ export class Contact {
       Math.abs(local.x) > 0.073
     )
       h.wrapSide = Math.sign(local.x)
+    if (this.surface) {
+      // A fingertip leaving a garment must not erase independent evidence
+      // from the palm. In a hug the fingertips can be behind the avatar.
+      const side = h.wrapSide
+      this.inspectSurface(h, dt, this.surface)
+      h.wrapSide = side
+      return
+    }
     if (!h.fingers) {
       h.near = h.armed = h.squeezed = false
       h.age = h.pressure = h.travel = 0

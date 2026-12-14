@@ -32,8 +32,11 @@ function motionAvailable(input, config) {
 export function toolInventory(input, config) {
   const ja = input.language === 'ja'
   const labels = []
-  if (motionAvailable(input, config))
-    labels.push(ja ? '近づいたり手を振ったり手をつないだり' : '走近你、挥手、牵手')
+  if (motionAvailable(input, config)) {
+    const enabled = input.body.touchEnabled !== false
+    labels.push(ja ? '近づいたり手を振ったり' + (enabled ? '手をつないだり' : '') :
+      '走近你、挥手' + (enabled ? '、牵手' : ''))
+  }
   if (config.skills.read_clock?.enabled) labels.push(ja ? '時刻を調べたり' : '查时间')
   if (config.skills.inspect_keepsake?.enabled) labels.push(ja ? '思い出の品を見たり' : '看纪念物')
   if (config.skills.ring_chime?.enabled)
@@ -57,7 +60,9 @@ export function motionTurn(input, name, config) {
     ? Math.min(30, Math.max(0, state.distance)).toFixed(1) + '米'
     : '未知'
   const body = '你和玩家相距' + distance + '，上次身体状态 ' + status + '。'
-  const abilities = '能走近、转头、鞠躬、挥手、画心、伸手击掌或握手、张臂邀请拥抱。'
+  const touchEnabled = state.touchEnabled !== false
+  const abilities = '能走近、转头、鞠躬、挥手、画心' +
+    (touchEnabled ? '、伸手击掌或握手、张臂邀请拥抱。' : '。对方关闭了触碰，不能发起接触动作。')
   let context =
     body +
     (available ? abilities : '此刻无法发起新动作。') +
@@ -76,7 +81,8 @@ export function motionTurn(input, name, config) {
       '对方在问你的能力。本轮只列举，不执行。严格限于下面的例子，不扩展到拿物品或操控设备。' +
       toolInventory(input, config)
   }
-  if (!available || !access.eligible) return { context }
+  if (!available || !access.eligible || (!touchEnabled && (access.hug || access.palm || access.tap)))
+    return { context }
   // Small local models tend to fill every optional property. Offer timing
   // and offsets for directed composition, keep a plain gesture inexpensive.
   const detailed = /秒|米|先|再|然后|同时|慢|快|轻|大一点|小一点|高一点|低一点|偏|ゆっくり/.test(input.text)

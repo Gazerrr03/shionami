@@ -92,7 +92,8 @@ export class Motion {
     const p = this.body.root.position
     return {
       version: 1,
-      free: this.free,
+      free: this.free && this.body.senses.player.source !== 'lost',
+      touchEnabled: this.body.senses.enabled,
       status: this.status,
       touch: this.body.senses.recent,
       mutual: this.body.senses.reciprocated,
@@ -107,7 +108,8 @@ export class Motion {
       return false
     }
     const p = this.body.root.position
-    if (this.body.senses.player.source === 'lost') {
+    if (this.body.senses.player.source === 'lost' ||
+        (!this.body.senses.enabled && (access.hug || access.palm || access.tap))) {
       this.status = 'blocked'
       return false
     }
@@ -226,11 +228,15 @@ export class Motion {
       this.elapsed > 22 ||
       viewer.source === 'lost' ||
       (this.joining && (retreat || gap < 0.236)) ||
+      (this.status === 'waiting' && retreat) ||
       (this.destination && Math.hypot(eyes.x - this.origin.x, eyes.z - this.origin.z) > 0.42)
     ) {
       this.end('cancelled')
       return
     }
+    // Contact already tolerates brief tracking gaps. Once the player's
+    // established hold has actually ended, release without waiting for timeout.
+    if (this.mutual && !b.senses.wrapped) return this.end('released')
     if (this.walking) {
       if (b.gait.moving) return
       const goal = this.destination!

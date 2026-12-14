@@ -27,6 +27,16 @@ export async function emulate(p) {
     await p.evaluate(async () => {
       const hand = device.controllers.right.position
       const { x, y, z } = hand
+      // IWER flags controller poses as emulated even when this fixture
+      // supplies a full trajectory. Model a tracked right grip just for the
+      // wave. Preserve missing poses and the runtime's tracking checks.
+      const grip = Array.from(session.inputSources).find(s => s.handedness === 'right' && !s.hand)?.gripSpace
+      const getPose = XRFrame.prototype.getPose
+      XRFrame.prototype.getPose = function (space, ref) {
+        const pose = getPose.call(this, space, ref)
+        if (pose && space === grip) Object.defineProperty(pose, 'emulatedPosition', { value: false })
+        return pose
+      }
       await new Promise((done) => {
         let start
         function wave(t) {
@@ -40,7 +50,7 @@ export async function emulate(p) {
           }
         }
         session.requestAnimationFrame(wave)
-      })
+      }).finally(() => { XRFrame.prototype.getPose = getPose })
     })
   }
   async function aim(index, count = 7, hand = false) {

@@ -1,3 +1,4 @@
+import { contactView } from './world/contact-view'
 import { MathUtils, Vector3 } from 'three'
 import { stage } from './world/stage'
 import { Player } from './world/player'
@@ -18,6 +19,7 @@ async function boot() {
   const [world, info] = await Promise.all([stage(el<HTMLCanvasElement>('view')), connect()])
   const { actor, camera, renderer, scene, chime } = world
   const body = new Body(actor)
+  const showContacts = contactView(scene, body)
   let night = false,
     active = true,
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -224,6 +226,8 @@ async function boot() {
     },
     wear: async (file) => {
       body.motion.stop(true)
+      body.touches?.reset()
+      body.senses.reset()
       if (player.body.seated) player.travel('room')
       try {
         body.costume?.remove()
@@ -342,6 +346,12 @@ async function boot() {
       void request('event', { name: 'recital' }).catch(() => {})
     body.rounding = chat.audio.rounding
     body.update(dt, player.eyes, reduced, headRoll, world.rig.position.y)
+    const aside = body.touches?.takeLine()
+    if (aside && !document.hidden && !player.locked && !chat.busy && !body.listening && !body.speaking) {
+      if (chat.live) ui.caption('mate', aside, 3100)
+      else void chat.script({ text: aside, mood: 'think' })
+    }
+    showContacts(player.xr)
     if (moving !== body.motion.active) {
       moving = body.motion.active
       el('stop').hidden = !moving && !chat.busy

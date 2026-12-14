@@ -4,7 +4,9 @@ import * as T from 'three'
 import { teleport } from './teleport'
 import { shade, Sticks } from './locomotion'
 import { hands } from './hands'
+import { readViewer } from './tracking'
 import { Wave } from '../game/wave'
+import { padOffset, type Hit } from '../game/mio-surface'
 import type { Stage } from './stage'
 import type { Player } from './player'
 import type { Conversation } from '../app/conversation'
@@ -15,6 +17,7 @@ const fingertip = new T.Vector3(),
   left = new T.Vector3(),
   right = new T.Vector3()
 const ray = new T.Raycaster()
+const back = new T.Quaternion()
 
 export function headset(world: Stage, player: Player, chat: Conversation, cmd: Commands) {
   const { renderer, rig, camera } = world
@@ -54,6 +57,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     depthWrite: false,
   })
   const fingers = hands(rig, world.night)
+  const senses = player.body.senses
   let revision = -1
   let lastButton = new WeakMap<XRInputSource, boolean[]>()
   let greetings = new WeakMap<XRInputSource, Wave>()
@@ -116,7 +120,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
       const hit = aim()
       startRevision = menu.revision
       if (menu.open) target = button(hit)
-      else holding = player.pressPalm(ray)
+      else if (!e.data.hand || !senses.active) holding = player.pressPalm(ray)
     })
     pointer.addEventListener('selectend', release)
     pointer.addEventListener('disconnected', () => {
@@ -143,6 +147,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
         }
         return
       }
+      if (senses.active || (e.data.hand && (senses.reaction > 0 || player.body.touches?.active))) return
       if (held && player.point(ray)) return
       const name = player.aim(ray)
       if (name) cmd.fire(name)
@@ -168,6 +173,9 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
   // A system panel can leave XR animation frames running, even with a
   // physical button held. Never treat its release as a new gesture.
   function pause() {
+    player.body.touches?.reset()
+    senses.reset()
+    senses.player.reset()
     active = pressed = contact = player.body.patted = false
     lastButton = new WeakMap()
     greetings = new WeakMap()
@@ -192,17 +200,23 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
       (!pad.buttons.some((b) => b.pressed) && Math.hypot(pad.axes[2] ?? 0, pad.axes[3] ?? 0) <= 0.2)
     )
   }
-  function touch(vertex: T.Vector3) {
+  function touch(vertex: T.Vector3, hit?: Hit, focused = false) {
     const palm = player.body.palm
     if (palm.touch(vertex, palm.side === 'L' ? left : right)) return 'hold'
-    if (vertex.distanceToSquared(head) < 0.151 ** 2) return 'pat'
+    const surface = !player.body.costume && senses.surface
+    const d = vertex.distanceToSquared(head)
+    if (!focused && (surface ? d < .205 ** 2 && hit?.zone === 'crown' : d < .151 ** 2))
+      return 'pat'
     if (
-      ((!palm.offered || palm.side !== 'R') && player.body.motion.acceptsTap('R') &&
-        vertex.distanceToSquared(right) < 0.121 ** 2) ||
-      ((!palm.offered || palm.side !== 'L') && player.body.motion.acceptsTap('L') &&
-        vertex.distanceToSquared(left) < 0.121 ** 2)
+      ((!palm.offered || palm.side !== 'R') &&
+        vertex.distanceToSquared(right) < 0.121 ** 2 &&
+        player.body.motion.acceptsTap('R')) ||
+      ((!palm.offered || palm.side !== 'L') &&
+        vertex.distanceToSquared(left) < 0.121 ** 2 &&
+        player.body.motion.acceptsTap('L'))
     )
-      return 'hand'
+      if (!surface || palm.offered || player.body.motion.active || hit?.zone === 'hand')
+        return 'hand'
   }
   function frame(dt: number, frame: XRFrame) {
     const ref = xr.getReferenceSpace()
@@ -227,6 +241,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     }
     const roll = player.xrPose(view.transform)
     rig.updateMatrixWorld(true)
+    senses.begin()
     let xKey = false,
       bKey = false,
       aKey = false,
@@ -269,6 +284,8 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     let touching: EventName | 'hold' | undefined
     const rotate = !ui && sticks.turn(frame.session.inputSources)
     const aiming = jump.visible || curtain.visible || ui
+    const allow = !aiming && !view.emulatedPosition && senses.enabled
+    if (!allow) player.body.touches?.reset()
     let side = 0,
       forward = 0
     let wave = false,
@@ -277,19 +294,35 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
       const wasTouching = !!touching
       const pad = input.gamepad
       let hand: { x: number; y: number; z: number } | undefined
+      const sample = input.handedness === 'none' ? undefined : senses[input.handedness]
+      if (allow && sample?.action && player.body.touchable)
+        pulse(input, sample.action === 'pinch' ? .26 : .13, sample.action === 'pinch' ? 44 : 23)
+      const surface = !player.body.costume ? senses.surface : undefined
       if (input.hand && frame.getJointPose) {
-        hand = fingers.track(input.hand, frame, ref, (p) => {
-          if (aiming) return false
-          const hit = touch(fingertip.copy(p).applyMatrix4(rig.matrixWorld))
+        let primary: Hit | undefined
+        hand = fingers.track(input.hand, frame, ref, (p, joint, radius, offset) => {
+          if (!allow) return false
+          fingertip.copy(p).applyMatrix4(rig.matrixWorld)
+          const near = joint === 9 ? primary : surface?.near(fingertip)
+          const focused = !!primary && primary.zone !== 'crown' && primary.zone !== 'hand'
+          const hit = touch(fingertip, near, focused)
+          if (near) padOffset(near, fingertip, radius, offset).applyQuaternion(back.copy(rig.quaternion).invert())
           if (hit === 'hold' || !touching) touching = hit
-          return !!hit
+          return !!hit || !!near
+        }, (center, index, thumb) => {
+          if (!allow || !sample) return false
+          sample.input(center, index, thumb, rig.matrixWorld)
+          if (index) primary = surface?.near(sample.index)
+          return sample.near || senses.wrapped
         })
       } else if (pad) {
         if (input.gripSpace && !aiming) {
           const grip = frame.getPose(input.gripSpace, ref)
-          if (grip) {
+          if (grip && !grip.emulatedPosition && allow) {
             hand = grip.transform.position
-            touching ??= touch(fingertip.copy(hand).applyMatrix4(rig.matrixWorld))
+            sample?.input(fingertip.copy(hand), undefined, undefined, rig.matrixWorld, !!pad.buttons[1]?.pressed)
+            fingertip.copy(hand).applyMatrix4(rig.matrixWorld)
+            touching ??= touch(fingertip, surface?.near(fingertip))
           }
         }
         const [, , x = 0, y = 0] = pad.axes
@@ -319,6 +352,9 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     if (!rightPad) jump.cancel()
     const gain = sticks.gain(side, forward, aiming || jump.visible || curtain.visible)
     const moved = gain ? player.navigate(side * gain, forward * gain, dt) : 0
+    rig.updateMatrixWorld(true)
+    readViewer(senses.player, player.eyes, view, frame, ref, rig, dt)
+    if (aiming || jump.visible || pressed) senses.reset()
     vignette(sticks.mode === 'shade' && dt ? moved / dt : 0, dt)
     let hover = watch.hover
     for (const w of wands) hover = w.project() || hover
@@ -328,6 +364,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
       cooldown = 1.33
     } else if (
       wave &&
+      !senses.active && !player.body.touches?.active &&
       !touching &&
       cooldown <= 0 &&
       player.eyes.distanceTo(player.body.root.position) < 4.2
@@ -337,7 +374,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     }
     player.body.patted = touching === 'pat'
     contact = !!touching
-    fingers.finish()
+    fingers.finish(senses.showHands)
     menu.draw(hover, world.night.value > 0.5, watch.visible)
     if (!jump.visible && !curtain.visible && !offer && !ui) return roll
   }
@@ -360,7 +397,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
       prior = player.phone
       const session = await navigator.xr.requestSession('immersive-vr', {
         requiredFeatures: ['local-floor'],
-        optionalFeatures: ['hand-tracking', 'bounded-floor'],
+        optionalFeatures: ['hand-tracking', 'bounded-floor', 'body-tracking'],
       })
       session.addEventListener('visibilitychange', () => {
         if (session.visibilityState !== 'visible') pause()

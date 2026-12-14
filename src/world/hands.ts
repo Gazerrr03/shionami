@@ -148,14 +148,20 @@ export function hands(rig: Group, night: { value: number }) {
   }
 
   let tracked = 0
-  function track(hand: XRHand, frame: XRFrame, ref: XRReferenceSpace, touch: (p: Vector3) => boolean) {
+  function track(
+    hand: XRHand,
+    frame: XRFrame,
+    ref: XRReferenceSpace,
+    touch: (p: Vector3, joint: number, radius: number, offset: Vector3) => boolean,
+    sample: (palm: Vector3, index?: Vector3, thumb?: Vector3) => boolean,
+  ) {
     if (tracked >= 2 || !frame.getJointPose) return
     r.fill(0)
     let j = 0
     for (const space of hand.values()) {
       if (j >= joint.length) break
       const pose = frame.getJointPose(space, ref)
-      if (pose) {
+      if (pose && !pose.emulatedPosition) {
         const { x, y, z } = pose.transform.position
         if (Number.isFinite(x + y + z)) {
           joint[j].set(x, y, z)
@@ -166,18 +172,29 @@ export function hands(rig: Group, night: { value: number }) {
     }
     if (!r[0] || !r[6] || !r[11] || !r[21]) return
     tracked++
-    contact = 0
+    const touching = sample(
+      at.lerpVectors(joint[0], joint[11], 0.61),
+      r[9] ? joint[9] : undefined,
+      r[4] ? joint[4] : undefined,
+    )
+    contact = Number(touching)
     // Keep valid fingertips interactive when a different finger is lost.
     palm()
     for (const i of starts) {
       if (!r[i] || !r[i + 1] || !r[i + 2] || !r[i + 3]) continue
-      contact = Number(touch(joint[i + 3]))
+      const offset = mid.setScalar(0)
+      contact = Number(touch(joint[i + 3], i + 3, r[i + 3], offset) || (touching && i < 10))
+      // sample() already copied the unmodified joints. Split the visual
+      // correction over two links so the last knuckle cannot double back.
+      joint[i + 3].add(offset)
+      joint[i + 2].addScaledVector(offset, .56)
+      joint[i + 1].addScaledVector(offset, .19)
       finger(i)
     }
     return joint[0]
   }
-  function finish() {
-    mesh.visible = count > 0
+  function finish(visible = true) {
+    mesh.visible = visible && count > 0
     shape.setDrawRange(0, (count / vertices) * (rings - 1) * sides * 6)
     if (count) position.needsUpdate = normal.needsUpdate = tint.needsUpdate = true
     tracked = count = 0
