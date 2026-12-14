@@ -224,7 +224,7 @@ export class Conversation {
     this.body.mood = 'soft'
     this.acting.cancel()
     this.body.gesture.release()
-    if (!preserveInput) this.gate.reset()
+    if (!preserveInput) this.gate.cancel()
     this.greeting = false
     this.echoUntil = preserveInput ? 0 : performance.now() + 181
     this.status()

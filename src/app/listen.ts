@@ -1,5 +1,23 @@
 type Recognize = (samples: ArrayBuffer, signal: AbortSignal) => Promise<string>
 type Reading = { stop: AbortController; result: Promise<string | undefined>; after: number }
+
+type Withdrawal = 'empty' | 'resume' | 'reset' | 'finish'
+type Change = { kind: 'tentative' | 'update'; text: string } | { kind: 'revoke'; reason: Withdrawal }
+// Optional previews only. Final input still comes from takeReading() / finish().
+// Revisions replace the entire prefix. A revoke clears exactly that revision.
+// audioMs is the end of the sampled PCM, including the gate's short lead-in.
+export type SpeechProgress = Change & {
+  utteranceId: number
+  revision: number
+  audioMs: number
+}
+
+// Durations in 20 ms packets from the microphone worklet.
+const breath = 12
+const endpoint = 37
+const firstProbe = 100
+const maxFrames = 1499
+
 // Only obvious trailing phrases buy more time. The longer, explicit
 // "let me finish" mode owns its transcripts and doesn't use this hint.
 const unfinished =
@@ -11,26 +29,106 @@ export class Utterance {
   private silent = 0
   private loud = 0
   private talking = false
+  private discardUntilQuiet = 0
   private floor = 0.0038
   private reading?: Reading
+  private segmented = false
+  private readonly onProgress?: (event: SpeechProgress) => void
+  private utteranceId = 1
+  private revision = 0
+  private visible?: { text: string; audioMs: number }
+  private probe?: AbortController
+  private nextProbe = firstProbe
+  constructor(onProgress?: (event: SpeechProgress) => void) {
+    this.onProgress = onProgress
+  }
+  private emit(audioMs: number, change: Change) {
+    try {
+      this.onProgress?.({ utteranceId: this.utteranceId, revision: this.revision, audioMs, ...change })
+    } catch {
+      // An observer must never prevent cancellation or the final transcript.
+    }
+  }
+  private publish(text: string, audioMs: number) {
+    if (!this.onProgress || text === this.visible?.text) return
+    if (!text.trim()) {
+      if (this.visible) {
+        this.visible = undefined
+        this.emit(audioMs, { kind: 'revoke', reason: 'empty' })
+      }
+      return
+    }
+    this.visible = { text, audioMs }
+    this.revision++
+    this.emit(audioMs, { kind: this.revision === 1 ? 'tentative' : 'update', text })
+  }
+  private withdraw(reason: Withdrawal) {
+    this.probe?.abort()
+    this.probe = undefined
+    this.takeReading()?.stop.abort()
+    if (!this.visible) return
+    const { audioMs } = this.visible
+    this.visible = undefined
+    this.emit(audioMs, { kind: 'revoke', reason })
+  }
+  // A prefix can never become the final reading. Re-read from the beginning
+  // so corrections can replace earlier words without stitching transcripts.
+  private async probePrefix(recognize: Recognize) {
+    const pcm = this.samples()
+    if (!pcm) return
+    const probe = (this.probe = new AbortController())
+    this.nextProbe = this.frames.length * 2
+    try {
+      const text = await recognize(pcm.buffer, probe.signal)
+      if (!probe.signal.aborted) this.publish(text, pcm.length / 16)
+    } catch {
+      // Best effort only. Keep all frames for the normal endpoint.
+    } finally {
+      if (this.probe === probe) this.probe = undefined
+    }
+  }
   takeReading() {
     const reading = this.reading
     this.reading = undefined
     return reading
   }
+  // Explicit cancellation discards the remainder of this utterance. Count
+  // quiet frames only. Do not retain audio or start another recognition.
+  cancel() {
+    if (this.talking) this.discardUntilQuiet = Math.max(0, endpoint - this.silent)
+    this.clear('reset')
+  }
   reset() {
-    this.takeReading()?.stop.abort()
+    this.discardUntilQuiet = 0
+    this.clear('reset')
+  }
+  private clear(reason: 'reset' | 'finish') {
+    this.withdraw(reason)
+    if (this.talking) this.utteranceId++
+    this.revision = 0
+    this.nextProbe = firstProbe
     this.frames = []
     this.silent = 0
     this.loud = 0
     this.talking = false
   }
   accept(frame: Int16Array, recognize?: Recognize) {
+    // A cancelled "let me finish" segment must never spill into normal ASR.
+    const segmented = !recognize
+    if (this.segmented !== segmented) {
+      this.clear('reset')
+      this.segmented = segmented
+    }
     let sum = 0
     for (const s of frame) sum += s * s
     const rms = Math.sqrt(sum / frame.length) / 32768
     const high = rms > Math.max(0.009, this.floor * 2.98)
     if (!this.talking && !high) this.floor = Math.min(0.016, this.floor * 0.974 + rms * 0.026)
+    if (this.discardUntilQuiet) {
+      this.discardUntilQuiet = high ? endpoint : this.discardUntilQuiet - 1
+      return { talking:false, pause:false, end:false }
+    }
+    const resumed = this.talking && high && this.silent >= breath
     this.frames.push(frame)
     this.silent = high ? 0 : this.silent + 1
     this.loud = high ? this.loud + 1 : Math.max(this.loud - 1, 0)
@@ -39,9 +137,12 @@ export class Utterance {
     // At 440 ms this sample would be identical to finish() at 740 ms:
     // both trim all but 220 ms of the tail. Only ASR runs on the Mac.
     // Speech resuming invalidates the draft before it reaches a chat turn.
-    if (high || !recognize) {
-      if (this.reading) this.takeReading()!.stop.abort()
-    } else if (this.talking && this.silent === 22) {
+    if (resumed) {
+      // Avoid resending a pause reading with just one new syllable.
+      if (this.reading) this.nextProbe = Math.max(this.nextProbe, this.frames.length + 50)
+      this.withdraw('resume')
+    } else if (recognize && this.talking && this.silent === 22) {
+      this.probe?.abort()
       const pcm = this.samples()
       if (pcm) {
         const stop = new AbortController()
@@ -50,23 +151,36 @@ export class Utterance {
           after: 52,
           result: recognize(pcm.buffer, stop.signal).then(
             (text) => {
-              reading.after = unfinished.test(text) ? 94 : 37
+              reading.after = unfinished.test(text) ? 94 : endpoint
+              if (this.reading === reading) this.publish(text, pcm.length / 16)
               return text
             },
             () => {
-              reading.after = 37
+              reading.after = endpoint
               return undefined
             },
           ),
         }
         this.reading = reading
       }
+    } else if (
+      recognize &&
+      this.onProgress &&
+      this.talking &&
+      high &&
+      !this.probe &&
+      this.frames.length >= this.nextProbe &&
+      this.frames.length < maxFrames
+    ) {
+      // At most four extra reads (2, 4, 8, 16 s) per 30 s turn.
+      void this.probePrefix(recognize)
     }
     return {
       talking: this.talking,
       // A breath after a phrase can be acknowledged without taking the turn.
-      pause: this.talking && this.silent === 12 && this.frames.length >= 49,
-      end: this.talking && (this.silent >= (this.reading?.after ?? 37) || this.frames.length >= 1499),
+      pause: this.talking && this.silent === breath && this.frames.length >= 49,
+      end:
+        this.talking && (this.silent >= (this.reading?.after ?? endpoint) || this.frames.length >= maxFrames),
     }
   }
   private samples() {
@@ -77,7 +191,7 @@ export class Utterance {
   }
   finish() {
     const pcm = this.samples()
-    this.reset()
+    this.clear('finish')
     return pcm
   }
 }
