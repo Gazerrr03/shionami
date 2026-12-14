@@ -24,6 +24,9 @@ export class Palm {
   reach = 0
   curl = 0
   connected = false
+  side: 'L' | 'R' = 'L'
+  lift = 0
+  private raised = false
   met = false
   get offered() {
     return this.life > 0
@@ -32,11 +35,14 @@ export class Palm {
     return this.offered && this.reach > 0.78
   }
 
-  invite() {
+  invite(side: 'L' | 'R' = 'L', raised = false) {
     this.stop()
+    this.side = side
+    this.raised = raised
     this.life = 12
   }
   stop() {
+    this.lift = 0
     this.life = this.grace = 0
     this.pressed = this.connected = this.met = false
     this.closest = Infinity
@@ -80,7 +86,10 @@ export class Palm {
     }
     this.compact = compact
     if (compact) this.center.set(-0.058, 0.215, 0.365)
+    else if (this.raised) this.center.set(-0.185, clamp(eyeLevel - 1.29, -0.09, 0.31), 0.45)
     else this.center.set(-0.211, clamp(eyeLevel - 1.355, -0.133, 0.258), 0.544)
+    if (this.side === 'R') this.center.x *= -1
+    this.center.y += this.lift
     desired.set(0, 0, 0)
     if (this.closest < Infinity) {
       chest.worldToLocal(desired.copy(this.tip))
@@ -95,11 +104,12 @@ export class Palm {
     if (!this.reach) return
     const grip = this.curl
     // Angle the open palm up toward the eyes, then relax the wrist.
+    const mirror = this.side === 'L' ? 1 : -1
     wrist
-      .setFromAxisAngle(y, 0.64)
+      .setFromAxisAngle(y, 0.64 * mirror)
       .multiply(turn.setFromAxisAngle(x, -Math.PI / 2 - 0.144 - 0.059 * grip))
-      .multiply(turn.setFromAxisAngle(y, -Math.PI / 2 + 0.042))
-    hint.x = this.compact ? -0.91 : -0.72
+      .multiply(turn.setFromAxisAngle(y, (-Math.PI / 2 + 0.042) * mirror))
+    hint.x = (this.compact ? -0.91 : -0.72) * mirror
     target.set(0, 0.067, 0).applyQuaternion(wrist).add(this.center).add(this.drift)
     target.y -= grip * 0.018
     reachWrist(upper, lower, hand, target, hint, wrist, smoothstep(this.reach, 0, 1))

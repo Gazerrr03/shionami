@@ -69,6 +69,7 @@ export class Player {
       this.pointer = undefined
       this.handPointer = undefined
       body.palm.release()
+      body.touches?.release(false)
     })
     canvas.addEventListener(
       'wheel',
@@ -103,7 +104,13 @@ export class Player {
         disc.hidden = false
         return
       }
+      if (this.pointer) return
       this.pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, total: 0, start: performance.now() }
+      if (e.button === 0 && body.touches && body.touchable) {
+        this.screenRay(e)
+        const hit = body.touches.surface.pick(this.ray, this.wall(this.ray))
+        if (hit) body.touches.press(hit, this.ray.ray)
+      }
     })
     canvas.addEventListener('pointermove', (e) => {
       const s = this.stick
@@ -120,6 +127,12 @@ export class Player {
       p.total += Math.abs(dx) + Math.abs(dy)
       p.x = e.clientX
       p.y = e.clientY
+      if (body.touches?.held && !this.locked) {
+        this.screenRay(e)
+        body.touches.drag(this.ray.ray)
+        return
+      }
+      if (p.total >= 11) body.touches?.release(false)
       if (this.phone || this.locked) return
       if (p.total > 4) this.takeOver()
       this.yaw -= dx * 0.0041
@@ -132,14 +145,19 @@ export class Player {
         body.palm.release()
       }
       if (this.stick?.id === e.pointerId) resetStick()
-      if (this.pointer?.id === e.pointerId) this.pointer = undefined
+      if (this.pointer?.id === e.pointerId) {
+        body.touches?.release(false)
+        this.pointer = undefined
+      }
     })
     canvas.addEventListener('pointerup', (e) => {
       if (this.pointer?.id !== e.pointerId) return
+      if (body.touches?.release(this.pointer.total < 11 && !this.locked && body.touchable)) {
+        this.pointer = undefined
+        return
+      }
       if (this.pointer.total < 11 && !this.locked) {
-        const r = canvas.getBoundingClientRect()
-        cursor.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2)
-        this.ray.setFromCamera(cursor, world.camera)
+        this.screenRay(e)
         if (performance.now() - this.pointer.start > 530 && this.point(this.ray)) {
           this.pointer = undefined
           return
@@ -152,10 +170,18 @@ export class Player {
     window.addEventListener('resize', () => this.frame())
     this.travel('room')
   }
+  private screenRay(e: PointerEvent) {
+    const r = this.world.renderer.domElement.getBoundingClientRect()
+    cursor.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2)
+    this.ray.setFromCamera(cursor, this.world.camera)
+  }
+  private wall(pointer: Raycaster) {
+    return pointer.intersectObject(this.world.house, true)[0]?.distance ?? Infinity
+  }
   pressPalm(pointer: Raycaster) {
-    if (!this.body.palm.ready) return false
+    if (!this.body.palm.ready || !this.body.senses.enabled) return false
     const { ray } = pointer
-    const palm = this.body.handCenter('L', temp)
+    const palm = this.body.handCenter(this.body.palm.side, temp)
     const d = ray.origin.distanceTo(palm)
     if (d > 2.2 || ray.distanceSqToPoint(palm) > 0.083 ** 2) return false
     const wall = pointer.intersectObject(this.world.house, true)[0]?.distance ?? Infinity
@@ -444,7 +470,7 @@ export class Player {
   aim(pointer: Raycaster) {
     // Treat hair and hands as volumes. Reject objects behind walls first.
     const ray = pointer.ray
-    const nearest = pointer.intersectObject(this.world.house, true)[0]?.distance ?? Infinity
+    const nearest = this.wall(pointer)
     let best = Infinity,
       name: EventName | undefined
     const check = (p: Vector3, r: number, n: EventName, max = 3.85) => {
@@ -466,12 +492,28 @@ export class Player {
     if (this.world.glass.available) {
       check(gem.getWorldPosition(target), 0.252, 'pick', 4.2)
     }
-    this.body.position('Head', target).y += 0.092
-    check(target, 0.189, 'pat', 2.47)
+    const precise = this.body.touchable ? this.body.touches : undefined
+    if (precise) {
+      const hit = precise.surface.pick(pointer, nearest)
+      if (hit && hit.point.distanceTo(ray.origin) < best) {
+        if (hit.zone === 'crown') return 'pat'
+        if (hit.zone === 'hand') return 'hand'
+        precise.trigger(hit, 'touch')
+        return null
+      }
+    } else if (this.body.senses.enabled && (!this.body.touches || this.body.costume)) {
+      this.body.position('Head', target).y += 0.092
+      check(target, 0.189, 'pat', 2.47)
+    }
     if (this.body.guitar)
       check(this.world.guitar.localToWorld(target.set(0, 0.21, 0.047)), 0.161, 'music', 2.34)
-    else for (const side of ['L', 'R']) check(this.body.handCenter(side, target), 0.119, 'hand', 2.34)
-    check(this.body.position('Chest', target), 0.255, 'wave', 3.99)
+    else if (this.body.senses.enabled && !precise) {
+      for (const side of ['L', 'R'] as const)
+        if (this.body.motion.acceptsTap(side)) check(this.body.handCenter(side, target), 0.119, 'hand', 2.34)
+    }
+    const chest = this.body.position('Chest', target)
+    if (this.body.senses.enabled && (!this.body.touches || this.body.costume || ray.origin.distanceTo(chest) > 2.65))
+      check(chest, 0.255, 'wave', 3.99)
     for (const p of props)
       if (p.name !== 'music' || !this.body.guitar) check(target.fromArray(p.pos), p.radius, p.name, 4.35)
     if (!name && this.current === 'coast' && this.world.surf.tap(ray, nearest)) return null

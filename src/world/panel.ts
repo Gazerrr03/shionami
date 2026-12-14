@@ -1,3 +1,4 @@
+import { contactLabel } from './contact-view'
 import { watchFace } from './watchFace'
 import { lensCaption } from '../ui/caption'
 import type { LiquidGlass } from '../ui/liquidGlass'
@@ -21,7 +22,7 @@ export type Commands = {
   watch: (on: boolean) => void
   toast: (s: string) => void
 }
-type Tab = 'home' | 'places' | 'together' | 'settings' | 'move' | 'music'
+type Tab = 'home' | 'places' | 'together' | 'settings' | 'move' | 'music' | 'body'
 type Choice = [label: string, action: Tab | (() => void)]
 const title = {
   home: '潮间',
@@ -30,6 +31,7 @@ const title = {
   settings: '设置',
   move: '移动方式',
   music: '音乐',
+  body: '身体互动',
 }
 const read = (key: string) => {
   try {
@@ -97,8 +99,17 @@ export function watchMenu(
             cmd.toast(next === 'ja' ? '下一轮用日语聊天' : '下一轮用中文聊天')
           }])
         }
-        settings.push(['退出 VR', exit])
+        settings.push(['身体互动', 'body'], ['退出 VR', exit])
         return settings
+      }
+      case 'body': {
+        const senses = body.senses
+        return [
+          [senses.showHands ? '隐藏双手' : '显示双手', () => { senses.showHands = !senses.showHands }],
+          [senses.enabled ? '关闭触碰' : '开启触碰', () => body.setTouchEnabled(!senses.enabled)],
+          [senses.debug ? '关闭调试' : '接触调试', () => { senses.debug = !senses.debug }],
+          ['停止动作', () => chat.cancel()],
+        ]
       }
       case 'move':
         return (Object.keys(controls) as (keyof typeof controls)[]).map((k) => [
@@ -188,6 +199,9 @@ export function watchMenu(
       !!player.body.costume,
       !!player.body.guitar,
       player.body.palm.offered,
+      player.body.senses.enabled,
+      player.body.senses.showHands,
+      player.body.senses.debug,
       player.body.view,
       chat.mateName,
       chat.dialogueLanguage,
@@ -268,11 +282,13 @@ export function watchMenu(
       const prompt =
         state.status === '正在打开麦克风'
           ? state.status
-          : /麦克风|语音包|没有收到回复|另一端正在说话|语音识别失败|没听清/.test(state.notice)
+          : /麦克风|语音包|没能贴合|这里走不过去|现在无法完成|没有收到回复|另一端正在说话|语音识别失败|没听清/.test(state.notice)
             ? state.notice
             : ''
+      const debug = !page && player.body.senses.debug ? contactLabel(player.body) : ''
+      const message = prompt || debug
       const line = state.text || state.notice || (page ? '' : state.offer)
-      subtitle.draw(prompt || (captions ? line : ''), prompt ? '' : state.speaker, chat.mateName)
+      subtitle.draw(message || (captions ? line : ''), message ? '' : state.speaker, chat.mateName)
     },
   }
 }

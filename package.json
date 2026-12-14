@@ -21,6 +21,8 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "models": "bash scripts/setup-models.sh --local",
     "models:ja": "bash scripts/setup-models.sh --ja",
+    "test:touch": "node tests/browser/mio-touch.mjs",
+    "test:motion": "node tests/browser/motion.mjs",
     "test:expressions": "node tests/browser/mio-expression.mjs",
     "test:voices": "node tests/browser/voices.mjs",
     "voice:lines": "node --experimental-strip-types scripts/prepare-lines.mjs",

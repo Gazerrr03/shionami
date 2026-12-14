@@ -478,6 +478,18 @@ export class Hud {
       () => c.quiet(),
       () => c.toggleQuiet(),
     )
+    toggle(
+      Hand,
+      '允许触碰互动',
+      () => this.player.body.senses.enabled,
+      () => this.player.body.setTouchEnabled(!this.player.body.senses.enabled),
+    )
+    toggle(
+      ScanFace,
+      '身体接触调试',
+      () => this.player.body.senses.debug,
+      () => { this.player.body.senses.debug = !this.player.body.senses.debug },
+    )
     this.panel.append(switches)
 
     const shortcuts = document.createElement('div')
@@ -804,7 +816,7 @@ export class Hud {
     el('status').querySelector('span')!.textContent = label
     el('mic').classList.toggle('live', mic)
     el('mic').hidden = busy && !mic
-    el('stop').hidden = !busy
+    el('stop').hidden = !busy && !this.player.body.motion.active
     changeIcon('mic', mic ? Mic : MicOff, mic ? '关闭麦克风' : '打开麦克风')
     el('mic').setAttribute('aria-pressed', String(mic))
   }

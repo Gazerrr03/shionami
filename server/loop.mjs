@@ -38,7 +38,7 @@ function transcript(prompt, model) {
 
 // One run belongs to one /talk request. Only the final words are fed to the
 // normal speech pipeline. The Pi transcript disappears when the run ends.
-export async function* mateLoop(config, input, snapshot, signal, trace, settingsSnapshot, studio) {
+export async function* mateLoop(config, input, snapshot, signal, trace, settingsSnapshot, studio, onMotion) {
   if (!config) throw new Error('unconfigured')
   if (config.local) await config.ready
   const state = snapshot()
@@ -56,6 +56,7 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
   const history = transcript(prompt, model)
   const user = history.pop()
   const used = new Set()
+  const motion = tools.find(t => t.name === 'compose_motion')
   const results = new Map()
   const outstanding = () => tools.filter((t) => t.required && !used.has(t.name))
   const stop = new AbortController()
@@ -70,7 +71,14 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       if (author) return history
       const names = outstanding().map((t) => t.name)
       if (!names.length) return history
-      const content = selectionPrompt(state.mate.name, names)
+      const content = selectionPrompt(state.mate.name, names, motion?.constraint)
+      if (names.includes('compose_motion')) {
+        // Keep the reply-language cue out of planning. The original history
+        // (including speech language) is restored for the final answer.
+        const latest = history.findLastIndex(m => m.role === 'user')
+        return history.map((m, index) => index === 0 ? { ...m, content } :
+          index === latest ? { ...m, content: input.text } : m)
+      }
       return [{ ...history[0], content }, ...history.slice(1)]
     },
     convertToLlm: (messages) => messages,
@@ -104,7 +112,8 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
         ...body,
         ...sampling(config),
         ...(config.local && { stop: ['</think>'], chat_template_kwargs: { enable_thinking: false } }),
-        ...(config.local && tools.length && { max_tokens: author ? 192 : 80, temperature: 0.25 }),
+        ...(config.local && tools.length && { max_tokens: author || (motion && !final) ? 192 : 80,
+          temperature: motion?.required && !final ? 0 : 0.25 }),
       }),
       async fetch(_url, options) {
         try {
@@ -125,6 +134,10 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
         const known = tools.find((t) => t.name === event.toolName)
         trace.tools.push({ name: known?.name ?? 'unknown', ok: !event.isError })
         if (known && !event.isError) results.set(known.name, event.result.content[0].text)
+        // Body execution overlaps the second Pi pass and speech. This is
+        // a proposal, never a claim that the client has made contact.
+        if (known?.name === 'compose_motion' && !event.isError && event.result.details?.steps?.length)
+          onMotion?.(event.result.details.steps)
       }
       if (event.type === 'message_update' && !tools.length) {
         const chunk = event.assistantMessageEvent
@@ -136,10 +149,11 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       if (content.some((block) => block.type === 'toolCall')) continue
       if (author) break
       if (tools.length) {
-        const text = content
+        let text = content
           .filter((b) => b.type === 'text')
           .map((b) => b.text)
           .join('')
+        if (motion) text = text.replace(/\[(?!(?:soft|smile|bright|think|care)\])[a-z][a-z_+,.= -]*\]/gi, '')
         if (
           outstanding().length ||
           stopReason !== 'stop' ||

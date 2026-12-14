@@ -1,5 +1,5 @@
 import { Group, MathUtils } from 'three'
-import { ground, routeTo } from './walk.ts'
+import { clearLine, ground, routeTo } from './walk.ts'
 import { descent, footing } from './descent.ts'
 import type { Spot } from './home'
 import type { Stroll } from './stroll.ts'
@@ -51,7 +51,31 @@ export class Gait {
     this.path = route ?? []
     return route !== null
   }
-  step(dt: number, viewer: Spot) {
+  // The navigation grid is coarser than a hand. End a checked path with
+  // one short step along its final approach, without aiming past the user.
+  approach(to: Spot, radius: number) {
+    const { x, y, z } = this.root.position
+    const route = routeTo([x, y, z], to, Math.max(0.53, radius))
+    if (!route) return false
+    const a = route.at(-1) ?? [x, y, z]
+    const distance = Math.hypot(a[0] - to[0], a[2] - to[2])
+    if (distance > radius + 0.005) {
+      const s = radius / distance
+      const end: Spot = [to[0] + (a[0] - to[0]) * s, a[1], to[2] + (a[2] - to[2]) * s]
+      if (!clearLine(a, end, true)) return false
+      route.push(end)
+    }
+    this.stop('relocate')
+    this.path = route
+    return true
+  }
+  // Only used for a short, already traversed and collision-checked step.
+  backstep(to: Spot) {
+    if (this.moving || this.onRoute) return false
+    this.path = [to]
+    return true
+  }
+  step(dt: number, viewer: Spot, clearance = 0.71, backing = false) {
     const before = this.phase < 0.5
     const pace = this.stroll?.pace ?? 1
     this.landed = undefined
@@ -66,23 +90,25 @@ export class Gait {
       const dx = waypoint[0] - pos.x,
         dz = waypoint[2] - pos.z
       const gap = Math.hypot(dx, dz)
-      const turn = angle(Math.atan2(dx, dz) - this.root.rotation.y)
+      const turn = angle(Math.atan2(dx, dz) + (backing ? Math.PI : 0) - this.root.rotation.y)
       this.root.rotation.y += clamp(turn, -3.52 * dt, 3.52 * dt)
       // While leading, the player can follow close behind. Stop if they
       // overtake Mio and stand in her way, not when they catch up to her.
       const close =
         Math.abs(pos.y - viewer[1]) < 0.52 &&
-        Math.hypot(pos.x - viewer[0], pos.z - viewer[2]) < 0.71 &&
+        Math.hypot(pos.x - viewer[0], pos.z - viewer[2]) < clearance &&
         (!this.stroll || (viewer[0] - pos.x) * dx + (viewer[2] - pos.z) * dz > 0)
       const ramp = Math.abs(waypoint[1] - pos.y) > 0.078
       const speed =
         Math.abs(turn) > (this.stroll ? 0.23 : 0.755)
           ? 0
-          : this.treads && pos.z < 0
-            ? 0.486
-            : ramp
-              ? 0.74
-              : 1.24
+          : backing || (clearance < 0.71 && gap < 0.45)
+            ? 0.48
+            : this.treads && pos.z < 0
+              ? 0.486
+              : ramp
+                ? 0.74
+                : 1.24
       this.speed = damp(this.speed, speed * pace, 11, dt)
       const step = Math.min(gap, dt * this.speed)
       const f = gap > 0 ? step / gap : 1
