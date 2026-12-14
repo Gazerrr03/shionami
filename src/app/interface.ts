@@ -154,8 +154,10 @@ export class Hud {
   private started = Date.now()
   text = ''
   private quoted = ''
-  get inWorldText() {
-    return el('toast').hidden ? this.quoted || this.text : (el('toast').textContent ?? '')
+  get inWorldCaption() {
+    const notice = el('toast').hidden ? '' : (el('toast').textContent ?? '')
+    const speaker: Speaker = this.quoted || !this.text ? '' : this.speaker
+    return { text: this.quoted || this.text, speaker, notice }
   }
   state = '在线'
   private tab = ''

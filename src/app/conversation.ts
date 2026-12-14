@@ -452,7 +452,8 @@ export class Conversation {
         signal,
       )
       let played = Promise.resolve(),
-        first = true
+        first = true,
+        streaming = true
       for await (const { line, turn, error, offerSave, scripted, motion } of records<TalkEvent>(response)) {
         if (error) throw Error(error)
         if (signal.aborted) return
@@ -466,7 +467,12 @@ export class Conversation {
           const accent = first
           first = false
           const repeat = accent && heard?.(text, line.text)
-          played = played.then(() => this.read(spoken, clip, signal, accent, repeat ? undefined : cue))
+          played = played.then(async () => {
+            await this.read(spoken, clip, signal, accent, repeat ? undefined : cue)
+            // A slow stream may leave a gap after the last audible sentence.
+            // Never let a cancelled reader light up a newer turn.
+            if (streaming && !signal.aborted) this.body.waiting = true
+          })
         }
         if (turn) {
           if (!this.info.recent.some((t) => t.id === turn.id))
@@ -475,6 +481,7 @@ export class Conversation {
           this.hooks.change()
         }
       }
+      streaming = false
       await played
       if (!signal.aborted) this.hooks.replyFinished()
     } catch (error) {
