@@ -1,0 +1,69 @@
+import type { MioPerformance } from '../game/mio-performance.ts'
+import { routePerformance } from '../game/performance-router.mjs'
+
+type Input = Parameters<typeof routePerformance>[0]
+type Score = ReturnType<typeof routePerformance>
+type Clock = 'audio' | 'caption'
+type Edition = { id: string, version: number, status: string }
+type Decision = (input: Input, pool: Edition[]) => Score | Promise<Score>
+type Played = { id: string, version: number, at: number }
+type Trace = { source: Clock, atMs: number, precision: 'clause', delayMs: number, result: string }
+
+// A cue starts at playback, not when synthesis is requested. No retained
+// transcript or per-word claims. Scope this clock to a single conversation.
+export class Acting {
+  private actor: MioPerformance
+  private pool: () => Edition[]
+  private decide: Decision
+  private now: () => number
+  private window = 0
+  private last?: Played
+  readonly trace: Trace[] = []
+
+  constructor(actor: MioPerformance, pool: () => Edition[], decide: Decision = routePerformance,
+              now = () => performance.now()) {
+    this.actor = actor
+    this.pool = pool
+    this.decide = decide
+    this.now = now
+  }
+
+  cancel(hard = false) {
+    this.window++
+    if (hard) {
+      this.actor.reset()
+      this.last = undefined
+    } else this.actor.release()
+  }
+
+  present(input: Input, source: Clock, token: number) {
+    const actor = this.actor
+    if (actor.token !== token) return () => {}
+    const atMs = this.now()
+    const scope = ++this.window
+    const log = (result: string) => {
+      this.trace.push({ source, atMs, precision: 'clause', delayMs: this.now() - atMs, result })
+      if (this.trace.length > 32) this.trace.shift()
+    }
+    const lastPlayed = this.last && { id: this.last.id, version: this.last.version,
+      state: actor.active === this.last.id ? 'active' : 'recent', ageMs: atMs - this.last.at }
+    const stale = () => this.window !== scope || actor.token !== token || this.now() - atMs > 240
+    // Playback has no dependency on this promise. A failed actor is silent.
+    void Promise.resolve().then(async () => {
+      if (stale()) return log('expired')
+      const choice = await this.decide({ ...input, lastPlayed }, this.pool())
+      if (stale()) return log('expired')
+      if (choice.action === 'release' && actor.active) actor.settle()
+      if (choice.action !== 'play' || !('skill' in choice)) return log(choice.reason)
+      // The decision is a reference, never a source of poses. Resolve again
+      // in case an edition was withdrawn while the decision was pending.
+      const current = this.pool().find(s =>
+        s.id === choice.skill.id && s.version === choice.skill.version && s.status === 'live')
+      if (!current) return log('withdrawn')
+      const result = actor.play({ ...choice, skill: current }, token)
+      if (result === 'started') this.last = { id: choice.skill.id, version: choice.skill.version, at: this.now() }
+      log(result)
+    }).catch(() => log('unavailable'))
+    return () => { if (this.window === scope) this.window++ }
+  }
+}

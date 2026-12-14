@@ -23,6 +23,7 @@ export class Sound {
   private speechStart = 0
   rounding = 0.27
   private source?: AudioBufferSourceNode
+  private playbackGeneration = 0
   private panner?: PannerNode
   private waves?: GainNode
   private surfPan?: StereoPannerNode
@@ -135,13 +136,15 @@ export class Sound {
     source.start()
   }
   stop() {
+    this.playbackGeneration++
     this.source?.stop()
     this.source = undefined
   }
   async play(bytes: ArrayBuffer, signal: AbortSignal, started: () => void) {
     const ctx = this.enable()
+    const generation = this.playbackGeneration
     const audio = await ctx.decodeAudioData(bytes)
-    if (signal.aborted) return
+    if (signal.aborted || this.muted || generation !== this.playbackGeneration) return
     const node = (this.source = ctx.createBufferSource())
     node.buffer = audio
     const mouth = (this.mouth = lipTrack(audio.getChannelData(0), audio.sampleRate))
@@ -156,8 +159,8 @@ export class Sound {
         resolve()
       }
       this.speechStart = ctx.currentTime
-      started()
       node.start()
+      started()
     })
   }
   // The wind chime takes the last beat. Stop disconnects this phrase,
