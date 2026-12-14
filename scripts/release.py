@@ -16,6 +16,7 @@ tests/audio/arrival.wav tests/audio/README.md
 studio/quest3/mio/expressions/remembered.json studio/quest3/mio/expressions/README.md
 studio/quest3/mio/expressions/author.mjs studio/quest3/mio/expressions/preview.mjs
 studio/quest3/mio/expressions/render.py studio/quest3/mio/expressions/SKILL.md
+studio/quest3/mio/expressions/library.mjs studio/quest3/mio/expressions/plates.mjs studio/quest3/mio/expressions/LIBRARY.md
 studio/Mio.blend studio/Mio-Rig.blend studio/Shionami.blend studio/Evening.blend studio/Window.blend
 studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
 output/导览.html output/rex/Mio.zip output/playwright/results.json output/showcase/Duet.mp4

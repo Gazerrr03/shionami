@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { checkSkill } from '../../../../src/game/performance.mjs'
-import remembered from './remembered.json' with { type: 'json' }
+import catalog from '../../../../src/game/expressions.json' with { type: 'json' }
+import { checkLibrary } from '../../../../src/game/expression-library.mjs'
 
 // The first cue supplies the situation, the second the response. Only
 // synthetic lines and known art controls can enter a new score.
@@ -40,8 +41,9 @@ const cues = [
   },
 ]
 
-function revise(original, edit) {
+function revise(original, edit, editions) {
   const base = structuredClone(original)
+  const version = editions.reduce((v,s) => s.id === base.id ? Math.max(v,s.version) : v, base.version) + 1
   const source = base.id + '@' + base.version
   const reuse = reason => ({ kind: 'reuse', reason, skill: { ...base, status: 'draft' } })
   if (/^(原样|复用|沿用|保持不变)?$/.test(edit))
@@ -60,11 +62,11 @@ function revise(original, edit) {
   if (range.every((v, i) => v === base[field][i])) return reuse(source + ' 已达允许边界。')
   return {
     kind: 'variation', reason: source + ' ' + key + '，保留原有语境和每一拍，只调整' + label + '。',
-    skill: checkSkill({ ...base, status: 'draft', version: base.version + 1, source, [field]: range }),
+    skill: checkSkill({ ...base, status: 'draft', version, source, [field]: range }),
   }
 }
 
-export function composeDraft(direction, base) {
+export function composeDraft(direction, base, scores = catalog) {
   const clean = s => s.replace(/[\s，,。！!]/g, '')
   const request = clean(direction)
   const text = request.replace(/^(复用|沿用|把|让)(?=.)/, '')
@@ -72,20 +74,27 @@ export function composeDraft(direction, base) {
   if (shape) return { kind: 'missing', reason: 'Head V3 缺少「' + shape[0] + '」的独立造型。' }
   const reserved = text.match(/眨[左右单]?眼|张嘴|挥手|转身/)
   if (reserved) return { kind: 'missing', reason: '「' + reserved[0] + '」由其他系统控制，表演草稿无法指定。' }
-  const library = base === undefined ? [remembered] : [checkSkill(base), remembered]
+  const editions = checkLibrary(scores)
+  const library = editions.filter(s => s.status !== 'retired').sort((a,b) => b.version - a.version)
+  if (base !== undefined) library.unshift(checkSkill(base))
   for (const skill of library) {
-    const name = [clean(skill.intent), skill.id].find(s => text.startsWith(s))
-    if (name) return revise(skill, text.slice(name.length))
+    const group = scores.aliases?.find(names => names.some(n => clean(n) === clean(skill.intent))) ?? []
+    for (const name of [skill.id, clean(skill.intent), ...group.map(clean)]) {
+      if (!text.startsWith(name)) continue
+      const edit = text.slice(name.length)
+      if (!/^(却|然后|再(?!轻|慢|快|强|收)|转为|→|->)/.test(edit)) return revise(skill, edit, editions)
+    }
   }
 
   const pair = text.replace(/^(明明|先|本来)/, '').split(/却|然后|再|转为|→|->/)
   const [start, turn] = pair.map(word => cues.find(c => c.words.includes(word)))
   if (pair.length !== 2 || !start || !turn || start === turn) {
-    if (base && text) return revise(base, text)
+    if (base && text) return revise(base, text, editions)
     throw Error('请给出两种不同的神态，用「却」或「再」连接，或指定已有表演。可选 ' + cues.map(c => c.words[0]).join('、'))
   }
   const id = start.id + '-to-' + turn.id
-  if (base?.id === id) return revise(base, '')
+  const known = library.find(s => s.id === id)
+  if (known) return revise(known, '', editions)
   if (/^(复用|沿用)/.test(request)) throw Error('找不到对应演法，请用 --base 指定旧稿。')
 
   // Let a trace of the initial feeling return after the deliberate turn.
@@ -96,7 +105,7 @@ export function composeDraft(direction, base) {
   const first = start.words[0], next = turn.words[0]
   const intent = turn.id === 'cool' ? '明明' + first + '却' + next : '先' + first + '再' + next
   const skill = checkSkill({
-    id, version: 1, status: 'draft', speaker: 'mate',
+    id, version: 1 + Math.max(0, ...editions.filter(s => s.id === id).map(s => s.version)), status: 'draft', speaker: 'mate',
     intent, source: 'Mio · ' + first + ' → ' + next,
     user: [start.user], reply: [turn.reply], avoid: [start.avoid, turn.avoid],
     example: [start.question, turn.answer],
@@ -108,13 +117,14 @@ export function composeDraft(direction, base) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { positionals, values: { base, model, out } } = parseArgs({
-    allowPositionals: true, options: { base: { type: 'string' }, model: { type: 'string' }, out: { type: 'string' } },
+  const { positionals, values: { base, model, out, library } } = parseArgs({
+    allowPositionals: true, options: { library: { type:'string' }, base: { type: 'string' }, model: { type: 'string' }, out: { type: 'string' } },
   })
   if (positionals.length !== 1 || !out)
     throw Error('author.mjs "明明开心却装作不在意" --out NEW_DIR [--base SCORE.json] [--model Head.blend|Mio.glb]')
   const prior = base === undefined ? undefined : JSON.parse(readFileSync(base, 'utf8'))
-  const { skill, ...decision } = composeDraft(positionals[0], prior)
+  const { skill, ...decision } = composeDraft(positionals[0], prior,
+    library ? JSON.parse(readFileSync(library,'utf8')) : catalog)
   mkdirSync(dirname(out), { recursive: true })
   mkdirSync(out)
   const save = (name, data) => writeFileSync(join(out, name), JSON.stringify(data, null, 2) + '\n')

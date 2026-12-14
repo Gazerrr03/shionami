@@ -1,14 +1,16 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { checkSkill, samplePerformance } from '../src/game/performance.mjs'
-import { composeDraft } from '../studio/quest3/mio/expressions/author.mjs'
+import { composeDraft as author } from '../studio/quest3/mio/expressions/author.mjs'
 import { previewPlan } from '../studio/quest3/mio/expressions/preview.mjs'
 import remembered from '../studio/quest3/mio/expressions/remembered.json' with { type: 'json' }
 
+const fixed = { skills: [remembered], history: [] }
+const composeDraft = (text,base) => author(text, base, fixed)
 const direction = '明明开心却装作不在意'
 
 test('a new turn shows the smile, hides it, then lets a little through', () => {
@@ -90,8 +92,10 @@ test('each camera shares deterministic timed samples and exact beats at the allo
 test('the command saves a standalone draft and decision, refuses overwrite and skips missing renders', t => {
   const root = mkdtempSync(join(tmpdir(), 'expression-'))
   t.after(() => rmSync(root, { recursive: true }))
+  const library = join(root, 'fixed.json')
+  writeFileSync(library, JSON.stringify(fixed))
   const run = (text, dir, ...args) => execFileSync(process.execPath, [
-    '--experimental-strip-types', 'studio/quest3/mio/expressions/author.mjs', text, '--out', join(root, dir), ...args,
+    '--experimental-strip-types', 'studio/quest3/mio/expressions/author.mjs', text, '--library', library, '--out', join(root, dir), ...args,
   ], { stdio: 'pipe' })
   const read = path => JSON.parse(readFileSync(join(root, path), 'utf8'))
   run(direction, 'one')
