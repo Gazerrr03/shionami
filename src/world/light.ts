@@ -43,7 +43,9 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
     native = actor.getObjectByName('Mio')!
   const pairs = new Map<T.Mesh, T.Mesh>()
   function cast(source: T.Mesh) {
-    const mesh = new T.Mesh(source.geometry, moving.scene.overrideMaterial!)
+    // Skinned copies share live bones with the main pass.
+    const mesh = source.clone(false)
+    mesh.material = moving.scene.overrideMaterial!
     mesh.morphTargetInfluences = source.morphTargetInfluences
     mesh.matrixAutoUpdate = false
     moving.scene.add(mesh)
@@ -52,7 +54,7 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
   actor.traverse((source) => {
     if (
       source instanceof T.Mesh &&
-      /^(Crown|Thigh.|Calf.|Shoe.|Skirt|Knit|Upper.|Lower.|Hand.)$/.test(source.name)
+      /^(Hairstyle|Body|Tail|Face)$/.test(source.name)
     )
       cast(source)
   })

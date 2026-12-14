@@ -2,7 +2,8 @@ import { Group, MathUtils, Mesh, Object3D, Vector3, Quaternion } from 'three'
 import { Tea, sofa } from './tea.ts'
 import type { Guitar } from './guitar'
 import { Palm } from './palm.ts'
-import { MioPerformance } from './mio-performance.ts'
+import { Mio } from './mio.ts'
+import { layerFace, MioPerformance } from './mio-performance.ts'
 import { Gesture } from './gesture.ts'
 import { HeadTilt } from './tilt.ts'
 import type { Stars } from './stars'
@@ -90,7 +91,7 @@ export class Body {
   readonly root: Group
   constructor(root: Group) {
     this.root = root
-    root.traverse((o) => (this.bones[o.name] = o))
+    root.traverse((o) => { this.bones[o.name] ??= o })
     this.gait = new Gait(root)
     this.bones.Head.scale.set(1.133, 1.064, 1.058)
     this.bones.Chest.scale.x = 0.905
@@ -108,6 +109,7 @@ export class Body {
   // location. Within a room, arms still settle naturally after a release.
   relocate() {
     this.performance.reset()
+    if (this.root instanceof Mio) this.root.hair.reset()
     this.guitar = undefined
     this.stopLooking()
     this.gait.stop('relocate')
@@ -135,12 +137,17 @@ export class Body {
     this.lookBackUntil = this.clock + 3.24
   }
   position(name: string, out: Vector3) {
-    return (this.costume?.point(name) ?? this.bones[name]).getWorldPosition(out)
+    const live = this.root instanceof Mio ? this.root.bones[
+      name === 'ShoeR' ? 'FootL' : name === 'ShoeL' ? 'FootR' : name
+    ] : undefined
+    return (this.costume?.point(name) ?? live ?? this.bones[name]).getWorldPosition(out)
   }
   handCenter(side: string, out: Vector3) {
     const name = 'Hand' + side
     const joint = this.costume?.point(name)
     if (joint) return joint.localToWorld(out.set(side === 'R' ? 0.068 : -0.068, 0, 0))
+    if (this.root instanceof Mio)
+      return this.root.bones[side === 'R' ? 'HandL' : 'HandR'].localToWorld(out.set(0, .054, 0))
     return this.bones[name].localToWorld(out.set(0, -0.067, 0))
   }
   private shape(name: string, key: string, value: number) {
@@ -507,11 +514,11 @@ export class Body {
       hair.rotation.z = (this.spring - this.roll) * 0.55 + s * 0.026 * breath
       hair.rotation.x = -b.Head.rotation.x * 0.618 + 0.016 * breath
     }
-    // This rig has fringe and eyes, but no fin bones. Leave missing channels
-    // alone. Looking at a prop, the visitor's hand, or stars owns gaze.
+    // Legacy controls and the new skinned rig share a single performance clock.
     const accent = this.performance.step(dt, still || !!this.costume)
     const canLook = !glanceAt && pat < .1 && !stargazing && !meeting && !this.palm.offered &&
       !this.palm.connected && this.showing < .01 && !lookDown && !playing && !touch
+    const legacyLook = canLook && !(this.root instanceof Mio)
     const emphasis = (accent.eyes ?? 0)
     const brow = (accent.brow ?? 0)
     b.Fringe.rotation.x = -0.022 * pat - 0.014 * breath - .045 * (accent.curl ?? 0)
@@ -549,13 +556,13 @@ export class Body {
         : 0
       iris.position.x = damp(
         iris.position.x,
-        (this.lookX + focus + (peek ? -0.002 : 0) + (canLook ? .0018 * (accent.avert ?? 0) : 0)) * (1 - closed),
+        (this.lookX + focus + (peek ? -0.002 : 0) + (legacyLook ? .0018 * (accent.avert ?? 0) : 0)) * (1 - closed),
         20,
         dt,
       )
       iris.position.y = damp(
         iris.position.y,
-        (this.lookY - (canLook ? .0014 * (accent.down ?? 0) : 0) +
+        (this.lookY - (legacyLook ? .0014 * (accent.down ?? 0) : 0) +
           dip * 0.006 +
           this.question * 0.0011 -
           0.0018 * (lookDown + playing) -
@@ -573,6 +580,31 @@ export class Body {
     const smile = this.happy + (1 - this.happy) * (accent.smile ?? 0)
     this.shape('Voice', 'smile', smile * (1 - 0.52 * this.mouth))
     this.shape('Voice', 'sad', this.empathy * 0.71)
+    if (this.root instanceof Mio && !this.costume) {
+      if (still) this.root.hair.reset()
+      const legs = Math.max(walking, this.pivot, shift, Number(seated))
+      const both = Math.max(legs, rest, this.gesture.amount)
+      this.root.animate(
+        still ? 0 : dt,
+        Math.max(both, wave, this.greeting, this.showing, this.palm.reach, this.energy),
+        Math.max(both, touch, stargazing && this.sky ? this.sky.point : 0),
+        legs, seated, pat, accent, this.view === 'rail' || this.view === 'shore',
+      )
+      const lift = .12 * this.happy + .47 * this.delight
+      const inner = this.empathy * .81 + this.question * .39
+      const pose = layerFace({
+        'Blink.L': Math.max(blink, signal('hand', .59)),
+        'Blink.R': blink,
+        'Brow.Inner.L': inner, 'Brow.Inner.R': inner,
+        'Brow.Lift.L': lift + this.question * .5, 'Brow.Lift.R': lift,
+        'Lid.Soft.L': this.empathy * .32, 'Lid.Soft.R': this.empathy * .32,
+        'Lid.Wide.L': this.delight * .36, 'Lid.Wide.R': this.delight * .36,
+        'Lip.Smile.L': this.happy, 'Lip.Smile.R': this.happy,
+        LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
+        Blush: pat * .83 + this.happy * .16,
+      }, accent, canLook)
+      this.root.face.apply(pose, { open: this.mouth, round: vowel })
+    }
     this.costume?.update(dt)
   }
 }

@@ -15,13 +15,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import roomLight from './room.glsl?raw'
 import houseVertex from './house.vert?raw'
 import houseFragment from './house.frag?raw'
-import mioVertex from './mio.vert?raw'
-import mioFragment from './mio.frag?raw'
+import { Mio } from '../game/mio'
 import bayFragment from './bay.frag?raw'
 
 const manifest = {
   home: '/models/quest3/kagurazaka.glb',
-  partner: '/models/mio.glb',
+  partner: '/models/quest3/mio.glb',
   covers: '/art/sleeves.webp',
   day: '/art/komorebi.webp',
   night: '/art/hoshizora.webp',
@@ -58,10 +57,10 @@ export async function stage(canvas: HTMLCanvasElement) {
     image(manifest.day),
     image(manifest.night),
   ])
-  const house = home.scene,
-    actor = partner.scene
+  const house = home.scene
   const night = { value: 0 },
     time = { value: 0 }
+  const actor = new Mio(partner, night)
   const recordTime = { value: 0 }
   const surf = tide(time)
   const meteors = new Stars()
@@ -74,7 +73,6 @@ export async function stage(canvas: HTMLCanvasElement) {
   const mug = followHands(house, actor)
   const warmth = steam()
   scene.add(warmth.mesh)
-  const { sunMatrix, shadowMapStill } = sunlight.uniforms
   const shaders = {
     home: new T.ShaderMaterial({
       vertexShader: houseVertex,
@@ -91,49 +89,15 @@ export async function stage(canvas: HTMLCanvasElement) {
       vertexColors: true,
       side: T.DoubleSide,
     }),
-    mio: new T.ShaderMaterial({
-      vertexShader: mioVertex,
-      fragmentShader: mioFragment,
-      uniforms: { night, sunMatrix, shadowMapStill },
-      vertexColors: true,
-      side: T.DoubleSide,
-    }),
-    hands: new T.ShaderMaterial({
-      vertexShader: mioVertex,
-      fragmentShader: mioFragment,
-      uniforms: { night, sunMatrix, shadowMapStill },
-      vertexColors: true,
-      side: T.DoubleSide,
-      defines: { HAND: 1 },
-    }),
-    ink: new T.ShaderMaterial({
-      vertexShader: mioVertex,
-      fragmentShader: mioFragment,
-      uniforms: { night },
-      vertexColors: true,
-      side: T.BackSide,
-      defines: { INK_LINE: 1 },
-    }),
   }
   house.traverse((item) => {
     if (item instanceof T.Mesh) item.material = shaders.home
   })
   const outlines: T.Mesh[] = []
-  const contours: T.Mesh[] = []
-  actor.traverse((item) => {
-    if (!(item instanceof T.Mesh)) return
-    item.material = item.name.startsWith('Hand') ? shaders.hands : shaders.mio
-    if (/^(Contour|Fringe|Crown|Tress.|Knit|Skirt|Upper.|Lower.|Shoe.|Calf.|Bag)$/.test(item.name))
-      contours.push(item)
+  // The skinned asset carries its own texture, vertex colours and ink shells.
+  actor.traverse(item => {
+    if (item instanceof T.Mesh && /^(Body|Tail)_\|_Line$/.test(item.name)) outlines.push(item)
   })
-  // Add children only after traversal, or they inherit the base shader too.
-  for (const item of contours) {
-    const ink = new T.Mesh(item.geometry, shaders.ink)
-    ink.name = 'Ink'
-    ink.morphTargetInfluences = item.morphTargetInfluences
-    if (!/^(Contour|Fringe)$/.test(item.name)) outlines.push(ink)
-    item.add(ink)
-  }
   const sky = new T.Mesh(
     new T.SphereGeometry(194, 40, 21),
     new T.ShaderMaterial({

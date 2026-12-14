@@ -1,4 +1,4 @@
-import { performanceTake, samplePerformance } from './performance.mjs'
+import { checkSkill, performanceTake, samplePerformance } from './performance.mjs'
 import type { FacePose } from './mio-face.ts'
 
 export type Accent = Partial<Record<'eyes' | 'brow' | 'warm' | 'smile' | 'down' | 'avert' | 'blush'
@@ -30,6 +30,22 @@ export class MioPerformance {
     this.current = performanceTake(take.skill, take.strength, take.duration)
     if (!this.fading) this.elapsed = 0
     return 'started'
+  }
+
+  // A preview never promotes a draft or adds it to the automatic repertoire.
+  rehearse(draft: unknown, token = this.token) {
+    if (token !== this.token) return false
+    try {
+      const skill = checkSkill(draft)
+      if (skill.status !== 'draft' || skill.speaker !== 'mate') return false
+      const take = performanceTake(skill, skill.strength[1], skill.duration[1])
+      this.reset()
+      this.current = take
+      this.elapsed = 0
+      return true
+    } catch {
+      return false
+    }
   }
 
   release() {

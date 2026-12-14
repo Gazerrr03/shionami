@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { expressionStudio } from '../server/expression-studio.mjs'
 import { mateLoop } from '../server/loop.mjs'
 import { mateTools, wantsChime } from '../server/mate-tools.mjs'
 import { provider } from '../server/model.mjs'
@@ -43,7 +44,7 @@ function call(name, id, args = '{}', finish = 'tool_calls') {
     finish,
   )
 }
-function scenario(t, input, send, snapshot = () => state) {
+function scenario(t, input, send, snapshot = () => state, studio) {
   const requests = []
   const stop = new AbortController()
   const trace = { steps: 0, tools: [] }
@@ -56,7 +57,7 @@ function scenario(t, input, send, snapshot = () => state) {
     assert.doesNotMatch(options.body, /synthetic-test-key|audio-sample|untrusted-device-name/)
     return send(requests.length, body, options.signal)
   })
-  const output = mateLoop(model, input, snapshot, stop.signal, trace)
+  const output = mateLoop(model, input, snapshot, stop.signal, trace, undefined, studio)
   return { requests, stop, trace, output, reply: async () => (await Array.fromAsync(output)).join('') }
 }
 
@@ -204,4 +205,19 @@ test('Pi does not retry a rejected cloud request or fall back to a different pro
   const run = scenario(t, atHome, () => new Response('denied', { status: 401 }))
   await assert.rejects(run.reply(), /credentials/)
   assert.equal(run.requests.length, 1)
+})
+
+test('a Pi expression request writes only a validated draft and needs an explicit rehearsal', async (t) => {
+  const studio = expressionStudio()
+  const line = { text: '设计一个表情，明明开心却装作不在意' }
+  const plan = { intent:'故作镇定', when:'收到礼物', reply:'谢谢你呀', avoid:'我不要',
+    start:'抬眉', turn:'垂眸', settle:'微笑' }
+  const run = scenario(t, line, (_, body) => {
+    assert.deepEqual(body.tools.map(item => item.function.name), ['compose_expression'])
+    return call('compose_expression', 'sample', JSON.stringify(plan))
+  }, undefined, studio)
+  assert.match(await run.reply(), /草稿写好了/)
+  assert.equal(run.trace.steps, 1)
+  assert.equal(run.trace.expression.skill.status,'draft')
+  assert.equal(studio.rehearse({text:'试演刚才的表情'}, '晴子').rehearsal.id,run.trace.expression.skill.id)
 })

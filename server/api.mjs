@@ -1,3 +1,4 @@
+import { expressionStudio } from './expression-studio.mjs'
 import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
 import { hasRecognizer, recognize, synthesize, warmup, warmJapanese, wav, pace, preset } from './speech.mjs'
@@ -32,11 +33,12 @@ export function api({
 } = {}) {
   mkdirSync('.local', { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
+  const studio = expressionStudio(statePath === '.local/keepsakes.json' ? '.local/expression-drafts.json' : undefined)
   const activeProvider = () => resolveProvider(config, byokPath)
   const readSettings = gameSettings(settingsPath)
   const startup = readSettings()
   const clock = changes()
-  const current = () => ({ ...journal.snapshot(), ...clock.state() })
+  const current = () => ({ ...journal.snapshot(), ...clock.state(), hasDrafts: studio.hasDrafts })
   if (config?.local) {
     config.ready = startModel(config)
     // Cache the constant local system prompt while the 3D world loads.
@@ -121,8 +123,10 @@ export function api({
         if (data.confirm !== true || (single ? typeof data.id !== 'string' || !data.id : 'id' in data))
           return send(400, {})
         if (busy) return send(409, {})
-        if (!single) journal.forget()
-        else if (!journal.remove(data.id)) return send(404, {})
+        if (!single) {
+          studio.clear()
+          journal.forget()
+        } else if (!journal.remove(data.id)) return send(404, {})
         clock.publish(true)
         return send(200, current())
       }
@@ -178,6 +182,13 @@ export function api({
           emit({ error: 'unstarred' })
           return
         }
+        const rehearsal = studio.rehearse(data, snapshot.mate.name)
+        if (rehearsal) {
+          emit({ line: { ...rehearsal, language:'zh' }, scripted:true })
+          emit({ turn: journal.add(data, rehearsal.text, rehearsal.mood), source:'rehearsal' })
+          clock.publish()
+          return
+        }
         const scripted = scriptedReply(data, snapshot, journal.moments)
         if (scripted) {
           const { matched, source } = scripted
@@ -198,7 +209,7 @@ export function api({
         const { recent } = snapshot
         const settings = readSettings()
         const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
-        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config)
+        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config, studio)
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)
@@ -209,7 +220,8 @@ export function api({
             line.cue = 'ring_chime'
           // A prewritten fallback already knows its language. Otherwise trust
           // the selected language, even for a short line with only shared Han.
-          if (data.language) line.language ??= agent.fallback ? 'zh' : data.language
+          if (agent.expression) line.language = 'zh'
+          else if (data.language) line.language ??= agent.fallback ? 'zh' : data.language
           else if (japanese && !line.language && !agent.fallback && /^[\p{Script=Han}々]{1,6}[。、！？!?…]*$/u.test(line.text)) line.language = 'ja'
           text += line.text
           mood = line.mood
@@ -217,6 +229,10 @@ export function api({
         }
         if (!text) throw new Error('empty')
         if (!abort.signal.aborted) {
+          if (!agent.expression && !agent.fallback && !reviewSentence) {
+            const draft = studio.observe(data, text, mood)
+            if (draft) agent.expression = draft
+          }
           emit({ turn: journal.add(data, text, mood), source: 'model', agent })
           clock.publish()
         }
