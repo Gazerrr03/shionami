@@ -17,15 +17,18 @@ export class MioPerformance {
 
   get token() { return this.generation }
   get active() { return this.current?.skill.id as string | undefined }
+  get displaying() { return !!this.current && !this.fading && this.elapsed >= .08 }
   get busy() { return !!this.current || !!this.fading }
   get now() { return this.clock }
 
-  play(take: Take, token: number) {
+  play(take: Take, token: number, mode: 'fresh' | 'correction' = 'fresh') {
     if (token !== this.token) return 'expired'
-    if (this.busy) return 'occupied'
+    // A corrected transcript replaces the same listening event. Finish
+    // fading the prior pose first, with at most one cancellable replacement.
+    if (this.current || (this.fading && mode !== 'correction')) return 'occupied'
     if (take.skill.status !== 'live') return 'unpublished'
     this.current = performanceTake(take.skill, take.strength, take.duration)
-    this.elapsed = 0
+    if (!this.fading) this.elapsed = 0
     return 'started'
   }
 
@@ -37,6 +40,10 @@ export class MioPerformance {
   // A change of meaning can end one accent without cancelling the turn.
   settle() {
     if (!this.current) return
+    if (this.fading) {
+      this.current = undefined
+      return
+    }
     this.fading = { pose: this.value, duration: this.current.skill.release }
     this.current = undefined
     this.elapsed = 0
@@ -60,6 +67,7 @@ export class MioPerformance {
       const w = 1 - u * u * (3 - 2 * u)
       if (u === 1) {
         this.fading = undefined
+        this.elapsed = 0
         this.value = rest
       } else {
         this.value = Object.fromEntries(Object.entries(this.fading.pose).map(([k, v]) => [k, w * v]))

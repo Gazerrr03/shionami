@@ -7,6 +7,13 @@ const stop = /安静|别说|别演|别动|别笑|不要笑|不要动|不要表�
 const quotation = /[“”「」『』"]|(?:他|她|别人|朋友|同事)(?:们)?(?:对我)?说|原话|转述|举个例子|假如|反话|讽刺|才怪/
 const sensitive = /难过|难受|崩溃|伤心|去世|离世|受伤|分手|委屈|失业|失去|生病|痛苦|哭了/
 const correction = /说错|记错|没记住|并非|搞错|记不清|才不是|(?:没|未|并不|不是|不再|不太|不).{0,4}(?:开心|可爱|好看|漂亮|喜欢|记得|成功|通过|录取|考上|做到了|好消息|拿到|搞定|落选)/
+const uncertain = /如果|或许|也许|好像|可能|不确定|不知道|难道|吗[？?。！!]*$|[?？]/
+// Check the entire utterance before taking its final clause. A later
+// “结果” cannot lift an instruction to stay quiet or end a quotation.
+export function skipListening(text) {
+  return stop.test(text) || quotation.test(text) || sensitive.test(text) || uncertain.test(text)
+}
+
 const normalize = s => s.normalize('NFKC').replace(/[\p{P}\s]/gu, '').toLowerCase()
 const skip = (action, reason) => ({ action, reason })
 
@@ -47,7 +54,7 @@ export function routePerformance(input, approved = repertoire()) {
   if (stop.test(both) || (denied && !listening)) return skip('release', 'boundary')
   if (quotation.test(both) || (listening && quotation.test(previous?.text ?? '')))
     return skip('none', 'quoted')
-  if (listening && /如果|或许|也许|好像|可能|不确定|不知道|难道|吗[？?。！!]*$|[?？]/.test(user))
+  if (listening && uncertain.test(user))
     return skip('none', 'uncertain')
   if (mood === 'care' || sensitive.test(both)) return skip('release', 'sensitive')
 

@@ -1,3 +1,4 @@
+import { ListeningReaction } from './listening-reaction'
 import { Acting } from './acting'
 import { repertoire } from '../game/expression-library.mjs'
 import { Sound } from './sound'
@@ -82,7 +83,8 @@ async function* records(r: Response) {
 }
 export class Conversation {
   private active?: AbortController
-  private gate = new Utterance()
+  private gate: Utterance
+  private listener?: ListeningReaction
   private echoUntil = 0
   private last?: { name: EventName; time: number }
   private capture?: AbortController
@@ -102,6 +104,16 @@ export class Conversation {
   ) {
     const enabled = new URLSearchParams(globalThis.location?.search).get('acting') !== 'off'
     this.acting = new Acting(body.performance, enabled ? library : () => [])
+    // No extra recognition work without a reviewed listening repertoire.
+    let pool: ReturnType<typeof repertoire> = []
+    try { pool = enabled ? library().filter(s => s.speaker === 'listener') : [] }
+    catch { pool = [] }
+    if (pool.length) this.listener = new ListeningReaction(body.performance, pool)
+    const listener = this.listener
+    this.gate = new Utterance(listener ? event => {
+      if (event.kind === 'revoke' || (this.live && !this.paused && !this.muted && !this.body.holding))
+        listener.update(event)
+    } : undefined)
   }
   private status(label = '') {
     this.hooks.status(
@@ -186,6 +198,7 @@ export class Conversation {
     }
   }
   private async sendVoice() {
+    const heard = this.listener?.handoff(this.gate.currentId)
     const reading = this.gate.takeReading()
     const chunk = this.gate.finish()
     if (!chunk || this.hooks.collect(chunk.buffer)) {
@@ -202,7 +215,7 @@ export class Conversation {
         this.hooks.toast('没听清，请再说一遍')
         return
       }
-      await this.say(text, task, true)
+      await this.say(text, task, true, false, heard)
     } catch {
       if (!task.signal.aborted) this.hooks.toast('语音识别失败，请重试')
     } finally {
@@ -322,7 +335,7 @@ export class Conversation {
     finishCue?.()
     if (!signal.aborted) this.hooks.caption('澪', line.text, 5500)
   }
-  async say(text: string, task = this.begin(), voice = false, held = false) {
+  async say(text: string, task = this.begin(), voice = false, held = false, heard?: (final: string, reply: string) => boolean) {
     const action = !held && this.hooks.action(text, voice)
     if (action) {
       this.end(task)
@@ -363,7 +376,8 @@ export class Conversation {
           const clip = this.prepare(line, signal)
           const accent = first
           first = false
-          played = played.then(() => this.read(line, clip, signal, accent, cue))
+          const repeat = accent && heard?.(text, line.text)
+          played = played.then(() => this.read(line, clip, signal, accent, repeat ? undefined : cue))
         }
         if (turn) {
           if (!this.info.recent.some((t) => t.id === turn.id))
