@@ -1,6 +1,6 @@
 ---
 name: character-workshop
-description: 用六阶段、十八项练习指导三维角色从人设到实时场景的制作与验收。适合 Blender 角色多机位诊断、眼型和发丝遮挡对照、表情与蒙皮测试，以及多角色家园的运行验收。用于分步教学或具体制作任务。
+description: 用六阶段、十八项练习指导三维角色从人设到实时场景的制作与验收。适合 Tripo 与本地工具选型、GLB 资产清点、Blender 角色多机位诊断、眼型和发丝遮挡对照、表情与蒙皮测试，以及多角色家园的运行验收。用于分步教学或具体制作任务。
 ---
 
 # 三维角色制作工坊
@@ -33,6 +33,8 @@ description: 用六阶段、十八项练习指导三维角色从人设到实时�
 ## 可复用工具
 
 任务 04 有 Blender 源文件时，可用 [face_views.py](scripts/face_views.py) 生成固定机位的遮挡对照。先读[机位配方](references/face-views.md)，从实际工程选取集合、镜头目标与控制项。该工具渲染静帧，无法单独证明动画稳定或头显舒适。
+
+任务 05、06 和 13–15 涉及部件重建、贴图、减面或模型导入时，参考[工具选择与验收](references/model-tools.md)。可用 [inspect_glb.py](scripts/inspect_glb.py) 离线比较 GLB 2 与 VRM 的网格、材质和绑定数据。
 
 ## 交接
 
