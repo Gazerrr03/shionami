@@ -65,6 +65,11 @@
                 <path d="m10 3 2.2 6.7L19 12l-6.8 2.3L10 21l-2.2-6.7L1 12l6.8-2.3ZM20 2v6M17 5h6" /></svg
               >技能 <small>Skills</small>
             </button>
+            <button data-tab="desire" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12h5l3-8 4 16 3-8h5" /></svg
+              >欲望 <small>Live</small>
+            </button>
             <button data-tab="byok" aria-pressed="false">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3v6m0 6v6M3 12h6m6 0h6" /></svg
@@ -144,12 +149,37 @@
             </div>
             <div id="byokList"></div>
           </div>
+          <div class="panel" id="desire" hidden>
+            <div class="row">
+              <h2>欲望状态</h2>
+              <span id="liveStatus" role="status">正在连接游戏</span>
+            </div>
+            <select id="liveDevice" aria-label="选择游戏会话" hidden></select>
+            <p id="liveHelp">在游戏设置里确认已满 18 岁，开启本次成人互动。</p>
+            <fieldset id="liveControls" disabled aria-label="调整本次会话">
+              <div class="liveSamples">
+                <span>对比试调</span>
+                <button class="small" data-sample="calm">平静</button>
+                <button class="small" data-sample="shy">含蓄</button>
+                <button class="small" data-sample="bold">直白</button>
+              </div>
+              <div id="liveSliders"></div>
+              <div class="row liveButtons">
+                <button class="link" id="liveReset">恢复初始值</button>
+                <div>
+                  <button id="liveRevert" disabled>撤销调整</button>
+                  <button class="primary" id="liveApply" disabled>应用到本次</button>
+                </div>
+              </div>
+            </fieldset>
+            <p id="liveHint">只在这次会话里生效。关闭成人互动会清空状态。</p>
+          </div>
           <div class="bottom">
             <button id="reset" class="link">恢复默认配置</button>
             <span>仅修改草稿，保存后写入本机</span>
           </div>
         </section>
-        <aside>
+        <aside id="configPreview">
           <div class="row viewbar">
             <h2>实时预览</h2>
             <div class="switcher" aria-label="预览方式">
@@ -211,6 +241,41 @@
               <span>当前草稿 · 含停用项</span><button id="copy" class="small">复制 JSON</button>
             </div>
             <pre id="raw" tabindex="0"></pre>
+          </div>
+        </aside>
+        <aside id="effects" hidden>
+          <div class="row viewbar">
+            <h2>表现预览</h2>
+            <span id="forecastLabel">等待开启</span>
+          </div>
+          <div id="liveForecast">
+            <div class="tone"><b id="liveTone">尚无会话</b><span id="liveOffer"></span></div>
+            <p id="liveStyle">启用后，可在这里比较语气、表情和手势。</p>
+            <dl>
+              <dt>表情</dt><dd id="liveFace">—</dd>
+              <dt>手势</dt><dd id="liveGesture">—</dd>
+            </dl>
+            <fieldset id="faceSamples" disabled>
+              <legend>在游戏中试演表情</legend>
+              <button class="small" data-eye="natural">红晕</button>
+              <button class="small" data-eye="heart">爱心眼</button>
+              <button class="small" data-eye="star">星星眼</button>
+            </fieldset>
+          </div>
+          <div id="observed">
+            <h2>游戏实况</h2>
+            <p id="liveReason">等待玩家在游戏中开启。</p>
+            <blockquote id="spokenOffer" hidden></blockquote>
+            <dl>
+              <dt>模型选择</dt><dd id="modelChoice">—</dd>
+              <dt>指引与情绪</dt><dd id="actualTone">—</dd>
+              <dt>附加表演</dt><dd id="actualPose">—</dd>
+              <dt>眼神与红晕</dt><dd id="actualEyes">—</dd>
+              <dt>身体动作</dt><dd id="liveMotion">—</dd>
+            </dl>
+            <h3>最近变化</h3>
+            <ol id="liveLog"></ol>
+            <p id="livePrivacy">默认只显示状态、模型选择和动作反馈。</p>
           </div>
         </aside>
       </div>

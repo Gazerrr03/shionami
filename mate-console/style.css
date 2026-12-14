@@ -191,3 +191,46 @@ footer code {margin-left:4px}
   .panel,#json,#toast {animation:enter .18s ease-out}
   @keyframes enter {from {opacity:.4;translate:0 4px} to {opacity:1;translate:0 0}}
 }
+
+/* Live state shares the editor layout but is never part of a config draft. */
+nav {justify-content:space-between;gap:8px}
+@media(max-width:1170px) {nav small {display:none}}
+@media(max-width:660px) {nav {padding-inline:16px} nav button svg {display:none}}
+#liveStatus,#forecastLabel {font-size:13px;color:var(--muted)}
+#liveStatus.route,#forecastLabel {color:var(--teal)}
+#liveDevice {margin-top:14px}
+#liveControls {padding:0;border:0;min-width:0;margin:10px 0 0}
+.liveSamples {display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);padding:5px 0 1px}
+.liveSamples span {margin-right:5px}
+#liveSliders > div {padding:13px 0 7px;border-bottom:1px solid var(--line)}
+#liveSliders label {display:flex;justify-content:space-between;align-items:center;font-size:15px}
+#liveSliders output {font-size:16px;color:var(--teal);font-variant-numeric:tabular-nums}
+#liveSliders p {margin:1px 0 4px}
+#liveSliders input {height:20px;margin:0;display:block}
+#liveControls:disabled input {cursor:default}
+.liveButtons {margin-top:20px;flex-wrap:wrap}
+.liveButtons div {display:flex;gap:8px}
+#liveHint,#livePrivacy {font-size:12px;line-height:1.7;margin-top:12px}
+#liveForecast,#observed {padding:20px 24px}
+#liveForecast {background:var(--wash)}
+#faceSamples {padding:0;margin:14px 0 0;min-width:0;border:0}
+#faceSamples legend {font-size:13px;color:var(--muted);padding:0;margin-bottom:6px}
+#faceSamples button {margin-right:4px}
+.tone {display:flex;align-items:baseline;gap:14px;color:var(--teal);font-weight:550}
+.tone b {font-size:23px;line-height:1.4}
+#liveStyle,#liveReason {font-size:14px;color:#385a55}
+#effects dl {display:grid;grid-template-columns:5.4em 1fr;gap:7px;margin:14px 0 0;font-size:14px}
+#effects dt {color:var(--muted)}
+#effects dd {margin:0;text-wrap:pretty}
+#spokenOffer {margin:12px 0;padding:8px 12px;border-left:3px solid #65ac9c;background:#f5faf8;text-wrap:pretty;overflow-wrap:anywhere}
+#liveReason {color:var(--teal);font-weight:550}
+#observed h3 {border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#liveLog {margin:9px 0 0;padding:0;list-style:none;font-size:13px}
+#liveLog li {display:flex;gap:16px;line-height:1.9}
+#liveLog time {color:var(--muted);font-variant-numeric:tabular-nums}
+@media(max-width:660px) {
+  #liveForecast,#observed {padding:16px}
+  .liveButtons {gap:7px}
+  .liveButtons button {font-size:13px}
+  .liveButtons button:not(.link) {padding:8px}
+}

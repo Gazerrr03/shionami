@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { mateNameHint, validMateName } from '../src/game/mate.mjs'
 import { createJournal } from './agent.mjs'
 import { prepareTurn, scriptedReply } from './mate-context.mjs'
+import { ordinaryConfig } from './desire.mjs'
 import {
   ConfigError,
   defaultMateConfig,
@@ -31,6 +32,8 @@ import {
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
+  ['/live.mjs', ['live.mjs', 'text/javascript']],
+  ['/desire.mjs', ['../src/game/desire.mjs', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
   ['/tide.svg', ['tide.svg', 'image/svg+xml']],
 ])
@@ -61,7 +64,7 @@ async function body(req) {
 }
 
 function preview(data, state) {
-  const config = validateConfig(data.config)
+  const config = ordinaryConfig(validateConfig(data.config))
   const { text, place = 'room', language = 'zh' } = data.input ?? {}
   if (typeof text !== 'string' || !text.trim() || text.length > 400)
     throw new ConfigError('请输入 1 至 400 个字的测试对话。')
@@ -71,6 +74,7 @@ function preview(data, state) {
   )
     throw new ConfigError('地点或语言无效。')
   const input = { text: text.trim(), place, language }
+  if (data.input.motion === true) input.body = { version: 1, free: true, adult: false }
   if (data.name) {
     const name = validMateName(data.name)
     if (!name) throw new ConfigError(mateNameHint)
@@ -91,8 +95,38 @@ function preview(data, state) {
   }
 }
 
+// A separately launched editor also talks to the game on loopback. Verify
+// the checkout and exclude browser-originated calls on the game listener.
+export async function liveBridge(req, res, inspect) {
+  if (req.headers.origin || req.headers['sec-fetch-site'] ||
+      req.headers['x-mate-workspace'] !== workspace(mateConfigPath) ||
+      !['GET', 'PUT'].includes(req.method)) {
+    res.writeHead(403).end()
+    return
+  }
+  try {
+    const result = inspect(req.method === 'PUT' ? await body(req) : undefined)
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+    res.end(JSON.stringify(result))
+  } catch { res.writeHead(400).end() }
+}
+
+async function localGame(configPath, update) {
+  try {
+    const result = await fetch('http://127.0.0.1:' + Number(process.env.PORT || 5173) + '/mate-live', {
+      headers: { 'X-Mate-Workspace': workspace(configPath) },
+      method: update ? 'PUT' : 'GET',
+      body: update ? JSON.stringify(update) : undefined,
+      signal: AbortSignal.timeout(1500), redirect: 'error',
+    })
+    if (result.ok) return await result.json()
+  } catch {}
+  return { offline: true, sessions: [] }
+}
+
 export function createConsoleServer({
   configPath = mateConfigPath,
+  inspect = (update) => localGame(configPath, update),
   statePath = '.local/keepsakes.json',
   byokPath = configPath === mateConfigPath ? byokConfigPath : dirname(configPath) + '/byok.json',
 } = {}) {
@@ -130,6 +164,7 @@ export function createConsoleServer({
         res.setHeader('X-Mate-Workspace', workspace(configPath))
         return send(200, { service: 'mate-console' })
       }
+      if (path === '/api/desire' && req.method === 'GET') return send(200, await inspect())
       if (req.method === 'GET' && path === '/api/config') {
         const { mate, story } = snapshot()
         return send(200, {
@@ -148,6 +183,10 @@ export function createConsoleServer({
         })
       }
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(415, {})
+      if (path === '/api/desire' && req.method === 'PUT') {
+        const result = await inspect(await body(req))
+        return send(result.offline ? 503 : result.error ? 409 : 200, result)
+      }
       if (req.method === 'PUT' && path === '/api/byok') {
         const request = await body(req)
         const saved = saveByokConfig(request, byokPath)

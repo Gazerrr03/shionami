@@ -58,6 +58,26 @@ function group(attr) {
 }
 group('tab')
 group('view')
+const intro = $('.profile p').textContent
+let live
+for (const button of document.querySelectorAll('[data-tab]')) {
+  button.addEventListener('click', async () => {
+    const open = button.dataset.tab === 'desire'
+    history.replaceState(null, '', open ? '#desire' : location.pathname)
+    $('#configPreview').hidden = $('.bottom').hidden = open
+    $('#effects').hidden = !open
+    $('.profile p').textContent = open ? '观察她何时想靠近，以及她如何表达。' : intro
+    if (!open) return live?.stop()
+    try {
+      const module = await import('./live.mjs')
+      live ??= module.liveEditor(api, notice)
+      if (!$('#desire').hidden) live.start()
+    } catch {
+      $('#liveStatus').textContent = '需要新版控制台'
+      $('#liveHelp').textContent = '请从新版游戏的设置中打开 Mate 控制台。'
+    }
+  })
+}
 
 function updateStatus() {
   dirty = JSON.stringify(draft) !== JSON.stringify(snapshot.config)
@@ -116,6 +136,8 @@ function renderPreview(result) {
     summary('游戏直接回应。这一轮不会把人设或技能发送给模型。')
     block('游戏回复', result.reply)
   } else {
+    if (draft.profile === 'adult-romance')
+      summary('这里预览未开启成人互动时的日常对话。开启后的状态请到「欲望」查看。')
     const { prompt, tools, disabled, custom, selection, memory } = result
     root.append(el('div', selection ? 'Pi · 先调用工具' : 'Pi · 自由对话', 'route'))
     const list = [
@@ -161,7 +183,7 @@ function queuePreview() {
       const result = await api('preview', 'POST', {
         config: draft,
         name: $('#name').value,
-        input: { text: $('#line').value, place: $('#place').value, language: $('#language').value },
+        input: { text: $('#line').value, place: $('#place').value, language: $('#language').value, motion: true },
         example: $('#history').checked,
         useSaved: $('#useSaved').checked,
       })
@@ -506,6 +528,7 @@ async function load() {
     $('.workspace').hidden = false
     edit(data.config)
     loadByok(byok)
+    if (location.hash === '#desire' && $('#desire').hidden) $('[data-tab="desire"]').click()
     error()
   } catch (err) {
     if (!snapshot) $('#status').textContent = '载入失败'

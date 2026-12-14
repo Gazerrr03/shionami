@@ -4,7 +4,7 @@ import { devices } from './devices.mjs'
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
 import { api } from './api.mjs'
-import { gameConsole } from './mate-console.mjs'
+import { gameConsole, liveBridge } from './mate-console.mjs'
 
 const mime = {
   '.mp3': 'audio/mpeg',
@@ -50,6 +50,10 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader('X-Frame-Options', 'DENY')
     res.setHeader('Permissions-Policy', 'camera=(),microphone=(self),xr-spatial-tracking=(self)')
+    if (path === '/mate-live') {
+      if (remote || preview || !route) return fail(404)
+      return liveBridge(req, res, route.inspectDesire)
+    }
     if (path === '/console' || path === '/console/') {
       if (remote || !openConsole) return fail(404)
       if (!['GET', 'HEAD'].includes(req.method)) return fail(405)
