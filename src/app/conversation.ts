@@ -8,7 +8,7 @@ import type { EventName, Mood, Place } from '../game/home'
 import type { Item } from '../world/attention'
 import { locations, reactions } from '../game/home'
 
-export type Line = { text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet' }
+export type Line = { text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet'; cue?: 'ring_chime' }
 export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
@@ -37,6 +37,7 @@ export type Hooks = {
   }
   action: (text: string, voice: boolean) => (() => void) | undefined
   glance: (item?: Item) => void
+  nearChime: () => boolean
   ring: () => void
   suggestSave: (id: string) => void
   replyFinished: () => void
@@ -292,6 +293,9 @@ export class Conversation {
     cue?: { user: string, place: Place, token: number },
   ) {
     if (signal.aborted) return
+    // A tool only queues this cue. Recheck the room on the playback device.
+    const chime = line.cue === 'ring_chime' && this.hooks.nearChime()
+    if (chime) line = { ...line, look: 'chime', sound: 'chime' }
     if (line.look) {
       this.hooks.glance(line.look)
       signal.addEventListener('abort', () => this.body.stopLooking(), { once: true })
@@ -303,7 +307,8 @@ export class Conversation {
     }
     if (line.sound) {
       this.hooks.ring()
-      this.audio.effect('chime')
+      const scheduled = this.audio.effect('chime')
+      if (chime && scheduled) void request('event', { name: 'chime' }).catch(() => {})
       if (!this.muted) await new Promise((resolve) => setTimeout(resolve, 352))
       if (signal.aborted) return
     }

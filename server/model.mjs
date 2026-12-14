@@ -51,6 +51,7 @@ export async function startModel(config) {
       '--api-key-file',
       auth,
       '--no-webui',
+      '--jinja',
       '--log-disable',
       '--alias',
       'local',
@@ -94,7 +95,19 @@ export async function startModel(config) {
   return stop
 }
 
-export async function* streamText(config, messages, signal) {
+export function sampling(config) {
+  return {
+    max_tokens: 160,
+    ...(config.local
+      ? { temperature: 0.78, top_p: 0.88, top_k: 36, presence_penalty: 0.2, repeat_penalty: 1.1 }
+      : { temperature: 0.59 }),
+    ...(config.name === 'DeepSeek' && { thinking: { type: 'disabled' } }),
+  }
+}
+
+// Both Pi and the short local warm-up use this transport. The configured
+// endpoint and headers stay under the server's control across tool calls.
+export async function requestModel(config, body, signal) {
   if (!config) throw new Error('unconfigured')
   if (config.local) await config.ready
   const timeout = AbortSignal.any([signal, AbortSignal.timeout(30000)])
@@ -107,21 +120,12 @@ export async function* streamText(config, messages, signal) {
         signal: timeout,
         redirect: 'error',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + config.key },
-        body: JSON.stringify({
-          model: config.model,
-          messages,
-          max_tokens: 160,
-          stream: true,
-          ...(config.local
-            ? { temperature: 0.4, top_p: 0.74, top_k: 18, presence_penalty: 0.17 }
-            : { temperature: 0.59 }),
-          ...(config.name === 'DeepSeek' && { thinking: { type: 'disabled' } }),
-        }),
+        body,
       })
-      if (response.status !== 503 || config.name === 'DeepSeek') break
+      if (response.status !== 503 || !config.local) break
       await response.body?.cancel()
     } catch (error) {
-      if (error.cause?.code !== 'ECONNREFUSED' || config.name === 'DeepSeek') throw error
+      if (error.cause?.code !== 'ECONNREFUSED' || !config.local) throw error
     }
     await delay(350, undefined, { signal: timeout })
   }
@@ -129,6 +133,13 @@ export async function* streamText(config, messages, signal) {
     await response?.body?.cancel()
     throw new Error(response?.status === 401 ? 'credentials' : 'unavailable')
   }
+  return response
+}
+
+export async function* streamText(config, messages, signal) {
+  if (!config) throw new Error('unconfigured')
+  const body = JSON.stringify({ model: config.model, messages, stream: true, ...sampling(config) })
+  const response = await requestModel(config, body, signal)
   yield* readEvents(response.body.pipeThrough(new TextDecoderStream()))
 }
 

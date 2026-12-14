@@ -65,6 +65,7 @@ async function boot() {
       }
     },
     action: (text, voice) => director.action(text, voice),
+    nearChime: () => player.current === 'deck' || player.current === 'room',
     glance: (item) => {
       if (item) player.glance(item)
       detail.show(player.phone && !player.xr && !(body.guitar && item === 'music') ? item : undefined)

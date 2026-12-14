@@ -1,9 +1,10 @@
-import { clauses, createJournal, messages, situation } from './agent.mjs'
+import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
 import { hasSpeech, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
-import { recall, record, greetingName } from './recall.mjs'
+import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
-import { herDay } from './stories.mjs'
+import { mateLoop } from './loop.mjs'
+import { scriptedReply } from './mate-context.mjs'
 import { changes } from './changes.mjs'
 import { serial } from './serial.mjs'
 import { mkdirSync } from 'node:fs'
@@ -28,7 +29,7 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
     config.ready = startModel(config)
     // Cache the constant local system prompt while the 3D world loads.
     const wake = async () => {
-      const prefix = messages({ text: '你好' }, [], [])
+      const prefix = messages({ text: '你好' }, [], [], 'beach', journal.snapshot().mate.name)
       for await (const _ of streamText(config, prefix, AbortSignal.timeout(15000))) break
     }
     wake().catch(() => console.warn('本地模型预热未完成，可在开始对话时重试'))
@@ -155,33 +156,36 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
           emit({ error: 'unstarred' })
           return
         }
-        const fact = situation(data, snapshot.story, snapshot.mate.name) ?? herDay(data, snapshot)
-        const matched = fact ?? recall(data, snapshot, journal.moments)
-        if (matched) {
+        const scripted = scriptedReply(data, snapshot, journal.moments)
+        if (scripted) {
+          const { matched, source } = scripted
           for (const line of matched.lines ?? [matched]) emit({ line })
           emit({
             turn: journal.add(data, matched.text, matched.mood),
             offerSave: matched.offerSave,
-            source: fact ? 'scene' : 'recall',
+            source,
           })
           clock.publish()
           return
         }
-        const { recent, saved, story } = snapshot
-        const stream = streamText(config, messages(data, recent, saved, story, snapshot.mate.name), abort.signal)
+        const { recent } = snapshot
+        const agent = { runtime: 'pi', steps: 0, tools: [] }
+        const stream = mateLoop(config, data, journal.snapshot, abort.signal, agent)
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)
         const reviewSentence = style.tender || style.justListen || style.denied.length > 0
         for await (const line of spoken(clauses(stream, reviewSentence, snapshot.mate.name), style, snapshot.mate.name)) {
           if (abort.signal.aborted) return
+          if (!text && !agent.fallback && agent.tools.some((t) => t.name === 'ring_chime' && t.ok))
+            line.cue = 'ring_chime'
           text += line.text
           mood = line.mood
           emit({ line })
         }
         if (!text) throw new Error('empty')
         if (!abort.signal.aborted) {
-          emit({ turn: journal.add(data, text, mood), source: 'model' })
+          emit({ turn: journal.add(data, text, mood), source: 'model', agent })
           clock.publish()
         }
       } catch (err) {

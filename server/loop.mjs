@@ -1,0 +1,151 @@
+import { agentLoop } from '@earendil-works/pi-agent-core'
+import { stream } from '@earendil-works/pi-ai/api/openai-completions'
+import { prepareTurn, selectionPrompt } from './mate-context.mjs'
+import { requestModel, sampling } from './model.mjs'
+import { matchesFacts } from './mate-tools.mjs'
+
+function piModel(config) {
+  return {
+    api: 'openai-completions',
+    provider: config.local ? 'llama.cpp' : 'deepseek',
+    id: config.model,
+    name: config.name,
+    baseUrl: config.url.replace(/\/chat\/completions$/, ''),
+    reasoning: false,
+    input: ['text'],
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+    contextWindow: 4096,
+    maxTokens: 160,
+    compat: { maxTokensField: 'max_tokens', supportsStore: false, supportsUsageInStreaming: false },
+  }
+}
+
+function transcript(prompt, model) {
+  return prompt.map(({ role, content }) =>
+    role === 'assistant'
+      ? {
+          role,
+          content: [{ type: 'text', text: content }],
+          provider: model.provider,
+          api: model.api,
+          model: model.id,
+          stopReason: 'stop',
+          timestamp: 0,
+        }
+      : { role, content, timestamp: Date.now() },
+  )
+}
+
+// One run belongs to one /talk request. Only the final words are fed to the
+// normal speech pipeline. The Pi transcript disappears when the run ends.
+export async function* mateLoop(config, input, snapshot, signal, trace) {
+  if (!config) throw new Error('unconfigured')
+  if (config.local) await config.ready
+  const state = snapshot()
+  const { tools, prompt } = prepareTurn(input, state, snapshot)
+  const model = piModel(config)
+  const history = transcript(prompt, model)
+  const user = history.pop()
+  const used = new Set()
+  const results = new Map()
+  const outstanding = () => tools.filter((t) => t.required && !used.has(t.name))
+  const stop = new AbortController()
+  const active = AbortSignal.any([signal, stop.signal, AbortSignal.timeout(30000)])
+  let failure
+  const settings = {
+    model,
+    // Selecting a required tool and speaking are different tasks. In particular
+    // the little local model may start acting out a reply if given mood tags
+    // before it has made a mandatory query. Keep the original SP for delivery.
+    transformContext(history) {
+      const names = outstanding().map((t) => t.name)
+      if (!names.length) return history
+      const content = selectionPrompt(state.mate.name, names)
+      return [{ ...history[0], content }, ...history.slice(1)]
+    },
+    convertToLlm: (messages) => messages,
+    toolExecution: 'sequential',
+    beforeToolCall({ toolCall }) {
+      if (active.aborted || trace.steps > 2 || used.size >= 2 || used.has(toolCall.name))
+        return { block: true, reason: '本轮不能重复执行。仅根据已有结果回答。' }
+      used.add(toolCall.name)
+    },
+    finishTurn({ toolResults }) {
+      if (active.aborted || trace.steps >= 3 || !tools.length || toolResults.some((r) => r.isError))
+        return { action: 'end' }
+    },
+  }
+  function respond(model, context, { signal }) {
+    trace.steps++
+    const needed = outstanding()
+    const final = trace.steps >= 3 || used.size === tools.length
+    let toolChoice
+    if (tools.length && final) toolChoice = 'none'
+    else if (needed.length === 1 && tools.length > 1)
+      toolChoice = { type: 'function', function: { name: needed[0].name } }
+    else if (needed.length) toolChoice = 'required'
+    return stream(model, context, {
+      signal,
+      apiKey: config.key,
+      maxRetries: 0,
+      toolChoice,
+      onPayload: (body) => ({
+        ...body,
+        ...sampling(config),
+        ...(config.local && { stop: ['</think>'], chat_template_kwargs: { enable_thinking: false } }),
+        ...(config.local && tools.length && { max_tokens: 80, temperature: 0.25 }),
+      }),
+      async fetch(_url, options) {
+        try {
+          return await requestModel(config, options.body, signal)
+        } catch (error) {
+          failure = error
+          throw error
+        }
+      },
+    })
+  }
+  try {
+    active.throwIfAborted()
+    const run = agentLoop([user], { messages: history, tools }, settings, active, respond)
+    for await (const event of run) {
+      active.throwIfAborted()
+      if (event.type === 'tool_execution_end') {
+        const known = tools.find((t) => t.name === event.toolName)
+        trace.tools.push({ name: known?.name ?? 'unknown', ok: !event.isError })
+        if (known && !event.isError) results.set(known.name, event.result.content[0].text)
+      }
+      if (event.type === 'message_update' && !tools.length) {
+        const chunk = event.assistantMessageEvent
+        if (chunk.type === 'text_delta') yield chunk.delta
+      }
+      if (event.type !== 'message_end' || event.message.role !== 'assistant') continue
+      const { stopReason, content } = event.message
+      if (stopReason === 'error' || stopReason === 'aborted') throw failure ?? new Error('unavailable')
+      if (content.some((block) => block.type === 'toolCall')) continue
+      if (tools.length) {
+        const text = content
+          .filter((b) => b.type === 'text')
+          .map((b) => b.text)
+          .join('')
+        if (
+          outstanding().length ||
+          stopReason !== 'stop' ||
+          !text ||
+          /<\/?(?:think|tool_call|function)\b/i.test(text)
+        )
+          break
+        if (!matchesFacts(text, results, input)) break
+        yield text
+      }
+      return
+    }
+    // Neither tool protocol nor a partial plan belongs in the captions.
+    trace.fallback = true
+    const facts = [results.get('read_clock'), results.get('inspect_keepsake')].filter(Boolean)
+    yield facts.length ? '[soft]' + facts.join('') : '[think]这次没能确认。'
+  } finally {
+    // clauses()/spoken() can return early once the player has enough to hear.
+    stop.abort()
+  }
+}

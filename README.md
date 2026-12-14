@@ -117,7 +117,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 - 语音用 [sherpa-onnx Zipformer CTC](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html) 和 [MeloTTS](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html)。外放时默认轮流说话，戴耳机可开启语音打断。设备或环境噪声可能造成误识别。
 - 伴侣名字保存在同一份存档。最近 12 轮只存在 Mac 服务的内存里。模型每次最多看到最近 6 轮和 3 条相关收藏摘录。收藏和进度变化会同步到已连接的页面。手动收藏的问答和故事进度存在 `.local/keepsakes.json`。挂断不删除收藏。取消收藏后，原话可能还留在最近对话里。
 - **只想删一轮**，在「聊天与收藏」点该轮旁的垃圾桶，核对后确认。它会同时从最近对话和收藏里移除，其他轮次和海玻璃进度保留。删除和清空都会让已连接的页面关麦并丢弃未发出的语音草稿。其他轮次复述过的内容需要单独删除。
-- 想改用 DeepSeek，可以在 Mac 上将 `.env.example` 复制为 `.env`，只在这个文件中填写 `DEEPSEEK_API_KEY`，重启后在设置查看模型名。请使用有效的 [DeepSeek API](https://api-docs.deepseek.com/zh-cn/) 密钥。接口计费由你的服务商决定。自由对话的文字、对话上下文、相关收藏摘录和必要的场景描述会提交给 DeepSeek。密钥、麦克风原始录音、手和头的位置不会发送给该模型。删掉密钥或设 `COMPANION_LOCAL=1` 后重启即可回到本机。密钥失效会提示，应用不会偷偷重发到别的服务。
+- 想改用 DeepSeek，可以在 Mac 上将 `.env.example` 复制为 `.env`，只在这个文件中填写 `DEEPSEEK_API_KEY`，重启后在设置查看模型名。请使用有效的 [DeepSeek API](https://api-docs.deepseek.com/zh-cn/) 密钥。接口计费由你的服务商决定。自由对话的文字、对话上下文、相关收藏摘录和必要的场景描述和本轮工具结果会提交给 DeepSeek。密钥、麦克风原始录音、手和头的位置不会发送给该模型。删掉密钥或设 `COMPANION_LOCAL=1` 后重启即可回到本机。密钥失效会提示，应用不会偷偷重发到别的服务。
 - 不要把密钥写到 `public/`、以 `VITE_` 开头的变量、前端代码或源代码压缩包中。打包脚本只收录明确列出的源文件。
 
 ## 编辑和维护
@@ -145,3 +145,9 @@ npm start
 改程序可用 `npm run dev`，改完刷新页面。局域网设备读取 `dist/`，需要先跑 `npm run build`。常用检查是 `npm test`、`npm run playtest`、`npm run test:quality` 和 `npm run test:usb`。完整的检查方法与判读见 [设备与验收](docs/设备与验收.md)。开发机需要 Chrome，浏览器自动化使用独立的测试存档、合成的输入语音和本地模型。
 
 内置角色「澪」是原创成年蓝鲸主题伙伴。项目未收录你提到的现有角色、动画镜头或网络上的角色模型。公开发行前，还需要结合目标平台检查模型权重、语音、第三方依赖和自备素材的使用条件。
+
+## 在对话里使用小屋的工具
+
+自由聊天已接入 [Pi Agent Loop](server/loop.mjs)。在客厅试试「现在几点了」「风铃上这颗蓝色的东西是哪来的」「帮我摇一下风铃吧」。时钟和海玻璃进度来自小屋，风铃只在客厅或阳台收到明确请求时响一次。一轮最多请求模型三次，启用云端对话时会发送本轮工具结果并可能产生额外费用。
+
+运行 `npm test` 可用模拟回复检查工具选择和取消。在安装本机对话模型及 Chrome 后，执行 `npm run build` 和 `npm run test:loop` 复查完整流程。

@@ -194,7 +194,10 @@ export class Sound {
     if (name === 'hand') palmTap(ctx, this.master!)
     if (name === 'hang' || name === 'keepsake') name = 'chime'
     if (name === 'pick') bell(ctx, this.master!, [880, 1174.66, 1318.51])
-    if (name === 'chime') bell(ctx, this.master!, [1318.51, 1975.53, 2637.02], 0.029)
+    if (name === 'chime') {
+      bell(ctx, this.master!, [1318.51, 1975.53, 2637.02], 0.029)
+      return ctx.state === 'running'
+    }
     if (name === 'tea') bell(ctx, this.master!, [740, 988], 0.026)
   }
 
