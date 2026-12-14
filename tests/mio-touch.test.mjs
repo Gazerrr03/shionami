@@ -137,8 +137,17 @@ test('a cloth pinch is bounded, reversible and separate from the next protest, e
   tick(50)
   assert.match(t.label, /抗议/)
   assert(t.hair({}).fins > 0.5)
-  assert(key('Lid.Wide.L') > 0.4 && Math.abs(key('LookSide')) < 0.22)
   assert.match(t.takeLine(), /不许/)
+  // A spontaneous blink can cover the first frame of the protest. Check
+  // the gaze throughout and require the eyes to open within the next beat.
+  let wide = 0
+  for (let i = 0; i < 18; i++) {
+    assert(Math.abs(key('LookSide')) < 0.22)
+    assert(key('Lid.Wide.L') + key('Blink.L') <= 1.00001)
+    wide = Math.max(wide, key('Lid.Wide.L'))
+    tick(1)
+  }
+  assert(wide > 0.4)
   body.relocate()
   assert.equal(t.active || t.held, false)
   assert.equal(s.recent, undefined)
