@@ -14,7 +14,12 @@ const shots: Partial<Record<Item, Shot>> = {
   mug: ['看看茶杯', [-3.013, 3.979, -0.138], [-3.345, 3.803, 0.046], 0.221, 0.43],
 }
 
-export function insert(button: HTMLButtonElement, view: HTMLCanvasElement, point: (id: Item) => void) {
+export function insert(
+  button: HTMLButtonElement,
+  view: HTMLCanvasElement,
+  point: (id: Item) => void,
+  mateName: () => string,
+) {
   const label = button.querySelector('b')!
   const camera = new PerspectiveCamera(48, 0, 0.028, 300)
   let shot: Shot | undefined
@@ -36,7 +41,7 @@ export function insert(button: HTMLButtonElement, view: HTMLCanvasElement, point
       open = open ? undefined : item
       button.setAttribute('aria-pressed', String(!!open))
       if (open) camera.aspect = 0
-      label.textContent = open ? '回到澪身边' : shot[0]
+      label.textContent = open ? `回到${mateName()}身边` : shot[0]
     }
   }
   // A tap on the object returns to her. Never hit a hand or the character
@@ -52,6 +57,9 @@ export function insert(button: HTMLButtonElement, view: HTMLCanvasElement, point
   )
   return {
     show,
+    renamed() {
+      if (open) label.textContent = `回到${mateName()}身边`
+    },
     lens(main: PerspectiveCamera) {
       if (!open || !shot) return main
       if (camera.aspect !== main.aspect) {

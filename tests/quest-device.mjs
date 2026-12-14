@@ -26,6 +26,7 @@ const data = {
   version: 1,
   cleared: 1,
   saved: [],
+  mate: { name: 'mate' },
   recent: [],
   paired: true,
   model: null,
@@ -94,7 +95,7 @@ const server = createServer(async (req, res) => {
     "default-src 'self'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; worker-src 'self' blob:",
   )
   res.setHeader('Referrer-Policy', 'no-referrer')
-  if (req.headers['x-mio'] === '1') {
+  if (req.headers['x-mate'] === '1') {
     res.setHeader('Content-Type', 'application/json')
     if (req.url === '/api/state') return res.end(JSON.stringify(data))
     if (req.url === '/api/changes') return setTimeout(() => res.end('{"version":1}'), 8000).unref()

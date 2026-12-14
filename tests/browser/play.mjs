@@ -50,7 +50,7 @@ async function desktop(browser) {
   await type(p, '忙了一天有点累，今天的天色像什么？')
   await p.waitForFunction(
     () =>
-      document.querySelector('#who').textContent === '澪' &&
+      document.querySelector('#who').textContent === 'mate' &&
       document.querySelector('#words').textContent.length > 1,
   )
   checks.firstSubtitleMs = Date.now() - t
@@ -193,7 +193,7 @@ async function wardrobe(browser) {
   await page.waitForFunction(() => document.querySelector('#words').textContent.includes('头发'))
   await snap(page, 'wardrobe-blink', 591)
   await page.click('#settings')
-  await page.getByText('恢复澪的形象').click()
+  await page.getByText('恢复mate的形象').click()
   await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('已恢复'))
   checks.vrmRoundTrip = true
   await page.close()
@@ -305,10 +305,10 @@ async function monologue(browser) {
   await page.waitForSelector('#hud:visible')
   await page.click('#speaker')
   await type(page, '你先听我说完，好吗？')
-  await page.waitForFunction(() => document.querySelector('#proposal').textContent === '轮到澪说')
+  await page.waitForFunction(() => document.querySelector('#proposal').textContent === '轮到mate说')
   await type(page, '我们一起去海边吧')
   await page.waitForFunction(() => document.querySelector('#words').textContent === '我们一起去海边吧')
-  assert.equal(await page.innerText('#proposal'), '轮到澪说')
+  assert.equal(await page.innerText('#proposal'), '轮到mate说')
   await page.click('#decline')
   await page.waitForSelector('#offer', { state: 'hidden' })
   assert.equal(requests.length, 0)
@@ -322,7 +322,7 @@ async function monologue(browser) {
   assert.equal(requests.length, 0)
   assert.equal((await state()).recent.length, 0)
   await type(page, '我说完了')
-  await page.waitForFunction(() => document.querySelector('#who').textContent === '澪')
+  await page.waitForFunction(() => document.querySelector('#who').textContent === 'mate')
   await page.waitForSelector('#stop', { state: 'hidden' })
   const { recent, saved } = await state()
   assert.equal(requests.length, 1)
@@ -373,7 +373,7 @@ async function postcards(browser) {
   await p.locator('.entry').filter({ hasText: '朋友的信' }).getByText('接着聊').click()
   await p.waitForFunction(() => document.querySelector('#verbatim').textContent.includes('朋友的信'))
   await type(p, '后来我寄出去了。')
-  await p.waitForFunction(() => document.querySelector('#who').textContent === '澪')
+  await p.waitForFunction(() => document.querySelector('#who').textContent === 'mate')
   assert.equal(requests.length, 1)
   assert.equal(requests[0].reference, letter)
   assert.equal(requests[0].text, '后来我寄出去了。')
@@ -780,7 +780,7 @@ async function memory(browser) {
   await type(p, '你还记得我叫什么吗？')
   await p.waitForFunction(
     () =>
-      document.querySelector('#who').textContent === '澪' &&
+      document.querySelector('#who').textContent === 'mate' &&
       document.querySelector('#words').textContent.includes('小树'),
   )
   await snap(p, 'remember-name')
@@ -872,11 +872,11 @@ async function speech(browser) {
   await p.click('#mic')
   await p.waitForSelector('#mic[aria-pressed=true]')
   await p.locator('#view').click({ position: { x: 591, y: 211 } })
-  await p.waitForFunction(() => document.querySelector('#status span').textContent === '澪在说话')
+  await p.waitForFunction(() => document.querySelector('#status span').textContent === 'mate在说话')
   await p.waitForFunction(() => document.querySelector('#status span').textContent === '听你说')
   interrupted = await p.locator('#stop').isHidden()
   await p.waitForFunction(() => document.querySelector('#who').textContent === '你')
-  await p.waitForFunction(() => document.querySelector('#status span').textContent === '澪在说话')
+  await p.waitForFunction(() => document.querySelector('#status span').textContent === 'mate在说话')
   await snap(p, 'voice-answer', 412)
   await p.click('#stop')
   await p.waitForFunction(() => document.querySelector('#status span').textContent === '正在听')

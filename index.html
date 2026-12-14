@@ -8,11 +8,11 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/mark-192.png" />
     <link rel="icon" href="/mark.svg" />
-    <title>潮间 · 和澪在海边</title>
+    <title>潮间 · 海边小屋</title>
     <link rel="stylesheet" href="/src/app/style.css" />
   </head>
   <body>
-    <canvas id="view" aria-label="海边小屋。拖动看四周，点澪的头发打招呼。"></canvas>
+    <canvas id="view" aria-label="海边小屋。拖动看四周，点伴侣的头发打招呼。"></canvas>
     <div id="fade"></div>
     <div id="stick" aria-hidden="true" hidden><i></i></div>
     <main id="hud" hidden>
@@ -61,7 +61,7 @@
             <input
               id="message"
               maxlength="400"
-              placeholder="和澪说点什么…"
+              placeholder="说点什么…"
               aria-label="消息"
               enterkeyhint="send"
             />
@@ -69,7 +69,7 @@
           </form>
           <button id="mic" aria-label="打开麦克风"></button>
           <button id="stop" aria-label="打断" hidden><span data-icon="Square"></span></button>
-          <button id="focus" aria-label="看向澪"><span data-icon="ScanFace"></span></button>
+          <button id="focus" aria-label="看向伴侣"><span data-icon="ScanFace"></span></button>
           <button id="hang" aria-label="结束通话"><span data-icon="PhoneOff"></span></button>
         </div>
         <div id="hint"></div>

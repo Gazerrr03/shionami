@@ -11,7 +11,9 @@ import { locations, reactions } from '../game/home'
 export type Line = { text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet' }
 export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
 export type Story = 'beach' | 'bag' | 'chime'
+export type Speaker = 'mate' | 'player' | ''
 export type Info = {
+  mate: { name: string }
   version: number
   cleared: number
   story: Story
@@ -23,7 +25,7 @@ export type Info = {
   saved: Turn[]
 }
 export type Hooks = {
-  context: (text: string) => {
+  context: (text: string, voice: boolean) => {
     subject?: string
     reference?: string
     place: Place
@@ -39,7 +41,7 @@ export type Hooks = {
   suggestSave: (id: string) => void
   replyFinished: () => void
   collect: (pcm: ArrayBuffer) => boolean
-  caption: (name: string, text: string, ttl?: number) => void
+  caption: (speaker: Speaker, text: string, ttl?: number) => void
   status: (label: string, busy: boolean, mic: boolean) => void
   toast: (text: string) => void
   cleared: () => void
@@ -53,7 +55,7 @@ export async function request(
 ) {
   const res = await fetch('/api/' + path, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'X-Mio': '1', ...extra },
+    headers: { 'X-Mate': '1', ...extra },
     body: body instanceof ArrayBuffer ? body : JSON.stringify(body),
     signal,
   })
@@ -115,13 +117,22 @@ export class Conversation {
         listener.update(event)
     } : undefined)
   }
-  private status(label = '') {
+  private mateStatus?: (name: string) => string
+  private status(label: string | ((name: string) => string) = '') {
+    this.mateStatus = typeof label === 'function' ? label : undefined
     this.hooks.status(
-      label ||
+      (typeof label === 'function' ? label(this.mateName) : label) ||
         (this.live ? (this.paused ? '暂停聆听' : '正在听') : this.info.model ? '在线' : '未接入模型'),
       !!this.active,
       this.live,
     )
+  }
+  get mateName() {
+    return this.info.mate.name
+  }
+  async rename(name: string) {
+    const response = await request('mate', { name })
+    this.apply(await response.json())
   }
   get busy() {
     return !!this.active
@@ -300,7 +311,7 @@ export class Conversation {
     if (signal.aborted) return
     let finishCue: (() => void) | undefined
     const onset = (source: 'audio' | 'caption') => {
-      this.hooks.caption('澪', line.text, 17000)
+      this.hooks.caption('mate', line.text, 17000)
       this.body.mood = line.mood
       if (accent) this.body.gesture.start(line.mood)
       if (!cue || this.muted || signal.aborted || (source === 'caption' && this.info.speech)) return
@@ -317,7 +328,7 @@ export class Conversation {
           onset('audio')
           this.body.waiting = false
           this.body.speaking = true
-          this.status('澪在说话')
+          this.status((name) => `${name}在说话`)
         })
       } catch {
         if (signal.aborted) return
@@ -329,11 +340,11 @@ export class Conversation {
     if (!started && !signal.aborted) {
       onset('caption')
       this.body.waiting = false
-      this.status('澪')
+      this.status((name) => name)
       await new Promise((resolve) => setTimeout(resolve, Math.min(4100, line.text.length * 105 + 359)))
     }
     finishCue?.()
-    if (!signal.aborted) this.hooks.caption('澪', line.text, 5500)
+    if (!signal.aborted) this.hooks.caption('mate', line.text, 5500)
   }
   async say(text: string, task = this.begin(), voice = false, held = false, heard?: (final: string, reply: string) => boolean) {
     const action = !held && this.hooks.action(text, voice)
@@ -346,11 +357,11 @@ export class Conversation {
     if (!voice) this.body.acknowledge()
     this.body.waiting = true
     this.body.mood = 'think'
-    this.status('澪在想')
-    this.hooks.caption('你', text, 18000)
+    this.status((name) => `${name}在想`)
+    this.hooks.caption('player', text, 18000)
     const event = this.last && performance.now() - this.last.time < 55000 ? this.last.name : undefined
     try {
-      const context = this.hooks.context(held ? '' : text)
+      const context = this.hooks.context(held ? '' : text, voice)
       const cue = { user: text, place: context.place, token: this.body.performance.token }
       const response = await request(
         'talk',
@@ -409,7 +420,7 @@ export class Conversation {
   }
   async script(line: Line) {
     const task = this.begin()
-    this.status('澪在回应')
+    this.status((name) => `${name}在回应`)
     try {
       await this.read(line, this.prepare(line, task.signal), task.signal)
     } finally {
@@ -439,15 +450,15 @@ export class Conversation {
   async recital() {
     if (!this.body.guitar || this.audio.guitar.playing) return
     if (this.muted) {
-      this.hooks.toast('打开声音后就能听澪弹琴。')
+      this.hooks.toast(`打开声音后就能听${this.mateName}弹琴。`)
       return
     }
     try {
       if (await this.audio.startMusic('guitar')) {
-        this.hooks.toast('《给窗留一条缝》 · 澪')
+        this.hooks.toast(`《给窗留一条缝》 · ${this.mateName}`)
       }
     } catch {
-      this.hooks.toast('琴声没能加载，可以请澪再弹一遍。')
+      this.hooks.toast(`琴声没能加载，可以请${this.mateName}再弹一遍。`)
     }
   }
   async interact(name: EventName) {
@@ -479,7 +490,9 @@ export class Conversation {
     const cleared = state.cleared > this.info.cleared
     // An absent greeting means the nickname may have been withdrawn.
     delete this.info.greetingName
+    const previousName = this.mateName
     Object.assign(this.info, state)
+    if (this.mateStatus && previousName !== this.mateName) this.status(this.mateStatus)
     if (cleared) {
       this.last = undefined
       this.cancel()
@@ -496,7 +509,7 @@ export class Conversation {
       try {
         const signal = AbortSignal.timeout(20000)
         const result = await request('changes', undefined, signal, {
-          'X-Mio-Version': String(this.info.version),
+          'X-Mate-Version': String(this.info.version),
         })
         const { version } = await result.json()
         if (version > this.info.version) await this.refresh(signal)

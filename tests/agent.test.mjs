@@ -9,7 +9,7 @@ import { serial } from '../server/serial.mjs'
 import { herDay, storyLines } from '../server/stories.mjs'
 import { presence } from '../server/presence.mjs'
 
-test("let Mio speak about the current home, without claiming a shared event that didn't happen", () => {
+test("let the mate speak about the current home, without claiming a shared event that didn't happen", () => {
   const text = '我今天不太想说话，换你说一会儿吧。'
   const heard = (extra = {}, recent = [], story = 'beach') =>
     herDay({ text, place: 'room', ...extra }, { recent, story })
@@ -72,7 +72,12 @@ test('recent context is bounded, stars and the physical object survive reopening
   again.star(first.id, false)
   assert.equal(createJournal(path).snapshot().saved.length, 0)
   again.forget()
-  assert.deepEqual(createJournal(path).snapshot(), { saved: [], recent: [], story: 'beach' })
+  assert.deepEqual(createJournal(path).snapshot(), {
+    mate: { name: 'mate' },
+    saved: [],
+    recent: [],
+    story: 'beach',
+  })
 })
 test('remove one turn from both histories without losing independent memories or the glass', (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'shionami-'))
@@ -92,12 +97,17 @@ test('remove one turn from both histories without losing independent memories or
   book.star(a.id, true)
   assert.equal(greetingName(book.snapshot()), undefined)
   assert.ok(book.remove(c.id))
-  assert.deepEqual(book.snapshot(), { saved: [b], recent: [b], story: 'bag' })
+  assert.deepEqual(book.snapshot(), { mate: { name: 'mate' }, saved: [b], recent: [b], story: 'bag' })
   assert.deepEqual(book.moments, ['tea'])
   const more = createJournal(path)
-  assert.deepEqual(more.snapshot(), { saved: [b], recent: [], story: 'bag' })
+  assert.deepEqual(more.snapshot(), { mate: { name: 'mate' }, saved: [b], recent: [], story: 'bag' })
   assert.ok(more.remove(b.id))
-  assert.deepEqual(createJournal(path).snapshot(), { saved: [], recent: [], story: 'bag' })
+  assert.deepEqual(createJournal(path).snapshot(), {
+    mate: { name: 'mate' },
+    saved: [],
+    recent: [],
+    story: 'bag',
+  })
 })
 test('streaming works when protocol frames and emotion tags are fragmented', async () => {
   const lines = ['[ca', 're]今天累坏了，', '我们坐会儿。']

@@ -32,14 +32,14 @@ test('thumbsticks have a continuous dead zone, and a held stick cannot restart a
 })
 
 test('a name can address a direct request, never a confirmation or a story', () => {
-  const ask = (line) => intention(line, false, true)
-  assert.equal(intention('小澪，听首歌吧。', false), 'record')
+  const ask = (line) => intention(line, false, true, '澪')
+  assert.equal(intention('小澪，听首歌吧。', false, false, '澪'), 'record')
   assert.equal(ask('零先听我说完'), 'listen')
   assert.equal(ask('小铃你帮我关掉麦克风'), 'quiet')
   assert.equal(ask('您听我说完'), 'listen')
   assert.equal(ask('能陪我坐一会儿嘛')?.tea, true)
   assert.equal(ask('玲，来击个掌。'), 'five')
-  assert.equal(intention('零来击个掌。', false), undefined)
+  assert.equal(intention('零来击个掌。', false, false, '澪'), undefined)
   for (const line of [
     '零点的时候我还在等地铁',
     '澪我不想去海边',
@@ -50,7 +50,7 @@ test('a name can address a direct request, never a confirmation or a story', () 
     '澪可以',
   ]) {
     assert.equal(ask(line), undefined, line)
-    assert.equal(intention(line, 'save', true), undefined, line)
+    assert.equal(intention(line, 'save', true, '澪'), undefined, line)
   }
 })
 
@@ -456,7 +456,7 @@ test('a guitar request offers the couch, reported and negative speech never seat
     '今天有点累，可以给我弹一小段吗？',
     '可以给我弹一段吉他吗？',
     '我想听你弹琴',
-    '澪，给我弹一首曲子吧',
+    'mate，给我弹一首曲子吧',
     '再弹一遍',
     '你能弹吉他给我听吗',
     '想听一段吉他',
@@ -476,7 +476,7 @@ test('a guitar request offers the couch, reported and negative speech never seat
   ]) {
     assert.equal(intention(text, false), undefined, text)
   }
-  for (const text of ['先别弹了', '澪，不用弹吉他了', '停下弹奏吧', '别再弹了'])
+  for (const text of ['先别弹了', 'mate，不用弹吉他了', '停下弹奏吧', '别再弹了'])
     assert.equal(intention(text, false), 'stopGuitar', text)
   assert.equal(intention('好呀', true), 'accept')
 })

@@ -94,7 +94,7 @@ try {
       await waitFor('words', '前面等你')
       await p.waitForTimeout(900)
       await snap('start', true)
-      const follow = guided ? '跟着澪走' : '跟上澪'
+      const follow = guided ? '跟着mate走' : '跟上mate'
       for (let i = 0; i < (guided ? 1 : promenade.length); i++) {
         await waitFor('proposal', follow)
         await p.waitForTimeout(670)
@@ -163,7 +163,7 @@ try {
             if (views[label]) await snap(views[label], true)
             if (label === '玄关' && !seen.listened) {
               await talk('今天有点累，先听我说完。')
-              await waitFor('proposal', '轮到澪说')
+              await waitFor('proposal', '轮到mate说')
               await p.waitForTimeout(900)
               const count = await p.evaluate(() => window.steps)
               await snap('listen', true)

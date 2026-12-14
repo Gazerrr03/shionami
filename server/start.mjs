@@ -49,7 +49,7 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
     res.setHeader('X-Frame-Options', 'DENY')
     res.setHeader('Permissions-Policy', 'camera=(),microphone=(self),xr-spatial-tracking=(self)')
     if (path.startsWith('/api/')) {
-      if (req.headers['x-mio'] !== '1') return fail(403)
+      if (req.headers['x-mate'] !== '1') return fail(403)
       res.setHeader('Cache-Control', 'no-store')
       if (remote && !remote(req, res, path)) return
       if (path === '/api/devices') return links.route(req, res)

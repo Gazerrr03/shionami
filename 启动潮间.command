@@ -9,7 +9,7 @@ set -e
 export PORT=${PORT:-5173}
 url="http://127.0.0.1:$PORT/"
 shionami_ready() {
-  [[ "$(/usr/bin/curl --noproxy '*' --max-time 2 -fs -H 'X-Mio: 1' "${url}api/health")" == shionami ]]
+  [[ "$(/usr/bin/curl --noproxy '*' --max-time 2 -fs -H 'X-Mate: 1' "${url}api/health")" == shionami ]]
 }
 if shionami_ready; then
   if [[ "$1" == --quest ]]; then exec node scripts/quest.mjs; fi

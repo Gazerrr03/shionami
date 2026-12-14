@@ -10,7 +10,7 @@ export async function inspectViews(world, player, draw) {
   const report = async (phase, fields = {}) => {
     const response = await fetch('/sample', {
       method: 'POST',
-      headers: { 'X-Mio': '1' },
+      headers: { 'X-Mate': '1' },
       body: JSON.stringify({ phase, quest, supports, light: screen.light, ...fields }),
     })
     if (!response.ok) throw Error('View report failed')

@@ -96,7 +96,7 @@ try {
     )
     await page.waitForTimeout(arrival ? 810 : 1610)
     assert.equal(attempts.length, 0)
-    assert.equal(await page.innerText('#proposal'), '轮到澪说')
+    assert.equal(await page.innerText('#proposal'), '轮到mate说')
     mkdirSync('output/playwright', { recursive: true })
     await page.screenshot({
       path:

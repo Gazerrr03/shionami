@@ -192,6 +192,7 @@ nav {
 }
 #caption {
   position: absolute;
+  opacity: 0;
   left: 50%;
   width: min(690px, 89%);
   bottom: calc(var(--base) + 149px);
@@ -207,6 +208,10 @@ nav {
     0 2px 18px #050716db,
     0 0 36px #0007;
   transition: opacity 0.29s;
+}
+#caption.visible {
+  opacity: 1;
+  transition-duration: 0s;
 }
 #caption:before {
   content: '';
@@ -470,6 +475,171 @@ h2 {
   font-size: 13px;
   color: #d4dce7;
   line-height: 1.72;
+}
+/* The settings sheet keeps everyday actions in reach. Long explanations live
+   in native disclosure rows so keyboard and touch users can open them alike. */
+#sheet:has(.mate-name) {
+  padding: 14px 18px 16px;
+}
+#sheet:has(.mate-name) .heading {
+  margin: 0 0 10px;
+}
+#content:has(.mate-name) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+#content .mate-name {
+  display: grid;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 550;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+}
+#content .mate-name p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-weight: 400;
+}
+#content .mate-name p:empty {
+  display: none;
+}
+#mate-name {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #ffffff30;
+  font-size: 16px;
+  font-weight: 400;
+  background: #0b142c55;
+}
+#content .mate-name button {
+  min-height: 40px;
+  justify-content: center;
+  font-size: 14px;
+  border-radius: 10px;
+  background: var(--gold);
+  font-weight: 600;
+  color: #292436;
+}
+#content .mate-name button:disabled {
+  background: #ffffff12;
+  color: #ffffff90;
+  cursor: default;
+}
+#content .settings-info summary,
+#content .settings-switches button,
+#content .settings-action {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  font-size: 14px;
+  padding: 6px 10px;
+}
+#content .settings-info small {
+  margin-left: auto;
+  color: #c7d2de;
+  font-weight: 400;
+  user-select: none;
+}
+#content .settings-info summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+#content .settings-action svg,
+#content .settings-switches svg,
+#content .settings-shortcuts svg {
+  width: 18px;
+  height: 18px;
+}
+#content .settings-switches {
+  margin: 4px 0;
+  border-radius: 12px;
+  background: #ffffff09;
+}
+#content .settings-switches button {
+  width: 100%;
+  background: transparent;
+}
+#content .settings-switches button:hover,
+#content .settings-info summary:hover {
+  background: #ffffff0b;
+}
+#content .settings-switches span {
+  width: 32px;
+  height: 19px;
+  border-radius: 10px;
+  background: #ffffff32;
+  margin-left: auto;
+  padding: 3px;
+  flex-shrink: 0;
+}
+#content .settings-switches span::after {
+  content: '';
+  background: #fff;
+  height: 13px;
+  width: 13px;
+  border-radius: 50%;
+  display: block;
+  transition: transform .14s ease;
+}
+#content .settings-switches [aria-pressed='true'] span {
+  background: var(--gold);
+}
+#content .settings-switches [aria-pressed='true'] span::after {
+  transform: translateX(13px);
+  background: #293549;
+}
+#content .settings-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+#content .settings-shortcuts button {
+  gap: 6px;
+  font-size: 14px;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 5px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#content .settings-action svg:last-child {
+  margin-left: auto;
+  color: #b5c4d2;
+}
+#content .settings-info {
+  border-top: 1px solid #ffffff17;
+}
+#content .settings-info summary {
+  cursor: pointer;
+  padding-inline: 4px;
+  list-style: none;
+  border-radius: 8px;
+}
+#content .settings-info summary::-webkit-details-marker {
+  display: none;
+}
+#content .settings-info summary svg {
+  width: 16px;
+  color: #b5c4d2;
+}
+#content .settings-info[open] summary svg {
+  transform: rotate(180deg);
+}
+#content .settings-info p {
+  margin: 2px 4px 10px;
+  text-wrap: pretty;
+}
+@media (max-width: 385px) {
+  #sheet:has(.mate-name) {
+    padding-inline: 12px;
+  }
+  #content .settings-shortcuts button {
+    font-size: 13px;
+  }
 }
 #content .danger {
   color: #ffb0a4;

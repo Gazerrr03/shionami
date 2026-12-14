@@ -74,7 +74,7 @@ try {
   await p.waitForSelector('#stop', { state: 'hidden' })
   await home.call('forget', { confirm: true })
   await mount()
-  await say('澪，你今天过得怎么样？')
+  await say('mate，你今天过得怎么样？')
   await p.waitForFunction(() => heard.notes.length > 0)
   await p.waitForTimeout(575)
   await p.press('body', 'Escape')

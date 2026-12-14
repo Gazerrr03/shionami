@@ -31,11 +31,11 @@ test('explicit route, quick trip, pause and pacing have distinct meanings', () =
     '千万别带我去散步',
   ])
     assert.equal(intention(line, false), undefined, line)
-  assert.equal(walkingPace('小澪，你能走慢一点吗？', false), 0.66)
+  assert.equal(walkingPace('小澪，你能走慢一点吗？', false, '澪'), 0.66)
   assert.equal(walkingPace('能别走得那么快吗？', false), 0.66)
-  assert.equal(walkingPace('铃，正常走吧', true), 1)
+  assert.equal(walkingPace('铃，正常走吧', true, '澪'), 1)
   assert.equal(walkingPace('能等等我吗？', false), 'pause')
-  assert.equal(walkingPace('铃，等我一下', true), 'pause')
+  assert.equal(walkingPace('铃，等我一下', true, '澪'), 'pause')
   assert.equal(walkingPace('我们继续散步吧。', false), 'resume')
   for (const line of [
     '我走得慢一点就好了',

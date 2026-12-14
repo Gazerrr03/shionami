@@ -62,7 +62,7 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
         })
       }
       if (req.method === 'GET' && path === '/api/changes') {
-        await clock.wait(req.headers['x-mio-version'], abort.signal)
+        await clock.wait(req.headers['x-mate-version'], abort.signal)
         if (!abort.signal.aborted) send(200, clock.state())
         return
       }
@@ -83,6 +83,12 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
       }
       const data = JSON.parse((await read(req, 8192)).toString())
       if (!data || typeof data !== 'object' || Array.isArray(data)) return send(400, {})
+      if (path === '/api/mate') {
+        if (busy) return send(409, {})
+        if (!journal.rename(data.name)) return send(400, {})
+        clock.publish()
+        return send(200, current())
+      }
       if (path === '/api/event') {
         return send(typeof data.name === 'string' && record(journal.moments, data.name) ? 200 : 400, {})
       }
@@ -149,7 +155,7 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
           emit({ error: 'unstarred' })
           return
         }
-        const fact = situation(data, snapshot.story) ?? herDay(data, snapshot)
+        const fact = situation(data, snapshot.story, snapshot.mate.name) ?? herDay(data, snapshot)
         const matched = fact ?? recall(data, snapshot, journal.moments)
         if (matched) {
           for (const line of matched.lines ?? [matched]) emit({ line })
@@ -162,12 +168,12 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
           return
         }
         const { recent, saved, story } = snapshot
-        const stream = streamText(config, messages(data, recent, saved, story), abort.signal)
+        const stream = streamText(config, messages(data, recent, saved, story, snapshot.mate.name), abort.signal)
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)
         const reviewSentence = style.tender || style.justListen || style.denied.length > 0
-        for await (const line of spoken(clauses(stream, reviewSentence), style)) {
+        for await (const line of spoken(clauses(stream, reviewSentence, snapshot.mate.name), style, snapshot.mate.name)) {
           if (abort.signal.aborted) return
           text += line.text
           mood = line.mood

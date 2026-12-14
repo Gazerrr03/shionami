@@ -214,14 +214,14 @@ export class Player {
   }
   // A cue below the view, only if she has walked out of sight. A turn
   // during the walk belongs to the wearer, even at a right-angle bend.
-  direction() {
+  direction(mateName: string) {
     if (!this.body.gait.stroll) return ''
     const dir = this.world.camera.getWorldDirection(temp)
     const to = target.copy(this.world.actor.position).sub(this.eyes)
     const a = Math.atan2(dir.x * to.z - dir.z * to.x, dir.x * to.x + dir.z * to.z)
-    if (Math.abs(a) > 2.52) return '澪在身后'
-    if (a < -0.75) return '← 澪在左边'
-    if (a > 0.75) return '澪在右边 →'
+    if (Math.abs(a) > 2.52) return `${mateName}在身后`
+    if (a < -0.75) return `← ${mateName}在左边`
+    if (a > 0.75) return `${mateName}在右边 →`
     return ''
   }
   private frame() {

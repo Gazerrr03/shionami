@@ -85,7 +85,7 @@ try {
       (r) => r.url().endsWith('/api/event') && r.postDataJSON().name === 'stroll',
       { timeout: 93000 },
     )
-    await choice('跟着澪走')
+    await choice('跟着mate走')
     await p.waitForFunction(() => document.querySelector('#place').textContent === '楼梯')
     await wait(1200)
     await say('你能走慢一点吗？')
@@ -120,7 +120,7 @@ try {
     const started = p.waitForRequest(
       (r) => r.url().endsWith('/api/event') && r.postDataJSON().name === 'recital',
     )
-    await choice('坐下听澪弹琴')
+    await choice('坐下听mate弹琴')
     await started
     const first = Date.now()
     await wait(4820)

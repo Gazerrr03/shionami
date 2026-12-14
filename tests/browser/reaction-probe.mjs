@@ -42,7 +42,7 @@ async function replay(enabled, renderer, scene, camera, rig) {
   const approvals = checkLibrary().filter(s => s.version === 1).map(s => ({...s, status: 'live'}))
   let finished = 0, chunks = 0, packets, answer = '', probe = ''
   // In-memory rehearsal editions only. Do not write an approval event.
-  const chat = new Conversation({ recent:[], speech:true }, body, {
+  const chat = new Conversation({ recent:[], speech:true, mate:{name:'mate'} }, body, {
     glance(){}, action(){}, collect:() => false, caption(){}, status(){}, toast(){},
     context:() => ({ place:'room' }), replyFinished(){ finished++ },
   }, () => approvals)

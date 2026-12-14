@@ -36,7 +36,7 @@ try {
     await p.tap('#send')
     await p.waitForFunction(
       () =>
-        document.querySelector('#who').textContent === '澪' &&
+        document.querySelector('#who').textContent === 'mate' &&
         !document.querySelector('#words').textContent.includes('风铃又响'),
     )
     await p.screenshot({ path: 'output/playwright/webkit-chat.png' })

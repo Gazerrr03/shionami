@@ -6,6 +6,7 @@ import { insert } from './world/insert'
 import { locations, type EventName, type Place } from './game/home'
 import type { Trip } from './game/intent'
 import { identify, pointingQuestion } from './game/curios.mjs'
+import { defaultMateName } from './game/mate.mjs'
 import { Director } from './game/director'
 import { Body } from './game/body'
 import { Conversation, request } from './app/conversation'
@@ -34,7 +35,7 @@ async function boot() {
       if (chat.busy || body.holding || body.listening) return
       const item = identify(id, info.story)
       if (!item) return
-      if (chat.live) ui.caption('澪', item.name + '？', 3400)
+      if (chat.live) ui.caption('mate', item.name + '？', 3400)
       else void chat.script({ text: item.text, mood: 'smile' })
     },
     (p) => {
@@ -43,11 +44,17 @@ async function boot() {
       if (director && !body.guitar) chat.audio.guitar.stop()
     },
   )
-  const detail = insert(el('peek'), renderer.domElement, (item) => player.inspect(item))
+  const detail = insert(
+    el('peek'),
+    renderer.domElement,
+    (item) => player.inspect(item),
+    () => info.mate.name,
+  )
   const chat = new Conversation(info, body, {
-    context: (text) => {
+    context: (text, voice) => {
       const reference = director.consumeReference()
-      const subject = reference || !text ? undefined : player.subject(pointingQuestion(text))
+      const subject =
+        reference || !text ? undefined : player.subject(pointingQuestion(text, info.mate.name, voice))
       return {
         reference,
         subject,
@@ -74,7 +81,8 @@ async function boot() {
     },
     change: () => {
       director.changed()
-      ui.changed()
+      ui.changed(director.label)
+      detail.renamed()
     },
     status: (...args) => ui.status(...args),
   })
@@ -213,7 +221,7 @@ async function boot() {
           body.palm.stop()
           body.costume = await (await import('./world/wardrobe')).fit(world, file)
         }
-        ui.toast(file ? '已换上本机模型' : '已恢复澪的形象')
+        ui.toast(file ? '已换上本机模型' : `已恢复${info.mate.name}的形象`)
       } catch (e) {
         console.warn('VRM load failed', e)
         ui.toast('模型没有载入。请选用带贴图、48 MB 以内的 VRM 1.0 模型。')
@@ -234,7 +242,7 @@ async function boot() {
     : greet
       ? '嗯，我还在。我们接着聊？'
       : locations.room.line
-  ui.caption('澪', welcome, 11200)
+  ui.caption('mate', welcome, 11200)
   body.react('wave')
   let revoked = false
   void chat.sync(() => {
@@ -247,6 +255,9 @@ async function boot() {
     info.saved = []
     info.story = 'beach'
     delete info.greetingName
+    info.mate = { name: defaultMateName }
+    ui.changed('')
+    document.title = '潮间 · 海边小屋'
     el('content').replaceChildren()
     el<HTMLInputElement>('message').value = ''
     el('loading').textContent = '与家里的电脑断开了，麦克风已关闭。'
