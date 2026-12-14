@@ -20,12 +20,20 @@ export const motionStates = [
   'expired',
 ]
 const stop =
-  /^(?:先|请|你|快|马上|给我|就|够了)*(?:停(?:下|一下|下来|止|手)?|别动|别过来|离远点|松(?:开)?(?:手|我|我的手)?|放开(?:手|我)?|收手|不要了|不用了|算了|やめて|離して|止まって|ストップ|stop)(?:吧|啦|啊|了)?$/i
-export const stopMotion = (text) => stop.test(text.replace(/[，。！、,.!？?\s]/g, ''))
+  /^(?:先|请|你|快|马上|给我|就|够了)*(?:停(?:下|一下|一停|下来|止|手)?|别动|别过来|离远点|松(?:开)?(?:手|我|我的手)?|放开(?:手|我|我的手)?|收手|不要了|不用了|算了|やめて|離して|止まって|ストップ|stop)(?:吧|啦|啊|了)?$/i
 const hypothetical =
   /[「『“”」』"'‘’]|如果|要是|假如|假设|比如|想象|梦见|上次|昨天|之前|明天|下次|以后|小时候|曾经|教我|怎么做|本来|[他她我你]说|有人|听说|故事|歌词|开玩笑|刚才|もし|昨日|明日|って言/
 const declined =
   /不要|不想|不能|不可以|不用|不许|不准|不让|不愿|不同意|不行|没同意|没准备好|反悔|害怕|(?<!特)别|拒绝|不喜欢|没让|没有|先不|不需要|等一下|等等|保持距离|やめ|ないで|嫌だ|だめ/
+// The client must release an active offer even when the player says
+// “不抱了” instead of using a separate stop command.
+const withdrawal =
+  /(?:不(?:再|要|用|想|必|准|许|能|可以|愿意)?|(?<!特)别)(?:再|继续|跟我|跟你|和我|和你|一起|来|过来|靠近|主动){0,4}(?:拥?抱|牵|握|击掌|拍掌|靠近|过来|走近|走过来|挥手|伸手|碰我|摸我)|(?:ハグ|握手)しないで|手をつながないで|近づかないで/
+export function stopMotion(text) {
+  const line = text.replace(/能不能|可不可以/g, '可以').replace(/[，。！、,.!？?\s]/g, '')
+  return stop.test(line) || (!hypothetical.test(line) && withdrawal.test(line))
+}
+
 const question =
   /工具|能力|会什么|能做什么|能做哪些|会哪些|有哪些|什么动作|能干嘛|什么功能|会不会|支持|できること|ツール/
 const directed =
@@ -33,7 +41,7 @@ const directed =
 // Language only limits what may be proposed. It never supplies a movement.
 // In particular an open invitation cannot become unsolicited close contact.
 export function motionAccess(text) {
-  const line = text.replace(/能不能/g, '可以').trim()
+  const line = text.replace(/能不能|可不可以/g, '可以').trim()
   const capabilities = question.test(line) || /^(?:你|请问你)(?:还|都)?会.+(?:吗|么)[？?。!！]?$/.test(line)
   const report =
     /^(?:我刚|我正|我已经)|我想起|看过|记得|之前|曾经|[他她]|(?:别人|你)的(?:故事|照片)|我(?:和|跟).+?(?:了|过)/.test(
@@ -44,7 +52,8 @@ export function motionAccess(text) {
     capabilities ||
     stopMotion(line) ||
     hypothetical.test(line) ||
-    declined.test(line) ||
+    // つないで is a request to hold hands. つながないで negates it.
+    declined.test(line.replace(/手をつないで/g, '手をつなぐ')) ||
     report ||
     /聊聊|谈谈|讨论|讲讲|什么是|是什么|如何|怎么|为什么|什么意思|还记得|解释|我喜欢|你喜欢|梦到/.test(line)
   const personal =
@@ -54,10 +63,15 @@ export function motionAccess(text) {
   const eligible = !denied && !personal
   const tap = /[击拍](?:个|一下)?掌|high.?five|ハイタッチ/i.test(line)
   const command = line.replace(/抱歉|抱怨|抱负|掌握|把握|牵挂|牵涉|发挥|挥霍|拥抱生活/g, '')
-  const palm = /牵|握|手给|手借|伸手|手をつな/.test(command)
-  const hug = /抱|ハグ/.test(command)
+  // Mentions like “我在抱猫” and “我握着杯子” must not grant an
+  // approach. Look for the player, a hand or a standalone invitation.
+  const request = command.replace(/[，。！、,.!？?\s]/g, '')
+  const hug = /抱(?:抱|一抱|一下|一会儿?)?(?:我|你)|(?:拥抱|抱抱|抱一下|抱一抱|抱一个|抱个|抱)(?:吧|呀|嘛|吗|好吗|好不好|可以吗)?$|ハグ/.test(request)
+  const palm = /(?:牵|握)(?:着|住|牵|握|个|一下|一会儿?)?(?:你|我)?的?(?:左|右)?手|手给|手借|伸手|手をつな/.test(request)
+  const mention = (/抱/.test(request) && !hug) || (/[牵握]/.test(request) && !palm) ||
+    /(?:还|正在|已经|现在).*(?:抱|牵|握)着.*(?:吗|么|嘛)$/.test(request)
   const walk = palm || hug || tap || /走[到来向近过]|来我|过来|我身边|近一点|靠近|站[到在]|挪过|こっち|近く/.test(command)
-  const direct = eligible && (directed.test(command) || tap || palm)
+  const direct = eligible && !mention && (directed.test(command) || tap || palm)
   return { capabilities, palm, tap, hug, walk, eligible: direct }
 }
 

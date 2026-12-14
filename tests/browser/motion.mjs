@@ -165,6 +165,13 @@ try {
   await send('抱抱我吧', [{ part: 'both', to: 'shoulder' }])
   await page.waitForTimeout(1300)
   await snap('offer')
+  const calls = requests.length
+  await page.fill('#message', '不抱了')
+  await page.press('#message', 'Enter')
+  await page.waitForSelector('#stop', { state: 'hidden' })
+  const after = await send('你能调用什么工具？')
+  assert.equal(after.status, 'cancelled')
+  assert.equal(requests.length, calls, 'withdrawal must be handled locally')
   await page.click('#stop')
   // Enter a fresh emulated Quest 3 session. Audio goes through the real
   // browser voice gate, with a synthetic recognition result and no microphone.

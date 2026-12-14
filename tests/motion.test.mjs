@@ -183,6 +183,32 @@ for (const fixture of ordinary) {
   })
 }
 
+test('withdrawals stop an active gesture and cannot authorize the next proposal', () => {
+  const { start, motion } = scene()
+  for (const text of ['不抱了', '我不抱了', '先不握手', '不握手', '不牵了', '不靠近我',
+    '我们不拥抱了', '请你不要再抱我', '不要过来了', '停一停', '放开我的手', '不要再走近了',
+    '手をつながないで', 'ハグしないで', '近づかないで']) {
+    assert.equal(stopMotion(text), true, text)
+    assert.equal(tool(text), undefined, text)
+    for (const s of [step('both', 'shoulder'), step('right', 'palm'), step('feet', 'near')]) {
+      assert.equal(start([s], text), false, text)
+      assert.equal(motion.active, false)
+    }
+  }
+})
+
+test('a mention of contact is not an invitation to approach', () => {
+  for (const text of ['我在抱猫', '我拥抱了朋友', '我家猫喜欢抱着玩偶睡觉', '我握着杯子', '你还牵着我的手吗？',
+    '我说“不抱了”', '昨天我和同学握手了', '你已经抱着我了吗？']) {
+    assert.equal(tool(text), undefined, text)
+    assert.equal(stopMotion(text), false, text)
+  }
+  for (const text of ['抱抱我吧', '能不能给我一个拥抱？', '我想抱抱你', '走过来抱我一下', 'ハグして'])
+    assert.ok(validPlan([step('both', 'shoulder')], motionAccess(text)), text)
+  for (const text of ['请伸出左手牵我的手', '握个手吧', '把手给我握一下', '能不能和我握手', '手をつないで'])
+    assert.ok(validPlan([step('left', 'palm')], motionAccess(text)), text)
+})
+
 test('live policy, invitations, quotes, withdrawals and invalid plans', () => {
   for (const line of [
     '别抱我',
