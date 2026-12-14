@@ -78,7 +78,7 @@ export class HairMotion {
     const a = this.channels
     // Keep the existing crown and the upper back clear of the collar. Most
     // displacement belongs below the shoulders, with a slower centre layer.
-    a.Hair.follow(dt, 2.25, .76, clamp(.46 * trail + (seated ? .024 : 0), -.009, .092), side * .24)
+    a.Hair.follow(dt, 2.25, .76, clamp(.46 * trail + (seated ? .024 : 0), .022, .092), side * .24)
     for (let i = 1; i <= 5; i++) {
       const s = (i - 3) / 2, edge = Math.abs(s)
       const lift = trail * (1 - .26 * edge) + .034 * s * yaw
