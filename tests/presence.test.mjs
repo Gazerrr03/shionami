@@ -8,7 +8,7 @@ import { intention, listeningLead } from '../src/game/intent.ts'
 
 test('emotion instructions are not spoken, even when they cross a stream boundary', async () => {
   const sample = async (...parts) => Array.fromAsync(clauses(parts))
-  assert.deepEqual(await sample('澪：高', '兴【bri', 'ght】恭喜呀！'), [
+  assert.deepEqual(await sample('mate：高', '兴【bri', 'ght】恭喜呀！'), [
     { text: '恭喜呀！', mood: 'bright' },
   ])
   assert.deepEqual(await sample('微笑 ', '[smi', 'le] 好啊。'), [{ text: '好啊。', mood: 'smile' }])
@@ -123,7 +123,7 @@ test('the start of a story can precede a request to finish, even without a voice
     ['今天有点累您听我说完', true, '今天有点累'],
     ['我今天出门就下雨你先听我说完好吗', true, '我今天出门就下雨'],
     ['我有点烦，想和你聊聊，你能先让我讲完吗？', false, '我有点烦，想和你聊聊'],
-    ['澪，最近家里出了点事，你先听我说完。', false, '澪，最近家里出了点事'],
+    ['mate，最近家里出了点事，你先听我说完。', false, 'mate，最近家里出了点事'],
   ]) {
     assert.equal(intention(line, false, voice), 'listen')
     assert.equal(listeningLead(line, voice), start)
@@ -201,6 +201,7 @@ test('late recognition is discarded after cancellation, and quiet still closes t
   assert.deepEqual(next.status, ['quiet'])
   assert.equal(next.sent.length, 0)
   const voice = draft()
+  voice.api.mateName = () => '澪'
   for (const text of ['我还在想', '零你可以说了', '零关掉麦克风']) {
     await voice.d.receive(new TextEncoder().encode(text).buffer)
   }

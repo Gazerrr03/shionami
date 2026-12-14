@@ -47,7 +47,7 @@ const change = async (mode) =>
   (
     await fetch(server.local + '/api/devices', {
       method: 'POST',
-      headers: { 'X-Mio': '1', 'X-Link': mode },
+      headers: { 'X-Mate': '1', 'X-Link': mode },
     })
   ).json()
 let browser
@@ -56,7 +56,7 @@ try {
   assert.equal(link.usb, true)
   assert.match(link.address, /^http:\/\/localhost:\d+$/)
   const endpoint = link.address + '/api/state'
-  const headers = { 'X-Mio': '1' }
+  const headers = { 'X-Mate': '1' }
   assert.equal((await fetch(endpoint, { headers })).status, 401)
   const silence = resolve('.work/quiet-test.wav')
   writeFileSync(silence, wav({ samples: new Float32Array(16000 * 7), sampleRate: 16000 }))
@@ -93,14 +93,14 @@ try {
   await page.keyboard.press('Enter')
   await page.waitForSelector('#hud:visible')
   const check = await page.evaluate(async () => {
-    const get = (path) => fetch('/api/' + path, { headers: { 'X-Mio': '1' } })
+    const get = (path) => fetch('/api/' + path, { headers: { 'X-Mate': '1' } })
     const state = await (await get('state')).json()
     return {
       paired: state.paired,
       secureContext: isSecureContext,
       controllerStatus: (await get('devices')).status,
       microphone: typeof navigator.mediaDevices?.getUserMedia === 'function',
-      cookieReadable: document.cookie.includes('mio='),
+      cookieReadable: document.cookie.includes('mate='),
     }
   })
   assert.deepEqual(check, {

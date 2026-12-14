@@ -3,6 +3,7 @@ import { addressed } from '../game/intent.ts'
 // "Let me finish" is different from muting the microphone. Silence can be as
 // long as needed. Only one assembled message reaches the conversation model.
 type Callbacks = {
+  mateName?: () => string
   hear: (pcm: ArrayBuffer, signal: AbortSignal) => Promise<string>
   preview: (text: string) => void
   notice: (text: string) => void
@@ -53,7 +54,7 @@ export class Monologue {
         }
         if (
           /^(请|你|让我|我们|先)*(安静一下|安静一?会儿?|关闭麦克风|把麦克风关掉|关掉麦克风|不要再听了|关麦)(吧|好吗)?$/.test(
-            addressed(plain, voice),
+            addressed(line, voice, this.callbacks.mateName?.()),
           )
         ) {
           this.callbacks.quiet()

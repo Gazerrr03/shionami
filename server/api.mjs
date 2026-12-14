@@ -1,9 +1,12 @@
-import { clauses, createJournal, messages, situation } from './agent.mjs'
+import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
 import { hasSpeech, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
-import { recall, record, greetingName } from './recall.mjs'
+import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
-import { herDay } from './stories.mjs'
+import { byokConfigPath, resolveProvider } from './byok.mjs'
+import { gameSettings, mateConfigPath } from './mate-config.mjs'
+import { mateLoop } from './loop.mjs'
+import { scriptedReply } from './mate-context.mjs'
 import { changes } from './changes.mjs'
 import { serial } from './serial.mjs'
 import { mkdirSync } from 'node:fs'
@@ -19,16 +22,24 @@ async function read(req, limit) {
   return Buffer.concat(chunks)
 }
 
-export function api({ statePath = '.local/keepsakes.json', config = provider() } = {}) {
+export function api({
+  statePath = '.local/keepsakes.json',
+  config = provider(),
+  byokPath = statePath === '.local/keepsakes.json' ? byokConfigPath : null,
+  settingsPath = statePath === '.local/keepsakes.json' ? mateConfigPath : null,
+} = {}) {
   mkdirSync('.local', { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
+  const activeProvider = () => resolveProvider(config, byokPath)
+  const readSettings = gameSettings(settingsPath)
+  const startup = readSettings()
   const clock = changes()
   const current = () => ({ ...journal.snapshot(), ...clock.state() })
   if (config?.local) {
     config.ready = startModel(config)
     // Cache the constant local system prompt while the 3D world loads.
     const wake = async () => {
-      const prefix = messages({ text: '你好' }, [], [])
+      const prefix = messages({ text: '你好' }, [], [], 'beach', journal.snapshot().mate.name, startup.config)
       for await (const _ of streamText(config, prefix, AbortSignal.timeout(15000))) break
     }
     wake().catch(() => console.warn('本地模型预热未完成，可在开始对话时重试'))
@@ -53,16 +64,19 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
     try {
       if (req.method === 'GET' && path === '/api/state') {
         const state = current()
+        const selected = activeProvider()
         return send(200, {
           paired,
-          model: config?.name ?? null,
+          consolePath: !paired && settingsPath ? '/console' : null,
+          model: selected?.name ?? null,
+          externalProvider: Boolean(selected && !selected.local),
           speech: hasSpeech,
           greetingName: greetingName(state),
           ...state,
         })
       }
       if (req.method === 'GET' && path === '/api/changes') {
-        await clock.wait(req.headers['x-mio-version'], abort.signal)
+        await clock.wait(req.headers['x-mate-version'], abort.signal)
         if (!abort.signal.aborted) send(200, clock.state())
         return
       }
@@ -83,6 +97,12 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
       }
       const data = JSON.parse((await read(req, 8192)).toString())
       if (!data || typeof data !== 'object' || Array.isArray(data)) return send(400, {})
+      if (path === '/api/mate') {
+        if (busy) return send(409, {})
+        if (!journal.rename(data.name)) return send(400, {})
+        clock.publish()
+        return send(200, current())
+      }
       if (path === '/api/event') {
         return send(typeof data.name === 'string' && record(journal.moments, data.name) ? 200 : 400, {})
       }
@@ -149,33 +169,37 @@ export function api({ statePath = '.local/keepsakes.json', config = provider() }
           emit({ error: 'unstarred' })
           return
         }
-        const fact = situation(data, snapshot.story) ?? herDay(data, snapshot)
-        const matched = fact ?? recall(data, snapshot, journal.moments)
-        if (matched) {
+        const scripted = scriptedReply(data, snapshot, journal.moments)
+        if (scripted) {
+          const { matched, source } = scripted
           for (const line of matched.lines ?? [matched]) emit({ line })
           emit({
             turn: journal.add(data, matched.text, matched.mood),
             offerSave: matched.offerSave,
-            source: fact ? 'scene' : 'recall',
+            source,
           })
           clock.publish()
           return
         }
-        const { recent, saved, story } = snapshot
-        const stream = streamText(config, messages(data, recent, saved, story), abort.signal)
+        const { recent } = snapshot
+        const settings = readSettings()
+        const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
+        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config)
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)
         const reviewSentence = style.tender || style.justListen || style.denied.length > 0
-        for await (const line of spoken(clauses(stream, reviewSentence), style)) {
+        for await (const line of spoken(clauses(stream, reviewSentence, snapshot.mate.name), style, snapshot.mate.name)) {
           if (abort.signal.aborted) return
+          if (!text && !agent.fallback && agent.tools.some((t) => t.name === 'ring_chime' && t.ok))
+            line.cue = 'ring_chime'
           text += line.text
           mood = line.mood
           emit({ line })
         }
         if (!text) throw new Error('empty')
         if (!abort.signal.aborted) {
-          emit({ turn: journal.add(data, text, mood), source: 'model' })
+          emit({ turn: journal.add(data, text, mood), source: 'model', agent })
           clock.publish()
         }
       } catch (err) {

@@ -77,7 +77,7 @@ export async function preview({ secure = true, dev = false, graphics = false } =
   const call = (path, body) =>
     fetch(local + '/api/' + path, {
       method: body ? 'POST' : 'GET',
-      headers: { 'X-Mio': '1' },
+      headers: { 'X-Mate': '1' },
       body: JSON.stringify(body),
     })
   return {
@@ -103,7 +103,7 @@ export async function probe({ local, remote, code, ca, call }) {
     return new Promise((resolve, reject) => {
       const req = request(
         remote + path,
-        { ca, headers: { 'X-Mio': '1', ...headers }, method: path === '/api/pair' ? 'POST' : 'GET' },
+        { ca, headers: { 'X-Mate': '1', ...headers }, method: path === '/api/pair' ? 'POST' : 'GET' },
         (res) => {
           res.resume()
           res.on('end', () => resolve({ status: res.statusCode, headers: res.headers }))
@@ -129,7 +129,7 @@ export async function probe({ local, remote, code, ca, call }) {
   assert.match(await credits.text(), /Kazuhiko Arase/)
   assert.equal((await fetch(local + '/api/state')).status, 403)
   assert.equal(
-    (await fetch(local + '/api/state', { headers: { Origin: 'https://example.com', 'X-Mio': '1' } }))
+    (await fetch(local + '/api/state', { headers: { Origin: 'https://example.com', 'X-Mate': '1' } }))
       .status,
     403,
   )
@@ -149,7 +149,7 @@ export async function probe({ local, remote, code, ca, call }) {
     assert.equal((await secure('/api/pair', { 'X-Code': '00000000' })).status, i === 5 ? 429 : 401)
   const link = async (state) =>
     (
-      await fetch(local + '/api/devices', { method: 'POST', headers: { 'X-Mio': '1', 'X-Link': state } })
+      await fetch(local + '/api/devices', { method: 'POST', headers: { 'X-Mate': '1', 'X-Link': state } })
     ).json()
   assert.equal((await link('close')).enabled, false)
   await assert.rejects(secure('/api/state'))

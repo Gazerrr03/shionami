@@ -71,7 +71,7 @@ test('missing audio onset keeps a timed caption and skips the accent', async () 
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const fail of [false,true]) {
       const captions = []
-      const chat = new Conversation({ speech:true }, { performance:new MioPerformance() }, {
+      const chat = new Conversation({ speech:true, mate:{name:'海音'} }, { performance:new MioPerformance() }, {
         caption: (...args) => captions.push(args), toast(){}, status(){},
       }, () => [live])
       chat.audio.play = async () => { if (fail) throw Error('decode failed') }
@@ -79,7 +79,7 @@ test('missing audio onset keeps a timed caption and skips the accent', async () 
       await chat.read({text:'嗯',mood:'soft'}, Promise.resolve(new ArrayBuffer(1)),
         new AbortController().signal, false, {token:0, place:'room', user:'我还记得你喜欢蓝色'})
       assert.ok(performance.now() - start >= 400)
-      assert.deepEqual(captions[0], ['澪','嗯',17000])
+      assert.deepEqual(captions[0], ['mate','嗯',17000])
       assert.deepEqual(chat.acting.trace, [])
     }
   } finally { await server.close() }

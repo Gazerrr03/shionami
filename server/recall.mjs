@@ -1,3 +1,5 @@
+import { withoutAddress } from '../src/game/mate.mjs'
+
 // Explicit recall is grounded in what the visitor said or actually did.
 // Model-written words are never promoted to facts about a person.
 export const episodes = {
@@ -16,7 +18,7 @@ export const episodes = {
 }
 const words = (value) => value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 const saveRequest =
-  /^(?:澪[，, ]*)?(?:请你?|我想让你|能不能|可以|你能|帮我|替我|希望你|麻烦你|要)*(?:记住|记一下|记下来|记下|别忘了)[，,。:： ]*/
+  /^(?:请你?|我想让你|能不能|可以|你能|帮我|替我|希望你|麻烦你|要)*(?:记住|记一下|记下来|记下|别忘了)[，,。:： ]*/
 export function wantsStar(text) {
   const clean = text.trim()
   if (/记住了什么|记住什么|记住多久|记住了[吗没]|不要记|不用记|别记|如果|比如|\?|？/.test(clean))
@@ -39,9 +41,14 @@ export function introduction(text) {
   return match?.[2]
 }
 const stopName = /别再?叫我|不要再?叫我|别再?这么叫我|我不叫/
+// Old turns were recorded before names could change. Read their address
+// as it was at the time, even if the player has since renamed the mate.
+function playerName(turn) {
+  return turn && introduction(withoutAddress(turn.user, turn.mateName ?? '澪'))
+}
 function lastName({ saved, recent }) {
   return [...saved, ...recent].reduce((latest, turn) => {
-    if (!introduction(turn.user) && !stopName.test(turn.user)) return latest
+    if (!playerName(turn) && !stopName.test(turn.user)) return latest
     return !latest || !turn.at || turn.at >= latest.at ? turn : latest
   }, undefined)
 }
@@ -55,10 +62,10 @@ export function greetingName(state) {
     !/(以后叫我|可以叫我|请叫我)/.test(turn.user)
   )
     return
-  return introduction(turn.user)
+  return playerName(turn)
 }
 const nameQuery =
-  /^(?:澪|那|所以|你|知道|还|记得|记不记得|能说出|能告诉我)*(?:我叫什么(?:名字)?|我的名字(?:是什么)?|我的昵称(?:是什么)?|怎么称呼我|让你怎么称呼我|你应该叫我什么)(?:吗|呢|啊|嘛|呀|来着|么)*$/
+  /^(?:那|所以|你|知道|还|记得|记不记得|能说出|能告诉我)*(?:我叫什么(?:名字)?|我的名字(?:是什么)?|我的昵称(?:是什么)?|怎么称呼我|让你怎么称呼我|你应该叫我什么)(?:吗|呢|啊|嘛|呀|来着|么)*$/
 const recalled =
   /还记得|记不记得|记得我|记住了什么|刚才.*我.*(喜欢|讨厌).*(哪|什么)|我(刚才|之前)说.*(哪|什么)|之前说过什么|刚才说了什么|还有印象|我们(上次|以前).*(什么|吗|哪)|我们.*一起做过什么|你知道我.*(叫什么|生日|喜欢什么)/
 const facts = /我最?喜欢|我爱|我想要|我叫|我的|讨厌|我怕|我不吃|别叫我|我习惯/
@@ -98,8 +105,8 @@ export function relevant(query, items) {
     .map((m) => m.turn)
 }
 
-export function recall(input, { saved, recent, story }, moments = []) {
-  const text = words(input.text)
+export function recall(input, { saved, recent, story, mate }, moments = []) {
+  const text = words(withoutAddress(input.text, mate?.name, input.voice))
   const answer = (text, mood = 'soft') => ({ text, mood })
   if (/记忆怎么|怎么记住|记忆能保存|记忆多久|会保存.{0,6}对话/.test(text)) {
     return answer('我能看到最近十二轮对话。点过星星的话和海玻璃的进度，会留在家里的电脑上。')
@@ -125,7 +132,7 @@ export function recall(input, { saved, recent, story }, moments = []) {
   }
   if (nameQuery.test(text)) {
     const intro = lastName({ saved, recent })
-    const name = introduction(intro?.user)
+    const name = playerName(intro)
     return name ? answer('你说过，可以叫你' + name + '。', 'smile') : missing()
   }
   if (

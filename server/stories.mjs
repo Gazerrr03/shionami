@@ -1,4 +1,6 @@
-// These are Mio's fictional anecdotes. Nothing about the caller is
+import { withoutAddress } from '../src/game/mate.mjs'
+
+// These are the mate’s fictional anecdotes. Nothing about the caller is
 // invented or stored here. Only the local script can ask for a look or bell.
 function story(look, first, last, sound) {
   return {
@@ -62,11 +64,11 @@ const portable = [
 const tales = [guitar, record, tea, windowSong, chime, glass, whale, bread, sea, ...portable]
 export const storyLines = tales.flatMap((t) => t.lines)
 
-export function herDay(input, { recent, story }) {
+export function herDay(input, { recent, story, mate }) {
   if (input.held || input.reference || input.invite || input.text.length > 64) return
-  const text = input.text.replace(/[\s，,。！？!?.]/g, '')
+  const text = withoutAddress(input.text, mate?.name, input.voice).replace(/[\s，,。！？!?.]/g, '')
   const ask =
-    /^(?:小?[澪零]|那|我想听|今天我不太想说话|我今天不太想说话)?(?:你(?:今天|最近)过得怎么样|(?:今天|最近)?你?有(?:没有)?什么想(?:和我|跟我|对我)?(?:分享|说|讲|聊)的|(?:换你|听你|你来|你|能不能|能|给我|跟我|和我)*(?:说说|讲讲|聊聊)(?:你自己|你的事|你的今天|你的一天|你今天的事)|(?:换你|你来|听你)(?:说|讲)一会儿?)(?:吧|呀|呢|吗|好吗|好不好)?$/.test(
+    /^(?:那|我想听|今天我不太想说话|我今天不太想说话)?(?:你(?:今天|最近)过得怎么样|(?:今天|最近)?你?有(?:没有)?什么想(?:和我|跟我|对我)?(?:分享|说|讲|聊)的|(?:换你|听你|你来|你|能不能|能|给我|跟我|和我)*(?:说说|讲讲|聊聊)(?:你自己|你的事|你的今天|你的一天|你今天的事)|(?:换你|你来|听你)(?:说|讲)一会儿?)(?:吧|呀|呢|吗|好吗|好不好)?$/.test(
       text,
     )
   const last = recent.at(-1)?.text

@@ -4,10 +4,13 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.16"
+    "node": ">=22.19.0"
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env server/start.mjs --dev",
+    "console": "node server/mate-console.mjs",
+    "test:console": "node tests/browser/console.mjs",
+    "test:settings": "node tests/browser/settings.mjs",
     "build": "tsc -p tsconfig.json && vite build",
     "start": "node --env-file-if-exists=.env server/start.mjs",
     "lan": "npm run build && npm start -- --lan",
@@ -46,9 +49,13 @@
     "release": "python3 scripts/release.py",
     "test:recital": "node --experimental-strip-types tests/browser/recital.mjs",
     "test:stroll": "node --experimental-strip-types tests/browser/stroll.mjs",
-    "test:footing": "node --experimental-strip-types tests/footing.mjs"
+    "test:footing": "node --experimental-strip-types tests/footing.mjs",
+    "test:loop": "node tests/browser/loop.mjs"
   },
   "dependencies": {
+    "@earendil-works/pi-agent-core": "1.10.0",
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-schema": "1.10.0",
     "lucide": "^1.91.0",
     "qrcode-generator": "^2.0.4",
     "sherpa-onnx-node": "^2.0.4",

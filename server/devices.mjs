@@ -61,7 +61,7 @@ function certificate(ip, preview) {
 
 function session(code) {
   const failures = new Map()
-  const cookie = 'mio=' + randomBytes(27).toString('hex')
+  const cookie = 'mate=' + randomBytes(27).toString('hex')
   return (req, res, path) => {
     const reject = (status) => {
       res.writeHead(status)

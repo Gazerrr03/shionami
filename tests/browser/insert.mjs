@@ -62,7 +62,7 @@ try {
     await peek.tap()
     await p.waitForTimeout(525)
     assert.equal(await peek.getAttribute('aria-pressed'), 'true')
-    assert.equal(await peek.innerText(), '回到澪身边')
+    assert.equal(await peek.innerText(), '回到mate身边')
     await snap(id)
     await p.setViewportSize({ width: 844, height: 390 })
     await p.waitForTimeout(260)

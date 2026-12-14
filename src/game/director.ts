@@ -10,21 +10,26 @@ const activities = ['stroll', 'tea', 'recital', 'record', 'stars'] as const
 const activityLabel = {
   stroll: '从客厅走到海边',
   tea: '坐下来喝杯茶',
-  recital: '坐下听澪弹琴',
   record: '回客厅听唱片',
   stars: '关麦等流星',
 }
 function invitation(trip: Trip) {
   return activities.find((key) => trip[key])
 }
-function labelFor(choice: Choice) {
+function labelFor(choice: Choice, name: string) {
   if (choice === 'pick') return '捡起海玻璃'
   if (choice === 'hang') return '挂到风铃上'
   if ('save' in choice) return '收藏这轮对话'
   const activity = invitation(choice)
+  if (activity === 'recital') return `坐下听${name}弹琴`
   return activity ? activityLabel[activity] : '一起去' + locations[choice.place].label
 }
-const followLabel = { track: '跟着澪走', cut: '跟上澪', stop: '停下脚步', resume: '继续散步' }
+const followLabel = (name: string) => ({
+  track: `跟着${name}走`,
+  cut: `跟上${name}`,
+  stop: '停下脚步',
+  resume: '继续散步',
+})
 
 // Invitations expire without changing the view. The desktop, phone and XR
 // surfaces point at the same accept/decline functions.
@@ -32,9 +37,16 @@ export class Director {
   private choice?: Choice
   private draft?: Monologue
   private reference?: string
-  private follow?: keyof typeof followLabel
+  private follow?: keyof ReturnType<typeof followLabel>
   private expire = 0
-  label = ''
+  private cardLabel = ''
+  get label() {
+    const name = this.chat.mateName
+    if (this.draft) return `轮到${name}说`
+    if (this.follow) return followLabel(name)[this.follow]
+    if (this.choice) return labelFor(this.choice, name)
+    return this.cardLabel
+  }
   constructor(
     private ui: Hud,
     private player: Player,
@@ -63,7 +75,7 @@ export class Director {
     const first = !this.reference
     this.dismiss()
     this.reference = turn.id
-    this.label = saved.length > 1 ? '换一张' : '放回明信片'
+    this.cardLabel = saved.length > 1 ? '换一张' : '放回明信片'
     const next = () =>
       saved.length > 1 ? this.resume(saved[(index + saved.length - 1) % saved.length].id) : this.decline()
     this.ui.offer(this.label, next, this.decline, turn.user)
@@ -71,7 +83,7 @@ export class Director {
     if (first) {
       this.chat.cancel()
       void this.chat.interact('postcard')
-    } else this.ui.caption('澪', '那后来呢？')
+    } else this.ui.caption('mate', '那后来呢？')
   }
   private acceptCard?: () => void
   consumeReference() {
@@ -109,24 +121,24 @@ export class Director {
     this.player.body.holding = true
     this.draft = new Monologue(
       {
+        mateName: () => this.chat.mateName,
         hear: transcribe,
         notice: (text) => this.ui.toast(text),
-        preview: (text) => this.ui.caption('你', text, 12800),
+        preview: (text) => this.ui.caption('player', text, 12800),
         discard: this.decline,
         quiet: () => this.actionQuiet(),
         submit: (text, voice) => {
           this.dismiss()
           if (text) void this.chat.say(text, undefined, voice, true)
-          else this.ui.caption('澪', '嗯。', 2400)
+          else this.ui.caption('mate', '嗯。', 2400)
         },
       },
       lead,
       voice,
     )
-    this.label = '轮到澪说'
     this.ui.offer(this.label, this.accept, this.decline)
     this.ui.caption(
-      '澪',
+      'mate',
       (lead ? '嗯，你接着说。' : '嗯，你慢慢说。') + '说「你可以说了」，我再开口。',
       11800,
     )
@@ -140,15 +152,15 @@ export class Director {
     this.player.body.holding = false
     clearTimeout(this.expire)
     this.choice = undefined
-    this.label = ''
+    this.cardLabel = ''
     this.ui.offer('', this.accept, this.decline)
   }
   decline = () => {
     if (this.follow) this.player.body.gait.stop()
-    if (this.draft) this.ui.caption('澪', '好，这段话不发出去。', 2600)
+    if (this.draft) this.ui.caption('mate', '好，这段话不发出去。', 2600)
     if (typeof this.choice === 'object' && 'save' in this.choice) {
       this.chat.cancel()
-      this.ui.caption('澪', '好，这轮不收藏。', 2800)
+      this.ui.caption('mate', '好，这轮不收藏。', 2800)
     }
     this.dismiss()
   }
@@ -184,7 +196,7 @@ export class Director {
         .then(() => {
           if (!this.chat.busy) void this.chat.script({ text: '好，这一段留在收藏里了。', mood: 'smile' })
         })
-        .catch(() => this.ui.caption('澪', '没存下来。可以在聊天记录里再试试。'))
+        .catch(() => this.ui.caption('mate', '没存下来。可以在聊天记录里再试试。'))
     } else {
       if (offer.night) this.night()
       this.travel(offer.place, offer)
@@ -193,7 +205,6 @@ export class Director {
   private offer(choice: Choice) {
     this.dismiss()
     this.choice = choice
-    this.label = labelFor(choice)
     const quote =
       typeof choice === 'object' && 'save' in choice
         ? this.chat.info.recent.find((t) => t.id === choice.save)?.user
@@ -245,7 +256,6 @@ export class Director {
     if (next === this.follow) return
     if (!next) return this.dismiss()
     this.follow = next
-    this.label = followLabel[next]
     this.ui.offer(this.label, this.accept, this.decline, '', '结束散步')
   }
   private get home() {
@@ -262,7 +272,7 @@ export class Director {
   recital = () => {
     this.dismiss()
     if (this.chat.audio.guitar.playing) this.chat.audio.guitar.stop()
-    else if (this.player.body.costume) this.ui.toast('换回澪的形象后就能请她弹琴。')
+    else if (this.player.body.costume) this.ui.toast(`换回${this.chat.mateName}的形象后就能请她弹琴。`)
     else if (this.player.body.guitar) void this.chat.recital()
     else this.travel('room', recital)
   }
@@ -282,7 +292,7 @@ export class Director {
       if (name === 'music') return this.recital()
       if (name === 'palm' || name === 'five' || name === 'hand') {
         this.offer({ place: 'room', night: false })
-        this.ui.toast('澪还抱着吉他。回到窗边就能伸手了。')
+        this.ui.toast(`${this.chat.mateName}还抱着吉他。回到窗边就能伸手了。`)
         return
       }
       if (name === 'tea') {
@@ -300,7 +310,7 @@ export class Director {
         body.gait.moving ||
         Math.hypot(eyes.x - body.root.position.x, eyes.z - body.root.position.z) > 2.13
       ) {
-        this.ui.toast('离得有点远。可以叫澪过来，等她站稳再伸手。')
+        this.ui.toast(`离得有点远。可以叫${this.chat.mateName}过来，等她站稳再伸手。`)
         return
       }
       this.dismiss()
@@ -352,7 +362,7 @@ export class Director {
     this.chat.audio.stopMusic()
     this.player.body.gait.stop()
     if (['coast', 'deck'].includes(this.player.current)) this.watch()
-    this.ui.caption('澪', '嗯。', 2400)
+    this.ui.caption('mate', '嗯。', 2400)
     this.ui.toast('麦克风已关闭，想说话时再打开。')
   }
   action(text: string, voice: boolean) {
@@ -366,10 +376,10 @@ export class Director {
         : this.choice && 'save' in this.choice
           ? 'save'
           : !!this.choice
-    const kind = intention(text, current, voice)
+    const kind = intention(text, current, voice, this.chat.mateName)
     const stroll = this.player.body.gait.stroll
     if (stroll && !this.reference && !this.choice) {
-      const pace = walkingPace(text, voice)
+      const pace = walkingPace(text, voice, this.chat.mateName)
       if (pace === 'pause' || pace === 'resume')
         return () => {
           stroll.paused = pace === 'pause'
@@ -401,7 +411,8 @@ export class Director {
       if (/^(放回去|放回明信片|算了|先不聊了|不聊这个了)[吧。！]?$/.test(text)) return this.decline
       if (kind) this.dismiss()
     }
-    if (kind === 'listen') return () => this.beginListening(listeningLead(text, voice), voice)
+    if (kind === 'listen')
+      return () => this.beginListening(listeningLead(text, voice, this.chat.mateName), voice)
     if (kind === 'accept') return this.accept
     if (kind === 'decline') return this.decline
     if (current === 'save') this.dismiss()
@@ -436,7 +447,7 @@ export class Director {
     if (kind === 'wait')
       return () => {
         this.player.body.gait.stop()
-        this.ui.caption('澪', '好。')
+        this.ui.caption('mate', '好。')
       }
     if (kind === 'quiet') return this.actionQuiet
     if (kind === 'pick' && this.player.current === 'coast' && this.chat.info.story === 'beach')

@@ -97,7 +97,7 @@ async function owner(action) {
   const port = Number(process.env.PORT || 5173)
   const response = await fetch('http://127.0.0.1:' + port + '/api/devices', {
     redirect: 'error',
-    headers: { 'X-Mio': '1', ...(action && { 'X-Link': action }) },
+    headers: { 'X-Mate': '1', ...(action && { 'X-Link': action }) },
     method: action ? 'POST' : 'GET',
     signal: AbortSignal.timeout(3500),
   })

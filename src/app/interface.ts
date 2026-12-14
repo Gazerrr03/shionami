@@ -1,4 +1,9 @@
 import {
+  ArrowUpRight,
+  ChevronRight,
+  SlidersHorizontal,
+  Monitor,
+  Wind,
   Ear,
   Disc3,
   Shirt,
@@ -37,7 +42,8 @@ import {
   RotateCcw,
 } from 'lucide'
 import type { IconNode } from 'lucide'
-import { request, type Conversation, type Info, type Turn } from './conversation'
+import { request, type Conversation, type Info, type Speaker, type Turn } from './conversation'
+import { mateNameHint, validMateName } from '../game/mate.mjs'
 import { stargazing, type Trip } from '../game/intent'
 import { locations, type EventName, type Place } from '../game/home'
 import type { Player } from '../world/player'
@@ -155,6 +161,8 @@ export class Hud {
   private tab = ''
   private removing?: string
   private chat!: Conversation
+  private displayedName = ''
+  private speaker: Speaker = ''
   private player!: Player
   private controls!: Controls
   openTitle(title: string) {
@@ -219,10 +227,10 @@ export class Hud {
     })
     this.note(
       this.player.phone
-        ? '切换到澪所在的房间或屋外。'
+        ? `切换到${this.chat.mateName}所在的房间或屋外。`
         : this.player.touch
           ? '在画面左下方按住并拖动可以走路，右侧拖动转身。'
-          : '直接和澪一起移动。也可以按 W A S D 在家里走动，按 C 让她走过来。',
+          : `直接和${this.chat.mateName}一起移动。也可以按 W A S D 在家里走动，按 C 让她走过来。`,
     )
   }
   private moments() {
@@ -237,7 +245,9 @@ export class Hud {
         this.close()
         this.controls.discard()
       })
-      this.note('说「你可以说了」或点「轮到澪说」才会交给她。说「取消」、切换地点或挂断会丢弃这一段。')
+      this.note(
+        `说「你可以说了」或点「轮到${this.chat.mateName}说」才会交给她。说「取消」、切换地点或挂断会丢弃这一段。`,
+      )
       return
     }
     if (this.chat.info.saved.length)
@@ -271,7 +281,11 @@ export class Hud {
     if (this.player.current === 'room' && !this.player.body.costume)
       this.option(
         Guitar,
-        this.chat.audio.guitar.playing ? '停下弹奏' : guitar ? '再弹一遍' : '坐下听澪弹琴',
+        this.chat.audio.guitar.playing
+          ? '停下弹奏'
+          : guitar
+            ? '再弹一遍'
+            : `坐下听${this.chat.mateName}弹琴`,
         () => {
           this.close()
           this.controls.recital()
@@ -288,9 +302,10 @@ export class Hud {
           this.close()
           this.controls.go('room', { place: 'room', night: false, tea: true })
         })
-      if (!this.player.phone || this.player.current === 'coast') pick('come', '叫澪到身边来', Footprints)
+      if (!this.player.phone || this.player.current === 'coast')
+        pick('come', `叫${this.chat.mateName}到身边来`, Footprints)
     }
-    pick('wave', '跟澪打个招呼', Hand)
+    pick('wave', `跟${this.chat.mateName}打个招呼`, Hand)
     if (!guitar) {
       pick('five', '来击个掌', HandHeart)
       pick('palm', this.player.body.palm.offered ? '松开手' : '伸手陪我一会儿', Hand)
@@ -319,60 +334,136 @@ export class Hud {
     })
     this.option(Compass, '换个地方', () => this.places())
   }
+  private nameEditor() {
+    const form = document.createElement('form')
+    form.className = 'mate-name'
+    const label = document.createElement('label')
+    label.htmlFor = 'mate-name'
+    label.textContent = '伴侣名字'
+    const input = document.createElement('input')
+    input.id = 'mate-name'
+    input.autocomplete = 'off'
+    input.value = this.chat.mateName
+    input.enterKeyHint = 'done'
+    const save = document.createElement('button')
+    save.type = 'submit'
+    save.textContent = '保存'
+    save.disabled = true
+    const note = document.createElement('p')
+    note.id = 'mate-hint'
+    note.setAttribute('role', 'status')
+    input.setAttribute('aria-describedby', note.id)
+    input.oninput = () => {
+      const name = validMateName(input.value)
+      save.disabled = !name || name === this.chat.mateName
+      note.textContent = !name
+        ? mateNameHint
+        : save.disabled
+          ? ''
+          : '所有设备同步改名，聊天与收藏会保留。'
+    }
+    form.onsubmit = async (e) => {
+      e.preventDefault()
+      if (save.disabled) return
+      save.disabled = input.disabled = true
+      try {
+        await this.chat.rename(input.value)
+        const current = this.panel.querySelector('#mate-hint')
+        if (current) {
+          this.sheet.scrollTop = 0
+          current.textContent = `已保存，现在叫${this.chat.mateName}。已连接的设备会同步更新。`
+        }
+      } catch (err) {
+        save.disabled = input.disabled = false
+        note.textContent =
+          (err as Error).message === '409'
+            ? '正在回复，请等这一轮结束再保存。'
+            : '名字没能保存，请检查连接后重试。'
+      }
+    }
+    form.append(label, input, save, note)
+    this.panel.append(form)
+  }
   private options() {
-    const c = this.controls,
-      local = this.chat.info.model !== 'DeepSeek'
-    this.openTitle('控制与设置')
-    if (
-      !this.chat.info.paired &&
+    const c = this.controls
+    const { info, mateName } = this.chat
+    const host =
+      !info.paired &&
       ['127.0.0.1', 'localhost'].includes(location.hostname) &&
       location.protocol === 'http:'
-    ) {
-      this.option(Smartphone, '连接手机或 Quest', () => void this.devices())
+    this.openTitle('控制与设置')
+    this.sheet.scrollTop = 0
+    this.nameEditor()
+    if (host && info.consolePath) {
+      const link = document.createElement('a')
+      link.className = 'mate-console'
+      link.href = info.consolePath
+      link.target = '_blank'
+      link.rel = 'noopener noreferrer'
+      link.setAttribute('aria-label', 'Mate 控制台')
+      const hint = document.createElement('small')
+      hint.textContent = '人设 · 记忆 · 技能'
+      link.append(icon(SlidersHorizontal), 'Mate 控制台', hint, icon(ArrowUpRight))
+      this.panel.append(link)
     }
-    this.option(
-      this.player.phone ? Footprints : Video,
-      this.player.phone ? '切换到自由行走' : '切换到视频通话',
-      () => {
-        this.close()
-        c.mode()
-      },
-    )
-    this.option(RotateCcw, '回到澪身边', () => {
-      this.close()
-      c.go(this.player.anchor)
-    })
-    this.option(
-      Check,
-      '轻量画面',
-      () => {
-        c.screen.toggle()
-        this.options()
-      },
-      c.screen.light,
-    )
-    this.note('降低分辨率，简化模型和描边，关闭人物投影。Quest 默认开启，可以手动切换。')
-    this.option(
-      Check,
-      '减少动态效果',
-      () => {
-        c.toggleQuiet()
-        this.options()
-      },
-      c.quiet(),
-    )
-    this.option(
+
+    const switches = document.createElement('div')
+    switches.className = 'settings-switches'
+    const toggle = (symbol: IconNode, label: string, get: () => boolean, set: () => void) => {
+      const button = this.option(symbol, label, () => {
+        set()
+        button.setAttribute('aria-pressed', String(get()))
+      })
+      button.setAttribute('aria-pressed', String(get()))
+      button.append(document.createElement('span'))
+      switches.append(button)
+    }
+    toggle(
       Mic,
       '戴耳机时允许语音打断',
+      () => this.chat.interruptible,
       () => {
         this.chat.interruptible = !this.chat.interruptible
-        this.options()
       },
-      this.chat.interruptible,
     )
-    this.note('开启后，澪说话时也会听你的声音。外放可能引起回声。打开菜单时暂停聆听。')
-    this.note('人物外观', 'h3')
-    this.option(Shirt, '试用自己的 VRM 1.0 模型', () => {
+    toggle(
+      Monitor,
+      '轻量画面',
+      () => c.screen.light,
+      () => c.screen.toggle(),
+    )
+    toggle(
+      Wind,
+      '减少动态效果',
+      () => c.quiet(),
+      () => c.toggleQuiet(),
+    )
+    this.panel.append(switches)
+
+    const shortcuts = document.createElement('div')
+    shortcuts.className = 'settings-shortcuts'
+    shortcuts.append(
+      this.option(
+        this.player.phone ? Footprints : Video,
+        this.player.phone ? '切换到自由行走' : '切换到视频通话',
+        () => {
+          this.close()
+          c.mode()
+        },
+      ),
+      this.option(RotateCcw, `回到${mateName}身边`, () => {
+        this.close()
+        c.go(this.player.anchor)
+      }),
+    )
+    this.panel.append(shortcuts)
+    const action = (symbol: IconNode, label: string, run: () => void) => {
+      const button = this.option(symbol, label, run)
+      button.className = 'settings-action'
+      button.append(icon(ChevronRight))
+    }
+    if (host) action(Smartphone, '连接手机或 Quest', () => void this.devices())
+    action(Shirt, '试用自己的 VRM 1.0 模型', () => {
       const pick = document.createElement('input')
       pick.type = 'file'
       pick.accept = '.vrm'
@@ -386,58 +477,67 @@ export class Hud {
       pick.click()
     })
     if (this.player.body.costume)
-      this.option(RotateCcw, '恢复澪的形象', () => {
+      action(RotateCcw, `恢复${mateName}的形象`, () => {
         this.close()
         void c.wear()
       })
-    this.note('只在当前页面临时换外观，刷新后还原。模型文件不会上传，对话角色仍然是澪。')
-    this.note('操作', 'h3')
-    this.note(
-      this.player.phone
-        ? '点麦克风开始连续对话，再点一次关闭。点对话气泡打字。点红色电话结束本次通话。'
-        : this.player.touch
-          ? '按住画面左下方拖动走路，在右边拖动转身。点头发、手或茶杯试试。'
-          : '拖动画面环顾，滚轮调视角，W A S D 移动，F 看向澪，C 叫她过来。点击头发、手或茶杯试试。按空格切换麦克风，Esc 打断。',
-    )
-    if (this.chat.info.paired || 'xr' in navigator) {
-      const mic =
-        window.isSecureContext &&
-        typeof navigator.mediaDevices?.getUserMedia === 'function' &&
-        'AudioWorkletNode' in window
-      this.note(
-        (el('vr').hidden ? '当前浏览器未报告沉浸模式' : '沉浸模式可用') +
-          ' · ' +
-          (mic ? '可申请麦克风权限' : '无法申请麦克风权限'),
-      )
+    this.settingsHelp()
+  }
+  private settingsHelp() {
+    const { info, mateName } = this.chat
+    const more = (title: string, summary: string, lines: string[]) => {
+      const block = document.createElement('details')
+      block.className = 'settings-info'
+      const heading = document.createElement('summary')
+      const status = document.createElement('small')
+      status.textContent = summary
+      heading.append(title, status, icon(ChevronDown))
+      block.append(heading)
+      for (const line of lines) {
+        const p = document.createElement('p')
+        p.textContent = line
+        block.append(p)
+      }
+      this.panel.append(block)
+      return block
     }
-    this.note('按住星星发夹、鲸鱼包、杯子或风铃半秒再松开。开麦时可以接着问「这个是什么？」')
-    this.note(
-      'Quest 3 · A 开关麦克风，B 打断，X 开关腕表，Y 叫澪过来。扳机点物件，也可以挥手和轻碰掌心。',
-    )
-    this.note(
-      '腕表打开后，用另一只手瞄准再扣扳机。B 返回上一级，X 收起。空手时翻腕看表，再用另一只手点表盘或捏合。',
-    )
-    this.note('右摇杆前推，瞄准绿色圆环后松开就能移到那里。橙色表示无法到达。保持前推并拨向一侧可取消。')
-    this.note(
-      '左摇杆行走，右摇杆左右转身。「设置」里可更改移动方式、昼夜、字幕和佩戴手。想坐着聊，可选固定投影。',
-    )
-    this.note('对话与隐私', 'h3')
-    this.note(
-      (this.chat.info.model || '对话模型未接入') +
-        ' · ' +
-        (this.chat.info.speech ? '本机语音识别与合成' : '语音包未安装'),
-    )
-    this.note(
-      (local ? '对话在 Mac 上处理。' : '对话文字、场景和收藏摘要发送至 DeepSeek，可能产生费用。') +
-        '麦克风默认关闭。开启后录音片段会传给 Mac 识别，应用不保存录音。同一台 Mac 的已配对设备共用会话。',
-    )
-    this.note('最近 12 轮只留在内存。收藏和海玻璃进度保存在 Mac，可从聊天与收藏中清空。')
-    this.note('澪是 AI。她有时会记错或误解你的话。')
-    const stats = c.screen.report()
+    const mic =
+      window.isSecureContext &&
+      typeof navigator.mediaDevices?.getUserMedia === 'function' &&
+      'AudioWorkletNode' in window
+    const guide = this.player.phone
+      ? '点麦克风连续对话，点气泡打字，点红色电话结束通话。'
+      : this.player.touch
+        ? '按住左下角拖动走路，在右边拖动转身。点头发、手或茶杯互动。'
+        : `拖动环顾，滚轮调视角，W A S D 移动。F 看向${mateName}，C 叫她过来。空格开关麦克风，Esc 打断。`
+    more('操作指南', info.paired ? (mic ? '可申请麦克风权限' : '无法申请麦克风权限') : '游戏与 Quest', [
+      guide,
+      '按住发夹、鲸鱼包、杯子或风铃半秒再松开，开麦问「这个是什么？」',
+      '开启语音打断后，伴侣说话时也会听你讲话。外放可能有回声，打开菜单会暂停聆听。',
+      '轻量画面会降低分辨率、简化模型和描边并关闭人物投影。Quest 默认开启。',
+      '自选 VRM 只在当前页面使用，文件不会上传。刷新后恢复原有外观。',
+      el('vr').hidden ? '当前浏览器未报告沉浸模式。' : '沉浸模式可用。',
+      `Quest · A 开关麦克风，B 打断，X 开关腕表，Y 叫${mateName}过来。扳机点物件，也可以挥手和轻碰掌心。`,
+      '翻腕看表，用另一只手点按、捏合或扣扳机选择。B 返回。腕表设置可调整移动方式、昼夜、字幕、佩戴手和固定投影。',
+      '左摇杆行走，右摇杆转身。右摇杆前推后松开可移到绿色圆环处，橙色表示无法到达。保持前推并拨向一侧可取消。',
+    ])
+    const external = info.externalProvider
+    more('对话与隐私', info.model || '未接入模型', [
+      external
+        ? '对话、人设、名字、场景、选中的记忆和工具结果会发送至所选模型接口，可能产生费用。'
+        : info.model ? '对话在 Mac 上处理。' : '未连接对话模型。',
+      (info.speech ? '录音片段交给 Mac 识别，不保存录音。' : '语音识别未安装。') +
+        '麦克风默认关闭，配对设备共享会话。',
+      '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会保留名字及控制台里的常驻记忆。',
+      `${mateName} 是 AI，可能记错或误解你的话。`,
+    ])
+    const stats = this.controls.screen.report()
     if (stats) {
-      this.note('本机画面表现', 'h3')
-      this.note(stats)
-      this.note('记录最近最多 240 帧，仅在本页查看。退出 VR 后可查看这次的头显表现。')
+      const metrics = more('画面表现', stats.split(' · ')[0].replace(/^屏幕 /, ''), [
+        stats,
+        '仅在本页统计最近 240 帧，退出 VR 后可查看头显表现。',
+      ])
+      metrics.open = stats.includes('上次 VR ')
     }
   }
   private async devices(mode?: 'open' | 'usb' | 'close') {
@@ -485,7 +585,9 @@ export class Hud {
         this.note('本次配对码', 'h3')
         this.note(info.code.slice(0, 4) + ' ' + info.code.slice(4), 'strong')
         this.note('配对后共用 Mac 上的会话和收藏。进入头显模式前，先确认麦克风权限。')
-        this.option(X, '断开所有设备并关闭连接', () => void this.devices('close')).classList.add('danger')
+        this.option(X, '断开所有设备并关闭连接', () => void this.devices('close')).classList.add(
+          'danger',
+        )
         if (info.usb)
           this.note(
             '关闭后可拔掉数据线。如果使用了上面的 ADB 命令，在 Mac 上运行 adb -d reverse --remove tcp:5174 可以移除这条转发。',
@@ -541,10 +643,11 @@ export class Hud {
           month: 'numeric',
           day: 'numeric',
         })
-      text.append(when, '\n你　' + turn.user + '\n澪　' + turn.text)
+      text.append(when, `\n你　${turn.user}\n${this.chat.mateName}　${turn.text}`)
       star.append(icon(Star))
       star.setAttribute('aria-label', ids.has(turn.id) ? '取消收藏' : '收藏本轮')
-      star.onclick = () => void this.chat.memory(turn.id).catch(() => this.note('保存失败，请稍后重试。'))
+      star.onclick = () =>
+        void this.chat.memory(turn.id).catch(() => this.note('保存失败，请稍后重试。'))
       const remove = document.createElement('button')
       remove.append(icon(Trash2))
       remove.setAttribute('aria-label', '删除这一轮')
@@ -585,7 +688,7 @@ export class Hud {
         if (confirm.isConnected) this.journal()
       } catch {
         confirm.disabled = false
-        if (confirm.isConnected) this.note('未能删除。请确认已连接，等澪说完后再试。')
+        if (confirm.isConnected) this.note(`未能删除。请确认已连接，等${this.chat.mateName}说完后再试。`)
       }
     })
     confirm.classList.add('danger')
@@ -601,20 +704,44 @@ export class Hud {
     el('decline').setAttribute('aria-label', this.player.body.holding ? '丢弃这一段' : cancel)
     el('offer').hidden = !label
   }
-  changed() {
+  private showName() {
+    const name = this.chat.mateName
+    this.displayedName = name
+    document.title = `潮间 · 和${name}在海边`
+    el('view').setAttribute('aria-label', `海边小屋。拖动看四周，点${name}的头发打招呼。`)
+    el<HTMLInputElement>('message').placeholder = `和${name}说点什么…`
+    changeIcon('focus', ScanFace, `看向${name}`)
+    if (this.speaker === 'mate') el('who').textContent = name
+    el('hint').textContent = this.player.touch
+      ? '按住左下方移动　·　拖动看四周　·　点头发互动'
+      : `拖动环顾　·　W A S D 走动　·　点头发互动　·　F 看向${name}`
+  }
+  changed(offer: string) {
+    if (this.displayedName !== this.chat.mateName) {
+      this.showName()
+      el('proposal').textContent = offer
+      if (this.tab === '控制与设置') this.options()
+      if (this.tab === '一起做点什么？') this.moments()
+      if (this.tab === '一起去哪儿？') this.places()
+    }
     const missing =
       this.removing &&
       ![...this.chat.info.saved, ...this.chat.info.recent].some((t) => t.id === this.removing)
     if (this.tab === '聊天与收藏' || missing) this.journal()
   }
-  caption(name: string, text: string, ttl = 7200) {
-    this.text = text
-    el('caption').style.opacity = text ? '1' : '0'
-    el('who').textContent = name
-    el('words').textContent = text.length > 84 ? text.slice(0, 81) + '…' : text
+  caption(speaker: Speaker, text: string, ttl = 7200) {
+    // Finishing playback extends the caption without announcing it twice.
+    if (speaker !== this.speaker || text !== this.text) {
+      this.text = text
+      el('caption').classList.toggle('visible', !!text)
+      this.speaker = speaker
+      el('who').textContent = speaker === 'mate' ? this.chat.mateName : speaker === 'player' ? '你' : ''
+      el('words').textContent = text.length > 84 ? text.slice(0, 81) + '…' : text
+    }
     clearTimeout(this.clearText)
+    if (!text || ttl === 0) return
     this.clearText = window.setTimeout(() => {
-      el('caption').style.opacity = '0'
+      el('caption').classList.remove('visible')
       this.text = ''
     }, ttl)
   }
@@ -649,9 +776,6 @@ export class Hud {
     this.hint()
   }
   private hint() {
-    el('hint').textContent = this.player.touch
-      ? '按住左下方移动　·　拖动看四周　·　点头发互动'
-      : '拖动环顾　·　W A S D 走动　·　点头发互动　·　F 看向澪'
     el('hint').style.opacity = '1'
     clearTimeout(this.hintAfter)
     this.hintAfter = window.setTimeout(() => (el('hint').style.opacity = '0'), 13000)
@@ -660,6 +784,7 @@ export class Hud {
     this.chat = chat
     this.player = player
     this.controls = c
+    this.showName()
     this.mode()
     this.light(c.night())
     const message = el<HTMLInputElement>('message')
@@ -675,7 +800,16 @@ export class Hud {
     }
     el('day').onclick = c.day
     el('speaker').setAttribute('aria-pressed', String(chat.muted))
-    el('settings').onclick = () => this.options()
+    el('settings').onclick = () => {
+      this.options()
+      // The console can change providers between turns.
+      const previous = [chat.info.model, chat.info.externalProvider]
+      void chat.refresh().then(() => {
+        if (this.tab === '控制与设置' &&
+            (previous[0] !== chat.info.model || previous[1] !== chat.info.externalProvider))
+          this.options()
+      }).catch(() => this.toast('暂时无法同步模型设置。'))
+    }
     el('where').onclick = () => this.places()
     el('moments').onclick = () => this.moments()
     el('journal').onclick = () => {

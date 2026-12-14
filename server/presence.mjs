@@ -75,7 +75,7 @@ const assumesRelief = /感觉好多了|已经放下了|心里舒服多了|心里
 const already =
   /还顺利吗|过得怎么样了|已经习惯|已经完成|已经结束|做完啦|搬得顺利|做得顺利|饭凉了|饭在锅里/
 const narration =
-  /^(澪|她|我)?(轻轻|慢慢|缓缓|温柔地)?(递过|靠过来|给你倒|倒了|摸摸你的|握住你的|举起手|走到你|低下头|搂住|抱住了你)/
+  /^(她|我)?(轻轻|慢慢|缓缓|温柔地)?(递过|靠过来|给你倒|倒了|摸摸你的|握住你的|举起手|走到你|低下头|搂住|抱住了你)/
 const speculates =
   /(大家|别人|其他人|他们|她们)(其实|都|一定|肯定|根本|只|早就).{0,6}(有目共睹|看|知道|认可|觉得|记得|在意|介意|理解|怪你)|没有?人在意.{0,3}(小事|失误|错误)/
 const ungrounded = /链接.{0,4}(发我|发给我|给我看)|发个链接|发张照片给我/
@@ -104,7 +104,7 @@ const imaginedObservation =
 
 // Screen each spoken unit before it can reach captions, audio or a save.
 // This deliberately small guard covers known failure cases, not all bad replies.
-export async function* spoken(lines, style) {
+export async function* spoken(lines, style, name) {
   let emitted = false,
     prior = '',
     skipped = false
@@ -123,6 +123,7 @@ export async function* spoken(lines, style) {
       judgment.test(plain) ||
       exclusive.test(plain) ||
       narration.test(plain) ||
+      (name && (prior + text).startsWith(name) && narration.test((prior + text).slice(name.length))) ||
       guesses ||
       ungrounded.test(plain) ||
       imaginedObservation.test(plain) ||

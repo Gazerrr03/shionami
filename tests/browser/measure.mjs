@@ -27,7 +27,7 @@ navigator.xr
 function publish(summary) {
   void fetch('/sample', {
     method: 'POST',
-    headers: { 'X-Mio': '1' },
+    headers: { 'X-Mate': '1' },
     body: JSON.stringify({ quest: hasQuest, supports, ...summary }),
   }).catch(() => {})
 }

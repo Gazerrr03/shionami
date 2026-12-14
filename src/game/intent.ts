@@ -1,3 +1,4 @@
+import { defaultMateName, withoutAddress } from './mate.mjs'
 import type { Place } from './home'
 
 export type Trip = {
@@ -36,13 +37,15 @@ export type Intent =
 
 // Only match a command after checking for explicit consent. Transcripts,
 // messages and quoted memories always keep the caller's original spelling.
-export function addressed(plain: string, voice: boolean) {
-  return plain.replace(voice ? /^小?[澪零玲铃灵凌]/ : /^小?澪/, '').replace(/^您/, '你')
+export function addressed(text: string, voice: boolean, name = defaultMateName) {
+  return withoutAddress(text, name, voice)
+    .replace(/[\s。，！？,.!?~～…]/g, '')
+    .replace(/^您/, '你')
 }
 
 // Often the first sentence is already part of the story. Keep the original
 // words, including internal pauses. Only a direct request can start a draft.
-export function listeningLead(text: string, voice: boolean) {
+export function listeningLead(text: string, voice: boolean, name = defaultMateName) {
   if (text.length > 100 || /["“”「」]|如果|假如|上次|比如|说过|他[说让]|她[说让]|告诉|要求/.test(text))
     return
   const end = text.match(
@@ -53,7 +56,7 @@ export function listeningLead(text: string, voice: boolean) {
     .slice(0, end.index)
     .replace(/[，,、\s]+$/, '')
     .trim()
-  const plain = addressed(lead.replace(/[\s，。！？,.!?]/g, ''), voice)
+  const plain = addressed(lead, voice, name)
   // No punctuation is guaranteed in a transcript. Limit this to self-reports,
   // not an arbitrary quote, a request to mute or a description of someone else.
   if (!/^(?:我|今天|刚才|刚刚|这两天|最近|现在|有点|心里)/.test(plain)) return
@@ -66,9 +69,9 @@ export function listeningLead(text: string, voice: boolean) {
   return lead
 }
 
-// Meaningful only while Mio is actually leading a walk.
-export function walkingPace(text: string, voice: boolean) {
-  const line = addressed(text.replace(/[\s。，！？,.!?~～…]/g, ''), voice)
+// Meaningful only while the mate is actually leading a walk.
+export function walkingPace(text: string, voice: boolean, name = defaultMateName) {
+  const line = addressed(text, voice, name)
   if (line.length > 30) return
   if (
     /^(你|我们|能不能|能|可不可以|可以|请|先){0,4}(等我一?下|等等我|等我一会儿?|停一下|停下脚步|停一停|歇一?会儿?)(吧|好吗|可以吗|吗|呀)?$/.test(
@@ -97,6 +100,7 @@ export function intention(
   text: string,
   offered: boolean | 'pick' | 'hang' | 'save',
   voice = false,
+  name = defaultMateName,
 ): Intent | undefined {
   if (
     /["“”「」]|刚才说|如果|比如|刚刚说|之前说|她说|他说|假如|还记得|明天|改天|下次|以后|将来|本来|曾经|你说|记住|记一下|记下|别忘了/.test(
@@ -122,7 +126,7 @@ export function intention(
       return 'accept'
     if (/^(算了|不了|先?不去了?|不用了|不要了?|等一下|等等)$/.test(plain)) return 'decline'
   }
-  plain = addressed(plain, voice)
+  plain = addressed(text, voice, name)
   // The offline recognizer sometimes hears tán as dài. Only correct an
   // explicit music request, keep stories, names and ambiguous fragments intact.
   if (voice)
@@ -143,7 +147,7 @@ export function intention(
     return 'postcard'
   if (plain.includes('上次')) return
   if (
-    listeningLead(text, voice) ||
+    listeningLead(text, voice, name) ||
     /^(?:请|你|先|就)*(?:只听|听着就好|只需要听|只要听)(?:我说|我讲)?(?:就好|就行|好吗|吧)?$/.test(plain) ||
     /^(请|你|我想|能不能|能|可以|让|先|好好|安静地|完整地)*(听我|让我)(把话|把这件事|把事情|把今天的事)?(说完|讲完)(再说|再回答|再聊|再开口)?(好吗|好不好|吧|吗|呀|可以吗)?$/.test(
       plain,

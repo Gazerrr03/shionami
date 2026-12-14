@@ -94,14 +94,14 @@ export function watchMenu(
         ])
       case 'music':
         return [
-          [body.guitar ? '再弹一遍' : '听澪弹琴', cmd.recital],
+          [body.guitar ? '再弹一遍' : `听${chat.mateName}弹琴`, cmd.recital],
           [chat.audio.record.playing ? '收起唱片' : '听唱片', () => cmd.fire('record')],
         ]
       case 'together': {
         if (offer)
           return [
             [offer, cmd.accept],
-            [offer === '轮到澪说' ? '丢弃这段' : '暂时不用', cmd.decline],
+            [body.holding ? '丢弃这段' : '暂时不用', cmd.decline],
           ]
         const list: Choice[] = [
           ['听我说完', cmd.listen],
@@ -176,6 +176,7 @@ export function watchMenu(
       !!player.body.guitar,
       player.body.palm.offered,
       player.body.view,
+      chat.mateName,
       chat.info.story,
       chat.info.saved.length,
       chat.audio.guitar.playing,

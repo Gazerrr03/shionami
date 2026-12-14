@@ -86,7 +86,7 @@ try {
   // A saved memory adds a postcard to the action row.
   await xr.aim(2, 8)
   await xr.trigger()
-  assert.equal(await p.innerText('#proposal'), '轮到澪说')
+  assert.equal(await p.innerText('#proposal'), '轮到mate说')
   await xr.press('a-button')
   await p.waitForSelector('#mic.live')
   assert.ok(await p.evaluate(() => window.stream.active))

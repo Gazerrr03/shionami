@@ -87,11 +87,11 @@ try {
           device.controllers.right.position.set(0.41, 1.01, -0.32)
           device.controllers.right.quaternion.set(0, 0, 0, 1)
         })
-      } else if (phone) await choose('坐下听澪弹琴')
+      } else if (phone) await choose('坐下听mate弹琴')
       else {
         await say('可以给我弹一段吉他吗？')
         await p.waitForSelector('#accept:visible')
-        assert.equal(await p.innerText('#proposal'), '坐下听澪弹琴')
+        assert.equal(await p.innerText('#proposal'), '坐下听mate弹琴')
         await p.waitForTimeout(600)
         assert.equal(await p.evaluate(() => songs.length), 0)
         await snap('-invite')
@@ -170,7 +170,7 @@ try {
         if (phone) {
           await choose('先听我说完')
           await p.waitForFunction(() => !!songs[1].stop)
-          assert.equal(await p.innerText('#proposal'), '轮到澪说')
+          assert.equal(await p.innerText('#proposal'), '轮到mate说')
           await snap('-listen')
           await p.click('#decline')
           await p.waitForTimeout(660)
