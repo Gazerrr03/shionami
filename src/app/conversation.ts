@@ -11,7 +11,7 @@ import { locations, reactions } from '../game/home'
 
 export type DialogueLanguage = 'zh' | 'ja'
 const languageKey = 'shionami.dialogueLanguage'
-export type Line = { language?: DialogueLanguage; text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet'; cue?: 'ring_chime' }
+export type Line = { rehearsal?: unknown; language?: DialogueLanguage; text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet'; cue?: 'ring_chime' }
 export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
@@ -28,6 +28,7 @@ export type Info = {
   speech: boolean
   chineseVoice?: boolean
   japaneseVoice?: boolean
+  hasDrafts?: boolean
   recent: Turn[]
   saved: Turn[]
 }
@@ -94,6 +95,7 @@ export class Conversation {
   readonly acting: Acting
   live = false
   interruptible = false
+  private readonly actingEnabled: boolean
   private language: DialogueLanguage = 'zh'
   paused = false
   private greeting = false
@@ -109,6 +111,7 @@ export class Conversation {
       // Storage can be disabled on a headset.
     }
     const enabled = new URLSearchParams(globalThis.location?.search).get('acting') !== 'off'
+    this.actingEnabled = enabled
     this.acting = new Acting(body.performance, enabled ? library : () => [])
     // No extra recognition work without a reviewed listening repertoire.
     let pool: ReturnType<typeof repertoire> = []
@@ -304,7 +307,8 @@ export class Conversation {
     const run = async () => {
       if (voice.aborted) return
       try {
-        return await request('say', { ...line, stream: true, scripted }, voice)
+        const { text, mood, language } = line
+        return await request('say', { text, mood, language, stream: true, scripted }, voice)
       } catch {
         if (!voice.aborted) this.hooks.toast('声音暂时不可用，保留字幕')
       }
@@ -352,6 +356,11 @@ export class Conversation {
       this.hooks.caption('mate', line.text, 0)
       this.body.mood = line.mood
       if (accent) this.body.gesture.start(line.mood)
+      if (line.rehearsal) {
+        if (this.actingEnabled && cue && !signal.aborted)
+          this.body.performance.rehearse(line.rehearsal, cue.token)
+        return
+      }
       if (!cue || this.muted || signal.aborted || (source === 'caption' && this.hasVoice(line))) return
       finishCue = this.acting.present({
         speaker: 'mio', place: cue.place, text: line.text, mood: line.mood,

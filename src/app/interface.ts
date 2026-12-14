@@ -569,7 +569,7 @@ export class Hud {
         : info.model ? '对话在 Mac 上处理。' : '未连接对话模型。',
       (info.speech ? '录音片段交给 Mac 识别，不保存录音。' : '语音识别未安装。') +
         '麦克风默认关闭，配对设备共享会话。',
-      '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会保留名字及控制台里的常驻记忆。',
+      '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会移除表情草稿，保留名字及控制台里的常驻记忆。',
       `${mateName} 是 AI，可能记错或误解你的话。`,
     ])
     const stats = this.controls.screen.report()
@@ -708,13 +708,13 @@ export class Hud {
       }
       this.panel.append(row)
     }
-    if (saved.length || recent.length || this.chat.info.story !== 'beach')
+    if (saved.length || recent.length || this.chat.info.story !== 'beach' || this.chat.info.hasDrafts)
       this.option(Trash2, '清空对话与收藏', () => this.confirmErase('all'))
   }
   private confirmErase(target: Turn | 'all') {
     const all = target === 'all'
     this.openTitle(all ? '清空对话与收藏？' : '删除这一轮？')
-    if (all) this.note('将从这台 Mac 移除最近对话、收藏和海玻璃进度。')
+    if (all) this.note('将从这台 Mac 移除最近对话、收藏、表情草稿和海玻璃进度。')
     else {
       this.removing = target.id
       this.note('「' + target.user + '」')

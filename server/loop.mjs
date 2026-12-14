@@ -38,11 +38,20 @@ function transcript(prompt, model) {
 
 // One run belongs to one /talk request. Only the final words are fed to the
 // normal speech pipeline. The Pi transcript disappears when the run ends.
-export async function* mateLoop(config, input, snapshot, signal, trace, settingsSnapshot) {
+export async function* mateLoop(config, input, snapshot, signal, trace, settingsSnapshot, studio) {
   if (!config) throw new Error('unconfigured')
   if (config.local) await config.ready
   const state = snapshot()
-  const { tools, prompt } = prepareTurn(input, state, settingsSnapshot, snapshot)
+  const author = studio?.prepare(input, state.mate.name)
+  if (author?.immediate) {
+    trace.expression = {kind:'missing'}
+    signal.throwIfAborted()
+    yield '[soft]' + author.immediate
+    return
+  }
+  const { tools, prompt } = author
+    ? { tools: [author.tool], prompt: [{ role:'system', content:author.prompt }, { role:'user', content:input.text }] }
+    : prepareTurn(input, state, settingsSnapshot, snapshot)
   const model = piModel(config)
   const history = transcript(prompt, model)
   const user = history.pop()
@@ -58,6 +67,7 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
     // the little local model may start acting out a reply if given mood tags
     // before it has made a mandatory query. Keep the original SP for delivery.
     transformContext(history) {
+      if (author) return history
       const names = outstanding().map((t) => t.name)
       if (!names.length) return history
       const content = selectionPrompt(state.mate.name, names)
@@ -71,6 +81,7 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       used.add(toolCall.name)
     },
     finishTurn({ toolResults }) {
+      if (author) return { action: 'end' }
       if (active.aborted || trace.steps >= 3 || !tools.length || toolResults.some((r) => r.isError))
         return { action: 'end' }
     },
@@ -93,7 +104,7 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
         ...body,
         ...sampling(config),
         ...(config.local && { stop: ['</think>'], chat_template_kwargs: { enable_thinking: false } }),
-        ...(config.local && tools.length && { max_tokens: 80, temperature: 0.25 }),
+        ...(config.local && tools.length && { max_tokens: author ? 192 : 80, temperature: 0.25 }),
       }),
       async fetch(_url, options) {
         try {
@@ -123,6 +134,7 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       const { stopReason, content } = event.message
       if (stopReason === 'error' || stopReason === 'aborted') throw failure ?? new Error('unavailable')
       if (content.some((block) => block.type === 'toolCall')) continue
+      if (author) break
       if (tools.length) {
         const text = content
           .filter((b) => b.type === 'text')
@@ -138,6 +150,10 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
         if (!matchesFacts(text, results, input)) break
         yield text
       }
+      return
+    }
+    if (author) {
+      yield '[soft]' + author.finish(trace, active)
       return
     }
     // Neither tool protocol nor a partial plan belongs in the captions.
