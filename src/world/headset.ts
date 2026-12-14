@@ -1,4 +1,7 @@
 import { wear } from './wrist'
+import { thought } from './thought'
+import { liquidGlass } from '../ui/liquidGlass'
+import { validGlass } from '../ui/glassSettings.mjs'
 import { watchMenu, type Commands } from './panel'
 import * as T from 'three'
 import { teleport } from './teleport'
@@ -21,8 +24,42 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
   const xr = renderer.xr
   const sticks = new Sticks(matchMedia('(prefers-reduced-motion: reduce)').matches)
   const vignette = shade(camera)
-  const menu = watchMenu(player, chat, cmd, sticks, () => void xr.getSession()?.end())
+  const glass = liquidGlass(world)
+  // Use the game origin on both USB and Wi-Fi. No Studio connection or
+  // scene reload is needed. A missed read keeps the last working values.
+  xr.addEventListener('sessionstart', () => {
+    const session = xr.getSession()!
+    const controller = new AbortController()
+    let timer: number, loading = false
+    async function syncGlass() {
+      if (loading || controller.signal.aborted || session.visibilityState !== 'visible') return
+      clearTimeout(timer)
+      loading = true
+      try {
+        const res = await fetch('/vr-glass.json', {
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]),
+        })
+        if (res.ok) {
+          const settings = await res.json()
+          if (validGlass(settings) && !controller.signal.aborted) glass.tune(settings)
+        }
+      } catch {} finally {
+        loading = false
+        if (!controller.signal.aborted) timer = window.setTimeout(syncGlass, 1500)
+      }
+    }
+    session.addEventListener('visibilitychange', syncGlass)
+    session.addEventListener('end', () => {
+      clearTimeout(timer)
+      controller.abort()
+      session.removeEventListener('visibilitychange', syncGlass)
+    }, { once: true })
+    void syncGlass()
+  })
+  const menu = watchMenu(player, chat, cmd, sticks, glass, () => void xr.getSession()?.end())
   const watch = wear(menu)
+  const bubbles = thought(rig, player.body)
   const { panel } = menu
   rig.add(menu.dial, panel)
   camera.add(menu.caption)
@@ -172,6 +209,8 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     lastButton = new WeakMap()
     greetings = new WeakMap()
     watch.clear()
+    bubbles.clear()
+    glass.reset()
     sticks.suspend()
     jump.cancel()
     pending = undefined
@@ -201,7 +240,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     )
       return 'hand'
   }
-  function frame(dt: number, frame: XRFrame) {
+  function frame(dt: number, frame: XRFrame, reduced: boolean) {
     const ref = xr.getReferenceSpace()
     const view = ref && frame.session.visibilityState === 'visible' ? frame.getViewerPose(ref) : null
     if (!ref || !view) {
@@ -336,6 +375,9 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     contact = !!touching
     fingers.finish()
     menu.draw(hover, world.night.value > 0.5, watch.visible)
+    const seconds = (frame.predictedDisplayTime ?? performance.now()) / 1000
+    bubbles.update(view.transform, seconds, reduced, menu.caption.visible)
+    glass.update(player.eyes, view.transform.orientation, seconds)
     if (!jump.visible && !curtain.visible && !offer && !ui) return roll
   }
   let prior = false
