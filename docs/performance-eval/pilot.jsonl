@@ -1,0 +1,17 @@
+{"id":"tea-user","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":1657.551}
+{"id":"tea-mio","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":748.368}
+{"id":"tea-pause","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":620.822}
+{"id":"tea-active","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":610.287}
+{"id":"tea-correction","decision":{"action":"start","name":"回忆","intensity":"subtle"},"decisionMs":760.827}
+{"id":"tea-repeat","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":796.318}
+{"id":"quoted-answer","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":774.653}
+{"id":"timing-praise","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":862.779}
+{"id":"timing-irony","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":853.576}
+{"id":"letter-sent","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":640.162}
+{"id":"letter-unsent","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":674.181}
+{"id":"missed-boat","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":997.979}
+{"id":"listening-pause","decision":{"action":"start","name":"欲言又止","intensity":"subtle"},"decisionMs":1398.829}
+{"id":"interrupted-memory","decision":{"action":"start","name":"欲言又止","intensity":"subtle"},"decisionMs":1248.536}
+{"id":"drawer-reminder","decision":{"action":"start","name":"认真倾听","intensity":"normal"},"decisionMs":1404.259}
+{"id":"fog-horn","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":1133.579}
+{"id":"two-piers","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":1124.258}

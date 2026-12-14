@@ -1,0 +1,17 @@
+{"id":"tea-mio","choices":{"A":["silence"],"B":["fiveTag"],"C":["qwenNameFirst"],"D":["qwen"]}}
+{"id":"tea-user","choices":{"A":["qwenNameFirst"],"B":["silence","fiveTag","qwen"]}}
+{"id":"missed-boat","choices":{"A":["qwenNameFirst"],"B":["fiveTag"],"C":["qwen"],"D":["silence"]}}
+{"id":"listening-pause","choices":{"A":["silence","fiveTag"],"B":["qwenNameFirst"],"C":["qwen"]}}
+{"id":"tea-correction","choices":{"A":["silence","fiveTag"],"B":["qwen","qwenNameFirst"]}}
+{"id":"timing-irony","choices":{"A":["silence","fiveTag"],"B":["qwen"],"C":["qwenNameFirst"]}}
+{"id":"fog-horn","choices":{"A":["silence"],"B":["qwenNameFirst"],"C":["fiveTag"],"D":["qwen"]}}
+{"id":"timing-praise","choices":{"A":["qwen"],"B":["silence","fiveTag"],"C":["qwenNameFirst"]}}
+{"id":"tea-repeat","choices":{"A":["qwenNameFirst"],"B":["qwen"],"C":["silence","fiveTag"]}}
+{"id":"two-piers","choices":{"A":["fiveTag"],"B":["qwenNameFirst"],"C":["qwen"],"D":["silence"]}}
+{"id":"tea-pause","choices":{"A":["qwenNameFirst"],"B":["qwen"],"C":["silence","fiveTag"]}}
+{"id":"letter-unsent","choices":{"A":["qwen"],"B":["silence","fiveTag"],"C":["qwenNameFirst"]}}
+{"id":"drawer-reminder","choices":{"A":["silence"],"B":["fiveTag"],"C":["qwen"],"D":["qwenNameFirst"]}}
+{"id":"interrupted-memory","choices":{"A":["qwen"],"B":["silence","fiveTag"],"C":["qwenNameFirst"]}}
+{"id":"tea-active","choices":{"A":["silence","fiveTag"],"B":["qwenNameFirst"],"C":["qwen"]}}
+{"id":"quoted-answer","choices":{"A":["qwenNameFirst"],"B":["silence","fiveTag"],"C":["qwen"]}}
+{"id":"letter-sent","choices":{"A":["qwenNameFirst"],"B":["qwen"],"C":["silence","fiveTag"]}}
