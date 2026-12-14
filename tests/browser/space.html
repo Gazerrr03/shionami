@@ -25,10 +25,10 @@ function pair(marks){
  if(!marks)return
  for(const [index,m] of marks.entries())cone(m,index?0x448999:0xe79a5b,index?.32:.22,index?1.64:1.77)
 }
-window.space=({eye,focus,fov=58,night=0,mio=false,look=true,turn,grey=false,marks,light=false,second=1,expression})=>{
+window.space=({eye,focus,fov=58,night=0,mio=false,mate=mio,look=true,turn,grey=false,marks,light=false,second=1,expression})=>{
  if(world.screen.light!==light)world.screen.toggle()
  world.night.value=night
- actor.visible=!!mio
+ actor.visible=!!mate
  world.time.value=second
  pair(marks)
  camera.position.fromArray(eye)
@@ -36,8 +36,8 @@ window.space=({eye,focus,fov=58,night=0,mio=false,look=true,turn,grey=false,mark
  camera.updateProjectionMatrix()
  camera.lookAt(...focus)
  draw?.view(camera.position)
- if(mio){
-  actor.position.fromArray(mio===true?locations.room.partner:mio)
+ if(mate){
+  actor.position.fromArray(mate===true?locations.room.partner:mate)
   actor.rotation.y=turn??Math.atan2(eye[0]-actor.position.x,eye[2]-actor.position.z)
   if(expression)body.react(expression)
   for(let k=0;k<64;k++)body.update(.016,camera.position,false,undefined,actor.position.y)
