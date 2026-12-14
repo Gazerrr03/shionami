@@ -1,3 +1,5 @@
+import { limit } from './mio-weight.ts'
+
 // The same table drives the Blender split and the runtime binding. L/R are
 // Mio's left/right. Source names are only for migrating the approved V2 take.
 export const eyeTargets = {
@@ -28,10 +30,6 @@ export const eyeGroups: Group[] = [
   { members: ['Brow.Warm.R', 'Brow.Inner.R', 'Brow.Lift.R'] },
 ]
 export const eyeMinimum = (name: Eye) => name === 'LookSide' ? -1 : 0
-
-export function limit(value: number | undefined, min = 0) {
-  return typeof value === 'number' && Number.isFinite(value) ? Math.max(min, Math.min(1, value)) : 0
-}
 
 export function mixEyes(pose: Partial<Weights> = {}): Weights {
   const out = {} as Weights
