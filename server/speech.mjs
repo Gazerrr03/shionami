@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import {
   chineseModel, chinesePython, chinesePath, chineseAnchor, hasChineseVoice,
+  japanesePath, japanesePython, hasJapaneseVoice,
 } from './voices.mjs'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -18,6 +19,7 @@ const asr = existsSync(join(zipformer, 'model.int8.onnx')) ? zipformer : small
 const server = dirname(fileURLToPath(import.meta.url))
 const worker = join(server, 'tts-worker.py')
 const chinese = { python: chinesePython, language: 'zh', path: chinesePath }
+const japanese = { python: japanesePython, language: 'ja', path: japanesePath }
 const voices = new Map()
 const { OfflineRecognizer } = sherpa
 let recognizer
@@ -132,6 +134,10 @@ function voice(profile, warm = false) {
   return voices.get(profile)
 }
 
+export function warmJapanese() {
+  if (hasJapaneseVoice) return voice(japanese)
+}
+
 function microphone() {
   recognizer ??= openRecognizer().catch((error) => {
     recognizer = undefined
@@ -157,7 +163,10 @@ export { pronunciation }
 export async function synthesize(text, _speed = 1, language = speechLanguage(text), options) {
   const spoken = pronunciation(text, language)
   if (!/[\p{L}\d]/u.test(spoken)) throw Error('unsupported')
-  if (language !== 'zh') throw Error('unsupported')
+  if (language === 'ja') {
+    if (!hasJapaneseVoice) throw Error('missing Japanese voice')
+    return (await voice(japanese)).synthesize(spoken, options)
+  }
   if (!hasChineseVoice) throw Error('missing voice')
   return (await voice(chinese)).synthesize(spoken, options)
 }

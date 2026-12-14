@@ -21,6 +21,56 @@ speech() {
     rm "$archive"
   fi
 }
+if [ "${1:-}" = "--ja" ]; then
+  japanese_status() {
+    if node scripts/check-voice.mjs ja; then
+      echo '日语模型和参考声已安装。请重启潮间。'
+    else
+      echo '日语模型已安装。请按「对话与行为」准备 .local/speech/voice-D.wav 后重启潮间。'
+    fi
+  }
+  if node scripts/check-voice.mjs ja-model; then
+    japanese_status
+    exit 0
+  fi
+  if ! command -v uv >/dev/null; then
+    echo '请先安装 uv，再运行 npm run models:ja。' >&2
+    exit 1
+  fi
+  dir=.local/speech/gpt-sovits
+  py="$dir/.venv/bin/python"
+  if [ ! -x "$py" ]; then uv venv "$dir/.venv" --python 3.12; fi
+  uv pip install --python "$py" torch==2.12.1 transformers==4.57.6 torchmetrics==1.5.0 \
+    pyopenjtalk-plus==0.4.1.post10 x-transformers==2.34.7 numpy==1.26.4 scipy==1.17.1 soundfile==0.14.0 onnxruntime==1.23.2
+  revision=6d51ffceafbf240145619af4c92408a6e54b7924
+  if [ ! -s "$dir/source/GPT_SoVITS/module/models.py" ]; then
+    download "$dir/source.tgz" "https://codeload.github.com/RVC-Boss/GPT-SoVITS/tar.gz/$revision" \
+      32c5bf28503d1a79862300fa81f8a439e96d1ae37a52a404e30c517827026af6
+    mkdir -p "$dir/source"
+    tar -xzf "$dir/source.tgz" --strip-components 1 -C "$dir/source"
+    rm "$dir/source.tgz"
+  fi
+  base=https://huggingface.co/lj1995/GPT-SoVITS/resolve/8f8857563c040d542de108a2c18b0425abd6c9c5
+  mkdir -p "$dir/weights/chinese-hubert-base" "$dir/weights/gsv-v2final-pretrained"
+  japanese_weight() {
+    if ! echo "$2  $dir/weights/$1" | shasum -a 256 -c - >/dev/null 2>&1; then
+      download "$dir/weights/$1" "$base/$1?download=true" "$2"
+    fi
+  }
+  japanese_weight chinese-hubert-base/config.json c3e5060a1277e0f078cc6be9da4528a605dba6ece93018981fe2c820e5c7b103
+  japanese_weight chinese-hubert-base/pytorch_model.bin 24164f129c66499d1346e2aa55f183250c223161ec2770c0da3d3b08cf432d3c
+  japanese_weight gsv-v2final-pretrained/s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt 732f94e63b148066e24c7f9d2637f3374083e637635f07fbdb695dee20ddbe1f
+  japanese_weight gsv-v2final-pretrained/s2G2333k.pth 924fdccaa3c574bf139c25c9759aa1ed3b3f99e19a7c529ee996c2bc17663695
+  if [ -s .local/speech/voice-D.wav ]; then
+    "$py" -c 'import sys; sys.path.insert(0, "server"); from japanese import load; load(sys.argv[1])' "$dir"
+  else
+    "$py" -c 'import sys; sys.path.insert(0, "server"); import japanese'
+  fi
+  echo "$revision" > "$dir/.ready"
+  japanese_status
+  exit 0
+fi
+
 speech asr-models sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03 f3ad1814fea34c407eab0cc3df6f6b625419ac9a60d8aebd8efe772a8e85ef67 model.int8.onnx
 if ! node scripts/check-voice.mjs model; then
   if ! command -v uv >/dev/null; then

@@ -42,7 +42,7 @@ test('guard the same text used by the voice queue, caption and recent turn', asy
     '轻轻靠过来，给你倒了一杯水。',
     '你怎么还不睡？',
   ]) {
-    assert.deepEqual(await check('[smile]', phrase), [{ mood: 'care', text: '嗯，我在听。' }], phrase)
+    assert.deepEqual(await check('[smile]', phrase), [{ mood: 'care', text: '嗯，我在听。', language: 'zh' }], phrase)
   }
   const parts = await check('[soft]当然可以呀，', '不想听就闭', '嘴。')
   assert.doesNotMatch(parts.map((p) => p.text).join(''), /闭嘴/)

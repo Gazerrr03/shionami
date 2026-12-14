@@ -9,7 +9,9 @@ import type { EventName, Mood, Place } from '../game/home'
 import type { Item } from '../world/attention'
 import { locations, reactions } from '../game/home'
 
-export type Line = { text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet'; cue?: 'ring_chime' }
+export type DialogueLanguage = 'zh' | 'ja'
+const languageKey = 'shionami.dialogueLanguage'
+export type Line = { language?: DialogueLanguage; text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet'; cue?: 'ring_chime' }
 export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
@@ -25,6 +27,7 @@ export type Info = {
   externalProvider?: boolean
   speech: boolean
   chineseVoice?: boolean
+  japaneseVoice?: boolean
   recent: Turn[]
   saved: Turn[]
 }
@@ -91,6 +94,7 @@ export class Conversation {
   readonly acting: Acting
   live = false
   interruptible = false
+  private language: DialogueLanguage = 'zh'
   paused = false
   private greeting = false
   constructor(
@@ -99,6 +103,11 @@ export class Conversation {
     private hooks: Hooks,
     library: () => ReturnType<typeof repertoire> = repertoire,
   ) {
+    try {
+      if (info.japaneseVoice && localStorage.getItem(languageKey) === 'ja') this.language = 'ja'
+    } catch {
+      // Storage can be disabled on a headset.
+    }
     const enabled = new URLSearchParams(globalThis.location?.search).get('acting') !== 'off'
     this.acting = new Acting(body.performance, enabled ? library : () => [])
     // No extra recognition work without a reviewed listening repertoire.
@@ -111,6 +120,18 @@ export class Conversation {
       if (event.kind === 'revoke' || (this.live && !this.paused && !this.muted && !this.body.holding))
         listener.update(event)
     } : undefined)
+  }
+  get dialogueLanguage() {
+    return this.language
+  }
+  setDialogueLanguage(language: DialogueLanguage) {
+    if (language === 'ja' && !this.info.japaneseVoice) return
+    this.language = language
+    try {
+      localStorage.setItem(languageKey, language)
+    } catch {
+      // The selection still applies to this page.
+    }
   }
   private mateStatus?: (name: string) => string
   private status(label: string | ((name: string) => string) = '') {
@@ -272,10 +293,13 @@ export class Conversation {
       if (!this.active) this.body.mood = 'soft'
     }, 2700)
   }
+  private hasVoice(line: Line) {
+    return line.language === 'ja' ? this.info.japaneseVoice : this.info.chineseVoice ?? this.info.speech
+  }
   // Queue synthesis separately. The next sentence can be rendered during playback.
   private async prepare(line: Line, signal: AbortSignal, scripted = false) {
     if (this.muted || signal.aborted) return
-    if (!(this.info.chineseVoice ?? this.info.speech)) return
+    if (!this.hasVoice(line)) return
     const voice = (this.voice ??= new AbortController()).signal
     const run = async () => {
       if (voice.aborted) return
@@ -328,7 +352,7 @@ export class Conversation {
       this.hooks.caption('mate', line.text, 0)
       this.body.mood = line.mood
       if (accent) this.body.gesture.start(line.mood)
-      if (!cue || this.muted || signal.aborted || (source === 'caption' && (this.info.chineseVoice ?? this.info.speech))) return
+      if (!cue || this.muted || signal.aborted || (source === 'caption' && this.hasVoice(line))) return
       finishCue = this.acting.present({
         speaker: 'mio', place: cue.place, text: line.text, mood: line.mood,
         history: [{ speaker: 'user', text: cue.user }],
@@ -376,6 +400,8 @@ export class Conversation {
     this.hooks.caption('player', text, 18000)
     const event = this.last && performance.now() - this.last.time < 55000 ? this.last.name : undefined
     try {
+      // A language change applies to the next turn, never halfway through this one.
+      const language = this.dialogueLanguage
       const context = this.hooks.context(held ? '' : text, voice)
       const cue = { user: text, place: context.place, token: this.body.performance.token }
       const response = await request(
@@ -383,6 +409,8 @@ export class Conversation {
         {
           text,
           event,
+          language,
+          muted: this.muted,
           voice,
           held,
           holdingHand: this.body.palm.connected,
@@ -399,11 +427,12 @@ export class Conversation {
         if (error) throw Error(error)
         if (signal.aborted) return
         if (line) {
-          const clip = this.prepare(line, signal, scripted)
+          const spoken = { language, ...line }
+          const clip = this.prepare(spoken, signal, scripted)
           const accent = first
           first = false
           const repeat = accent && heard?.(text, line.text)
-          played = played.then(() => this.read(line, clip, signal, accent, repeat ? undefined : cue))
+          played = played.then(() => this.read(spoken, clip, signal, accent, repeat ? undefined : cue))
         }
         if (turn) {
           if (!this.info.recent.some((t) => t.id === turn.id))
@@ -507,6 +536,7 @@ export class Conversation {
     delete this.info.greetingName
     const previousName = this.mateName
     Object.assign(this.info, state)
+    if (!this.info.japaneseVoice) this.language = 'zh'
     if (this.mateStatus && previousName !== this.mateName) this.status(this.mateStatus)
     if (cleared) {
       this.last = undefined

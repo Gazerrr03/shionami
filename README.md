@@ -77,7 +77,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 ## 本机模型清单
 
-[安装脚本](scripts/setup-models.sh)默认安装三个模型。Zipformer 把普通话转成文字，Qwen3.5 生成回答，Qwen3-TTS 分段朗读中文。以下日语和备用识别模型仅列出开发机的实测记录。
+[安装脚本](scripts/setup-models.sh)默认安装三个模型。Zipformer 把普通话转成文字，Qwen3.5 生成回答，Qwen3-TTS 分段朗读中文。如要听日语回复，请单独运行 `npm run models:ja`，准备好[日语参考声](docs/对话与行为.md#语音和打断)并重启。在「控制与设置 → 对话语言」里选择日语。麦克风仍识别普通话。
 
 截至 2026-12-14，开发用 Mac 已安装 **5 组模型，权重合计约 5.24 GiB**，其中开发版的默认中文对话用到前三组。大小按权重文件统计，包含共享缓存中的权重，不含运行环境和参考录音。准备并行测试时，另看[运行内存实测](#运行内存实测)。
 
@@ -91,7 +91,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 - **语音识别**　[识别服务](server/speech.mjs)优先使用 Zipformer。仅当它的模型文件缺失时才会尝试已有的 Paraformer，安装脚本不会下载这个备用模型。
 - **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。这台 Mac 未安装较小的 Qwen3.5-2B。`npm run models:small` 会把它下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
-- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。换机还要单独备份 `.local/speech/voice-ref.wav` 和 `.local/speech/voice-ref.json`。日语朗读按需加载。外部对话接口与 Quest 独立语音实验未计入上表。
+- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。换机还要单独备份 `.local/speech/voice-ref.wav` 和 `.local/speech/voice-ref.json`。日语参考声为 `.local/speech/voice-D.wav`，首次使用日语时载入模型。外部对话接口与 Quest 独立语音实验未计入上表。
 
 ### 运行内存实测
 

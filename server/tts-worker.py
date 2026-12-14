@@ -114,6 +114,18 @@ def load_chinese(model_path, warm):
     return synthesize
 
 
+def load_japanese(model_path):
+    from japanese import load
+
+    speak = load(model_path)
+
+    def synthesize(text, stream, cancelled):
+        if not cancelled.is_set():
+            yield speak(text)
+
+    return synthesize
+
+
 def requests():
     # Reading stdin inside the generation loop would delay cancellation
     # until the entire previous sentence had already been synthesized.
@@ -151,9 +163,10 @@ def send(payload):
 
 def main():
     language, model_path = sys.argv[1:3]
-    if language != "zh":
-        raise ValueError("unsupported language")
-    synthesize = load_chinese(model_path, "--warm" in sys.argv)
+    synthesize = (
+        load_japanese(model_path) if language == "ja"
+        else load_chinese(model_path, "--warm" in sys.argv)
+    )
     send({"ready": True})
     for req, cancelled in requests():
         req_id = req["id"]

@@ -1,15 +1,19 @@
-// Exercise Chinese streaming and caption timing with synthetic audio only.
-// No microphone, local model, player save or reference recording required.
+// Test the actual settings and audio player without starting a second language
+// model, opening a microphone or touching the player's save. The reply text is
+// fixed so that neither input language nor a random model response can mask a
+// routing bug. By default /api/say uses the installed local voices.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from './server.mjs'
 import { measureCall } from './timing.mjs'
 import { emulate } from './xr.mjs'
 
+const fixtures = process.argv.includes('--fixtures')
 const home = await preview({ secure: false, graphics: true })
 let browser
 try {
   const state = await (await home.call('state')).json()
+  if (!fixtures) assert.ok(state.japaneseVoice && state.chineseVoice, 'Install the Chinese and Japanese voices first')
   assert.equal((await home.call('say', { text: '你好', language: '../' })).status, 400)
   browser = await chromium.launch({
     channel: 'chrome',
@@ -35,20 +39,38 @@ try {
       }
     }
   })
-  await page.route('**/api/state', (route) =>
-    route.fulfill({ json: { ...state, chineseVoice: true, speech: true } }))
-  await page.route('**/api/say', (route) => {
-    // A wholly silent packet, followed by leading silence in the next one.
-    const samples = Float32Array.from({ length: 7200 }, (_, i) => i < 3840 ? 0 : 0.05 * Math.sin(i * 0.1))
-    const frame = (data) => JSON.stringify({ sampleRate: 24000, pcm: Buffer.from(data.buffer).toString('base64') }) + '\n'
-    const body = frame(new Float32Array(4800)) + frame(samples) + frame(samples.slice(3840))
-    return route.fulfill({ contentType: 'application/x-ndjson', body })
-  })
+  if (fixtures) {
+    await page.route('**/api/state', (route) =>
+      route.fulfill({ json: { ...state, japaneseVoice: true, chineseVoice: true, speech: true } }))
+    const { wav } = await import('../../server/speech.mjs')
+    await page.route('**/api/say', (route) => {
+      const { language } = route.request().postDataJSON()
+      // Include silence inside the WAV, and across packet boundaries in PCM.
+      const samples = Float32Array.from({ length: 7200 }, (_, i) => i < 3840 ? 0 : 0.05 * Math.sin(i * 0.1))
+      if (language === 'ja')
+        return route.fulfill({ contentType: 'audio/wav', body: wav({ sampleRate: 32000, samples }) })
+      const frame = (data) => JSON.stringify({ sampleRate: 24000, pcm: Buffer.from(data.buffer).toString('base64') }) + '\n'
+      const body = frame(new Float32Array(4800)) + frame(samples) + frame(samples.slice(3840))
+      return route.fulfill({ contentType: 'application/x-ndjson', body })
+    })
+  }
   await page.route('**/api/talk', (route) => {
-    const line = { text: '我在听呢，慢慢说就好。', mood: 'soft' }
+    const { language } = route.request().postDataJSON()
+    // No kana or language hint on the Japanese reply.
+    const line = { text: language === 'ja' ? '大丈夫。' : '我在听呢，慢慢说就好。', mood: 'soft' }
     return route.fulfill({ contentType: 'application/x-ndjson', body: JSON.stringify({ line }) + '\n' })
   })
-  async function check(text, sampleRate) {
+  async function settings(label, choose = false) {
+    await page.click('#settings')
+    const group = page.getByRole('group', { name: '对话语言' })
+    const button = group.getByRole('button', { name: label })
+    if (choose) await button.click()
+    assert.equal(await button.getAttribute('aria-pressed'), 'true')
+    assert.equal(await group.locator('[aria-pressed=true]').count(), 1)
+    assert.ok(await group.evaluate((el) => el.scrollWidth <= el.clientWidth))
+    await page.click('#close')
+  }
+  async function check(text, language, sampleRate) {
     await page.evaluate(() => {
       window.clips = []
       for (const key of Object.keys(window.marks)) delete window.marks[key]
@@ -57,18 +79,25 @@ try {
     const say = page.waitForResponse((r) => r.url().endsWith('/api/say'))
     await page.fill('#message', text)
     await page.press('#message', 'Enter')
-    await talk
+    assert.equal((await talk).request().postDataJSON().language, language)
     const response = await say
     const body = response.request().postDataJSON()
+    assert.equal(body.language, language)
     assert.equal(body.stream, true)
     assert.equal(body.scripted, false)
     assert.ok(response.ok(), String(response.status()))
     const bytes = await response.body()
     const completeMs = await page.evaluate(() => Math.round(performance.now() - window.marks.say))
-    assert.match(response.headers()['content-type'], /x-ndjson/)
-    const chunks = bytes.toString().trim().split('\n').map((row) => JSON.parse(row))
-    const parts = chunks.length
-    assert.ok(parts > 1 && chunks.every((c) => c.sampleRate === sampleRate && c.pcm))
+    let parts = 1
+    if (language === 'zh') {
+      assert.match(response.headers()['content-type'], /x-ndjson/)
+      const chunks = bytes.toString().trim().split('\n').map((row) => JSON.parse(row))
+      parts = chunks.length
+      assert.ok(parts > 1 && chunks.every((c) => c.sampleRate === sampleRate && c.pcm))
+    } else {
+      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
+      assert.equal(bytes.readUInt32LE(24), sampleRate)
+    }
     await page.waitForFunction((n) => window.clips.length >= n, parts)
     await page.waitForSelector('#stop', { state: 'hidden' })
     const { clips, marks } = await page.evaluate(() => ({ clips: window.clips, marks: window.marks }))
@@ -76,18 +105,30 @@ try {
     assert.equal(marks.speaking, true)
     assert.equal(marks.opacity, 1)
     assert.ok(captionOffsetMs >= -15 && captionOffsetMs < 100, JSON.stringify(marks))
-    assert.equal(clips.length, parts)
-    for (let i = 1; i < clips.length; i++) {
-      const prev = clips[i - 1]
-      assert.ok(Math.abs(clips[i].at - prev.at - prev.seconds) < 0.001)
+    if (fixtures && language === 'zh') {
+      assert.equal(clips.length, parts)
+      for (let i = 1; i < clips.length; i++) {
+        const prev = clips[i - 1]
+        assert.ok(Math.abs(clips[i].at - prev.at - prev.seconds) < 0.001)
+      }
     }
-    console.log('zh', body.text, sampleRate, 'Hz', parts, 'parts', { firstMs: clips[0].scheduledMs, completeMs, captionOffsetMs })
+    console.log(language, body.text, sampleRate, 'Hz', parts, 'parts', { firstMs: clips[0].scheduledMs, completeMs, captionOffsetMs })
   }
   await page.goto(home.local)
   await page.waitForSelector('#hud:visible')
-  await check('我到家了。', 24000)
-  await checkStreams(page)
-  await checkHeadset(page)
+  await settings('中文')
+  await settings('日语', true)
+  await page.reload()
+  await page.waitForSelector('#hud:visible')
+  await settings('日语')
+  await check('我刚到家，跟我打声招呼吧。', 'ja', 32000)
+  await settings('中文', true)
+  await check('おかえり。', 'zh', 24000)
+  if (!fixtures) await check('もう一度、話して。', 'zh', 24000)
+  if (fixtures) await checkStreams(page)
+  await page.setViewportSize({ width: 375, height: 720 })
+  await settings('中文')
+  if (fixtures) await checkHeadset(page)
   assert.deepEqual(errors, [])
 } finally {
   await browser?.close()

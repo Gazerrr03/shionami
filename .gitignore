@@ -2,6 +2,7 @@ node_modules/
 *.blend[0-9]*
 .work/
 .local/
+server/voice-D.wav
 .env*
 !.env.example
 dist/

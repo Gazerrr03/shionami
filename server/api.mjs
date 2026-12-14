@@ -1,8 +1,8 @@
 import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
-import { hasRecognizer, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
-import { hasChineseVoice } from './voices.mjs'
-import { speechLanguage } from './language.mjs'
+import { hasRecognizer, recognize, synthesize, warmup, warmJapanese, wav, pace, preset } from './speech.mjs'
+import { hasChineseVoice, hasJapaneseVoice } from './voices.mjs'
+import { japaneseReply, speechLanguage } from './language.mjs'
 import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
 import { byokConfigPath, resolveProvider } from './byok.mjs'
@@ -70,6 +70,7 @@ export function api({
           externalProvider: Boolean(selected && !selected.local),
           speech: hasRecognizer,
           chineseVoice: hasChineseVoice,
+          japaneseVoice: hasJapaneseVoice,
           greetingName: greetingName(state),
           ...state,
         })
@@ -131,15 +132,15 @@ export function api({
         data.text.length > (path === '/api/talk' && data.held === true ? 1200 : 400)
       )
         return send(400, {})
-      if (![undefined, 'zh'].includes(data.language)) return send(400, {})
+      if (![undefined, 'ja', 'zh'].includes(data.language)) return send(400, {})
       if (path === '/api/say') {
         const language = speechLanguage(data.text, data.language)
-        if (language !== 'zh' || !hasChineseVoice) return send(503, {})
+        if (language === 'ja' ? !hasJapaneseVoice : !hasChineseVoice) return send(503, {})
         if (data.text.length > 128 || !/[\p{L}\d]/u.test(data.text)) return send(400, {})
         // A model reply is always synthesized live, even if its wording
         // happens to match a line from the game script.
         const cached = data.scripted === true ? preset(data) : null
-        if (!cached && data.stream === true) {
+        if (!cached && language === 'zh' && data.stream === true) {
           res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
           await synth(() => synthesize(data.text, pace(data.mood), language, {
             signal: abort.signal,
@@ -180,7 +181,8 @@ export function api({
         const scripted = scriptedReply(data, snapshot, journal.moments)
         if (scripted) {
           const { matched, source } = scripted
-          for (const line of matched.lines ?? [matched]) emit({ line, scripted: true })
+          for (const line of matched.lines ?? [matched])
+            emit({ line: data.language ? { ...line, language: line.language ?? 'zh' } : line, scripted: true })
           emit({
             turn: journal.add(data, matched.text, matched.mood),
             offerSave: matched.offerSave,
@@ -189,6 +191,10 @@ export function api({
           clock.publish()
           return
         }
+        const japanese = japaneseReply(data)
+        // Overlap the first Japanese load with the model's reply.
+        if (japanese && data.muted !== true)
+          warmJapanese()?.catch(() => console.warn('日语音色预热失败，播放时会重试'))
         const { recent } = snapshot
         const settings = readSettings()
         const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
@@ -201,6 +207,10 @@ export function api({
           if (abort.signal.aborted) return
           if (!text && !agent.fallback && agent.tools.some((t) => t.name === 'ring_chime' && t.ok))
             line.cue = 'ring_chime'
+          // A prewritten fallback already knows its language. Otherwise trust
+          // the selected language, even for a short line with only shared Han.
+          if (data.language) line.language ??= agent.fallback ? 'zh' : data.language
+          else if (japanese && !line.language && !agent.fallback && /^[\p{Script=Han}々]{1,6}[。、！？!?…]*$/u.test(line.text)) line.language = 'ja'
           text += line.text
           mood = line.mood
           emit({ line })

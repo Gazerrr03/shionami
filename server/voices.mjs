@@ -50,3 +50,21 @@ export const chinesePath = chineseSnapshot()
 export const hasChineseModel = installed(chinesePython) && Boolean(chinesePath)
 export const chineseAnchor = referenceId()
 export const hasChineseVoice = hasChineseModel && Boolean(chineseAnchor)
+
+// Japanese is installed separately and first loaded when used. The absence
+// of this add-on never triggers a download on the normal launch path.
+export const japanesePath = '.local/speech/gpt-sovits'
+export const japanesePython = join(japanesePath, '.venv/bin/python')
+export function japaneseModelInstalled(folder = japanesePath) {
+  return [
+    join(folder, '.venv/bin/python'),
+    join(folder, 'source/GPT_SoVITS/module/models.py'),
+    join(folder, 'weights/chinese-hubert-base/config.json'),
+    join(folder, 'weights/chinese-hubert-base/pytorch_model.bin'),
+    join(folder, 'weights/gsv-v2final-pretrained/s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt'),
+    join(folder, 'weights/gsv-v2final-pretrained/s2G2333k.pth'),
+    join(folder, '.ready'),
+  ].every(installed)
+}
+export const hasJapaneseModel = japaneseModelInstalled()
+export const hasJapaneseVoice = hasJapaneseModel && installed(join(japanesePath, '..', 'voice-D.wav'))

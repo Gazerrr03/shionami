@@ -16,6 +16,7 @@
     "lan": "npm run build && npm start -- --lan",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "models": "bash scripts/setup-models.sh --local",
+    "models:ja": "bash scripts/setup-models.sh --ja",
     "test:voices": "node tests/browser/voices.mjs",
     "voice:lines": "node --experimental-strip-types scripts/prepare-lines.mjs",
     "models:small": "COMPANION_SIZE=2b bash scripts/setup-models.sh --local",

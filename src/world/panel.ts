@@ -78,15 +78,24 @@ export function watchMenu(
         list.push(['关麦等流星', () => cmd.go('coast', stargazing)])
         return list
       }
-      case 'settings':
-        return [
+      case 'settings': {
+        const settings: Choice[] = [
           [captions ? '关闭字幕' : '打开字幕', () => save('captions', (captions = !captions))],
           ['移动方式', 'move'],
           ['切换昼夜', cmd.day],
           [onRight ? '改戴左手' : '改戴右手', () => save('right', (onRight = !onRight))],
           [pinned ? '跟随手腕' : '固定投影', () => save('pinned', (pinned = !pinned))],
-          ['退出 VR', exit],
         ]
+        if (chat.info.japaneseVoice) {
+          const next = chat.dialogueLanguage === 'zh' ? 'ja' : 'zh'
+          settings.push([next === 'ja' ? '改说日语' : '改说中文', () => {
+            chat.setDialogueLanguage(next)
+            cmd.toast(next === 'ja' ? '下一轮用日语聊天' : '下一轮用中文聊天')
+          }])
+        }
+        settings.push(['退出 VR', exit])
+        return settings
+      }
       case 'move':
         return (Object.keys(controls) as (keyof typeof controls)[]).map((k) => [
           (sticks.mode === k ? '✓ ' : '') + controls[k][0],
@@ -177,6 +186,8 @@ export function watchMenu(
       player.body.palm.offered,
       player.body.view,
       chat.mateName,
+      chat.dialogueLanguage,
+      chat.info.japaneseVoice,
       chat.info.story,
       chat.info.saved.length,
       chat.audio.guitar.playing,
