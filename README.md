@@ -10,7 +10,7 @@
 
 在这台 Mac 上双击 [启动潮间.command](./启动潮间.command)，保持终端窗口打开。也可在此目录执行 `./启动潮间.command`。打开 [本机小屋](http://127.0.0.1:5173/)，建议用 Chrome。停止时在启动窗口按 Control + C。关掉网页不会关闭 Mac 服务。
 
-在另一台 Apple Silicon Mac 上解压源码后，需要先装 Node.js 24 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖并下载约 3.3 GB 对话与语音资源。模型不装在头显或手机里。打开场景后第一次对话可能稍慢。已有模型时，默认的对话和声音都能离线运行。
+在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖和三个默认模型。中文朗读还需自备[本机参考声和原文](docs/对话与行为.md#语音和打断)。没有参考声时可以读字幕。模型在 Mac 上运行，头显和手机无需安装。
 
 想了解开发机上各模型占用的磁盘和内存，可查看[本机模型清单](#本机模型清单)。
 
@@ -77,7 +77,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 ## 本机模型清单
 
-**先确认使用的版本。** 当前主分支的[安装脚本](scripts/setup-models.sh)默认下载 Qwen3.5-4B、Zipformer 和 MeloTTS。下表记录开发机上测试的版本，中文朗读换用了 Qwen3-TTS，并增加了 GPT-SoVITS 日语朗读。MeloTTS 未在本次测试中运行。
+[安装脚本](scripts/setup-models.sh)默认安装三个模型。Zipformer 把普通话转成文字，Qwen3.5 生成回答，Qwen3-TTS 分段朗读中文。如要听日语回复，请单独运行 `npm run models:ja`，准备好[日语参考声](docs/对话与行为.md#语音和打断)并重启。在「控制与设置 → 对话语言」里选择日语。麦克风仍识别普通话。
 
 截至 2026-12-14，开发用 Mac 已安装 **5 组模型，权重合计约 5.24 GiB**，其中开发版的默认中文对话用到前三组。大小按权重文件统计，包含共享缓存中的权重，不含运行环境和参考录音。准备并行测试时，另看[运行内存实测](#运行内存实测)。
 
@@ -91,7 +91,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 - **语音识别**　[识别服务](server/speech.mjs)优先使用 Zipformer。仅当它的模型文件缺失时才会尝试已有的 Paraformer，安装脚本不会下载这个备用模型。
 - **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。这台 Mac 未安装较小的 Qwen3.5-2B。`npm run models:small` 会把它下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
-- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。换机还要单独备份 `.local/speech/voice-ref.wav` 和 `.local/speech/voice-ref.json`。日语朗读按需加载。外部对话接口与 Quest 独立语音实验未计入上表。
+- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。换机还要单独备份 `.local/speech/voice-ref.wav` 和 `.local/speech/voice-ref.json`。日语参考声为 `.local/speech/voice-D.wav`，首次使用日语时载入模型。外部对话接口与 Quest 独立语音实验未计入上表。
 
 ### 运行内存实测
 
@@ -114,7 +114,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 ## 对话与私密数据
 
 - 本机默认用 [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) 的 [Q4 量化版](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)，由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。录音片段只传给 Mac 识别，应用不保存用户录音。合成的固定台词可以缓存。内存紧张时可以换较小的 2B 模型。详见[本机模型选择](docs/对话与行为.md#选择本机或云端)。
-- 语音用 [sherpa-onnx Zipformer CTC](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html) 和 [MeloTTS](https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/vits.html)。外放时默认轮流说话，戴耳机可开启语音打断。设备或环境噪声可能造成误识别。
+- 语音用 [sherpa-onnx Zipformer CTC](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html) 和 [Qwen3-TTS](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit)。外放时默认轮流说话，戴耳机可开启语音打断。设备或环境噪声可能造成误识别。
 - 伴侣名字保存在同一份存档。最近 12 轮只存在 Mac 服务的内存里。模型每次最多看到最近 6 轮和 3 条相关收藏摘录。收藏和进度变化会同步到已连接的页面。手动收藏的问答和故事进度存在 `.local/keepsakes.json`。挂断不删除收藏。取消收藏后，原话可能还留在最近对话里。
 - **只想删一轮**，在「聊天与收藏」点该轮旁的垃圾桶，核对后确认。它会同时从最近对话和收藏里移除，其他轮次和海玻璃进度保留。删除和清空都会让已连接的页面关麦并丢弃未发出的语音草稿。其他轮次复述过的内容需要单独删除。
 - 想改用 DeepSeek，可以在 Mac 上将 `.env.example` 复制为 `.env`，只在这个文件中填写 `DEEPSEEK_API_KEY`，重启后在设置查看模型名。请使用有效的 [DeepSeek API](https://api-docs.deepseek.com/zh-cn/) 密钥。接口计费由你的服务商决定。自由对话的文字、对话上下文、相关收藏摘录和必要的场景描述和本轮工具结果会提交给 DeepSeek。密钥、麦克风原始录音、手和头的位置不会发送给该模型。删掉密钥或设 `COMPANION_LOCAL=1` 后重启即可回到本机。密钥失效会提示，应用不会偷偷重发到别的服务。

@@ -76,10 +76,10 @@ test('missing audio onset keeps a timed caption and skips the accent', async () 
       }, () => [live])
       chat.audio.play = async () => { if (fail) throw Error('decode failed') }
       const start = performance.now()
-      await chat.read({text:'嗯',mood:'soft'}, Promise.resolve(new ArrayBuffer(1)),
+      await chat.read({text:'嗯',mood:'soft'}, Promise.resolve(new Response('invalid')),
         new AbortController().signal, false, {token:0, place:'room', user:'我还记得你喜欢蓝色'})
       assert.ok(performance.now() - start >= 400)
-      assert.deepEqual(captions[0], ['mate','嗯',17000])
+      assert.deepEqual(captions, [['mate','嗯',0], ['mate','嗯',5500]])
       assert.deepEqual(chat.acting.trace, [])
     }
   } finally { await server.close() }

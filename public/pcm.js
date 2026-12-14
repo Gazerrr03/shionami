@@ -29,4 +29,4 @@ class Mic extends AudioWorkletProcessor {
     return true
   }
 }
-registerProcessor('mio-pcm', Mic)
+registerProcessor('mate-pcm', Mic)

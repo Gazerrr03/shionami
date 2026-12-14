@@ -141,7 +141,7 @@ export async function* spoken(lines, style, name) {
           : style.blame
             ? '听得出你很在意这件事。我不会拿它来评价你。'
             : '嗯，我在听。'
-        yield { mood: style.tender ? 'care' : 'soft', text: emitted ? '我在听。' : reply }
+        yield { mood: style.tender ? 'care' : 'soft', text: emitted ? '我在听。' : reply, language: 'zh' }
       }
       return
     }
@@ -151,5 +151,5 @@ export async function* spoken(lines, style, name) {
     prior += text
     if (prior.length >= (style.justListen ? 9 : 34) && /[。！!？?…]$/.test(prior)) return
   }
-  if (skipped && !emitted) yield { mood: style.tender ? 'care' : 'soft', text: '嗯，我在听。' }
+  if (skipped && !emitted) yield { mood: style.tender ? 'care' : 'soft', text: '嗯，我在听。', language: 'zh' }
 }

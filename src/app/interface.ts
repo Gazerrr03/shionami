@@ -384,6 +384,43 @@ export class Hud {
     form.append(label, input, save, note)
     this.panel.append(form)
   }
+  private dialogueLanguage() {
+    const label = document.createElement('span')
+    label.textContent = '对话语言'
+    const group = document.createElement('div')
+    group.className = 'dialogue-language'
+    group.setAttribute('role', 'group')
+    group.setAttribute('aria-label', '对话语言')
+    group.append(label)
+    const refresh = () => {
+      for (const button of group.querySelectorAll('button')) {
+        button.setAttribute('aria-pressed', String(this.chat.dialogueLanguage === button.value))
+      }
+    }
+    for (const [code, label, voice] of [
+      ['zh', '中文', 'Qwen3-TTS · Base'],
+      ['ja', '日语', 'GPT-SoVITS · D'],
+    ] as const) {
+      const button = document.createElement('button')
+      button.value = code
+      button.setAttribute('aria-label', label)
+      button.disabled = code === 'ja' && !this.chat.info.japaneseVoice
+      const detail = document.createElement('small')
+      detail.textContent = button.disabled
+        ? '未就绪'
+        : code === 'zh' && this.chat.info.chineseVoice === false
+          ? '仅字幕'
+          : voice
+      button.append(label, detail)
+      button.onclick = () => {
+        this.chat.setDialogueLanguage(code)
+        refresh()
+      }
+      group.append(button)
+    }
+    refresh()
+    this.panel.append(group)
+  }
   private options() {
     const c = this.controls
     const { info, mateName } = this.chat
@@ -394,6 +431,7 @@ export class Hud {
     this.openTitle('控制与设置')
     this.sheet.scrollTop = 0
     this.nameEditor()
+    this.dialogueLanguage()
     if (host && info.consolePath) {
       const link = document.createElement('a')
       link.className = 'mate-console'
@@ -513,6 +551,9 @@ export class Hud {
     more('操作指南', info.paired ? (mic ? '可申请麦克风权限' : '无法申请麦克风权限') : '游戏与 Quest', [
       guide,
       '按住发夹、鲸鱼包、杯子或风铃半秒再松开，开麦问「这个是什么？」',
+      info.japaneseVoice
+        ? '语言从下轮自由对话起生效，本设备会记住选择。麦克风识别普通话，固定剧情用中文。'
+        : '在 Mac 上运行 npm run models:ja，按说明放好日语参考声后重启游戏。',
       '开启语音打断后，伴侣说话时也会听你讲话。外放可能有回声，打开菜单会暂停聆听。',
       '轻量画面会降低分辨率、简化模型和描边并关闭人物投影。Quest 默认开启。',
       '自选 VRM 只在当前页面使用，文件不会上传。刷新后恢复原有外观。',

@@ -1,5 +1,5 @@
-// The native synthesizer cannot cancel a running calculation. Release queued
-// jobs on disconnect and let a new utterance start as soon as the old one ends.
+// Release queued jobs on disconnect. The worker checks active requests
+// between chunks before accepting the next utterance.
 export function serial(limit = 4) {
   const pending = []
   let running = false

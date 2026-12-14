@@ -1,10 +1,25 @@
 import { Playback } from './record'
 import { lipTrack } from '../game/lips'
+import { outputTime, speechOnset, speechWait, voiceBuffers } from './stream'
 import { surfRate, surfTrack } from '../game/surf'
 import { footstep, surfaceAt, stepRate } from '../game/steps'
 import { bell, playGuitar, palmTap } from './instruments'
 import type { Vector3 } from 'three'
 import type { EventName, Place } from '../game/home'
+
+type SpeechPart = {
+  node: AudioBufferSourceNode
+  start: number
+  end: number
+  mouth: ReturnType<typeof lipTrack>
+}
+
+type Phrase = {
+  parts: SpeechPart[]
+  onset: number
+  present?: () => void
+  drained?: () => void
+}
 
 export class Sound {
   readonly record = new Playback('record')
@@ -19,11 +34,8 @@ export class Sound {
     this.guitar.stop()
   }
   private ctx?: AudioContext
-  private mouth?: ReturnType<typeof lipTrack>
-  private speechStart = 0
   rounding = 0.27
-  private source?: AudioBufferSourceNode
-  private playbackGeneration = 0
+  private speech?: Phrase
   private panner?: PannerNode
   private waves?: GainNode
   private surfPan?: StereoPannerNode
@@ -75,7 +87,7 @@ export class Sound {
     if (ctx) void (away ? ctx.suspend() : ctx.resume()).catch(() => {})
   }
   update(relative: Vector3, sea: Vector3, place: Place, active: boolean) {
-    if (!this.ctx || !this.panner || !this.waves) return 0
+    if (!this.ctx || !this.panner || !this.waves) return
     this.panner.positionX.value = relative.x
     this.panner.positionY.value = relative.y
     this.panner.positionZ.value = relative.z
@@ -85,19 +97,38 @@ export class Sound {
       0.095,
     )
     const gain = place === 'coast' ? 0.37 : place === 'garden' || place === 'deck' ? 0.216 : 0.064
-    const level = active ? gain * (this.source || this.mic?.active ? 0.62 : 1) : 0
+    const level = active ? gain * (this.speech?.parts.length || this.mic?.active ? 0.62 : 1) : 0
     if (level !== this.level) {
       this.waves.gain.setTargetAtTime(level, this.ctx.currentTime, level < this.level ? 0.102 : 0.387)
       this.level = level
     }
-    if (!this.source || !this.mouth) return 0
-    const frame = Math.floor(
-      (this.ctx.currentTime - this.speechStart) *
-        this.source.playbackRate.value *
-        this.mouth.framesPerSecond,
-    )
-    this.rounding = this.mouth.round[frame] ?? 0.27
-    return this.mouth.open[frame] ?? 0
+  }
+  speechFrame() {
+    const phrase = this.speech
+    if (!this.ctx || !phrase?.parts.length) return 0
+    if (this.ctx.state !== 'running') {
+      // An interrupted device has no advancing playhead to drain this line.
+      this.stop()
+      return 0
+    }
+    const now = outputTime(this.ctx)
+    // Use one playhead for the subtitle, face and lip track. Keep the track
+    // until output catches up, even if the audio graph already ended a node.
+    if (phrase.present && now >= phrase.onset) {
+      const present = phrase.present
+      phrase.present = undefined
+      present()
+    }
+    while (phrase.parts.length && now >= phrase.parts[0].end) phrase.parts.shift()
+    const part = phrase.parts[0]
+    if (!part) {
+      phrase.drained?.()
+      return 0
+    }
+    if (now < part.start || now < phrase.onset) return 0
+    const frame = Math.floor((now - part.start) * part.node.playbackRate.value * part.mouth.framesPerSecond)
+    this.rounding = part.mouth.round[frame] ?? 0.27
+    return part.mouth.open[frame] ?? 0
   }
 
   mute(value: boolean) {
@@ -127,7 +158,7 @@ export class Sound {
     pan.refDistance = 1.62
     pan.panningModel = this.panner!.panningModel
     source.playbackRate.value = 0.944 + Math.random() * 0.115
-    gain.gain.value = (this.source || this.mic?.active ? 0.29 : 0.64) * (0.89 + Math.random() * 0.22)
+    gain.gain.value = (this.speech?.parts.length || this.mic?.active ? 0.29 : 0.64) * (0.89 + Math.random() * 0.22)
     source.connect(gain).connect(pan).connect(this.master!)
     source.onended = () => {
       source.disconnect()
@@ -136,32 +167,80 @@ export class Sound {
     source.start()
   }
   stop() {
-    this.playbackGeneration++
-    this.source?.stop()
-    this.source = undefined
+    const speech = this.speech
+    this.speech = undefined
+    for (const part of speech?.parts ?? []) part.node.stop()
+    speech?.drained?.()
   }
-  async play(bytes: ArrayBuffer, signal: AbortSignal, started: () => void) {
+  async play(response: Response, signal: AbortSignal, present: () => void, text: string) {
     const ctx = this.enable()
-    const generation = this.playbackGeneration
-    const audio = await ctx.decodeAudioData(bytes)
-    if (signal.aborted || this.muted || generation !== this.playbackGeneration) return
-    const node = (this.source = ctx.createBufferSource())
-    node.buffer = audio
-    const mouth = (this.mouth = lipTrack(audio.getChannelData(0), audio.sampleRate))
+    const phrase: Phrase = { parts: [], onset: Infinity, present }
+    this.speech = phrase
     const gain = ctx.createGain()
-    gain.gain.value = mouth.gain
-    node.connect(gain).connect(this.panner!)
-    node.playbackRate.value = 1.041
-    return new Promise<void>((resolve) => {
-      node.onended = () => {
-        if (this.source === node) this.source = undefined
-        node.disconnect()
-        resolve()
+    gain.connect(this.panner!)
+    const waiting: AudioBuffer[] = []
+    const speed = 1.041
+    let wake: number | undefined
+    let end = 0, volume = Infinity, firstArrival = 0, buffered = 0
+    const active = () => this.speech === phrase && !signal.aborted && !this.muted && ctx.state === 'running'
+    const schedule = () => {
+      for (const audio of waiting) {
+        const node = ctx.createBufferSource()
+        node.buffer = audio
+        node.playbackRate.value = speed
+        const mouth = lipTrack(audio.getChannelData(0), audio.sampleRate)
+        const start = Math.max(ctx.currentTime + 0.008, end)
+        // Keep one gain envelope across chunk boundaries. The audio clock
+        // determines both playback and lip sync, even when frames are slow.
+        if (!end) gain.gain.value = mouth.gain
+        else if (mouth.gain < volume) gain.gain.setTargetAtTime(mouth.gain, start, 0.025)
+        volume = Math.min(volume, mouth.gain)
+        node.connect(gain)
+        if (phrase.onset === Infinity) phrase.onset = start + speechOnset(audio, node.playbackRate.value)
+        end = start + audio.duration / node.playbackRate.value
+        phrase.parts.push({ node, start, end, mouth })
+        node.onended = () => node.disconnect()
+        node.start(start)
       }
-      this.speechStart = ctx.currentTime
-      node.start()
-      started()
-    })
+      waiting.length = 0
+    }
+    try {
+      for await (const audio of voiceBuffers(ctx, response)) {
+        clearTimeout(wake)
+        if (!active()) return
+        waiting.push(audio)
+        // Measure the arrival rate after the first packet. Its leading
+        // silence was trimmed, so its duration is not a reliable clock.
+        if (!end) {
+          buffered += audio.duration / speed
+          if (waiting.length === 1) {
+            firstArrival = ctx.currentTime
+            continue
+          }
+          const elapsed = ctx.currentTime - firstArrival
+          const delay = speechWait(text, buffered, waiting[0].duration / speed, elapsed)
+          if (delay > 0) {
+            // Once we have measured two intervals, don't round a
+            // short wait up to the next whole packet. Recheck on arrival.
+            if (waiting.length >= 3 && delay < elapsed / (waiting.length - 1)) {
+              wake = window.setTimeout(() => {
+                if (active()) schedule()
+              }, delay * 1000)
+            }
+            continue
+          }
+        }
+        schedule()
+      }
+      clearTimeout(wake)
+      if (!active()) return
+      schedule()
+      if (phrase.parts.length) await new Promise<void>((resolve) => { phrase.drained = resolve })
+    } finally {
+      clearTimeout(wake)
+      if (this.speech === phrase) this.stop()
+      gain.disconnect()
+    }
   }
   // The wind chime takes the last beat. Stop disconnects this phrase,
   // including strings already scheduled in the audio graph.
@@ -220,7 +299,7 @@ export class Sound {
     }
     this.mic = stream
     stream.getAudioTracks()[0].onended = onEnded
-    this.node = new AudioWorkletNode(ctx, 'mio-pcm')
+    this.node = new AudioWorkletNode(ctx, 'mate-pcm')
     this.node.port.onmessage = (e) => onFrame(e.data)
     this.input = ctx.createMediaStreamSource(stream)
     this.input.connect(this.node)

@@ -84,8 +84,16 @@ try {
   page.setDefaultTimeout(30000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  // This household has no voice files. A stale Japanese preference must
+  // not block Mandarin chat or expose a broken switch.
+  await page.addInitScript(() => localStorage.setItem('shionami.dialogueLanguage', 'ja'))
   await page.goto(game)
   await page.click('#settings')
+  const languages = page.getByRole('group', { name: '对话语言' })
+  const mandarin = languages.getByRole('button', { name: '中文' })
+  assert.equal(await mandarin.getAttribute('aria-pressed'), 'true')
+  assert.match(await mandarin.innerText(), /仅字幕/)
+  assert.ok(await languages.getByRole('button', { name: '日语' }).isDisabled())
   const link = page.getByRole('link', { name: 'Mate 控制台' })
   assert.equal(await link.getAttribute('href'), '/console')
   const screenshot = async (name) => {

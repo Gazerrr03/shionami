@@ -14,6 +14,7 @@ export type SpeechProgress = Change & {
 
 // Durations in 20 ms packets from the microphone worklet.
 const breath = 12
+const previewPause = 22
 const endpoint = 37
 const firstProbe = 100
 const maxFrames = 1499
@@ -22,6 +23,9 @@ const maxFrames = 1499
 // "let me finish" mode owns its transcripts and doesn't use this hint.
 const unfinished =
   /(?:我想|我其实想|我本来|其实|而且|就是|我觉得|虽然|因为|可是|但是|然后|如果|比如|我有点|好像是|主要是|不知道怎么|能不能|我想说|我不知道该)[，、。…\s]*$/
+// A recognizer can return unpunctuated Mandarin. Keep the normal pause
+// for statements and ambiguous endings, especially in a longer story.
+const questionEnd = /(?:[?？]|[吗呢][。！!]?)\s*$/
 
 // Keep a short lead-in so quiet first syllables survive the voice gate.
 export class Utterance {
@@ -130,19 +134,21 @@ export class Utterance {
       return { talking:false, pause:false, end:false }
     }
     const resumed = this.talking && high && this.silent >= breath
+    const longPause = this.silent >= previewPause
     this.frames.push(frame)
     this.silent = high ? 0 : this.silent + 1
     this.loud = high ? this.loud + 1 : Math.max(this.loud - 1, 0)
     if (this.loud >= 3) this.talking = true
     if (!this.talking && this.frames.length > 12) this.frames.shift()
-    // At 440 ms this sample would be identical to finish() at 740 ms:
+    // At 240 ms this sample is already identical to finish():
     // both trim all but 220 ms of the tail. Only ASR runs on the Mac.
     // Speech resuming invalidates the draft before it reaches a chat turn.
     if (resumed) {
-      // Avoid resending a pause reading with just one new syllable.
-      if (this.reading) this.nextProbe = Math.max(this.nextProbe, this.frames.length + 50)
+      // A 240 ms breath now starts a speculative read. Only a longer pause
+      // should move the next scheduled preview, or frequent breaths starve it.
+      if (this.reading && longPause) this.nextProbe = Math.max(this.nextProbe, this.frames.length + 50)
       this.withdraw('resume')
-    } else if (recognize && this.talking && this.silent === 22) {
+    } else if (recognize && this.talking && this.silent === breath) {
       this.probe?.abort()
       const pcm = this.samples()
       if (pcm) {
@@ -152,7 +158,7 @@ export class Utterance {
           after: 52,
           result: recognize(pcm.buffer, stop.signal).then(
             (text) => {
-              reading.after = unfinished.test(text) ? 94 : endpoint
+              reading.after = unfinished.test(text) ? 94 : questionEnd.test(text) ? 20 : endpoint
               if (this.reading === reading) this.publish(text, pcm.length / 16)
               return text
             },

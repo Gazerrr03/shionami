@@ -208,6 +208,34 @@ test('a pause can cue one nod while keeping the same speech turn', () => {
   assert.ok(feed(0, 37).at(-1).end)
   assert.ok(gate.finish().length > 2 * 16000)
 })
+test('a clear question can finish in 400 ms without submitting a breath or changing the ASR audio', async () => {
+  const gate = new Utterance()
+  const drafts = []
+  const recognize = async (pcm, signal) => {
+    drafts.push({ pcm, signal })
+    return drafts.length === 1 ? '你呢' : '你呢也想去吗'
+  }
+  const feed = (amplitude, packets) => {
+    const pcm = new Int16Array(320).fill(amplitude)
+    return Array.from({ length: packets }, () => gate.accept(pcm, recognize))
+  }
+  feed(3200, 42)
+  feed(0, 11)
+  assert.equal(drafts.length, 0)
+  feed(0, 1)
+  await Promise.resolve()
+  assert.equal(drafts.length, 1)
+  assert.ok(feed(0, 7).every((p) => !p.end))
+  feed(3200, 24)
+  assert.equal(drafts[0].signal.aborted, true)
+  feed(0, 12)
+  await Promise.resolve()
+  assert.equal(feed(0, 8).findIndex((p) => p.end), 7)
+  const reading = gate.takeReading()
+  assert.deepEqual(gate.finish(), new Int16Array(drafts[1].pcm))
+  assert.equal(await reading.result, '你呢也想去吗')
+  assert.equal(drafts[1].signal.aborted, false)
+})
 test('an unfinished phrase buys time for the next breath without committing a partial transcript', async () => {
   const gate = new Utterance()
   const drafts = []

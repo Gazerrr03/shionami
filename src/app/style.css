@@ -488,7 +488,8 @@ h2 {
   grid-template-columns: minmax(0, 1fr);
   gap: 5px;
 }
-#content .mate-name {
+#content .mate-name,
+#content .dialogue-language {
   display: grid;
   align-items: center;
   gap: 6px;
@@ -526,6 +527,36 @@ h2 {
 #content .mate-name button:disabled {
   background: #ffffff12;
   color: #ffffff90;
+  cursor: default;
+}
+#content .dialogue-language {
+  grid-template-columns: 66px repeat(2, minmax(0, 1fr));
+  margin: 3px 0;
+}
+#content .dialogue-language button {
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid transparent;
+  padding: 6px 2px;
+  min-height: 48px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 10px;
+}
+#content .dialogue-language small {
+  font-weight: 400;
+  font-size: 11px;
+  color: inherit;
+  opacity: .82;
+  user-select: none;
+}
+#content .dialogue-language [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #ffda9f91;
+  background: #ffd99f20;
+}
+#content .dialogue-language button:disabled {
+  opacity: .54;
   cursor: default;
 }
 #content .mate-console,
@@ -658,6 +689,9 @@ h2 {
   #content .mate-console {
     gap: 5px;
     padding-inline: 6px;
+  }
+  #content .dialogue-language small {
+    font-size: 10px;
   }
 }
 #content .danger {

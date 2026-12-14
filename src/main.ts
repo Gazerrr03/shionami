@@ -304,6 +304,9 @@ async function boot() {
       (reduced ? 0 : 0.052 * Math.sin(2 * t)) +
       0.377 * Math.sin((t - chimeAt) * 8.5) * Math.exp(-(t - chimeAt) * 1.24)
     player.update(dt)
+    // The headset draws its subtitle inside vr.frame. Advance the voice
+    // first, then position the audio using this frame's tracked head pose.
+    body.amplitude = chat.audio.speechFrame()
     const headRoll = frame && player.xr ? vr.frame(dt, frame) : undefined
     if (where.textContent !== player.label) where.textContent = player.label
     if (world.meteors.active && !document.hidden) {
@@ -312,7 +315,7 @@ async function boot() {
         void request('event', { name: 'stars' }).catch(() => {})
       }
     }
-    body.amplitude = chat.audio.update(
+    chat.audio.update(
       player.relativeSound(voice, 'voice'),
       player.relativeSound(waves, 'sea'),
       current,

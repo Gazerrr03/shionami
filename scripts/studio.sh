@@ -12,7 +12,7 @@ run_blender(){
 }
 sample_take(){
   local film="${1:-evening}"
-  if [[ -f .local/speech/vits-melo-tts-zh_en/model.onnx ]]; then
+  if node scripts/check-voice.mjs; then
     node --experimental-strip-types scripts/prepare-lines.mjs
   else
     echo "没有本机语音模型。时间轴不会包含人声。"
