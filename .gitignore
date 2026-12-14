@@ -19,3 +19,7 @@ output/qa/quality/
 output/qa/quest-dialogue-review/
 
 .ruff_cache/
+
+# Local reference material and voice auditions
+/docs/quest3/whale-maid-tripo/reference/turnaround.jpg
+/output/qa/quest3-tts-20261214/*.wav
