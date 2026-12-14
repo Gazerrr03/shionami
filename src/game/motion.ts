@@ -1,5 +1,6 @@
 import { Euler, MathUtils, Quaternion, Vector3, type Object3D } from 'three'
-import { arm, motionAccess, trackDuration as duration, validPlan } from './motion.mjs'
+import { arm, intimate, motionAccess, trackDuration as duration, validPlan } from './motion.mjs'
+import { acceptedOffer } from './desire.mjs'
 import { reachWrist } from './arms.ts'
 import { ContactFit } from './fit.ts'
 import { Mio } from './mio.ts'
@@ -28,7 +29,7 @@ type State =
   | 'blocked'
   | 'released'
   | 'expired'
-const { smoothstep } = MathUtils
+const { smoothstep, clamp } = MathUtils
 const tau = Math.PI * 2
 const pole = new Vector3(),
   target = new Vector3(),
@@ -44,9 +45,13 @@ export class Motion {
   private age = 0
   private elapsed = 0
   private walking = false
+  private personal = false
   private close?: Track
   private fitting = false
   private joining = false
+  private wrapUsed = false
+  private handLed = false
+  private releaseAt = Infinity
   readonly fit = new ContactFit()
   mutual = false
   private closest = Infinity
@@ -62,12 +67,18 @@ export class Motion {
   private met = false
   private returning = false
   private body: Body
+  adult = false
+  eyesClosed = 0
+  warmth = 0
   constructor(body: Body) {
     this.body = body
   }
 
   get active() {
     return this.tracks.length > 0
+  }
+  get waitingForHeight() {
+    return this.status === 'waiting' && this.close?.part === 'head' && this.fitting
   }
   get free() {
     const b = this.body
@@ -83,7 +94,13 @@ export class Motion {
     )
   }
   get clearance() {
-    return this.returning ? 0 : this.fitting && this.joining ? 0.235 : 0.71
+    return this.returning
+      ? 0
+      : this.fitting && (this.personal || this.joining)
+        ? 0.235
+        : this.personal
+          ? 0.405
+          : 0.71
   }
   get backing() {
     return this.returning
@@ -94,51 +111,83 @@ export class Motion {
       version: 1,
       free: this.free && this.body.senses.player.source !== 'lost',
       touchEnabled: this.body.senses.enabled,
+      adult: this.adult,
       status: this.status,
       touch: this.body.senses.recent,
       mutual: this.body.senses.reciprocated,
       distance: Math.round(Math.hypot(eyes.x - p.x, eyes.z - p.z) * 10) / 10,
     }
   }
-  start(plan: unknown, text: string, eyes: Vector3, floor: number, forward: Vector3) {
+  private begin(plan: Track[], eyes: Vector3, close = false, tap = false) {
+    this.origin.copy(eyes)
+    this.tracks = plan
+    this.close = plan.find((s) => intimate.includes(s.to)) ?? plan.find((s) => s.to === 'shoulder')
+    this.fitting = !!this.close && this.body.root instanceof Mio && !this.body.costume
+    this.fit.reset()
+    this.joining = this.mutual = this.handLed = false
+    this.releaseAt = Infinity
+    this.status = 'running'
+    this.age = this.elapsed = this.heldFor = 0
+    this.closest = Infinity
+    this.met = false
+    this.tap = tap && plan.some((s) => arm(s.part) && s.to === 'high')
+    this.personal = close
+    this.body.stopLooking()
+    this.body.gesture.release()
+    this.body.view = undefined
+    this.holding = plan.find((s) => s.to === 'palm')
+  }
+  start(plan: unknown, text: string, eyes: Vector3, floor: number, forward: Vector3, invitation?: string) {
     if (!this.free) return false
-    const access = motionAccess(text)
+    const access = motionAccess(text, this.adult)
+    if (invitation) {
+      const step = this.adult && this.body.senses.enabled && acceptedOffer(text, invitation)
+      if (
+        !step ||
+        !Array.isArray(plan) ||
+        plan.length !== 1 ||
+        plan[0]?.part !== step.part ||
+        plan[0]?.to !== step.to ||
+        Object.keys(plan[0]).length !== 2
+      )
+        return false
+      access.eligible = true
+      if (step.to === 'shoulder') access.hug = true
+      if (step.to === 'cheek' || step.to === 'lips') access.zones.push(step.to)
+    }
     if (!Array.isArray(plan) || !validPlan(plan, access)) {
       this.status = 'blocked'
       return false
     }
     const p = this.body.root.position
-    if (this.body.senses.player.source === 'lost' ||
-        (!this.body.senses.enabled && (access.hug || access.palm || access.tap))) {
+    const close = plan.some((s) => intimate.includes(s.to))
+    const sensed = this.body.senses.player
+    const contact = close || access.tap || plan.some(s => s.to === 'shoulder' || s.to === 'palm')
+    if (sensed.source === 'lost' || (contact && !this.body.senses.enabled) ||
+        (close && sensed.source !== 'desktop' && sensed.lookingAt(p) < 0.38)) {
       this.status = 'blocked'
       return false
     }
-    this.origin.copy(eyes)
-    this.tracks = plan
-    this.close = plan.find((s) => s.to === 'shoulder')
-    this.fitting = !!this.close && this.body.root instanceof Mio && !this.body.costume
-    this.fit.reset()
-    this.joining = this.mutual = false
-    this.status = 'running'
-    this.age = this.elapsed = this.heldFor = 0
-    this.closest = Infinity
-    this.met = false
-    this.tap = access.tap && plan.some((s) => arm(s.part) && s.to === 'high')
-    this.body.stopLooking()
-    this.body.gesture.release()
-    this.body.view = undefined
+    if (close && (Math.abs(floor - p.y) > 0.22 || Math.abs(eyes.y - floor - 1.55) > 0.32)) {
+      this.status = 'blocked'
+      return false
+    }
+    this.begin(plan, eyes, close, access.tap)
     const move = plan.find((s) => s.part === 'feet')
-    this.holding = plan.find((s) => s.to === 'palm')
     const offer = this.holding || this.tap || plan.some((s) => s.to === 'shoulder')
     // Only approach the original invitation. A retreat never becomes a chase.
-    if (move || offer) {
-      const offset = move ? side(move.to) : 0
+    if (move || close || offer) {
+      const offset = move && !close ? side(move.to) : 0
+      if (close && Math.hypot(p.x - eyes.x, p.z - eyes.z) <= 1.36) this.checkpoint = [p.x, p.y, p.z]
       this.walking = true
       const length = Math.hypot(forward.x, forward.z)
       const viewer: Spot = [eyes.x, floor, eyes.z]
       if (!offset) {
-        const radius = this.holding ? 1.02 : offer ? 0.84 : 0.95
-        const ok = this.body.gait.invite(viewer, radius)
+        const radius = close ? 0.495 : this.holding ? 1.02 : offer ? 0.84 : 0.95
+        const ok =
+          close && this.fitting
+            ? this.body.gait.approach(viewer, this.close?.part === 'head' ? 0.304 : 0.347)
+            : this.body.gait.invite(viewer, radius)
         if (ok) this.destination = viewer
       } else if (length > 0.15) {
         // Furniture can occupy the exact point beside the visitor. Try the
@@ -169,14 +218,14 @@ export class Motion {
     const back = this.checkpoint
     if (
       recover &&
-      this.joining &&
+      (this.personal || this.joining) &&
       back &&
       Math.hypot(back[0] - p.x, back[2] - p.z) > 0.08 &&
       clearLine([p.x, p.y, p.z], back, true)
     ) {
       this.returning = this.body.gait.backstep(back)
     }
-    this.walking = false
+    this.walking = this.personal = false
     this.joining = this.fitting = false
     this.close = undefined
     this.fit.count = 0
@@ -202,6 +251,7 @@ export class Motion {
     }
   }
   stop(reset = false) {
+    if (this.body.senses.embracing) this.wrapUsed = true
     if (this.active) this.end('cancelled', !reset)
     if (reset) {
       if (this.returning) this.body.gait.stop()
@@ -214,35 +264,64 @@ export class Motion {
   update(dt: number, eyes: Vector3) {
     const b = this.body
     if (this.returning && !b.gait.moving) this.returning = false
+    const p = b.root.position
+    const viewer = b.senses.player
+    if (!b.senses.embracing) this.wrapUsed = false
+    if (!this.active && !b.senses.wrapped) return
+    const gap = Math.hypot(eyes.x - p.x, eyes.z - p.z)
+    const invited = b.senses.wrapped && gap >= 0.236 && gap < 0.67
+    // One local shoulder response per fresh wrap. No fabricated utterance,
+    // movement request, or access to any of the opt-in contact targets.
+    if (invited && !this.wrapUsed) {
+      this.wrapUsed = true
+      if (
+        this.free &&
+        b.root instanceof Mio &&
+        !b.patted &&
+        !b.costume &&
+        Math.abs(eyes.y - p.y - 1.55) <= 0.32 &&
+        clearLine([p.x, p.y, p.z], [eyes.x, p.y, eyes.z])
+      )
+        this.begin([{ part: 'both', to: 'shoulder' }], eyes)
+    }
     if (!this.active) return
     this.elapsed += dt
-    const p = b.root.position
-    const gap = Math.hypot(eyes.x - p.x, eyes.z - p.z)
     const retreat = gap - this.closest > 0.14
-    const viewer = b.senses.player
     this.closest = Math.min(this.closest, gap)
     if (
       b.seated ||
       b.sky ||
       b.gait.stroll ||
       this.elapsed > 22 ||
+      (this.personal && (!this.adult || retreat || gap < 0.233 || Math.abs(eyes.y - this.origin.y) > 0.23)) ||
       viewer.source === 'lost' ||
-      (this.joining && (retreat || gap < 0.236)) ||
       (this.status === 'waiting' && retreat) ||
+      (this.fitting && this.personal && this.close?.part === 'head' && viewer.lookingAt(p) < 0.29) ||
+      (this.joining && (retreat || gap < 0.236)) ||
       (this.destination && Math.hypot(eyes.x - this.origin.x, eyes.z - this.origin.z) > 0.42)
     ) {
       this.end('cancelled')
       return
     }
-    // Contact already tolerates brief tracking gaps. Once the player's
-    // established hold has actually ended, release without waiting for timeout.
-    if (this.mutual && !b.senses.wrapped) return this.end('released')
+    if (this.close?.to === 'shoulder' && this.fitting && invited) {
+      this.handLed = true
+      this.releaseAt = Infinity
+      if (this.walking) {
+        b.gait.stop()
+        this.walking = false
+      }
+    }
+    if (this.handLed && !b.senses.wrapped) {
+      if (!b.senses.enabled || !this.joining || (!b.senses.left.present && !b.senses.right.present)) return this.end('released')
+      this.releaseAt = Math.min(this.releaseAt, this.age + 0.53)
+    }
     if (this.walking) {
+      if (this.personal && !this.checkpoint && gap >= 0.92 && gap < 1.18) this.checkpoint = [p.x, p.y, p.z]
       if (b.gait.moving) return
       const goal = this.destination!
       if (
         Math.hypot(goal[0] - p.x, goal[2] - p.z) >
-        (this.joining
+        (this.personal || this.joining
           ? 0.57
           : this.tracks.some((s) => s.part === 'feet' && side(s.to))
             ? 0.31
@@ -269,6 +348,7 @@ export class Motion {
       this.heldFor += dt
     const before = this.age
     this.age += dt
+    if (this.age >= this.releaseAt) return this.end('released')
     let last = 0
     for (const s of this.tracks) {
       const at = s.at ?? 0
@@ -285,12 +365,12 @@ export class Motion {
         this.met ||= b.palm.connected
         if (b.palm.connected && s.path === 'vertical') b.palm.lift = 0.03 * Math.sin(this.age * 9)
       } else if (s.to === 'shoulder') {
-        // A hug starts as an offer. Only the player can close the last gap.
+        // A verbal offer waits for an approach. A two-palm wrap already
+        // closed the gap, so keep the planted stance underneath those hands.
         if (before <= at) this.openAt.copy(eyes)
         if (this.met && (retreat || gap > 0.68)) return this.end('released')
         const initial = Math.hypot(this.openAt.x - p.x, this.openAt.z - p.z)
-        const invited = b.senses.wrapped && gap < 0.67
-        if (!this.met && this.age - at > 0.38 && (invited || (gap < 0.59 && initial - gap > 0.08))) {
+        if (!this.met && (invited || (this.age - at > 0.38 && gap < 0.59 && initial - gap > 0.08))) {
           this.met = true
           this.closeTime = this.age
           if (this.fitting) {
@@ -299,7 +379,7 @@ export class Motion {
             this.joining = true
             this.origin.copy(eyes)
             this.destination = [eyes.x, p.y, eyes.z]
-            if (!b.gait.approach(this.destination, 0.345)) return this.end('blocked')
+            if (!invited && !b.gait.approach(this.destination, 0.345)) return this.end('blocked')
             this.walking = b.gait.moving
           }
         }
@@ -313,14 +393,45 @@ export class Motion {
   // a path reaching the last keyframe. Accepting an invitation is separate.
   settle(actor: Mio, dt: number) {
     const t = this.close
-    if (!this.fitting || !t || this.walking || !this.joining) return
-    const began = this.closeTime
-    const left = (t.at ?? 0) + this.duration(t) - this.age
+    if (!this.fitting || !t || this.walking || (t.to === 'shoulder' && !this.joining)) return
+    const began = t.to === 'shoulder' ? this.closeTime : (t.at ?? 0)
+    const left = Math.min((t.at ?? 0) + this.duration(t), this.releaseAt) - this.age
     if (this.age < began || left <= 0) return
     const senses = this.body.senses
-    this.fit.solve(actor, senses.player, this.age - began, left, dt, senses.wrapped)
+    this.fit.solve(
+      actor,
+      senses.player,
+      t.to,
+      t.part,
+      this.age - began,
+      left,
+      dt,
+      this.handLed || senses.wrapped,
+    )
+    if (this.releaseAt < Infinity) {
+      this.fit.touching = false
+      this.status = 'released'
+      return
+    }
     this.status = this.fit.touching ? 'contact' : 'running'
-    if (this.fit.touching && senses.wrapped) this.mutual = senses.reciprocated = true
+    // A taller visitor can choose to lean down. Give the default gesture a
+    // brief extra beat without retiming an explicitly choreographed sequence.
+    if (
+      t.part === 'head' &&
+      this.tracks.length === 1 &&
+      t.seconds === undefined &&
+      senses.player.source !== 'desktop' &&
+      !this.fit.reached &&
+      this.fit.count === 1 &&
+      this.age - began > 0.82 &&
+      left > 0.72 &&
+      this.heldFor < 1.5 &&
+      this.fit.goal[0].y - this.fit.actual[0].y > 0.04
+    ) {
+      this.heldFor += dt
+      this.status = 'waiting'
+    }
+    if (this.fit.touching && senses.wrapped && t.part === 'both') this.mutual = senses.reciprocated = true
   }
   private duration(s: Track) {
     return duration(s) + (s === this.close ? this.heldFor : 0)
@@ -329,16 +440,18 @@ export class Motion {
     if (this.walking && !this.joining) return 0
     const t = this.age - (s.at ?? 0)
     const d = this.duration(s)
-    return smoothstep(t, 0, Math.min(0.42, d * 0.45)) * smoothstep(d - t, 0, Math.min(0.49, d * 0.45))
+    const left = Math.min(d - t, this.releaseAt - this.age)
+    return smoothstep(t, 0, Math.min(0.42, d * 0.45)) * smoothstep(left, 0, Math.min(0.49, d * 0.45))
   }
-  upper(head: Object3D, chest: Object3D, hips: Object3D) {
+  upper(head: Object3D, chest: Object3D, hips: Object3D, eyes: Vector3) {
     hips.position.z = 0
+    this.eyesClosed = this.warmth = 0
     for (const s of this.tracks) {
       const w = this.weight(s)
       if (!w) continue
       const t = (this.age - (s.at ?? 0)) / duration(s)
       const oscillate = Math.sin(t * tau * 2) * w * (s.size ?? 1)
-      if (s.path === 'sway' && s.part === 'torso') {
+      if (s.path === 'sway' && (s.part === 'torso' || this.personal)) {
         hips.position.x += 0.043 * oscillate
         chest.rotation.z += 0.127 * oscillate
       }
@@ -348,17 +461,34 @@ export class Motion {
       }
       if (s.part !== 'head') continue
       const dir = side(s.to)
-      head.rotation.x += w * (s.to === 'down' ? 0.32 : s.to === 'up' ? -0.26 : 0)
-      head.rotation.z -= 0.35 * dir * w
-      if (s.path === 'vertical') head.rotation.x += 0.19 * oscillate
-      if (s.path === 'across') head.rotation.y += 0.39 * oscillate
+      if (intimate.includes(s.to)) {
+        const lateral = s.to === 'ear' ? 0.19 : s.to === 'cheek' ? 0.09 : 0
+        this.warmth = 0.58 * w
+        if (s.to !== 'ear') {
+          const near = this.fitting ? 1 - smoothstep(this.fit.distance, 0.05, 0.13) : 1
+          this.eyesClosed = near * smoothstep(w, 0.55, 1) * (s.to === 'brow' ? 0.68 : 1)
+        }
+        const vertical = clamp(eyes.y - this.body.root.position.y - 1.55, -0.18, 0.18)
+        // Weight transfer on the live rig is calculated after retargeting.
+        hips.position.z = this.fitting ? 0 : 0.07 * w
+        chest.rotation.x += (this.fitting ? 0.145 : 0.34) * w
+        chest.rotation.z -= lateral * 1.5 * w
+        head.rotation.x += ((s.to === 'brow' ? 0.25 : -0.06) - vertical) * w
+        head.rotation.y -= lateral * 1.8 * w
+        head.rotation.z += (s.to === 'lips' ? 0.23 : -0.1) * w
+      } else {
+        head.rotation.x += w * (s.to === 'down' ? 0.32 : s.to === 'up' ? -0.26 : 0)
+        head.rotation.z -= 0.35 * dir * w
+        if (s.path === 'vertical') head.rotation.x += 0.19 * oscillate
+        if (s.path === 'across') head.rotation.y += 0.39 * oscillate
+      }
     }
   }
   pose(sign: number, upper: Object3D, lower: Object3D, hand: Object3D) {
     let amount = 0
     for (const s of this.tracks) {
       if (!arm(s.part) || (s.part !== 'both' && sign !== side(s.part))) continue
-      if (s.to === 'palm') continue
+      if (s.to === 'palm' && (s.part !== 'both' || sign < 0)) continue
       const w = this.weight(s)
       if (!w) continue
       const phase = ((this.age - (s.at ?? 0)) / duration(s)) * tau
@@ -366,8 +496,10 @@ export class Motion {
       const wrap =
         s.to === 'shoulder' && this.met
           ? smoothstep(this.age - this.closeTime, 0, 0.46)
-          : 0
-      const wide = s.to === 'out' || s.to === 'shoulder'
+          : s.to === 'back' || s.to === 'waist'
+            ? smoothstep(this.age - (s.at ?? 0), 0.16, 0.68)
+            : 0
+      const wide = s.to === 'out' || s.to === 'shoulder' || s.to === 'back' || s.to === 'waist'
       const inward = s.to === 'chest'
       const size = s.size ?? 1
       const angle = Math.sin(phase * 3)
@@ -399,8 +531,10 @@ export class Motion {
             ? s.part === 'both'
               ? 0.13
               : 0.015
-            : 0.215
-      const y = high ? 0.36 : wide ? 0.098 + 0.017 * wrap : 0.055
+            : s.to === 'palm'
+              ? 0.04
+              : 0.215
+      const y = high ? 0.36 : s.to === 'waist' ? -0.21 : wide ? 0.098 + 0.017 * wrap : 0.055
       const z = high ? (this.tap ? 0.395 : 0.25) : wide ? 0.26 + 0.254 * wrap : inward ? 0.275 : 0.418
       target.set(sign * (x + dx * size) + (s.x ?? 0), y + dy * size + (s.y ?? 0), z + (s.z ?? 0))
       pole.set(0.84 * sign, -1, -0.2)

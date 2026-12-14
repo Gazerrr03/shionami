@@ -52,7 +52,7 @@ export class Body {
   }
   get touchable() {
     return this.senses.enabled && this.senses.player.source !== 'lost' && !this.costume && !this.holding &&
-      !this.patted && !this.senses.wrapped && this.motion.free && this.gait.weight < .08 &&
+      !this.patted && !this.senses.embracing && this.motion.free && this.gait.weight < .08 &&
       this.greeting < .03 && this.showing < .03 && this.palm.reach < .03
   }
   readonly motion = new Motion(this)
@@ -438,7 +438,7 @@ export class Body {
     b.Hips.position.x = 0.013 * Math.sin(t * 0.708) * (still ? 0 : 1) + gait.sway * 0.013 - 0.046 * shift
     b.Hips.position.y = 0.876 + gait.lift - drop
     b.Hips.rotation.y = seated ? 0 : 0.051 + this.gaze * 0.098
-    this.motion.upper(b.Head, b.Chest, b.Hips)
+    this.motion.upper(b.Head, b.Chest, b.Hips, eyes)
     const feedback = reaction && senses.kind !== 'wrap' ? 0 : senses.reaction
     if (feedback && !this.motion.fit.touching) {
       const pinch = senses.kind === 'pinch'
@@ -664,15 +664,15 @@ export class Body {
       const lift = .12 * this.happy + .47 * this.delight + .48*flinch
       const inner = this.empathy * .81 + this.question * .39
       const pose = layerFace({
-        'Blink.L': Math.max(blink, signal('hand', .59),flinch*.75),
-        'Blink.R': Math.max(blink, flinch*.46),
+        'Blink.L': Math.max(blink, this.motion.eyesClosed, signal('hand', .59),flinch*.75),
+        'Blink.R': Math.max(blink, this.motion.eyesClosed, flinch*.46),
         'Brow.Inner.L': inner, 'Brow.Inner.R': inner,
         'Brow.Lift.L': lift + this.question * .5, 'Brow.Lift.R': lift,
         'Lid.Soft.L': this.empathy * .32, 'Lid.Soft.R': this.empathy * .32,
         'Lid.Wide.L': this.delight * .36, 'Lid.Wide.R': this.delight * .36,
         'Lip.Smile.L': this.happy+feedback*.37, 'Lip.Smile.R': this.happy+feedback*.31,
         LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
-        Blush: pat * .83 + this.happy * .16 + feedback*.32,
+        Blush: pat * .83 + this.happy * .16 + this.motion.warmth + feedback*.32,
       }, accent, canLook && !reaction?.active)
       this.root.face.apply(reaction?.face(pose) ?? pose, { open: this.mouth, round: vowel })
     }

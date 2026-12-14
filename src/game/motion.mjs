@@ -8,6 +8,7 @@ const targets = {
   torso: ['front', 'left', 'right'],
   hand: ['high', 'out', 'front', 'chest', 'palm', 'shoulder'],
 }
+export const intimate = ['ear', 'cheek', 'lips', 'brow', 'waist', 'back']
 export const motionStates = [
   'idle',
   'running',
@@ -40,7 +41,7 @@ const directed =
   /走[到来向近过]|来我|过来|我身边|近一点|靠近|站[到在]|挪过|挥|抬|伸|举|招手|摆手|[击拍](?:个|一下)?掌|握[一握下]*手|牵|握住|抱|比[个颗]?心|画.{0,5}[圈心圆弧]|鞠个?躬|弯腰|歪|侧身|转[头身向过]|看[看着向]?[我你]|看左|看右|点(?:点|个|一下)?头|摇(?:摇|个|一下)?头|摸|搭|亲亲|吻|搂|揽|贴贴|跳舞|慢舞|右手|左手|双手|两手|换[只个一另]?手|动作|こっち|近く|手を|握手|ハグ|お辞儀|うなず|こっちを見て|振って|キス|抱き|寄り添/
 // Language only limits what may be proposed. It never supplies a movement.
 // In particular an open invitation cannot become unsolicited close contact.
-export function motionAccess(text) {
+export function motionAccess(text, adult = false) {
   const line = text.replace(/能不能|可不可以/g, '可以').trim()
   const capabilities = question.test(line) || /^(?:你|请问你)(?:还|都)?会.+(?:吗|么)[？?。!！]?$/.test(line)
   const report =
@@ -56,11 +57,32 @@ export function motionAccess(text) {
     declined.test(line.replace(/手をつないで/g, '手をつなぐ')) ||
     report ||
     /聊聊|谈谈|讨论|讲讲|什么是|是什么|如何|怎么|为什么|什么意思|还记得|解释|我喜欢|你喜欢|梦到/.test(line)
+  const zones = []
   const personal =
     /亲(?:亲|吻|我|一下|一口|脸)|吻|贴耳|耳边|耳旁|额头|搂腰|揽腰|抱紧|紧抱|贴身|キス|耳元|おでこ|ぎゅっと|(?<!弯)腰|搂背/.test(
       line,
     )
-  const eligible = !denied && !personal
+  // A topic, a report or a remembered preference is not an invitation.
+  const invite =
+    /请|跟我|和我|一起|(?:贴|靠|亲|吻|搂|抱|揽|凑|扶|环|搭|到).{0,5}我|我想(?:和你|让你)|(?:吧|好吗|好不好)[呀啊啦？?。!！]*$|して|しよう|くれる|ください/.test(
+      line,
+    )
+  if (
+    adult === true &&
+    invite &&
+    !denied &&
+    !/我不|我怕|不敢|别人|其他人|他|她|感觉|疼|受伤|看到|看见|电影|视频|紧张|不确定/.test(line)
+  ) {
+    if (/贴耳|(?:凑|靠|贴|在|到|来).{0,6}耳[边旁]|耳元で/.test(line)) zones.push('ear')
+    if (/亲|吻|キス/.test(line)) {
+      if (/脸|颊|頬|ほっぺ/.test(line)) zones.push('cheek')
+      else if (/嘴|唇|接吻|口づけ|唇にキス/.test(line)) zones.push('lips')
+    }
+    if (/(贴|靠|碰|亲|吻).{0,6}(额头|前额)|(额头|前额).{0,3}(贴|碰)|おでこを/.test(line)) zones.push('brow')
+    if (/(搂|揽|扶|环|抱|搭).{0,6}腰|腰.{0,4}(搂|揽|抱|手を)/.test(line)) zones.push('waist')
+    if (/紧抱|抱紧|紧紧.{0,3}抱|贴身|搂背|搂住.{0,3}背|ぎゅっと/.test(line)) zones.push('back')
+  }
+  const eligible = !denied && (!personal || zones.length > 0)
   const tap = /[击拍](?:个|一下)?掌|high.?five|ハイタッチ/i.test(line)
   const command = line.replace(/抱歉|抱怨|抱负|掌握|把握|牵挂|牵涉|发挥|挥霍|拥抱生活/g, '')
   // Mentions like “我在抱猫” and “我握着杯子” must not grant an
@@ -71,12 +93,12 @@ export function motionAccess(text) {
   const mention = (/抱/.test(request) && !hug) || (/[牵握]/.test(request) && !palm) ||
     /(?:还|正在|已经|现在).*(?:抱|牵|握)着.*(?:吗|么|嘛)$/.test(request)
   const walk = palm || hug || tap || /走[到来向近过]|来我|过来|我身边|近一点|靠近|站[到在]|挪过|こっち|近く/.test(command)
-  const direct = eligible && !mention && (directed.test(command) || tap || palm)
-  return { capabilities, palm, tap, hug, walk, eligible: direct }
+  const direct = eligible && (zones.length > 0 || (!mention && (directed.test(command) || tap || palm)))
+  return { capabilities, palm, tap, hug, walk, zones, eligible: direct }
 }
 
 export function motionTargets(access) {
-  return [...new Set(Object.values(targets).flat())].filter(
+  return [...new Set([...Object.values(targets).flat(), ...access.zones])].filter(
     (t) => (t !== 'palm' || access.palm) && (t !== 'shoulder' || access.hug),
   )
 }
@@ -120,7 +142,10 @@ export function validPlan(plan, access) {
     const group = arm(s.part) ? 'hand' : s.part
     if (Object.hasOwn(s, 'at') && !Number.isFinite(s.at)) return false
     if (Object.hasOwn(s, 'seconds') && !Number.isFinite(s.seconds)) return false
-    if (!targets[group].includes(s.to)) return false
+    if (intimate.includes(s.to)) {
+      const part = ['waist', 'back'].includes(s.to) ? 'both' : 'head'
+      if (!access.zones.includes(s.to) || s.part !== part || ++touches > 1) return false
+    } else if (!targets[group].includes(s.to)) return false
     if (s.to === 'shoulder' && (!access.hug || s.part !== 'both' || ++touches > 1)) return false
     // A joint may be used again after its preceding track has finished.
     for (const channel of s.part === 'both' ? ['left', 'right'] : [s.part]) {
@@ -139,10 +164,11 @@ export function validPlan(plan, access) {
         value > limits[k][1]
       )
         return false
-      if (['x', 'y', 'z'].includes(k) && (group !== 'hand' || s.to === 'shoulder' || s.to === 'palm'))
+      if (['x', 'y', 'z'].includes(k) && (group !== 'hand' || intimate.includes(s.to) || s.to === 'shoulder' || s.to === 'palm'))
         return false
     }
   }
+  if (access.zones.length) return plan.some(s => access.zones.includes(s.to))
   // Hand and hug offers own the contact sensors until release.
   return !touches || plan.filter((s) => arm(s.part)).length === 1
 }

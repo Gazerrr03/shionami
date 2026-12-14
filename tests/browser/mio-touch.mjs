@@ -330,9 +330,11 @@ async function testTrackedInput(page, shot) {
     device.primaryInputMode = 'controller'
     for (const hand of Object.values(device.controllers)) hand.position.set(0.38, 1, 0.25)
   })
-  await page.waitForFunction(
-    () => fold() === 0 && !part('ContactInspector').userData.readout.includes('捏合'),
-  )
+  // The contact label now clears as soon as the hand leaves. A pinch's
+  // facial response still has its own cooldown before the next gesture.
+  await xr.frames(4)
+  assert.doesNotMatch(await page.evaluate(() => part('ContactInspector').userData.readout), /捏合|轻触/)
+  await page.waitForFunction(() => fold() === 0 && part('ContactInspector').userData.ready)
   await page.evaluate(() => pin('controller'))
   await xr.frames(12)
   assert.equal(await check('grip', /腰腹围裙 · 轻触/), 0)

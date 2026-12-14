@@ -60,20 +60,25 @@ test('actual rendered surfaces distinguish hair, cheek, fin, shoulder, sleeve, a
   assert.equal(t.surface.near(new Vector3(0, 1.04, 0)), undefined)
 })
 
-test('a press on the upper body cannot start a fold, and a tap only elicits withdrawal', async () => {
-  const { t, tick, hit, s, actor } = await scene()
-  const h = hit(0.061, 1.177)
-  t.press(h, ray(0.061, 1.177).ray)
-  t.trigger(h, 'pinch')
-  tick(21)
-  assert(!t.held && !t.active && !t.fold.offset)
-  const before = actor.bones.Chest.rotation.x
-  t.trigger(h, 'touch')
-  tick(13)
-  assert.match(t.label, /避让/)
-  assert(actor.bones.Chest.rotation.x < before - 0.04)
+test('brushing the upper torso or back keeps contact without a recoil or a grip, then the apron responds', async () => {
+  const { t, tick, hit, s } = await scene()
+  const back = new Raycaster(new Vector3(0.065, 1.078, -1), new Vector3(0, 0, 1))
+  for (const [zone, pointer] of [['chest', ray(0.061, 1.177)], ['hip', back]]) {
+    const h = t.surface.pick(pointer, Infinity)
+    assert.equal(h?.zone, zone)
+    t.press(h, pointer.ray)
+    for (const action of ['touch', 'stroke', 'pinch']) t.trigger(h, action)
+    tick(24, () => s.right.input(h.point, h.point))
+    assert.equal(s.right.hit?.zone, zone)
+    assert.equal(s.right.age, 0)
+    assert(!t.held && !t.active && !t.fold.offset)
+    assert.equal(t.label, '')
+  }
   assert.equal(s.recent, undefined)
   assert.equal(t.takeLine(), undefined)
+  const apron = hit(0.045, 1.03).point
+  tick(8, () => s.right.input(apron, apron))
+  assert.match(t.label, /腰腹围裙 · 轻触/)
 })
 
 test('a shoulder tap acknowledges an existing gaze but waits for the head before turning from behind', async () => {
@@ -137,7 +142,6 @@ test('a cloth pinch is bounded, reversible and separate from the next protest, e
   tick(50)
   assert.match(t.label, /抗议/)
   assert(t.hair({}).fins > 0.5)
-  assert.match(t.takeLine(), /不许/)
   // A spontaneous blink can cover the first frame of the protest. Check
   // the gaze throughout and require the eyes to open within the next beat.
   let wide = 0
@@ -148,6 +152,7 @@ test('a cloth pinch is bounded, reversible and separate from the next protest, e
     tick(1)
   }
   assert(wide > 0.4)
+  assert.match(t.takeLine(), /不许/)
   body.relocate()
   assert.equal(t.active || t.held, false)
   assert.equal(s.recent, undefined)

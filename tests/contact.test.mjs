@@ -9,6 +9,7 @@ import { Mio } from '../src/game/mio.ts'
 import { locations } from '../src/game/home.ts'
 import { walk } from '../src/game/walk.ts'
 import { readViewer } from '../src/world/tracking.ts'
+import { contactLabel } from '../src/world/contact-view.ts'
 import { prepareTurn } from '../server/mate-context.mjs'
 
 const dt = 1 / 72
@@ -38,6 +39,7 @@ test('viewer pose, optional torso joints and a turned head share the XR rig', ()
   readViewer(model, head, pose, frame, {}, rig, dt)
   assert.equal(model.source, 'torso')
   assert.ok(model.chest.distanceTo(point(4, 1.26, 3)) < 0.0001)
+  assert.ok(model.face('lips', point()).distanceTo(point(3.975, 1.46, 3)) < 0.0001)
   joints.delete('hips')
   readViewer(model, head, pose, frame, {}, rig, dt)
   assert.equal(model.source, 'head')
@@ -185,6 +187,198 @@ test('losing head tracking cancels the approach and discards hand contact', asyn
   frame()
   assert.equal(m.status, 'cancelled')
   assert.equal(s.active, false)
+})
+
+test('the rendered lips approach the estimated face without moving the player, and a tall unreachable face never reports contact', async () => {
+  for (const height of [1.35, 1.55, 1.75]) {
+    const { actor, m, frame, eye, start } = await scene(height)
+    const mesh = actor.getObjectByName('Face'),
+      attr = mesh.geometry.morphAttributes.position[mesh.morphTargetDictionary['Lip.Open']]
+    const ids = []
+    for (let i = 0; i < attr.count; i++)
+      if (point().fromBufferAttribute(attr, i).length() > 0.0001) ids.push(i)
+    const begin = eye.clone()
+    m.adult = true
+    start('head', 'lips', '和我接吻吧')
+    let closest = Infinity,
+      met = false
+    for (let i = 0; i < 700 && m.active; i++) {
+      frame()
+      if (m.fit.count) {
+        const centre = point()
+        for (const id of ids) centre.add(mesh.getVertexPosition(id, point()).applyMatrix4(mesh.matrixWorld))
+        const distance = centre.divideScalar(ids.length).distanceTo(m.fit.goal[0])
+        closest = Math.min(distance, closest)
+        if (m.status === 'contact') {
+          met = true
+          assert.ok(distance < 0.059)
+        }
+      }
+    }
+    assert.deepEqual(eye, begin)
+    if (height > 1.7) {
+      assert.equal(met, false)
+      assert.equal(m.status, 'expired')
+    } else {
+      assert.ok(met)
+      assert.ok(closest < 0.052)
+      assert.equal(m.status, 'completed')
+    }
+  }
+})
+
+test('a high tracked viewpoint can stay put or choose to lean down during the extra beat', async () => {
+  for (const lean of [false, true]) {
+    const { body, frame, m, eye, dir, start } = await scene(1.75)
+    const q = new Quaternion().setFromUnitVectors(point(0, 0, -1), dir)
+    const initial = eye.clone()
+    const sample = () => body.senses.player.sample(eye, q, dt, true)
+    sample()
+    m.adult = true
+    start('head', 'lips', '和我接吻吧')
+    let waited = 0
+    for (let i = 0; i < 800 && m.active; i++) {
+      if (m.waitingForHeight) waited += dt
+      if (lean && waited > 1.1) eye.y = Math.max(initial.y - 0.18, eye.y - 0.004)
+      sample()
+      frame()
+    }
+    assert.ok(waited >= 1.1 && waited < 1.53)
+    assert.equal(m.fit.reached, lean)
+    assert.equal(m.status, lean ? 'completed' : 'expired')
+    if (!lean) assert.deepEqual(eye, initial)
+  }
+})
+
+// The hands belong to the room. Computing these coordinates again after
+// the first frame would hide any step or lean that slips out of a hug.
+async function fixedHands(gap, height = 1.55) {
+  const sceneAtRest = await scene(height)
+  const { body, actor, eye, dir, frame } = sceneAtRest
+  const s = body.senses
+  eye.copy(actor.position).addScaledVector(dir, -gap)
+  eye.y += height
+  const q = new Quaternion().setFromUnitVectors(point(0, 0, -1), dir)
+  s.player.sample(eye, q, dt, true)
+  for (let i = 0; i < 10; i++) frame()
+  const origin = s.center.clone(),
+    rotation = s.rotation.clone()
+  const at = (x, y = 0, z = -0.02) => point(x, y, z).applyQuaternion(rotation).add(origin)
+  const left = at(-0.15),
+    right = at(0.15)
+  function hold(n, l = left, r = right) {
+    for (let i = 0; i < n; i++) {
+      s.begin()
+      if (l) s.left.input(l, undefined, undefined, undefined, false)
+      if (r) s.right.input(r, undefined, undefined, undefined, false)
+      s.player.sample(eye, q, dt, true)
+      frame()
+    }
+  }
+  return { ...sceneAtRest, s, at, hold }
+}
+
+test('opposite flanks have priority over both garment hits, even during confirmation', async () => {
+  const { s, body, at, hold, m } = await fixedHands(0.53)
+  const a = at(-0.12, -0.06, 0.035),
+    b = at(0.12, -0.06, 0.035)
+  hold(10, a, b)
+  assert.match(contactLabel(body), /环抱确认中/)
+  assert.equal(s.recent, undefined)
+  assert.ok(!s.left.action && !s.right.action && !body.touches.active && !m.active)
+  hold(2, a, b)
+  assert.equal(s.recent, 'wrap')
+  assert.equal(m.status, 'running')
+  assert.match(contactLabel(body), /环抱/)
+  hold(80, a, b)
+  assert.match(contactLabel(body), /回抱/)
+})
+
+test('a front touch remains independent and its label clears when the hand moves to the chest', async () => {
+  const { s, body, at, hold, m } = await fixedHands(0.53)
+  hold(15, at(-0.07, -0.04, 0.1), at(0.07, -0.04, 0.1))
+  assert.equal(s.atWaist, true)
+  assert.match(contactLabel(body), /轻触/)
+  assert.ok(!s.embracing && !m.active)
+  hold(1, null, at(0.05, 0.08, 0.11))
+  assert.equal(s.right.hit?.zone, 'chest')
+  assert.equal(s.atWaist, false)
+  assert.doesNotMatch(contactLabel(body), /轻触|避让|抱/)
+})
+
+test('both local and invited hugs reach the visitor without drawing fixed hands after a moving waist', async () => {
+  for (const gap of [0.39, 0.45, 0.5, 0.53, 0.58, 0.62]) {
+    for (const spoken of [false, true]) {
+      const { actor, m, start, eye, hold, s, body } = await fixedHands(gap)
+      const initial = actor.position.clone()
+      if (spoken) start('both', 'shoulder', '抱抱我吧')
+      hold(72)
+      for (let i = 0; i < 216; i++) {
+        hold(1)
+        assert.ok(s.wrapped && m.fit.touching && m.mutual, 'lost contact at ' + gap + ' m')
+        assert.ok(actor.position.distanceTo(initial) < 0.001)
+        for (const [j, side] of ['R', 'L'].entries())
+          assert.ok(body.handCenter(side, point()).distanceTo(m.fit.goal[j]) < 0.061)
+      }
+      assert.equal(m.snapshot(eye).mutual, true)
+      assert.equal(m.snapshot(eye).touch, 'wrap')
+    }
+  }
+})
+
+test('a brief tracking dropout and jitter survive, an open pair releases, stop stays stopped', async () => {
+  const { m, hold, s, body, at } = await fixedHands(0.58)
+  hold(80)
+  hold(12, null)
+  hold(3, at(-0.15, 0, 0.15))
+  hold(20)
+  assert.match(contactLabel(body), /回抱/)
+  hold(10, at(-0.38), at(0.38))
+  assert.equal(s.wrapped, false)
+  assert.doesNotMatch(contactLabel(body), /回抱|贴合/)
+  hold(42, null, null)
+  assert.equal(m.active, false)
+  assert.equal(m.status, 'released')
+  hold(75)
+  assert.match(contactLabel(body), /回抱/)
+  m.stop()
+  hold(80)
+  assert.equal(m.status, 'cancelled')
+  assert.ok(!m.active && !m.fit.touching)
+  hold(22, null, null)
+  hold(75)
+  assert.match(contactLabel(body), /回抱/)
+  s.enabled = false
+  hold(1)
+  assert.ok(!m.active && !s.wrapped && !s.reciprocated)
+})
+
+test('a taller visitor can move into reach after a wrap, but a retreat ends it without pursuit', async () => {
+  const { m, hold, eye, dir, actor, body } = await fixedHands(0.69, 1.8)
+  const position = actor.position.clone()
+  hold(32)
+  assert.ok(!m.active && !m.mutual)
+  eye.addScaledVector(dir, 0.07)
+  hold(90)
+  assert.match(contactLabel(body), /回抱/)
+  eye.addScaledVector(dir, -0.18)
+  hold(1)
+  assert.equal(m.status, 'cancelled')
+  assert.equal(actor.position.distanceTo(position), 0)
+  assert.equal(m.fit.touching, false)
+})
+
+test('hands alone cannot interrupt another track or keep starting new hugs after the hold cap', async () => {
+  const { m, start, hold, s, body } = await fixedHands(0.45)
+  start('both', 'high', '举起双手')
+  hold(240)
+  assert.ok(s.wrapped && !m.active && !m.mutual)
+  hold(24, null, null)
+  hold(80)
+  assert.match(contactLabel(body), /回抱/)
+  hold(72 * 19)
+  assert.ok(s.wrapped && !m.active && !m.fit.touching)
+  assert.equal(m.status, 'completed')
 })
 
 test('the player can accept a hug and then hug back, measured separately from Mate palms reaching behind the torso', async () => {

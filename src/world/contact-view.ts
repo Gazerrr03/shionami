@@ -28,16 +28,15 @@ const phase = {
 export function contactLabel(body: Body) {
   const s = body.senses,
     f = body.motion.fit
-  const state = s.wrapped
-    ? body.motion.fit.touching && body.motion.mutual
-      ? '回抱'
-      : '环抱'
-    : s.recent && s.recent !== 'wrap' && s.reaction > 0
-      ? touch[s.recent]
-      : phase[body.motion.status]
+  let state = body.motion.waitingForHeight ? '等你俯身' : phase[body.motion.status]
+  if (s.wrapped) state = f.touching && body.motion.mutual ? '回抱' : '环抱'
+  else if (s.embracing) state = '环抱确认中'
+  else if (body.touches?.label) state = body.touches.label
+  else if (!body.touches && s.atWaist && s.recent && s.recent !== 'wrap' && s.reaction > 0)
+    state = touch[s.recent]
   const last = f.count ? f.distance : f.smallest
   const error = Number.isFinite(last) ? ' · ' + (f.count ? '' : '最近 ') + Math.round(100 * last) + ' cm' : ''
-  return mode[s.player.source] + ' · ' + (body.touches?.label || state) + error
+  return mode[s.player.source] + ' · ' + state + error
 }
 
 // Only allocated when requested. Debug markers and hand positions are never
@@ -87,7 +86,10 @@ function markers(scene: Scene) {
         f = body.motion.fit
       band.position.copy(s.center)
       band.quaternion.copy(s.rotation)
-      band.material.color.setHex(s.wrapped ? 0x76ffce : s.active ? 0xff91a8 : 0xf8ce74)
+      const returned = s.wrapped && f.touching && body.motion.mutual
+      band.material.color.setHex(
+        returned ? 0x76ffce : s.embracing ? 0x86acff : s.atWaist ? 0xff91a8 : 0xf8ce74,
+      )
       torso.position.lerpVectors(p.chest, p.hips, 0.5)
       torso.scale.set(p.span * 0.5, 0.235, 0.11)
       torso.rotation.y = Math.atan2(p.forward.x, p.forward.z)
@@ -105,7 +107,7 @@ function markers(scene: Scene) {
       }
       const text = contactLabel(body)
       group.userData.readout = text
-      group.userData.ready = body.motion.free
+      group.userData.ready = body.motion.free && !body.touches?.active && !s.embracing
       if (!xr && ui.textContent !== text) ui.textContent = text
       ui.hidden = xr
     },

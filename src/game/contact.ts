@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3, type Matrix4 } from 'three'
-import { grabbable, type Hit, type MioSurface } from './mio-surface.ts'
+import { contactOnly, grabbable, type Hit, type MioSurface } from './mio-surface.ts'
 
 const { clamp, smoothstep } = MathUtils
 const up = new Vector3(0, 1, 0)
@@ -16,6 +16,7 @@ export type HandSide = 'left' | 'right'
 export const belt = { x: 0.15, y: 0.123, z: 0.12 }
 
 // One pose in game metres. Only semantic events may leave this object.
+// An XR viewer pose is the view origin, not a measurement of the user's lips.
 export class PlayerFrame {
   head = new Vector3()
   orientation = new Quaternion()
@@ -98,16 +99,23 @@ export class PlayerFrame {
     this.hips.copy(eyes).addScaledVector(up, -0.56).addScaledVector(this.forward, -0.075)
     this.span = 0.36
   }
+  face(zone: string, out: Vector3) {
+    if (zone === 'ear') out.set(0.102, -0.043, -0.025)
+    else if (zone === 'cheek') out.set(0.063, -0.054, 0.002)
+    else if (zone === 'brow') out.set(0, 0.046, -0.033)
+    else out.set(0, -0.09, -0.025)
+    return out.applyQuaternion(this.orientation).add(this.head)
+  }
   lookingAt(root: Vector3) {
     toward.subVectors(root, this.head).setY(0).normalize()
     return toward.dot(v.set(0, 0, -1).applyQuaternion(this.orientation))
   }
-  back(sign: number, out: Vector3) {
+  back(sign: number, waist: boolean, out: Vector3) {
     return out
       .copy(this.chest)
-      .lerp(this.hips, 0.06)
-      .addScaledVector(this.side, sign * this.span * 0.39)
-      .addScaledVector(this.forward, -0.085)
+      .lerp(this.hips, waist ? 0.69 : 0.06)
+      .addScaledVector(this.side, sign * this.span * (waist ? 0.37 : 0.39))
+      .addScaledVector(this.forward, waist ? -0.077 : -0.085)
   }
 }
 
@@ -176,6 +184,7 @@ export class Contact {
   private age = 99
   private wrapTime = 0
   private missing = 0
+  private apart = 0
   private lock = 0
   private pulse = 0
   private origin = 0
@@ -189,8 +198,16 @@ export class Contact {
   get side() {
     return this.origin
   }
+  get embracing() {
+    return this.wrapped || this.wrapTime > 0
+  }
+  get atWaist() {
+    return this.surface
+      ? this.left.hit?.zone === 'apron' || this.right.hit?.zone === 'apron'
+      : this.left.near || this.right.near
+  }
   get active() {
-    return this.left.near || this.right.near || this.wrapped
+    return this.left.near || this.right.near || this.embracing
   }
   begin() {
     this.left.present = this.right.present = false
@@ -200,7 +217,7 @@ export class Contact {
     this.left.clear()
     this.right.clear()
     this.wrapped = false
-    this.wrapTime = this.missing = this.pulse = this.lock = 0
+    this.wrapTime = this.missing = this.apart = this.pulse = this.lock = 0
     // A recovery step releases the hands. The last event can still inform
     // the next line of dialogue, without replaying any physical response.
     if (keepRecent) this.age = Math.max(this.age, 1.3)
@@ -218,7 +235,7 @@ export class Contact {
     this.lock = type === 'wrap' ? 1.2 : 0.55
   }
   apron(type: Exclude<Touch, 'wrap'>, side: number) {
-    if (this.enabled && !this.wrapped && (!this.lock || type === 'pinch' || this.which === 'touch'))
+    if (this.enabled && !this.embracing && (!this.lock || type === 'pinch' || this.which === 'touch'))
       this.fire(type, side)
   }
   // On the live Mio rig, accept only the visible garment or exposed skin.
@@ -252,6 +269,7 @@ export class Contact {
     localIndex.subVectors(p, this.center).applyQuaternion(inverse)
     if (!h.near) h.start.copy(localIndex)
     h.near = true
+    if (contactOnly(hit.zone)) return
     h.age += dt
     const cloth = grabbable(hit.zone)
     if (cloth && width > 0.044 && width < 0.105 && (pad || surface.near(h.thumb, 0.042)?.zone === hit.zone))
@@ -276,27 +294,32 @@ export class Contact {
     // Only the established abdominal gesture vocabulary goes to dialogue.
     if (hit.zone === 'apron' && h.action) this.apron(h.action, hit.side)
   }
-  private inspect(h: Hand, dt: number) {
-    h.action = undefined
-    h.wrapSide = 0
-    if (!h.present) {
-      h.clear()
-      return
-    }
+  private flank(h: Hand) {
+    if (!h.present) return 0
     local.subVectors(h.palm, this.center).applyQuaternion(inverse)
     const shell = Math.hypot(local.x / belt.x, local.z / belt.z)
-    if (
-      Math.abs(local.y) < 0.155 &&
-      local.z < 0.042 &&
-      shell > 0.66 &&
-      shell < 1.54 &&
-      Math.abs(local.x) > 0.073
-    )
-      h.wrapSide = Math.sign(local.x)
+    // Require a deliberate wrap to enter. Once the arms close, leave room
+    // for both the visitor's tracking jitter and Mate's own weight shift.
+    const hold = this.wrapped
+    return Math.abs(local.y) < (hold ? 0.19 : 0.155) &&
+      local.z < (hold ? 0.078 : 0.042) &&
+      shell > (hold ? 0.48 : 0.66) &&
+      shell < (hold ? 1.88 : 1.54) &&
+      Math.abs(local.x) > (hold ? 0.05 : 0.073)
+      ? Math.sign(local.x)
+      : 0
+  }
+  private inspect(h: Hand, dt: number, side: number) {
+    h.action = undefined
+    if (!h.present || this.embracing) {
+      h.clear()
+      h.wrapSide = side
+      return
+    }
+    h.wrapSide = side
     if (this.surface) {
       // A fingertip leaving a garment must not erase independent evidence
       // from the palm. In a hug the fingertips can be behind the avatar.
-      const side = h.wrapSide
       this.inspectSurface(h, dt, this.surface)
       h.wrapSide = side
       return
@@ -357,14 +380,16 @@ export class Contact {
       return
     }
     inverse.copy(this.rotation).invert()
-    this.inspect(this.left, dt)
-    this.inspect(this.right, dt)
+    // Decide the two-hand gesture before either finger can fire a touch,
+    // haptic or pinch during the confirmation interval.
+    const left = this.flank(this.left)
+    const right = this.flank(this.right)
     const around =
-      this.left.wrapSide * this.right.wrapSide === -1 &&
-      this.player.head.distanceTo(this.center) < 0.95 &&
+      left * right === -1 &&
+      this.player.chest.distanceTo(this.center) < 0.9 &&
       this.player.lookingAt(this.center) > 0.22
     if (around) {
-      this.missing = 0
+      this.missing = this.apart = 0
       this.wrapTime += dt
       if (!this.wrapped && this.wrapTime >= 0.16) {
         this.wrapped = true
@@ -373,8 +398,13 @@ export class Contact {
     } else {
       this.wrapTime = 0
       this.missing += dt
-      if (this.missing > (this.left.present && this.right.present ? 0.08 : 0.22)) this.wrapped = false
+      // A hand that has just reappeared might be noisy. Missing frames
+      // aren't evidence that two visible hands have actually moved apart.
+      this.apart = this.left.present && this.right.present ? this.apart + dt : 0
+      if (this.apart > 0.12 || this.missing > 0.22) this.wrapped = false
     }
+    this.inspect(this.left, dt, left)
+    this.inspect(this.right, dt, right)
     const duration = this.which === 'pinch' ? 0.74 : this.which === 'wrap' ? 1.3 : 0.96
     this.pulse = smoothstep(this.age, 0, 0.105) * (1 - smoothstep(this.age, 0.18, duration))
   }

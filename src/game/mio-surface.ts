@@ -25,6 +25,8 @@ export type Zone =
 
 export type Hit = { zone: Zone; side: number; point: Vector3; mesh: SkinnedMesh; index: number }
 export const grabbable = (zone: Zone) => zone === 'apron' || zone === 'skirt'
+// Keep the surface for fingertip placement and hugs, without a separate reaction.
+export const contactOnly = (zone: Zone) => zone === 'chest' || zone === 'hip'
 const v = new Vector3(),
   rest = new Vector3()
 const normal = new Vector3()

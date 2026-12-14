@@ -3,10 +3,10 @@ import type { Contact, Hand } from './contact.ts'
 import type { FacePose } from './mio-face.ts'
 import type { HairCue } from './mio-hair.ts'
 import type { Mio } from './mio.ts'
-import { ClothFold, MioSurface, grabbable, type Hit, type Zone } from './mio-surface.ts'
+import { ClothFold, MioSurface, contactOnly, grabbable, type Hit, type Zone } from './mio-surface.ts'
 
 type Action = 'touch' | 'stroke' | 'pinch'
-type Scene = Exclude<Zone, 'hand' | 'crown'>
+type Scene = Exclude<Zone, 'hand' | 'crown' | 'chest' | 'hip'>
 type Beat = { label: string; seconds: number; pitch: number; turn: number; lean: number; fin: number }
 const { clamp, smoothstep, lerp } = MathUtils
 
@@ -22,8 +22,6 @@ export const responses: Record<Scene, Beat> = {
   skirt: { label: '裙摆', seconds: 1.58, pitch: 0.32, turn: 0.19, lean: 0.026, fin: 0.24 },
   leg: { label: '小腿与鞋', seconds: 1.31, pitch: 0.35, turn: 0.13, lean: -0.025, fin: 0.27 },
   tail: { label: '鲸尾', seconds: 1.58, pitch: 0.14, turn: 0.46, lean: 0.024, fin: 0.55 },
-  chest: { label: '上身避让', seconds: 1.39, pitch: 0.13, turn: -0.16, lean: -0.091, fin: -0.47 },
-  hip: { label: '身后避让', seconds: 1.45, pitch: 0.12, turn: 0.34, lean: 0.047, fin: -0.47 },
 }
 const name = { touch: '轻触', stroke: '轻抚', pinch: '捏合' }
 const x = new Vector3(1, 0, 0),
@@ -99,6 +97,13 @@ export class MioTouch {
   }
   get label() {
     const r = this.current
+    // A visible reaction can finish after the hand has moved elsewhere.
+    // The XR inspector should describe what this hand is touching now.
+    if (r && this.senses.player.source !== 'desktop') {
+      const h = r.source
+      if (!h || 'point' in h || !h.present || h.hit?.zone !== r.zone || (r.action === 'pinch' && !h.grabbing))
+        return ''
+    }
     return r
       ? responses[r.zone].label + ' · ' + name[r.action] + (r.shy ? (r.repeat ? ' · 抗议' : ' · 害羞') : '')
       : ''
@@ -149,7 +154,7 @@ export class MioTouch {
   }
   trigger(hit: Hit, action: Action, source?: Hand | Pointer) {
     const { zone, side } = hit
-    if (zone === 'crown' || zone === 'hand' || !this.senses.enabled) return
+    if (zone === 'crown' || zone === 'hand' || contactOnly(zone) || !this.senses.enabled) return
     const prior = this.current
     const pinch = action === 'pinch'
     if (pinch && !grabbable(zone)) return
@@ -192,7 +197,7 @@ export class MioTouch {
   step(dt: number, available: boolean, reduced: boolean) {
     this.time += dt
     this.intensity = reduced ? 0.24 : 1
-    if (!available || !this.senses.enabled || this.senses.wrapped || dt > 0.25) {
+    if (!available || !this.senses.enabled || this.senses.embracing || dt > 0.25) {
       this.pointer = this.current = this.line = undefined
       this.fold.update(dt)
       return
@@ -260,7 +265,7 @@ export class MioTouch {
     head.rotation.z += s * (r.shy ? -0.097 * w : r.zone === 'cheek' ? 0.119 * w : -0.042 * w)
     chest.rotation.x += r.shy ? -0.105 * w + 0.047 * peek : b.lean * w
     chest.rotation.y += s * (r.shy ? 0.12 * w : turn * 0.24 * look)
-    spine.rotation.z += s * (r.zone === 'leg' ? 0.056 : r.zone === 'chest' ? 0.065 : 0.024) * w
+    spine.rotation.z += s * (r.zone === 'leg' ? 0.056 : 0.024) * w
   }
   private weight(r: Reaction) {
     const { age: t, seconds: d } = r
@@ -291,8 +296,7 @@ export class MioTouch {
       w = this.weight(r),
       s = r.side
     const fast = beat(t, 0, 0.077, 0.101, 0.224) * this.intensity
-    const shy = r.shy,
-      guard = r.zone === 'hip' || r.zone === 'chest' || r.repeat
+    const shy = r.shy
     const check = beat(t, 0, 0.08, shy ? 0.31 : 0.27, shy ? 0.62 : 0.69) * this.intensity
     const linger = beat(t, 0.15, 0.49, 0.92, r.seconds) * this.intensity
     const avert = shy && !r.repeat ? beat(t, 0.32, 0.58, 1.02, 1.48) * this.intensity : 0
@@ -308,18 +312,18 @@ export class MioTouch {
       pose.Blush = Math.max(pose.Blush ?? 0, linger * (r.repeat ? 0.38 : shy ? 0.88 : 0.48))
     // Mio's pressed-lip target also raises the corners. Reserve that
     // awkward smile for the first beat.
-    if (guard) pose['Lip.Tense'] = fast * 0.35
+    if (r.repeat) pose['Lip.Tense'] = fast * 0.35
     else if (shy) pose['Lip.Tense'] = Math.max(w * 0.66, linger * 0.52)
     for (const side of ['L', 'R'] as const) {
       const near = (side === 'L') === s > 0
       const blink = shy ? 0.89 : r.zone === 'cheek' || r.zone === 'fin' ? (near ? 0.98 : 0.32) : 0.38
       pose[`Blink.${side}`] = Math.max(pose[`Blink.${side}`] ?? 0, fast * blink)
       pose[`Brow.Lift.${side}`] =
-        (pose[`Brow.Lift.${side}`] ?? 0) + fast * 0.6 + (near && guard ? 0.56 : 0) * linger
-      pose[`Brow.Inner.${side}`] = (pose[`Brow.Inner.${side}`] ?? 0) + (shy && !guard ? 0.79 : 0.18) * w
-      pose[`Lid.Soft.${side}`] = (pose[`Lid.Soft.${side}`] ?? 0) + linger * (shy && !guard ? 0.56 : 0.19)
+        (pose[`Brow.Lift.${side}`] ?? 0) + fast * 0.6 + (near && r.repeat ? 0.56 : 0) * linger
+      pose[`Brow.Inner.${side}`] = (pose[`Brow.Inner.${side}`] ?? 0) + (shy && !r.repeat ? 0.79 : 0.18) * w
+      pose[`Lid.Soft.${side}`] = (pose[`Lid.Soft.${side}`] ?? 0) + linger * (shy && !r.repeat ? 0.56 : 0.19)
       if (r.repeat) pose[`Lid.Wide.${side}`] = linger * 0.63
-      if (guard || shy) pose[`Lip.Smile.${side}`] = (pose[`Lip.Smile.${side}`] ?? 0) * (1 - w)
+      if (shy) pose[`Lip.Smile.${side}`] = (pose[`Lip.Smile.${side}`] ?? 0) * (1 - w)
     }
     return pose
   }

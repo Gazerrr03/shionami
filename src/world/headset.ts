@@ -352,7 +352,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
           if (!allow || !sample) return false
           sample.input(center, index, thumb, rig.matrixWorld)
           if (index) primary = surface?.near(sample.index)
-          return sample.near || senses.wrapped
+          return sample.near || senses.embracing
         })
       } else if (pad) {
         if (input.gripSpace && !aiming) {
