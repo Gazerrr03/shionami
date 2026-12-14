@@ -12,6 +12,8 @@
 
 在另一台 Apple Silicon Mac 上解压源码后，需要先装 Node.js 24 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖并下载约 3.3 GB 对话与语音资源。模型不装在头显或手机里。打开场景后第一次对话可能稍慢。已有模型时，默认的对话和声音都能离线运行。
 
+想了解开发机上各模型占用的磁盘和内存，可查看[本机模型清单](#本机模型清单)。
+
 ### 三分钟试一遍
 
 先打开声音。按今天的心情选一件事就好。
@@ -70,6 +72,42 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 切换后先松开摇杆，再推一下。偏好只存在这个浏览器里。头显中不会自动跟着澪移动，散步时可以自己走，或等她停下，再选「跟上澪」。
 
 关麦时也可以和她打个招呼。两人安静站着、面对面时，先看着她，轻轻往一侧歪头，停一拍。她会跟着侧一下头，然后自己回正。只在 VR 里生效，不用相机或眼动追踪。
+
+## 本机模型清单
+
+**先确认使用的版本。** 当前主分支的[安装脚本](scripts/setup-models.sh)默认下载 Qwen3.5-4B、Zipformer 和 MeloTTS。下表记录开发机上测试的版本，中文朗读换用了 Qwen3-TTS，并增加了 GPT-SoVITS 日语朗读。MeloTTS 未在本次测试中运行。
+
+截至 2026-12-14，开发用 Mac 已安装 **5 组模型，权重合计约 5.24 GiB**，其中开发版的默认中文对话用到前三组。大小按权重文件统计，包含共享缓存中的权重，不含运行环境和参考录音。准备并行测试时，另看[运行内存实测](#运行内存实测)。
+
+| 用途 | 已安装模型 | 权重大小 | 存放位置 |
+| --- | --- | ---: | --- |
+| 默认普通话识别 | [Zipformer CTC](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html) INT8 | 350 MiB | `.local/speech/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/` |
+| 默认本地对话 | [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) · [GGUF Q4_K_M](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF) | 2.55 GiB | `.local/llama/qwen-4b.gguf` |
+| 默认中文朗读 | [Qwen3-TTS-12Hz-0.6B-Base-8bit](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit)，含语音编解码器 | 1.85 GiB | 项目外的 Hugging Face 缓存 |
+| 日语朗读，按需加载 | [GPT-SoVITS v2](https://github.com/RVC-Boss/GPT-SoVITS)，含 GPT、SoVITS 和 Chinese HuBERT Base | 429 MiB | `.local/speech/gpt-sovits/weights/` |
+| 备用普通话识别 | Paraformer 中文小模型 INT8 | 78 MiB | `.local/speech/sherpa-onnx-paraformer-zh-small-2024-03-09/` |
+
+- **语音识别**　[识别服务](server/speech.mjs)优先使用 Zipformer。仅当它的模型文件缺失时才会尝试已有的 Paraformer，安装脚本不会下载这个备用模型。
+- **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。这台 Mac 未安装较小的 Qwen3.5-2B。`npm run models:small` 会把它下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
+- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。换机还要单独备份 `.local/speech/voice-ref.wav` 和 `.local/speech/voice-ref.json`。日语朗读按需加载。外部对话接口与 Quest 独立语音实验未计入上表。
+
+### 运行内存实测
+
+**中文朗读的启动峰值最高，达到 5.21 GiB。** 在 16 GB 的 Mac 上并行跑测试时，建议让需要完整对话和语音的测试轮流跑。只看画面或动作的测试可以跳过模型预热。
+
+| 模型 | 处理请求时最高 | 最后一次完成后空闲 5 秒 | 全程峰值（含启动） |
+| --- | ---: | ---: | ---: |
+| Zipformer CTC · 普通话识别 | 657 MiB | 657 MiB | 748 MiB |
+| Qwen3.5-4B · 对话 | 553 MiB¹ | 511 MiB | 553 MiB¹ |
+| Qwen3-TTS · 中文朗读 | 4.12 GiB | 2.12 GiB | 5.21 GiB |
+| GPT-SoVITS v2 · 日语朗读 | 1.53 GiB | 1.53 GiB | 1.62 GiB |
+| Paraformer · 备用识别 | 306 MiB | 306 MiB | 306 MiB |
+
+¹ **给 Qwen3.5-4B 预留内存时还要考虑模型文件。** llama.cpp 把权重文件映射到内存，macOS 对这部分单独记账。推理时，包含文件映射的进程驻留内存（RSS）最高约 **2.98 GiB**。它与表中的 553 MiB 有重叠，不能相加。
+
+**怎样读这张表**　表中采用 macOS 计入进程的内存（physical footprint），含推理引擎和运行环境。处理请求时约每 40 毫秒采样一次，并在请求完成时再读一次。全程峰值取系统记录。短测的空闲值会随缓存和系统负载变化，同机已运行一小时以上的中文朗读进程另测到约 4.01 GiB。
+
+**测试条件**　2026-12-14，Apple M4、16 GB 统一内存、macOS 27.2.1。五组依次测试，每组单独启动一次，连续处理 3 个请求。识别重复使用[合成录音](tests/audio/arrival.wav)的前 4 秒，对话用 3 个独立短问题（上下文上限 4096），中日朗读各合成 3 个短句。原有游戏服务保持运行，表中只统计各自的测试进程，不含浏览器和 3D 场景。各行峰值不能直接相加推算整机用量。
 
 ## 对话与私密数据
 
