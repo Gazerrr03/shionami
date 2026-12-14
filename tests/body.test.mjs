@@ -477,3 +477,22 @@ test('the offered hand waits for contact and never latches onto the player', asy
   step(12.7)
   assert.ok(!palm.offered && !palm.ready)
 })
+
+test('a performance cannot take the gaze from an object or a hand', async () => {
+  for (const signal of ['pick', 'hand', 'palm']) {
+    const a = await actor(), b = await actor()
+    for (const { body } of [a, b]) {
+      body.react(signal)
+      body.nextLook = 99
+    }
+    a.body.performance.step = () => ({ avert: 1, down: .7, eyes: .8 })
+    // Compare identical rig states after the interaction has taken focus.
+    a.step(.35)
+    b.step(.35)
+    a.body.bones.IrisR.position.copy(b.body.bones.IrisR.position)
+    a.step(.2)
+    b.step(.2)
+    assert.ok(a.body.bones.IrisR.position.distanceTo(b.body.bones.IrisR.position) < 1e-7, signal)
+    assert.equal(a.weight('BrowR', 'lift'), b.weight('BrowR', 'lift'))
+  }
+})
