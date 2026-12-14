@@ -13,6 +13,7 @@ BASE = """
 README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
 .gitignore .env.example 启动潮间.command 连接Quest.command public/credits.txt
 tests/audio/arrival.wav tests/audio/README.md
+tests/fixtures/performance-contexts.mjs
 studio/quest3/mio/expressions/remembered.json studio/quest3/mio/expressions/README.md
 studio/quest3/mio/expressions/author.mjs studio/quest3/mio/expressions/preview.mjs
 studio/quest3/mio/expressions/render.py studio/quest3/mio/expressions/SKILL.md
