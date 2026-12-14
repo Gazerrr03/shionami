@@ -92,12 +92,11 @@ if [ "${1:-}" = "--local" ]; then
     tar -xzf .local/llama.tar.gz --strip-components 1 -C .local/llama
     rm .local/llama.tar.gz
   fi
+  # 默认不下载本地对话权重（Qwen3.5-4B）。只有显式设置 COMPANION_SIZE=2b 时才补 2B。
   if [ "${COMPANION_SIZE:-}" = 2b ]; then
     if [ ! -f .local/llama/qwen.gguf ]; then
       download .local/llama/qwen.gguf 'https://www.modelscope.cn/models/unsloth/Qwen3.5-2B-GGUF/resolve/master/Qwen3.5-2B-Q4_K_M.gguf' aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223
     fi
-  elif [ ! -f .local/llama/qwen-4b.gguf ]; then
-    download .local/llama/qwen-4b.gguf 'https://www.modelscope.cn/models/unsloth/Qwen3.5-4B-GGUF/resolve/master/Qwen3.5-4B-Q4_K_M.gguf' 00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4
   fi
 fi
 

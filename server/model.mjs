@@ -4,6 +4,9 @@ import { createServer } from 'node:net'
 import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 
+// Windows 的 llama.cpp 官方构建带 .exe 后缀；macOS/Linux 的文件名和路径保持原样。
+const LLAMA_SERVER = '.local/llama/llama-server' + (process.platform === 'win32' ? '.exe' : '')
+
 export function provider(env = process.env) {
   if (env.DEEPSEEK_API_KEY && env.COMPANION_LOCAL !== '1') {
     return {
@@ -17,7 +20,7 @@ export function provider(env = process.env) {
     existsSync('.local/llama/qwen-4b.gguf') &&
     (env.COMPANION_SIZE !== '2b' || !existsSync('.local/llama/qwen.gguf'))
   const file = large ? '.local/llama/qwen-4b.gguf' : '.local/llama/qwen.gguf'
-  if (existsSync(file) && existsSync('.local/llama/llama-server')) {
+  if (existsSync(file) && existsSync(LLAMA_SERVER)) {
     return {
       name: 'Qwen 本地 ' + (large ? '4B' : '2B'),
       local: true,
@@ -40,7 +43,7 @@ export async function startModel(config) {
   const auth = '.local/llama/session-' + process.pid
   writeFileSync(auth, config.key, { mode: 0o600, flag: 'wx' })
   const child = spawn(
-    '.local/llama/llama-server',
+    LLAMA_SERVER,
     [
       '-m',
       config.file || '.local/llama/qwen.gguf',
@@ -76,7 +79,23 @@ export async function startModel(config) {
       '--poll',
       '0',
     ],
-    { stdio: 'ignore', env: { PATH: process.env.PATH, HOME: process.env.HOME } },
+    {
+      stdio: 'ignore',
+      // 只给这个私密进程最基本的变量，绝不传云端密钥。
+      // Windows 上再补系统目录和临时目录，并用 USERPROFILE 充当 HOME。
+      env:
+        process.platform === 'win32'
+          ? {
+              PATH: process.env.PATH,
+              HOME: process.env.HOME || process.env.USERPROFILE,
+              USERPROFILE: process.env.USERPROFILE,
+              TEMP: process.env.TEMP,
+              TMP: process.env.TMP,
+              SystemRoot: process.env.SystemRoot,
+              NUMBER_OF_PROCESSORS: process.env.NUMBER_OF_PROCESSORS,
+            }
+          : { PATH: process.env.PATH, HOME: process.env.HOME },
+    },
   )
   const stop = () => {
     config.offline = true
