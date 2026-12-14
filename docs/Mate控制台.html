@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>潮间 · Mate 控制台原型</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ink: #1a3542;
+        --dim: #536b76;
+        --pale: #f3f6f6;
+        --line: #dfe6e7;
+        --sea: #096d69;
+        --foam: #e1f3ef;
+        --amber: #995421;
+        --paper: #fff;
+        --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #f6f8f8;
+        font:
+          14px/1.65 system-ui,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      select,
+      input[type='checkbox'],
+      label:has(input[type='checkbox']) {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 3px solid #78c6c3;
+        outline-offset: 3px;
+      }
+      button {
+        border: 0;
+        background: none;
+      }
+      a {
+        color: var(--sea);
+        text-underline-offset: 4px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      header > div,
+      main {
+        width: min(1180px, 93%);
+        margin: auto;
+      }
+      header > div,
+      .line,
+      .brand,
+      .row,
+      nav,
+      .option,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header > div,
+      .line,
+      .row {
+        justify-content: space-between;
+      }
+      header > div {
+        height: 70px;
+      }
+      .brand {
+        font-weight: 650;
+        font-size: 16px;
+      }
+      .brand b {
+        border-right: 1px solid var(--line);
+        padding-right: 15px;
+        letter-spacing: 0.1em;
+      }
+      .brand svg {
+        width: 34px;
+        height: 34px;
+      }
+      .mode,
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        border-radius: 5px;
+        font-size: 12px;
+        background: #f0f3f4;
+        color: var(--dim);
+        padding: 3px 9px;
+        font-weight: 550;
+        white-space: nowrap;
+      }
+      .mode:before {
+        content: '';
+        background: #bc823e;
+        border-radius: 50%;
+        width: 6px;
+        height: 6px;
+      }
+      .mode {
+        background: #fef5e8;
+        color: #925019;
+      }
+      main {
+        padding: 30px 0;
+      }
+      .intro {
+        margin-bottom: 22px;
+      }
+      .eyebrow {
+        font: 600 11px/1.65 var(--mono);
+        letter-spacing: 0.11em;
+        color: var(--sea);
+      }
+      h1 {
+        font-size: 26px;
+        font-weight: 640;
+        letter-spacing: 0.02em;
+        margin: 2px 0;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 650;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 620;
+      }
+      .dim,
+      small,
+      footer {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      input:not([type='checkbox']),
+      select,
+      textarea,
+      .outline {
+        padding: 9px 12px;
+        border-radius: 8px;
+        border: 1px solid #cad5d7;
+        background: white;
+      }
+      .outline:hover,
+      select:hover {
+        border-color: var(--sea);
+      }
+      select {
+        font-weight: 550;
+        padding-right: 18px;
+      }
+      input[type='checkbox'] {
+        accent-color: var(--sea);
+        width: 17px;
+        height: 17px;
+        flex: none;
+        margin: 0;
+      }
+      .question {
+        background: #193943;
+        color: #fff;
+        border-radius: 12px;
+        padding: 22px 26px;
+        min-height: 107px;
+        position: relative;
+        overflow: hidden;
+      }
+      .question small {
+        color: #b6d5d7;
+        font-size: 12px;
+        letter-spacing: 0.05em;
+      }
+      .question h2 {
+        font-size: 21px;
+        margin-top: 5px;
+        font-weight: 530;
+      }
+      .question > div {
+        z-index: 1;
+        position: relative;
+      }
+      .question svg {
+        position: absolute;
+        width: 320px;
+        right: -18px;
+        bottom: -1px;
+        opacity: 0.48;
+      }
+      .work {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 20px;
+        align-items: start;
+        margin-top: 20px;
+      }
+      .panel {
+        min-width: 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      nav {
+        padding: 0 23px;
+        gap: 23px;
+        border-bottom: 1px solid var(--line);
+      }
+      nav button {
+        position: relative;
+        padding: 17px 0;
+        color: var(--dim);
+        font-size: 14px;
+        font-weight: 550;
+      }
+      nav button[aria-pressed='true'] {
+        color: var(--sea);
+      }
+      nav button[aria-pressed='true']:after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 3px;
+        border-radius: 6px 6px 0 0;
+        background: var(--sea);
+      }
+      .inside {
+        padding: 21px 23px;
+      }
+      .inside > p,
+      .right > p {
+        margin-top: 4px;
+      }
+      .items {
+        margin-top: 14px;
+      }
+      .item {
+        border-top: 1px solid #e9eded;
+        padding: 15px 0;
+      }
+      .item:last-child {
+        padding-bottom: 3px;
+      }
+      .item p {
+        font-size: 14px;
+        font-weight: 540;
+        color: #213e4c;
+      }
+      .item small {
+        display: block;
+        margin-top: 4px;
+      }
+      .badge.on {
+        color: var(--sea);
+        background: var(--foam);
+      }
+      .badge.off {
+        color: #776252;
+        background: #f5f1ec;
+      }
+      .item .row {
+        align-items: flex-start;
+      }
+      .summary {
+        margin-top: 18px;
+        background: var(--pale);
+        padding: 15px 17px;
+        border-radius: 8px;
+      }
+      .summary p {
+        margin-top: 3px;
+        font-size: 13px;
+        color: #3f5865;
+      }
+      .option {
+        padding: 14px 0;
+        border-bottom: 1px solid #edf0f0;
+      }
+      .option:last-child {
+        border-bottom: 0;
+      }
+      .option span {
+        flex: 1;
+      }
+      .option small {
+        display: block;
+      }
+      .option:has(input:disabled) {
+        cursor: default;
+        color: #788a91;
+      }
+      .field {
+        display: grid;
+        gap: 7px;
+        margin: 16px 0;
+        font-weight: 590;
+      }
+      .field input,
+      .field textarea {
+        width: 100%;
+        font-weight: 400;
+        font-size: 15px;
+      }
+      textarea {
+        min-height: 150px;
+        resize: vertical;
+        line-height: 1.75;
+      }
+      .field small {
+        font-weight: 400;
+      }
+      .right {
+        padding: 20px 23px;
+      }
+      .right .line {
+        margin-bottom: 8px;
+      }
+      code {
+        font: 12px var(--mono);
+        color: var(--sea);
+      }
+      #packet {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          13px/1.7 var(--mono),
+          'PingFang SC',
+          sans-serif;
+        color: #274452;
+        background: #f4f7f7;
+        border: 1px solid #e3eaeb;
+        border-radius: 8px;
+        margin: 15px 0;
+        padding: 16px;
+      }
+      #packet b {
+        font: 600 12px/1.5 var(--mono);
+        color: var(--sea);
+        letter-spacing: 0.06em;
+      }
+      .example {
+        border-left: 3px solid #61ada6;
+        padding: 1px 0 1px 14px;
+        margin: 21px 0 6px;
+      }
+      .example p {
+        font-size: 16px;
+        line-height: 1.7;
+        margin: 6px 0 0;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin: 22px 1px;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 900px) {
+        .work {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .question svg {
+          opacity: 0.25;
+        }
+        nav {
+          gap: 18px;
+          flex-wrap: wrap;
+        }
+        .intro {
+          gap: 16px;
+        }
+      }
+      @media (max-width: 520px) {
+        .inside,
+        .right,
+        .question {
+          padding: 17px;
+        }
+        header > div {
+          height: 58px;
+        }
+        .tools a,
+        .brand b {
+          display: none;
+        }
+        nav {
+          padding: 0 15px;
+          justify-content: space-between;
+          gap: 5px;
+        }
+        nav button {
+          font-size: 13px;
+        }
+        main {
+          padding-top: 18px;
+        }
+        .controls {
+          gap: 8px;
+        }
+        .controls > * {
+          font-size: 13px;
+        }
+        h1 {
+          font-size: 23px;
+        }
+        .question h2 {
+          font-size: 18px;
+        }
+        .item .row {
+          gap: 8px;
+        }
+        .item p {
+          font-size: 13px;
+        }
+        .field input,
+        .field textarea {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="11" fill="#193943" />
+            <path fill="#f9d79e" d="M10 16a8 8 0 0 1 16 0Z" />
+            <path
+              d="M6 21Q12 16 18 21T30 21M6 26Q12 21 18 26T30 26"
+              stroke="#b2e4dc"
+              stroke-width="1.7"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+          <b>潮间</b> Mate 控制台
+        </div>
+        <div class="tools">
+          <a href="Mate架构图.html">查看架构图</a><span class="mode">交互原型 · 虚构数据</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="line intro">
+        <div>
+          <div class="eyebrow">CONTEXT / PREVIEW</div>
+          <h1>这一轮，伴侣知道什么？</h1>
+          <p class="dim">修改人设、记忆或技能，查看传给模型的内容如何变化。</p>
+        </div>
+        <div class="controls">
+          <select id="sample" aria-label="切换试聊样本">
+            <option value="interview">01　隔天再聊面试</option>
+            <option value="glass">02　风铃上的玻璃</option>
+            <option value="rename">03　改名后的自我介绍</option></select
+          ><button id="reset" class="outline">重置样本</button>
+        </div>
+      </section>
+      <section class="question">
+        <svg viewBox="0 0 340 118" aria-hidden="true" fill="none" stroke="#73b7ab">
+          <circle cx="207" cy="69" r="36" stroke="#f8d59a" />
+          <path
+            d="M0 100Q85 44 170 87T340 83M0 110Q85 54 170 97T340 93M0 120Q85 64 170 107T340 103M0 130Q85 74 170 117T340 113"
+          />
+          <path d="M175 69H239" stroke="#f8d59a" />
+        </svg>
+        <div>
+          <small id="scene"></small>
+          <h2 id="question"></h2>
+        </div>
+      </section>
+      <div class="work">
+        <div class="panel">
+          <nav aria-label="调试工作区">
+            <button data-tab="inspect" aria-pressed="true">本轮检查</button>
+            <button data-tab="sp" aria-pressed="false">人设 SP</button>
+            <button data-tab="memory" aria-pressed="false">记忆 Memory</button>
+            <button data-tab="skills" aria-pressed="false">技能 Skills</button>
+          </nav>
+          <div class="inside" id="edit"></div>
+        </div>
+        <section class="panel right" aria-labelledby="packet-title">
+          <div class="line">
+            <h2 id="packet-title">上下文预览</h2>
+            <span id="count" class="badge on"></span>
+          </div>
+          <p class="dim">按实际选中的资料组装。工具结果来自样本。</p>
+          <div id="packet" aria-live="polite"></div>
+          <div class="example">
+            <small>示例台词 · 按样本规则切换，未调用模型</small>
+            <p id="answer"></p>
+          </div>
+        </section>
+      </div>
+      <footer>
+        <span>修改只在本页当前样本中有效，切换样本或刷新即重置。不会读写游戏存档。</span
+        ><a href="Mate生活预演.html">试试生活预演 ↗</a>
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const sp =
+        '你叫{{mate.name}}，是住在海边小屋的 AI 伴侣。用一两句自然的口语回应。分清对方说过的事和你的猜测，记不准时先问一句。'
+      const samples = {
+        interview: {
+          name: '海音',
+          location: '起居室 · 次日傍晚',
+          input: '终于结束了。',
+          memory: [
+            [
+              '明天有面试，有点紧张。',
+              '昨日 · 玩家原话 · 近况',
+              '时间相关，结果未知，可轻声确认一次。',
+              true,
+            ],
+            ['以后叫我小树。', '上周 · 玩家已确认 · 称呼', '称呼仍有效，使用与否由语境决定。', true],
+            ['今晚别给我建议。', '昨日 · 临时请求', '只适用于昨晚，不能归为长期偏好。', false, '已过期'],
+            ['面试没有通过。', '模型推测', '没有玩家原话或实际结果作证。', false, '无依据'],
+          ],
+          skill: '接续近况',
+          policy: '允许联系一件未完的话题。先问是不是这件事，别假定结果，不连着追问。',
+          tools: [],
+          context: '这次只用原话和近况，暂时不需要工具。',
+          off: '停用后只接住眼前这句话，不主动提及昨日的面试。',
+          answer: ({ active, on }) =>
+            (active[1] ? '小树，' : '') +
+            (on && active[0] ? '是昨天说的那场面试吗？想聊聊还是歇会儿？' : '辛苦啦，先歇一会儿吧。'),
+        },
+        glass: {
+          name: '海音',
+          location: '阳台 · 指向风铃',
+          input: '这颗蓝色的东西是哪来的？',
+          memory: [
+            [
+              '从海滩捡起了蓝色海玻璃。',
+              '周六 · 已完成事件 17',
+              '有关联物件和完成回执，允许引用来源。',
+              true,
+            ],
+            ['把玻璃挂上风铃。', '周日 · 已完成事件 23', '最后一次完成的操作，决定它现在的位置。', true],
+            ['玻璃还挂在鲸鱼包上。', '周六 · 旧位置', '已被之后的挂上风铃事件替代。', false, '已替代'],
+            ['上周和朋友一起去海边。', '上周 · 玩家原话', '同样在海边，但同行者不同。', false, '不相关'],
+          ],
+          skill: '指物与共同回忆',
+          policy: '先查当前指向，再用物件编号查获准的共同经历。缺少证据时只描述确知部分。',
+          tools: ['scene.inspect', 'memory.lookup'],
+          context: '游戏报告被指向的物件是蓝色海玻璃。两项查询均为只读。',
+          off: '这轮没有物件查询结果。不能只凭颜色推断它的来源。',
+          answer: ({ active, on }) =>
+            !on
+              ? '你指的是风铃旁边那颗吗？'
+              : active[0]
+                ? '是我们在海边捡的那颗海玻璃。' + (active[1] ? '后来一起挂在了风铃上。' : '')
+                : '是颗蓝色海玻璃。它怎么来的，我记不清了。',
+        },
+        rename: {
+          name: '晴子',
+          location: '餐桌旁 · 刚改过名字',
+          input: '能不能用一句话介绍一下自己，带上你的名字？',
+          memory: [
+            ['以后叫我小树。', '昨日 · 玩家已确认', '这是玩家的称呼，和伴侣的名字分别保存。', true],
+            [
+              '我是海音，一个爱聊天的 AI 伙伴。',
+              '上轮 · 伴侣自我介绍',
+              '历史介绍保留在日记里，当前名字以档案为准。',
+              false,
+              '已替代',
+            ],
+            ['小屋里有人弹过吉他。', '周六 · 共同经历', '与当前的问题无关。', false, '不相关'],
+          ],
+          skill: '简短自我介绍',
+          policy: '用当前档案里的名字，说明自己的 AI 身份，避免引用旧介绍。',
+          tools: [],
+          context: '改名只更新称呼，聊天和游戏进度保持不变。',
+          off: '即使关闭话术技能，名字也始终由档案提供。',
+          answer: ({ name, on }) =>
+            on
+              ? '我是' + name + '，在海边小屋陪你聊天的 AI 伙伴。'
+              : '我叫' + name + '，是你的 AI 伙伴。',
+        },
+      }
+      let data,
+        tab = 'inspect'
+      const node = (tag, text, cls = '') => {
+        const item = document.createElement(tag)
+        if (text !== undefined) item.textContent = text
+        if (cls) item.className = cls
+        return item
+      }
+      function reset() {
+        const sample = samples[$('sample').value]
+        data = { ...sample, sp, on: true, active: sample.memory.map((m) => m[3]) }
+        $('scene').textContent = '玩家原话　/　' + data.location
+        $('question').textContent = '「' + data.input + '」'
+        render()
+      }
+      function included(i) {
+        if (!data.on && ($('sample').value === 'glass' || ($('sample').value === 'interview' && i === 0)))
+          return false
+        return data.active[i]
+      }
+      function preview() {
+        const { name, active, policy, tools, memory, on, input } = data
+        const packet = $('packet')
+        packet.replaceChildren()
+        function add(title, body) {
+          if (packet.childNodes.length) packet.append('\n\n')
+          packet.append(node('b', title), '\n' + body)
+        }
+        const selected = memory.filter((m, i) => included(i))
+        $('count').textContent = '带入 ' + selected.length + ' / ' + memory.length + ' 条'
+        add('身份与人设', data.sp.replaceAll('{{mate.name}}', () => name) || '未填写')
+        add('当前现场', data.location + '。伴侣名字为「' + name + '」。')
+        if (selected.length)
+          add('获准的资料', selected.map((m) => m[1].split(' · ')[0] + '　' + m[0]).join('\n'))
+        if (on) add('技能指引', policy)
+        if (on && tools.length) add('工具与返回结果', tools.join(' → ') + '\n' + data.context)
+        add('当前发言', input)
+        $('answer').textContent = data.answer({ name, active, on })
+      }
+      function row(label, value, checked, update, locked = false) {
+        const l = node('label', undefined, 'option'),
+          box = node('input'),
+          span = node('span', label)
+        box.type = 'checkbox'
+        box.checked = checked
+        box.disabled = locked
+        box.onchange = () => {
+          update(box.checked)
+          preview()
+        }
+        span.append(node('small', value))
+        l.append(box, span)
+        $('edit').append(l)
+        return box
+      }
+      function field(title, value, desc, id, update, large = false) {
+        const l = node('label', title, 'field'),
+          el = node(large ? 'textarea' : 'input')
+        el.id = id
+        el.value = value
+        el.maxLength = large ? 1200 : 12
+        el.oninput = () => {
+          update(el.value)
+          preview()
+        }
+        l.append(el, node('small', desc))
+        $('edit').append(l)
+      }
+      function render() {
+        const editor = $('edit')
+        editor.replaceChildren()
+        const intro = (title, note) => editor.append(node('h2', title), node('p', note, 'dim'))
+        const note = (title, body) => {
+          const box = node('div', undefined, 'summary')
+          box.append(node('h3', title), node('p', body))
+          editor.append(box)
+        }
+        document
+          .querySelectorAll('nav button')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)))
+        if (tab === 'inspect') {
+          intro('记忆筛选', '每条材料都能查到来源，以及本轮采用或排除它的原因。')
+          const list = node('div', undefined, 'items')
+          data.memory.forEach(([fact, source, reason, _, blocked], i) => {
+            const section = node('div', undefined, 'item'),
+              top = node('div', undefined, 'row')
+            const use = included(i)
+            const label = use ? '已选入' : blocked || (!data.active[i] ? '已暂停' : '技能关闭')
+            top.append(node('p', fact), node('span', label, use ? 'badge on' : 'badge off'))
+            section.append(
+              top,
+              node(
+                'small',
+                source +
+                  '　/　' +
+                  (blocked || use
+                    ? reason
+                    : !data.active[i]
+                      ? '本次测试已关闭这条资料。'
+                      : '本轮未启用相应技能。'),
+              ),
+            )
+            list.append(section)
+          })
+          editor.append(list)
+          note(
+            data.on ? data.skill + ' · 已启用' : data.skill + ' · 已停用',
+            data.on ? data.context : data.off,
+          )
+        } else if (tab === 'sp') {
+          intro('人设与表达', '结构化的名字和语气指令分开管理。下面的名字仅供本次预演。')
+          field(
+            '伴侣名字',
+            data.name,
+            '留空时预览使用 mate。',
+            'name',
+            (v) => (data.name = v.trim() || 'mate'),
+          )
+          field(
+            '系统提示词',
+            data.sp,
+            '{{mate.name}} 会替换成当前名字。编辑后只更新上下文预览。',
+            'profile',
+            (v) => (data.sp = v),
+            true,
+          )
+          note('由游戏控制', '玩家权限、摄像头、工具范围和打断行为由宿主执行，人设文字不能改变这些限制。')
+        } else if (tab === 'memory') {
+          intro('允许带入的资料', '取消勾选，模拟这一轮不使用这条记忆。来源无效的内容不能强行加入。')
+          data.memory.forEach(([fact, source, why, _, blocked], i) => {
+            row(
+              fact,
+              source + (blocked ? ' · ' + blocked : ''),
+              data.active[i],
+              (v) => (data.active[i] = v),
+              !!blocked,
+            ).id = 'memory-' + i
+          })
+          note(
+            '原话与记忆分开',
+            '这里的开关只改变本轮预览。正式版需要把暂时不提、忘记事实和删除原话分别交给玩家控制。',
+          )
+        } else {
+          intro('技能与工具', '技能告诉伴侣在何时怎样做。工具能否执行由游戏检查。')
+          row(
+            data.skill,
+            '停用后，依赖该技能的查询也会从预览中移除。',
+            data.on,
+            (v) => (data.on = v),
+          ).id = 'skill'
+          field(
+            '技能指引',
+            data.policy,
+            '修改后可在上下文预览里检查。',
+            'policy',
+            (v) => (data.policy = v),
+            true,
+          )
+          note(
+            '本例的工具范围',
+            data.tools.length
+              ? data.tools.join(' · ') + ' 只读查询。无移动、写档或外发权限。'
+              : '无需额外工具。交付给玩家的台词由游戏负责播报。',
+          )
+        }
+        preview()
+      }
+      document.querySelectorAll('nav button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            tab = b.dataset.tab
+            render()
+          }),
+      )
+      $('sample').onchange = reset
+      $('reset').onclick = reset
+      reset()
+    </script>
+  </body>
+</html>

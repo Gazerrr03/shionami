@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>潮间 · Mate 伴侣架构</title>
+  <link rel="icon" href="data:,">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'JetBrains Mono', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: #f5f7fb;
+      min-height: 100vh;
+      padding: 2rem;
+      color: #182b49;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      background: #0ea5e9;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: #5e6b7f;
+      font-size: 0.875rem;
+      margin-left: 1.75rem;
+      line-height: 1.6;
+    }
+
+    .diagram-container {
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #d9e2ec;
+      padding: 1.5rem;
+      overflow-x: auto;
+      box-shadow: 0 14px 32px rgba(30, 58, 95, 0.07);
+    }
+
+    svg {
+      width: 100%;
+      min-width: 900px;
+      display: block;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #d9e2ec;
+      padding: 1.25rem;
+      box-shadow: 0 10px 24px rgba(30, 58, 95, 0.05);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .card-dot.cyan { background: #0ea5e9; }
+    .card-dot.emerald { background: #10b981; }
+    .card-dot.violet { background: #7c3aed; }
+    .card-dot.amber { background: #d97706; }
+    .card-dot.rose { background: #e11d48; }
+
+    .card h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .card ul {
+      list-style: none;
+      color: #5e6b7f;
+      font-size: 0.75rem;
+      line-height: 1.55;
+    }
+
+    .card li {
+      margin-bottom: 0.375rem;
+    }
+
+    .eli5-strip {
+      display: grid;
+      grid-template-columns: minmax(180px, 0.35fr) 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 18px;
+      padding: 16px 4px;
+      border-top: 1px solid #d9e2ec;
+      border-bottom: 1px solid #d9e2ec;
+    }
+
+    .eli5-strip strong {
+      color: #0f766e;
+      font-size: 13px;
+    }
+
+    .eli5-strip p {
+      color: #4a5b71;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .case-study {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #d9e2ec;
+    }
+
+    .case-header {
+      margin-bottom: 14px;
+    }
+
+    .case-kicker {
+      display: block;
+      margin-bottom: 5px;
+      color: #d97706;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .case-header h2 {
+      color: #182b49;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .case-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .case-step {
+      min-height: 118px;
+      padding: 13px;
+      background: #ffffff;
+      border: 1px solid #d9e2ec;
+      border-top: 3px solid #0ea5e9;
+      border-radius: 6px;
+      box-shadow: 0 8px 18px rgba(30, 58, 95, 0.04);
+    }
+
+    .case-step:nth-child(2) { border-top-color: #10b981; }
+    .case-step:nth-child(3) { border-top-color: #7c3aed; }
+    .case-step:nth-child(4) { border-top-color: #d97706; }
+
+    .case-step strong {
+      display: block;
+      margin-bottom: 9px;
+      color: #182b49;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .case-step p {
+      color: #5e6b7f;
+      font-size: 10px;
+      line-height: 1.65;
+    }
+
+    .case-step em {
+      display: block;
+      margin-top: 8px;
+      color: #0f766e;
+      font-style: normal;
+    }
+
+    .case-result {
+      margin-top: 12px;
+      padding: 12px 14px;
+      color: #4a5b71;
+      background: rgba(14, 165, 233, 0.06);
+      border-left: 3px solid #0ea5e9;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .case-result strong {
+      color: #182b49;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #657387;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .toolbar-toggle {
+      background: transparent;
+      border: none;
+      color: #657387;
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      transition: color 0.2s, background 0.2s;
+    }
+    .toolbar-toggle:hover { color: #182b49; background: rgba(100, 116, 139, 0.10); }
+    .toolbar-actions {
+      display: none;
+      gap: 0.5rem;
+    }
+    .toolbar.expanded .toolbar-actions { display: flex; }
+    .toolbar-actions button {
+      background: #f8fafc;
+      border: 1px solid #c7d2df;
+      color: #4a5b71;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.375rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .toolbar-actions button:hover {
+      background: #e7eef6;
+      color: #182b49;
+      border-color: #9fb1c5;
+    }
+
+    @media print {
+      body { background: #f5f7fb; padding: 1rem; }
+      .toolbar { display: none !important; }
+    }
+
+    @media (max-width: 760px) {
+      .eli5-strip { grid-template-columns: 1fr; gap: 8px; }
+      .case-flow { grid-template-columns: 1fr; }
+      .case-step { min-height: auto; }
+    }
+    .diagram-container { padding: 14px; }
+    .card ul, .eli5-strip p, .case-step p, .case-result { font-size: 13px; line-height: 1.72; }
+    .cards { margin-top: 18px; }
+    .card { padding: 17px 19px; }
+    .header { margin-bottom: 18px; }
+    .case-study { border-top:0; padding-top: 0; }
+    .case-step { min-height: 0; }
+    .case-step strong {font-size: 14px}
+    .case-header h2 { font-size:19px; }
+    a { color:#146193; text-underline-offset:4px; }
+    @media(max-width:760px) {
+      body {padding: 16px 12px} .cards {grid-template-columns:1fr;}
+      h1 {font-size:19px} .subtitle {font-size:12px}
+      .toolbar {position:relative} .toolbar-actions {position:absolute; top:100%; right:0; background:white; padding:6px;}
+    }
+    @media(prefers-reduced-motion:reduce) {.pulse-dot {animation:none}}
+  </style>
+</head>
+<body>
+  <div class="container" id="report-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>潮间 · Mate 伴侣架构</h1>
+        <div class="toolbar">
+          <div class="toolbar-actions">
+            <button onclick="copyAsImage(this)">📋 复制</button>
+            <button onclick="downloadPNG(this)">🖼️ PNG</button>
+            <button onclick="downloadPDF(this)">📄 PDF</button>
+          </div>
+          <button class="toolbar-toggle" onclick="this.parentElement.classList.toggle('expanded')" title="导出选项" aria-label="导出选项">⋯</button>
+        </div>
+      </div>
+      <p class="subtitle">设计提案　/　一次互动如何变成可延续的共同经历　·　游戏只记录实际完成的动作</p>
+    </div>
+
+    <!-- Main Diagram -->
+    <div class="diagram-container">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 617" role="img" aria-labelledby="map-title map-description" font-family="PingFang SC,Microsoft YaHei,sans-serif">
+        <title id="map-title">Mate 伴侣运行时与存档</title>
+        <desc id="map-description">本轮上下文供 Pi 决策，工具结果回到下一步。回复交给身体表现，动作经过玩家确认，由游戏记录结果。存档支持跨天对话，维护控制台独立管理配置。</desc>
+        <defs>
+          <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#e5ebf4" stroke-width=".8"/></pattern>
+          <marker id="arrow" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7Z" fill="#7b8faa"/></marker>
+          <marker id="loop" markerWidth="7" markerHeight="7" refX="6.8" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#008564"/></marker>
+        </defs>
+        <rect width="1120" height="617" fill="url(#grid)"/>
+        <rect x="14" y="135" width="824" height="177" fill="#f7fbfa" stroke="#96bcb4" stroke-dasharray="6 5" rx="12"/>
+        <rect x="869" y="13" width="238" height="548" fill="#fffdf9" stroke="#c49a68" stroke-dasharray="7 5" rx="12"/>
+        <path d="M250 55H312" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M542 55H602" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M427 91V180" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M257 221H319" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M535 221H597" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M707 262V289H147V262" stroke="#008564" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#loop)" />
+        <path d="M426 262V356" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M702 356V326H811V262" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M147 478V446H23V219H38" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M425 426V478" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M703 426V478" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M318 391H256" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M536 391H596" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M888 220H817" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M888 515H819" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+        <path d="M988 132V179" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M988 261V308" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <path d="M988 390V467" stroke="#7b8faa" stroke-width="1.55" fill="none" stroke-linejoin="round" marker-end="url(#arrow)" />
+        <g transform="translate(15 19)">
+          <rect width="235" height="72" rx="8" fill="#fff"/>
+          <rect width="235" height="72" rx="8" fill="#0284c7" fill-opacity=".065" stroke="#0284c7" stroke-width="1.35"/>
+        </g>
+        <text x="132.5" y="46" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">玩家与 3D 世界</text>
+        <text x="132.5" y="69" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">说话、指向物件、碰触与停顿</text>
+        <g transform="translate(312 19)">
+          <rect width="230" height="72" rx="8" fill="#fff"/>
+          <rect width="230" height="72" rx="8" fill="#0284c7" fill-opacity=".065" stroke="#0284c7" stroke-width="1.35"/>
+        </g>
+        <text x="427.0" y="46" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">一次互动</text>
+        <text x="427.0" y="69" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">当前存档 · 设备 · 取消信号</text>
+        <g transform="translate(602 19)">
+          <rect width="235" height="72" rx="8" fill="#fff"/>
+          <rect width="235" height="72" rx="8" fill="#d6455c" fill-opacity=".065" stroke="#d6455c" stroke-width="1.35"/>
+        </g>
+        <text x="719.5" y="46" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">即时控制</text>
+        <text x="719.5" y="69" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">关麦、拒绝或打断立即生效</text>
+        <text x="33" y="161" fill="#086b59" font-size="14" font-weight="700" text-anchor="start">伴侣运行时</text>
+        <text x="818" y="161" fill="#536884" font-size="12" font-weight="500" text-anchor="end">普通聊天可以不调用工具</text>
+        <g transform="translate(38 180)">
+          <rect width="219" height="82" rx="8" fill="#fff"/>
+          <rect width="219" height="82" rx="8" fill="#059669" fill-opacity=".065" stroke="#059669" stroke-width="1.35"/>
+        </g>
+        <text x="147.5" y="207" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">Context  ·  这次知道什么</text>
+        <text x="147.5" y="230" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">人设、称呼、现场与相关记忆</text>
+        <text x="147.5" y="250" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">按权限、时效和篇幅筛选</text>
+        <g transform="translate(319 180)">
+          <rect width="216" height="82" rx="8" fill="#fff"/>
+          <rect width="216" height="82" rx="8" fill="#059669" fill-opacity=".065" stroke="#059669" stroke-width="1.35"/>
+        </g>
+        <text x="427.0" y="207" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">Pi Agent  ·  下一步做什么</text>
+        <text x="427.0" y="230" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">直接回应、查询、提议或结束</text>
+        <text x="427.0" y="250" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">本地模型 / 可选云端模型</text>
+        <g transform="translate(597 180)">
+          <rect width="220" height="82" rx="8" fill="#fff"/>
+          <rect width="220" height="82" rx="8" fill="#059669" fill-opacity=".065" stroke="#059669" stroke-width="1.35"/>
+        </g>
+        <text x="707.0" y="207" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">Hooks 与 Tools</text>
+        <text x="707.0" y="230" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">检查权限、查询场景或记忆</text>
+        <text x="707.0" y="250" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">改变世界前只提交提议</text>
+        <rect x="196" y="276" width="203" height="23" rx="9" fill="#f7fbfa"/>
+        <text x="297" y="293" fill="#007255" font-size="12" font-weight="600" text-anchor="middle">工具结果带回下一步判断</text>
+        <text x="437" y="339" fill="#506781" font-size="12" font-weight="500" text-anchor="start">可交付内容</text>
+        <text x="27" y="346" fill="#66519a" font-size="12" font-weight="500" text-anchor="start">读取</text>
+        <text x="688" y="345" fill="#506781" font-size="12" font-weight="500" text-anchor="end">执行回执</text>
+        <g transform="translate(38 356)">
+          <rect width="218" height="70" rx="8" fill="#fff"/>
+          <rect width="218" height="70" rx="8" fill="#0284c7" fill-opacity=".065" stroke="#0284c7" stroke-width="1.35"/>
+        </g>
+        <text x="147.0" y="383" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">声音与身体</text>
+        <text x="147.0" y="406" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">TTS、字幕、口型、视线与表情</text>
+        <g transform="translate(318 356)">
+          <rect width="218" height="70" rx="8" fill="#fff"/>
+          <rect width="218" height="70" rx="8" fill="#0284c7" fill-opacity=".065" stroke="#0284c7" stroke-width="1.35"/>
+        </g>
+        <text x="427.0" y="383" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">输出与动作分发</text>
+        <text x="427.0" y="406" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">过滤旁白，标记说到哪一句</text>
+        <g transform="translate(596 356)">
+          <rect width="222" height="70" rx="8" fill="#fff"/>
+          <rect width="222" height="70" rx="8" fill="#d6455c" fill-opacity=".065" stroke="#d6455c" stroke-width="1.35"/>
+        </g>
+        <text x="707.0" y="383" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">玩家确认后由游戏执行</text>
+        <text x="707.0" y="406" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">核对位置与时效，可拒绝</text>
+        <text x="437" y="456" fill="#506781" font-size="12" font-weight="500" text-anchor="start">记录交付状态</text>
+        <text x="714" y="456" fill="#506781" font-size="12" font-weight="500" text-anchor="start">只写完成事件</text>
+        <g transform="translate(38 478)">
+          <rect width="780" height="83" rx="8" fill="#fff"/>
+          <rect width="780" height="83" rx="8" fill="#8055d2" fill-opacity=".065" stroke="#8055d2" stroke-width="1.35"/>
+        </g>
+        <text x="428.0" y="505" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">关系存档　·　一段关系，一条时间线</text>
+        <text x="428.0" y="528" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">聊天簿保留获准的原话　　/　　近况与记忆标明来源和期限　　/　　世界快照与事件记录进度</text>
+        <text x="428.0" y="548" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">改名不换人　·　读档不重复执行　·　回看不打扰伴侣</text>
+        <text x="988" y="43" fill="#865116" font-size="16" font-weight="700" text-anchor="middle">维护控制台</text>
+        <g transform="translate(888 62)">
+          <rect width="200" height="70" rx="8" fill="#fff"/>
+          <rect width="200" height="70" rx="8" fill="#c07b22" fill-opacity=".065" stroke="#c07b22" stroke-width="1.35"/>
+        </g>
+        <text x="988.0" y="89" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">创作者配置</text>
+        <text x="988.0" y="112" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">SP、Skills、工具授权</text>
+        <g transform="translate(888 179)">
+          <rect width="200" height="82" rx="8" fill="#fff"/>
+          <rect width="200" height="82" rx="8" fill="#c07b22" fill-opacity=".065" stroke="#c07b22" stroke-width="1.35"/>
+        </g>
+        <text x="988.0" y="206" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">发布版本</text>
+        <text x="988.0" y="229" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">对照差异，下一轮生效</text>
+        <text x="988.0" y="249" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">可以回退配置</text>
+        <g transform="translate(888 308)">
+          <rect width="200" height="82" rx="8" fill="#fff"/>
+          <rect width="200" height="82" rx="8" fill="#c07b22" fill-opacity=".065" stroke="#c07b22" stroke-width="1.35"/>
+        </g>
+        <text x="988.0" y="335" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">试聊与复盘</text>
+        <text x="988.0" y="358" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">模拟输入、查询与打断</text>
+        <text x="988.0" y="378" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">比较召回、响应和延迟</text>
+        <g transform="translate(888 467)">
+          <rect width="200" height="88" rx="8" fill="#fff"/>
+          <rect width="200" height="88" rx="8" fill="#c07b22" fill-opacity=".065" stroke="#c07b22" stroke-width="1.35"/>
+        </g>
+        <text x="988.0" y="494" fill="#182b49" font-size="15" font-weight="650" text-anchor="middle">记忆检查</text>
+        <text x="988.0" y="517" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">查看来源、纠正与撤回</text>
+        <text x="988.0" y="537" fill="#405571" font-size="12.5" font-weight="500" text-anchor="middle">只读获授权的存档</text>
+        <circle cx="48" cy="591" r="4.5" fill="#0284c7"/>
+        <text x="61" y="595" fill="#506781" font-size="12.5" font-weight="500" text-anchor="start">游戏与表现</text>
+        <circle cx="262" cy="591" r="4.5" fill="#059669"/>
+        <text x="275" y="595" fill="#506781" font-size="12.5" font-weight="500" text-anchor="start">对话与查询</text>
+        <circle cx="476" cy="591" r="4.5" fill="#d6455c"/>
+        <text x="489" y="595" fill="#506781" font-size="12.5" font-weight="500" text-anchor="start">玩家控制权</text>
+        <circle cx="690" cy="591" r="4.5" fill="#8055d2"/>
+        <text x="703" y="595" fill="#506781" font-size="12.5" font-weight="500" text-anchor="start">跨次保留的数据</text>
+        <circle cx="904" cy="591" r="4.5" fill="#c07b22"/>
+        <text x="917" y="595" fill="#506781" font-size="12.5" font-weight="500" text-anchor="start">维护与调试</text>
+      </svg>
+    </div>
+    <div class="cards">
+      <section class="card">
+        <div class="card-header"><div class="card-dot cyan"></div><h3>玩家可以回看</h3></div>
+        <ul><li>开启本机文字存档后，按日期和场景翻日记。</li><li>点星做成明信片。选择「接着聊」才带入那段话。</li></ul>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="card-dot violet"></div><h3>伴侣可以记得</h3></div>
+        <ul><li>近况会过期，重要偏好需确认，游戏经历有回执。</li><li>说「这件事别再提」，立即停止主动引用。</li></ul>
+      </section>
+      <section class="card">
+        <div class="card-header"><div class="card-dot emerald"></div><h3>这一轮适合说</h3></div>
+        <ul><li>优先用当下的请求和最新更正，允许不提旧事。</li><li>玩家想安静时，停下动作，给他把话说完的时间。</li></ul>
+      </section>
+    </div>
+    <section class="eli5-strip" aria-label="怎么理解这张架构图">
+      <strong>用桌上的明信片理解</strong>
+      <p>存档像整本相册，Context 是这次翻开的几页。Pi 决定要不要再查一件事，Tool 负责去查，Hook 先看有没有权限。控制台可以看见为什么翻到了这一页。</p>
+    </section>
+    <section class="case-study" aria-labelledby="case-title">
+      <div class="case-header"><span class="case-kicker">一段实际玩法 · 设计示例</span>
+        <h2 id="case-title">「这颗蓝色玻璃是哪来的？我们把它挂起来吧。」</h2>
+      </div>
+      <div class="case-flow">
+        <article class="case-step"><strong>1　辨认物件</strong><p>玩家在阳台指向鲸鱼包。游戏报告物件编号，伴侣不需要现实摄像头。</p></article>
+        <article class="case-step"><strong>2　查询共同经历</strong><p>Pi 查到两人曾在海边捡起它，目前还在包上。查询结果交回模型。</p></article>
+        <article class="case-step"><strong>3　等玩家点头</strong><p>伴侣说「是我们在海边捡的。挂到风铃上，好吗？」腕表出现邀请。</p></article>
+        <article class="case-step"><strong>4　留下变化</strong><p>玩家同意后游戏再次检查物件位置。成功挂好，才写入完成事件。</p></article>
+      </div>
+      <p class="case-result"><strong>下次回家，</strong>玻璃仍在风铃上。若玩家拒绝、离开或中途打断，玻璃仍在包里。对话原文能否回看，由玩家的存档设置决定。</p>
+    </section>
+    <p class="footer">潮间　·　2026-12-14　·　目标架构，Pi 与三项工具已接入　　<a href="Mate控制台.html">试用控制台原型</a>　　<a href="Mate架构.md">查看设计稿</a></p>
+  </div>
+
+  <script>
+    async function copyAsImage(btn) {
+      const orig = btn.textContent;
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#f5f7fb', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        btn.textContent = '✓ 已复制';
+      } catch (e) {
+        btn.textContent = '✗ 失败';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPNG(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '⏳ 处理中…';
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#f5f7fb', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const link = document.createElement('a');
+        link.download = 'Mate-architecture.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = '✓ 完成';
+      } catch (e) {
+        btn.textContent = '✗ 失败';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPDF(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '⏳ 处理中…';
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#f5f7fb', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('Mate-architecture.pdf');
+        btn.textContent = '✓ 完成';
+      } catch (e) {
+        btn.textContent = '✗ 失败';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+  </script>
+</body>
+</html>

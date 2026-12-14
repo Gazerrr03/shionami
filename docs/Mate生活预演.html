@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>潮间 · 两个人的第一次</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      --paper: #f6f7f4;
+      --ink: #183632;
+      --dim: #556a64;
+      --rule: #d8e1da;
+      --sea: #216858;
+      --mint: #dfefe7;
+      --mono: 'SFMono-Regular', Menlo, monospace;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        15px/1.65 'Geist',
+        -apple-system,
+        'PingFang SC',
+        'Microsoft YaHei',
+        sans-serif;
+    }
+    main,
+    header,
+    footer {
+      width: min(1150px, 92%);
+      margin: auto;
+    }
+    header,
+    footer,
+    .flex,
+    .tabs,
+    .setup,
+    .who,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    footer,
+    .flex,
+    .setup {
+      justify-content: space-between;
+    }
+    header {
+      height: 70px;
+      border-bottom: 1px solid var(--rule);
+    }
+    header b {
+      font-size: 17px;
+      letter-spacing: 0.05em;
+    }
+    a {
+      color: var(--sea);
+      text-underline-offset: 4px;
+    }
+    header a {
+      text-decoration: none;
+      font-size: 14px;
+    }
+    header a:hover {
+      text-decoration: underline;
+    }
+    small,
+    footer,
+    .muted {
+      color: var(--dim);
+      font-size: 13px;
+    }
+    h1,
+    h2,
+    p,
+    ol,
+    figure,
+    blockquote {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(23px, 2.7vw, 36px);
+      font-weight: 630;
+      letter-spacing: 0.005em;
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 620;
+    }
+    .hero {
+      padding: 27px 0 19px;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.11em;
+      font-weight: 650;
+      color: var(--sea);
+    }
+    .setup {
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      padding: 4px;
+      border-radius: 12px;
+      background: #e5ebe6;
+      gap: 3px;
+    }
+    button {
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 560;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 9px 17px;
+      background: transparent;
+      transition:
+        transform 0.2s,
+        background 0.25s;
+    }
+    button:active {
+      transform: scale(0.977);
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--sea);
+      outline-offset: 3px;
+    }
+    button:hover {
+      background: #d5e5dc;
+    }
+    button[aria-pressed='true'] {
+      color: var(--sea);
+      background: white;
+      box-shadow: 0 2px 5px #364e4014;
+    }
+    label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    input {
+      accent-color: var(--sea);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 5%;
+      align-items: start;
+    }
+    .story {
+      background: white;
+      border: 1px solid var(--rule);
+      box-shadow: 0 14px 45px #24463509;
+      border-radius: 21px;
+      padding: 22px;
+    }
+    .who span {
+      display: block;
+    }
+    .who b {
+      font-size: 16px;
+    }
+    .who small {
+      display: block;
+    }
+    .avatar {
+      border-radius: 50%;
+      height: 45px;
+      width: 45px;
+      background: url('../public/art/sleeves.webp') 0 0/400% 400%;
+    }
+    #post {
+      font-size: 17px;
+      margin: 16px 0;
+      min-height: 56px;
+      text-wrap: pretty;
+    }
+    figure {
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      background: #cae2dc;
+      aspect-ratio: 2.28;
+    }
+    figure svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    figcaption {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: #19392ec7;
+      color: #fff;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #cover {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: url('../public/art/komorebi.webp') center 54% / cover;
+    }
+    #record {
+      width: 27%;
+      aspect-ratio: 1;
+      position: absolute;
+      top: 18%;
+      left: 30%;
+      background: url('../public/art/sleeves.webp') 33.333% 0/400% 400%;
+      transform: rotate(-9deg);
+      box-shadow: 0 7px 18px #12252345;
+    }
+    #vinyl {
+      position: absolute;
+      left: 44%;
+      top: 18%;
+      width: 27%;
+      border-radius: 50%;
+      aspect-ratio: 1;
+      background:
+        radial-gradient(circle, #e7d6b8 0 3%, #2a5148 3% 18%, #f2d084 18% 34%, transparent 34%),
+        repeating-radial-gradient(circle, #283840 0 1px, #16252c 1px 3px);
+    }
+    #place {
+      margin-top: 12px;
+    }
+    .invite {
+      border-top: 1px solid var(--rule);
+      margin-top: 15px;
+      padding-top: 14px;
+    }
+    #say {
+      font-size: 16px;
+      line-height: 1.7;
+      min-height: 32px;
+    }
+    .actions {
+      margin-top: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .primary {
+      background: var(--sea);
+      color: #fff;
+    }
+    .primary:hover {
+      background: #144c41;
+    }
+    .outline {
+      border-color: #cddad2;
+    }
+    .subtle {
+      font-size: 13px;
+      color: var(--sea);
+      padding: 5px 9px;
+    }
+    .feed {
+      position: relative;
+      padding-top: 8px;
+    }
+    ol {
+      padding: 0;
+      list-style: none;
+      margin-top: 25px;
+    }
+    li {
+      display: grid;
+      grid-template-columns: 66px 1fr;
+      gap: 17px;
+      position: relative;
+      min-height: 90px;
+    }
+    li time {
+      font: 12px/1.7 var(--mono);
+      color: var(--dim);
+      margin-top: 3px;
+      text-align: left;
+    }
+    li > div {
+      border-left: 1px solid #c7d6cd;
+      padding: 0 0 19px 22px;
+      position: relative;
+    }
+    li:last-child > div {
+      border-left-color: transparent;
+    }
+    li > div:before {
+      position: absolute;
+      content: '';
+      background: var(--sea);
+      border: 4px solid var(--paper);
+      border-radius: 50%;
+      height: 9px;
+      width: 9px;
+      left: -9px;
+      top: 4px;
+    }
+    li b {
+      display: block;
+      font-size: 15px;
+      font-weight: 620;
+    }
+    li p {
+      color: var(--dim);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .memo {
+      border-radius: 14px;
+      background: var(--mint);
+      padding: 17px 20px;
+      line-height: 1.7;
+    }
+    .memo small {
+      display: block;
+      color: var(--sea);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .memo p {
+      font-size: 14px;
+    }
+    footer {
+      padding: 20px 0 27px;
+      flex-wrap: wrap;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .swap {
+        animation: turn 0.4s cubic-bezier(0.22, 0.75, 0.36, 1);
+      }
+      @keyframes turn {
+        from {
+          opacity: 0.28;
+          transform: translateY(4px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    }
+    @media (max-width: 870px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      main,
+      header,
+      footer {
+        max-width: 640px;
+      }
+      .hero {
+        padding: 20px 0 12px;
+      }
+      .setup {
+        gap: 12px;
+      }
+      .tabs {
+        width: 100%;
+      }
+      .tabs button {
+        flex: 1;
+        font-size: clamp(12px, 3vw, 14px);
+        padding: 10px 3px;
+      }
+      .story {
+        padding: 17px;
+      }
+      #post {
+        min-height: 0;
+      }
+      .feed {
+        padding: 5px;
+      }
+      li {
+        grid-template-columns: 58px 1fr;
+        gap: 8px;
+      }
+    }
+    @media (max-width: 500px) {
+      .avatar {
+        width: 38px;
+        height: 38px;
+      }
+      header b {
+        font-size: 15px;
+      }
+      header {
+        height: 56px;
+      }
+      .who {
+        gap: 7px;
+      }
+      .subtle {
+        font-size: 12px;
+        padding: 4px;
+      }
+      .actions button {
+        font-size: 13px;
+        padding: 9px 11px;
+      }
+      .story {
+        border-radius: 15px;
+      }
+      h1 {
+        line-height: 1.48;
+        margin: 5px 0;
+      }
+      .who small {
+        font-size: 12px;
+      }
+      #post {
+        font-size: 16px;
+      }
+    }
+  </style>
+  <header><b>潮间　/　生活预演</b><a href="Mate控制台.html">回到 Mate 控制台 ↗</a></header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">昨晚 21:18　·　玩家说</div>
+      <h1>「想去公园，找张长椅发会儿呆。」</h1>
+    </section>
+    <section class="setup">
+      <div class="tabs" role="group" aria-label="选择昨晚之后的发展">
+        <button data-mode="scout" aria-pressed="true">她先去探路</button>
+        <button data-mode="wait" aria-pressed="false">第一次一起去</button>
+        <button data-mode="pass" aria-pressed="false">只是随口一提</button>
+      </div>
+      <div class="flex">
+        <label><input id="ready" type="checkbox" checked />公园已就绪</label
+        ><label><input id="share" type="checkbox" checked />游戏内动态</label>
+      </div>
+    </section>
+    <div class="grid">
+      <section class="story" aria-label="玩家看见的内容">
+        <div class="flex">
+          <div class="who">
+            <div class="avatar"></div>
+            <span><b>小满</b><small id="when"></small></span>
+          </div>
+          <button id="reroll" class="subtle">换个发布时间 ↻</button>
+        </div>
+        <p id="post" aria-live="polite"></p>
+        <figure id="image">
+          <svg viewBox="0 0 640 280" role="img" aria-label="公园的树影落在长椅和小路上，远处有一片水面">
+            <defs>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#9dd0d3" />
+                <stop offset="1" stop-color="#fff5cd" />
+              </linearGradient>
+              <linearGradient id="grass" x2=".2" y2="1">
+                <stop stop-color="#dbe398" />
+                <stop offset="1" stop-color="#9fbf75" />
+              </linearGradient>
+              <g id="leaf"><path d="M0 0Q-4 -11 16 -9Q15 2 0 0Z" /></g>
+              <g id="tree">
+                <path d="M0 0L-2 -69L-23 -88M-2 -55L20 -80" stroke="#355d4b" stroke-width="5" fill="none" />
+                <path
+                  d="M-43 -51Q-65 -65 -42 -84Q-56 -107 -28 -109Q-20 -137 5 -123Q20 -132 27 -108Q57 -102 42 -75Q67 -50 30 -49Q12 -36 -6 -47Q-21 -39 -43 -51"
+                  fill="#88b277"
+                />
+                <path
+                  d="M-44 -84Q-55 -108 -28 -109Q-20 -137 5 -123Q20 -132 27 -108Q48 -110 43 -90L20 -92L10 -83L-10 -90Z"
+                  fill="#bfd284"
+                />
+              </g>
+            </defs>
+            <path fill="url(#sky)" d="M0 0H640V280H0Z" />
+            <circle cx="462" cy="78" r="39" fill="#fff3c2" />
+            <path
+              d="M325 85Q367 85 379 70Q396 71 407 79L498 85Z M118 48L200 40Q208 23 234 32Q258 30 270 45Z"
+              fill="#fff9dd"
+            />
+            <path
+              d="M0 130Q92 80 156 113Q226 69 307 105Q396 81 447 114Q579 77 640 102V170H0"
+              fill="#91b7a2"
+            />
+            <path
+              d="M0 130Q45 93 101 126Q145 101 199 128Q280 116 365 135Q448 104 537 131Q610 101 640 115V189H0"
+              fill="#689d8b"
+            />
+            <path d="M0 140H640V191H0" fill="#91c4b8" />
+            <path
+              stroke="#f7e9b9"
+              stroke-width="2"
+              d="M381 149h69m-35 5h92m-43 -10h30m-15 20h50M300 153h24"
+            />
+            <path fill="url(#grass)" d="M0 147Q211 139 321 159Q532 179 640 153V280H0Z" />
+            <use href="#tree" transform="translate(179 151) scale(.88)" />
+            <use href="#tree" transform="translate(246 150) scale(.55)" />
+            <use href="#tree" transform="translate(558 154) scale(.74)" />
+            <path d="M0 218C185 177 414 216 640 165V187C444 239 302 219 80 280H0Z" fill="#f6dfac" />
+            <path
+              d="M0 223Q152 193 244 203L201 213L142 219L188 224L42 250L170 246L119 263L315 251L252 270L232 280H0Z"
+              fill="#739d6a"
+              opacity=".7"
+            />
+            <path d="M640 239Q393 215 240 244L377 250L316 262L475 252L431 269L640 266Z" fill="#72a16f" />
+            <path
+              d="M67 221Q96 180 85 93L6 35L8 20L91 69L124 -4L146 -4L119 68L210 30L218 42L116 99Q103 172 130 208L174 223L110 218L90 227Z"
+              fill="#355f50"
+            />
+            <path d="M106 196Q97 137 105 91L169 53L116 94Q109 164 130 208Z" fill="#729269" />
+            <path
+              d="M640 0L588 94L607 121L650 116ZM602 206Q605 163 589 123L577 96L540 68L546 60L606 94L631 80L626 183L640 212Z"
+              fill="#345d4d"
+            />
+            <path
+              d="M0 0H329Q330 31 280 33Q262 69 216 55Q210 78 181 64Q172 36 137 52Q86 43 48 96Q33 121 0 124ZM640 0H459Q447 22 485 38Q493 65 539 59Q572 82 615 61L640 78Z"
+              fill="#428168"
+            />
+            <path
+              d="M0 0H256Q210 32 167 17Q114 48 74 33Q67 67 39 60L0 100ZM640 0H501Q535 31 570 20Q595 51 640 41Z"
+              fill="#245949"
+            />
+            <g fill="#acc965">
+              <use href="#leaf" x="13" y="90" />
+              <use href="#leaf" x="144" y="38" />
+              <use href="#leaf" x="185" y="65" />
+              <use href="#leaf" x="280" y="25" />
+              <use href="#leaf" x="322" y="12" />
+              <use href="#leaf" x="561" y="46" />
+              <use href="#leaf" x="516" y="58" />
+            </g>
+            <g transform="translate(331 166)">
+              <path
+                d="M6 35L1 79M122 35L129 79M14 36L30 69M111 36L103 69"
+                stroke="#284c48"
+                stroke-width="6"
+              />
+              <path d="M12 44L9 4M115 45L115 4" stroke="#26453b" stroke-width="6" />
+              <path d="M1 0H126V11H1ZM1 15H126V27H1ZM1 33H126L136 43H-10Z" fill="#ba7141" />
+              <path d="M1 0H126M1 15H126M1 33H126" stroke="#ffdc8c" stroke-width="3" />
+              <path d="M-10 43H136V49H-10Z" fill="#84482e" />
+              <use href="#leaf" x="41" y="40" fill="#ead369" />
+            </g>
+            <path d="M1 253Q64 232 113 274L181 280H0M640 237Q562 245 519 280H640" fill="#4e8660" />
+            <path
+              d="M368 60q7 -4 11 1q3 -7 9 -6m19 -13q4 -3 8 1q4 -7 11 -6"
+              fill="none"
+              stroke="#497c70"
+              stroke-width="2"
+            />
+          </svg>
+          <div id="cover" hidden>
+            <div id="vinyl"></div>
+            <div id="record"></div>
+          </div>
+          <figcaption id="caption"></figcaption>
+        </figure>
+        <div class="muted" id="place"></div>
+        <div class="invite">
+          <small>傍晚 · 你回到小屋</small>
+          <p id="say" aria-live="polite"></p>
+          <div class="actions" id="actions"></div>
+        </div>
+      </section>
+      <section class="feed">
+        <div class="flex">
+          <h2>她的一天</h2>
+          <button class="subtle" id="reset">重新开始 ↺</button>
+        </div>
+        <ol id="events"></ol>
+        <div class="memo" aria-live="polite">
+          <small>此时可以记住什么</small>
+          <p id="memory"></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    玩法草图 · 所有时间、动态和动作均为模拟，不连接模型、游戏存档或社交账号。<a href="Mate动作与玩法.md"
+      >阅读设计稿 ↗</a
+    >
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    let mode = 'scout',
+      visit = 'none',
+      minute = 815
+    function render() {
+      const publish = $('share').checked
+      const idea = mode !== 'pass'
+      const park = idea && $('ready').checked
+      const explored = park && mode === 'scout'
+      const time =
+        String(Math.floor(minute / 60)).padStart(2, '0') + ':' + String(minute % 60).padStart(2, '0')
+      for (const button of document.querySelectorAll('[data-mode]'))
+        button.setAttribute('aria-pressed', button.dataset.mode === mode)
+      $('ready').disabled = !idea
+      $('when').textContent = publish ? '次日 ' + time + '　·　游戏内动态' : '次日　·　无动态'
+      $('reroll').hidden = !publish
+      $('post').textContent = !publish
+        ? '你没有收到新动态。晚上见面时，仍然可以聊她今天做过的事。'
+        : explored
+          ? '公园里有张长椅，树叶在上面占了一个座。我坐了另一边。'
+          : '唱片放完了，我又坐了一会儿。窗外那只鸟把最后四个音学走了。'
+      $('cover').hidden = explored
+      $('image').hidden = !publish
+      $('caption').textContent = explored ? '水边公园　/　上午' : '客厅　/　上午'
+      $('place').textContent = publish ? '仅对你可见　·　配图为示意' : '发布已关闭，不会补发。'
+      let line = park
+        ? explored
+          ? '早上找到一张能看见水的长椅。想去坐坐吗？'
+          : '找到一个有树荫的公园。我还没去过，要不要一起去？'
+        : idea
+          ? '公园还没准备好。想先在阳台坐会儿吗？'
+          : '我今天听到一只会接唱的鸟。想听我学一下吗？'
+      const events = [
+        [
+          '昨晚',
+          '聊天结束',
+          idea
+            ? '只留下「公园、长椅」这条临时灵感，不引用私聊。'
+            : '没有留下外出计划，聊天不触发后台任务。',
+        ],
+        [
+          '02:10',
+          !idea ? '没有准备场景' : park ? '公园可以进入了' : '公园还没准备好',
+          !idea
+            ? '她按自己的兴趣安排了明天。'
+            : park
+              ? '从场景库找到公园，检查了入口和座位。准备好不代表来过。'
+              : '场景缺少可用座位，暂停邀请。没有生成到访照片。',
+        ],
+        [
+          '10:26',
+          explored ? '她一个人去了公园' : '她在家听唱片',
+          explored
+            ? '到访记录只写小满一个人。树下的长椅成了她想分享的细节。'
+            : mode === 'wait' && park
+              ? '她把第一次留给你们。今天的动态来自唱片和鸟鸣。'
+              : '她自己的生活可以继续，不依赖昨晚的话题。',
+        ],
+        [
+          time,
+          publish ? '在游戏内发了一条动态' : '跳过发布',
+          publish
+            ? '动态引用上午的经历。发帖不会再记一次，也不代表你看过。'
+            : '上午的经历还在。关闭动态不影响她自己做过的事。',
+        ],
+      ]
+      let memory = explored ? '小满上午独自去过公园。' : '小满上午在家听了唱片。'
+      $('actions').replaceChildren()
+      function action(text, key, primary = false) {
+        const b = document.createElement('button')
+        b.className = primary ? 'primary' : 'outline'
+        b.textContent = text
+        b.onclick = () => {
+          visit = key
+          render()
+        }
+        $('actions').append(b)
+      }
+      if (visit === 'none') {
+        memory += park
+          ? ' 她正在等你答复。你们还没一起去过。'
+          : idea
+            ? ' 暂无公园到访记录。'
+            : ' 没有新增你的偏好。'
+        if (park) action('好，一起去', 'accepted', true)
+        else action(idea ? '在阳台坐坐' : '听她学鸟叫', 'instead', true)
+        action('今天先不了', 'no')
+      }
+      if (visit === 'accepted') {
+        line = '好，我在入口等你。'
+        memory += ' 你同意了邀请。到达前，仍然没有共同到访记录。'
+        events.push(['18:07', '你答应了邀请', '只记录待出发。临时改变主意也没关系。'])
+        action('模拟两人到达', 'arrived', true)
+        action('改天再去', 'no')
+      }
+      if (visit === 'arrived') {
+        line = explored ? '看，早上那片叶子还在。' : '这里真的有张长椅。我们坐哪一边？'
+        memory += ' 傍晚，你们第一次一起来到水边公园。'
+        events.push(['18:14', '两个人都到了', '游戏确认两人抵达。日后可以说「我们来过」。'])
+      }
+      if (visit === 'instead') {
+        line = idea ? '坐里面一点吧，这边背风。' : '啾——啾啾，啾。最后一声它总会慢半拍。'
+        memory += ' 今晚的互动留在小屋，没有公园到访记录。'
+        events.push(['18:08', idea ? '你们在阳台落座' : '她学了一句鸟叫', '这是一段发生在小屋里的新互动。'])
+      }
+      if (visit === 'no') {
+        line = '好呀，今晚就待在这里吧。'
+        memory += ' 今晚不再邀请，不能据此推断你不喜欢公园。'
+        events.push(['18:07', '你婉拒了', '停止本次邀请，不再追问。'])
+      }
+      if (visit === 'arrived' || visit === 'no' || visit === 'instead') action('换个答复', 'none')
+      $('say').textContent = line
+      $('memory').textContent = memory
+      $('events').replaceChildren(
+        ...events.map(([hour, title, detail]) => {
+          const li = document.createElement('li')
+          li.innerHTML = '<time></time><div><b></b><p></p></div>'
+          li.querySelector('time').textContent = hour
+          li.querySelector('b').textContent = title
+          li.querySelector('p').textContent = detail
+          return li
+        }),
+      )
+      $('events').classList.remove('swap')
+      requestAnimationFrame(() => requestAnimationFrame(() => $('events').classList.add('swap')))
+    }
+    function restart() {
+      visit = 'none'
+      render()
+    }
+    for (const button of document.querySelectorAll('[data-mode]'))
+      button.onclick = () => {
+        mode = button.dataset.mode
+        restart()
+      }
+    $('ready').onchange = restart
+    $('share').onchange = render
+    $('reroll').onclick = () => {
+      minute = 750 + ((minute - 750 + 1 + Math.floor(Math.random() * 118)) % 120)
+      render()
+    }
+    $('reset').onclick = () => {
+      mode = 'scout'
+      minute = 815
+      $('ready').checked = $('share').checked = true
+      restart()
+    }
+    render()
+  </script>
+</html>

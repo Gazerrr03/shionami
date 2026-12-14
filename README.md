@@ -113,6 +113,8 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 **测试条件**　2026-12-14，Apple M4、16 GB 统一内存、macOS 27.2.1。五组依次测试，每组单独启动一次，连续处理 3 个请求。识别重复使用[合成录音](tests/audio/arrival.wav)的前 4 秒，对话用 3 个独立短问题（上下文上限 4096），中日朗读各合成 3 个短句。原有游戏服务保持运行，表中只统计各自的测试进程，不含浏览器和 3D 场景。各行峰值不能直接相加推算整机用量。
 
+上表未计入外部对话接口和 Quest 独立语音实验。
+
 ## 对话与私密数据
 
 - 本机默认用 [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) 的 [Q4 量化版](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)，由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。录音片段只传给 Mac 识别，应用不保存用户录音。合成的固定台词可以缓存。内存紧张时可以换较小的 2B 模型。详见[本机模型选择](docs/对话与行为.md#选择本机或云端)。
@@ -129,7 +131,10 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 了解选择和参考 | [体验设计](docs/体验设计.md) |
 | 自己改角色、住宅或镜头 | [美术与动画管线](docs/美术管线.md) · [三份图像提示词](docs/art-prompts.md) |
 | 调整模型、语音和记忆 | [对话与行为](docs/对话与行为.md) |
-| 检查运行结果、在设备验收 | [设备与验收](docs/设备与验收.md) |
+| 试用手势、环抱和会话开关 | [身体互动与撤回](docs/Mate身体动作.md) |
+| 查看 Mate 设计提案 | [架构](docs/Mate架构.md) · [架构图](docs/Mate架构图.html) · [控制台原型](docs/Mate控制台.html) · [动作与玩法](docs/Mate动作与玩法.md) |
+| 复查角色制作 | [早期样件](docs/quest3/whale-maid-tripo/README.md) · [头身装配](studio/quest3/mio/assembly/README.md) · [发束测试](studio/quest3/mio/hair/README.md) |
+| 检查运行结果、在设备验收 | [设备与验收](docs/设备与验收.md) · [Quest 独立语音调研](docs/本地语音延迟调研.md) |
 | 微调 VR 玻璃、字幕和腕表 | 双击 [打开VR组件库.command](打开VR组件库.command)，在[本机编辑器](http://127.0.0.1:5192/)里预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
 | 迁移、打包和核对素材来源 | [资源与交付](docs/资源与交付.md) · [组件鸣谢](public/credits.txt) |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
