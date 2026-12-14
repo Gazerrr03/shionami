@@ -100,6 +100,21 @@ output {color:var(--teal);font-variant-numeric:tabular-nums;text-align:right}
 .custom .fields {grid-template-columns:1fr 1.5fr}
 .fields input,.fields select,.custom textarea {margin-top:5px;color:var(--ink);font-weight:400}
 .custom .entry-top h3 {flex:1}
+.byok-active {margin:16px 0 20px;padding:14px 16px;background:var(--wash);border-radius:10px;display:flex;align-items:center;gap:14px}
+.byok-active label {white-space:nowrap}
+.byok-bar {margin:14px 0 10px;flex-wrap:wrap}
+.byok-presets {display:flex;flex-wrap:wrap;gap:6px}
+.byok-card {padding:16px 0;border-top:1px solid var(--line)}
+.byok-card .entry-top h3 {flex:1}
+.byok-grid {display:grid;gap:10px;grid-template-columns:1fr 1fr;margin:12px 0}
+.byok-grid label {min-width:0;display:block;color:#425956;font-size:13px;font-weight:500}
+.byok-grid input,.byok-grid select {margin-top:5px;color:var(--ink);font-weight:400}
+.byok-grid .span2 {grid-column:1/-1}
+.byok-foot {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.byok-test-msg {font-size:12px;color:var(--muted)}
+.byok-test-msg.ok {color:var(--teal)}
+.byok-test-msg.err {color:#9b361e}
+#byokStatus {font-size:12px;color:var(--muted)}
 aside {position:sticky;top:calc(var(--top) + 16px)}
 .viewbar {padding:18px 24px;border-bottom:1px solid var(--line)}
 .switcher {gap:2px;padding:3px;background:#edf2f1;border-radius:9px}
@@ -155,7 +170,8 @@ footer code {margin-left:4px}
   #status {margin-right:auto;font-size:12px}
   nav {gap:6px;padding-inline:12px;justify-content:space-around}
   nav button {font-size:14px;gap:4px}
-  nav svg {display:none}
+  nav svg, nav small {display:none}
+  .byok-grid {grid-template-columns:1fr}
   .viewbar,.panel,#scenario,#result,.bottom,#json {padding-inline:16px}
   .foot {margin-inline:16px}
   .variables,.bottom {flex-wrap:wrap;gap:7px}

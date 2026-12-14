@@ -9,6 +9,10 @@ let snapshot,
   draft,
   saving = false,
   dirty = false
+let byokState,
+  byokDraft,
+  byokSaving = false,
+  byokDirty = false
 let timer,
   toastTimer,
   sequence = 0
@@ -276,14 +280,232 @@ function edit(config) {
   change()
 }
 
+function updateByokStatus() {
+  if (!byokDraft) return
+  byokDirty =
+    JSON.stringify(byokDraft) !== JSON.stringify(byokState) ||
+    byokDraft.profiles.some((p) => Boolean(p.apiKey))
+  $('#saveByok').disabled = byokSaving || !byokDirty
+  $('#byokStatus').textContent = byokSaving ? '保存中…' : byokDirty ? '未保存' : '已生效'
+}
+
+function renderByokActive() {
+  const select = $('#byokActive')
+  select.replaceChildren()
+  const def = el('option', '内置默认（本机模型 / 环境变量）')
+  def.value = 'default'
+  select.append(def)
+  for (const p of byokDraft.profiles) {
+    if (!p.enabled) continue
+    const opt = el('option', `${p.name || p.id} · ${p.model || '未填模型'}`)
+    opt.value = p.id
+    select.append(opt)
+  }
+  if (byokDraft.activeId !== 'default' && !byokDraft.profiles.some((p) => p.id === byokDraft.activeId && p.enabled)) {
+    byokDraft.activeId = 'default'
+  }
+  select.value = byokDraft.activeId
+}
+
+function renderByokList() {
+  renderByokActive()
+  const list = $('#byokList')
+  list.replaceChildren()
+  if (!byokDraft.profiles.length) {
+    list.append(el('p', '还没有自定义路由，可以点击上方预设快速添加。'))
+  }
+  byokDraft.profiles.forEach((profile, index) => {
+    const card = el('div', undefined, 'byok-card')
+    const top = el('div', undefined, 'entry-top')
+    const sw = toggle(profile, '启用此路由')
+    sw.onchange = () => {
+      profile.enabled = sw.checked
+      renderByokActive()
+      updateByokStatus()
+    }
+    const title = el('h3', profile.name || profile.id)
+    const del = el('button', '删除', 'link')
+    del.onclick = () => {
+      byokDraft.profiles.splice(index, 1)
+      renderByokList()
+      updateByokStatus()
+    }
+    top.append(sw, title, del)
+
+    const grid = el('div', undefined, 'byok-grid')
+    const makeInput = (labelText, key, type = 'text', placeholder = '', span2 = false) => {
+      const wrap = el('label', labelText, span2 ? 'span2' : '')
+      const input = el('input')
+      input.type = type
+      input.placeholder = placeholder
+      input.value = profile[key] ?? ''
+      input.oninput = () => {
+        if (type === 'number') {
+          profile[key] = input.value === '' ? undefined : Number(input.value)
+        } else {
+          profile[key] = input.value
+        }
+        if (key === 'name') title.textContent = input.value || profile.id
+        if (key === 'name' || key === 'model') renderByokActive()
+        updateByokStatus()
+      }
+      wrap.append(input)
+      return wrap
+    }
+
+    const nameField = makeInput('显示名称', 'name', 'text', 'DeepSeek V4.1 Flash')
+    const modelField = makeInput('模型 ID', 'model', 'text', 'deepseek-flash')
+    const urlField = makeInput('接口地址 (Base URL)', 'baseUrl', 'url', 'https://api.deepseek.com', true)
+    const keyHint = profile.hasKey ? `已保存 (${profile.apiKeyPreview})，留空保持不变` : '输入 sk-...（本机服务可留空）'
+    const keyField = makeInput('API Key', 'apiKey', 'password', keyHint, true)
+    const tempField = makeInput('Temperature (0–2)', 'temperature', 'number', '0.78')
+    tempField.querySelector('input').step = '0.05'
+    tempField.querySelector('input').min = '0'
+    tempField.querySelector('input').max = '2'
+    const tokField = makeInput('Max Tokens', 'maxTokens', 'number', '160')
+    tokField.querySelector('input').step = '16'
+    tokField.querySelector('input').min = '32'
+    tokField.querySelector('input').max = '2048'
+
+    const thinkWrap = el('label', '思考模式 (Thinking)')
+    const thinkSel = el('select')
+    for (const [val, text] of [
+      ['disabled', '关闭（低延迟直出）'],
+      ['auto', '模型默认'],
+    ]) {
+      const o = el('option', text)
+      o.value = val
+      thinkSel.append(o)
+    }
+    thinkSel.value = profile.thinking || 'disabled'
+    thinkSel.onchange = () => {
+      profile.thinking = thinkSel.value
+      updateByokStatus()
+    }
+    thinkWrap.append(thinkSel)
+
+    grid.append(nameField, modelField, urlField, keyField, tempField, tokField, thinkWrap)
+
+    const foot = el('div', undefined, 'byok-foot')
+    const msg = el('span', '', 'byok-test-msg')
+    const testBtn = el('button', '测试连通性', 'small')
+    testBtn.onclick = async () => {
+      testBtn.disabled = true
+      msg.className = 'byok-test-msg'
+      msg.textContent = '正在测试…'
+      try {
+        const res = await api('byok/test', 'POST', {
+          id: profile.id,
+          baseUrl: profile.baseUrl,
+          model: profile.model,
+          apiKey: profile.apiKey,
+          thinking: profile.thinking,
+        })
+        if (res.ok) {
+          msg.className = 'byok-test-msg ok'
+          msg.textContent = `连通成功 (${res.latencyMs} ms)`
+        } else {
+          msg.className = 'byok-test-msg err'
+          msg.textContent = res.error || '连接失败'
+        }
+      } catch (err) {
+        msg.className = 'byok-test-msg err'
+        msg.textContent = err.message
+      } finally {
+        testBtn.disabled = false
+      }
+    }
+    foot.append(testBtn, msg)
+    card.append(top, grid, foot)
+    list.append(card)
+  })
+}
+
+function addByokProfile(preset) {
+  let id = preset?.id || 'custom'
+  let n = 2
+  while (byokDraft.profiles.some((p) => p.id === id)) id = (preset?.id || 'custom') + '-' + n++
+  byokDraft.profiles.push({
+    id,
+    name: preset?.name || '自定义模型',
+    enabled: true,
+    baseUrl: preset?.baseUrl || 'https://api.openai.com/v1',
+    model: preset?.model || '',
+    apiKey: '',
+    hasKey: false,
+    apiKeyPreview: '',
+    temperature: preset?.temperature ?? 0.78,
+    maxTokens: preset?.maxTokens ?? 160,
+    thinking: preset?.thinking ?? 'disabled',
+  })
+  byokDraft.activeId = id
+  renderByokList()
+  updateByokStatus()
+}
+
+function loadByok(data) {
+  const presetsBox = $('#byokPresets')
+  presetsBox.replaceChildren()
+  for (const preset of data.presets || []) {
+    const btn = el('button', '＋ ' + preset.name, 'small')
+    btn.onclick = () => addByokProfile(preset)
+    presetsBox.append(btn)
+  }
+  const customBtn = el('button', '＋ 自定义', 'small')
+  customBtn.onclick = () => addByokProfile()
+  presetsBox.append(customBtn)
+  byokState = { version: data.version, activeId: data.activeId, profiles: data.profiles }
+  byokDraft = structuredClone(byokState)
+  renderByokList()
+  updateByokStatus()
+}
+
+async function saveByok() {
+  if ($('#saveByok').disabled) return
+  byokSaving = true
+  $('#byok').inert = true
+  updateByokStatus()
+  try {
+    const payload = {
+      version: 1,
+      activeId: byokDraft.activeId,
+      profiles: byokDraft.profiles.map((p) => ({
+        id: p.id,
+        name: p.name,
+        enabled: p.enabled,
+        baseUrl: p.baseUrl,
+        model: p.model,
+        apiKey: p.apiKey || '',
+        keepKey: p.hasKey && !p.apiKey,
+        temperature: p.temperature,
+        maxTokens: p.maxTokens,
+        thinking: p.thinking,
+      })),
+    }
+    const saved = await api('byok', 'PUT', payload)
+    byokState = saved
+    byokDraft = structuredClone(saved)
+    renderByokList()
+    error()
+    notice('BYOK 路由已保存，下轮对话立即生效。')
+  } catch (err) {
+    error(err.message)
+  } finally {
+    $('#byok').inert = false
+    byokSaving = false
+    updateByokStatus()
+  }
+}
+
 async function load() {
   try {
-    const data = await api('config')
+    const [data, byok] = await Promise.all([api('config'), api('byok')])
     snapshot = data
     $('#mate').textContent = data.mateName
     $('#name').placeholder = data.mateName
     $('.workspace').hidden = false
     edit(data.config)
+    loadByok(byok)
     error()
   } catch (err) {
     if (!snapshot) $('#status').textContent = '载入失败'
@@ -367,17 +589,23 @@ $('#undo').onclick = () => {
   }
 }
 $('#reload').onclick = () => {
-  if (!saving && (!dirty || confirm('重新载入将丢弃未保存的修改，继续吗？'))) load()
+  if (!saving && !byokSaving && (!(dirty || byokDirty) || confirm('重新载入将丢弃未保存的修改，继续吗？'))) load()
 }
 $('#save').onclick = save
+$('#byokActive').onchange = () => {
+  byokDraft.activeId = $('#byokActive').value
+  updateByokStatus()
+}
+$('#saveByok').onclick = saveByok
 window.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
     event.preventDefault()
-    save()
+    if ($('#byok').hidden) save()
+    else saveByok()
   }
 })
 window.addEventListener('beforeunload', (event) => {
-  if (dirty) {
+  if (dirty || byokDirty) {
     event.preventDefault()
     event.returnValue = true
   }

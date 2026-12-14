@@ -521,11 +521,11 @@ export class Hud {
       '翻腕看表，用另一只手点按、捏合或扣扳机选择。B 返回。腕表设置可调整移动方式、昼夜、字幕、佩戴手和固定投影。',
       '左摇杆行走，右摇杆转身。右摇杆前推后松开可移到绿色圆环处，橙色表示无法到达。保持前推并拨向一侧可取消。',
     ])
-    const cloud = info.model === 'DeepSeek'
-    more('对话与隐私', cloud ? 'DeepSeek · 云端计费' : info.model || '未接入模型', [
-      cloud
-        ? '对话、人设、名字、场景、选中的记忆和工具结果会发送至 DeepSeek，可能产生费用。'
-        : '对话在 Mac 上处理。',
+    const external = info.externalProvider
+    more('对话与隐私', info.model || '未接入模型', [
+      external
+        ? '对话、人设、名字、场景、选中的记忆和工具结果会发送至所选模型接口，可能产生费用。'
+        : info.model ? '对话在 Mac 上处理。' : '未连接对话模型。',
       (info.speech ? '录音片段交给 Mac 识别，不保存录音。' : '语音识别未安装。') +
         '麦克风默认关闭，配对设备共享会话。',
       '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会保留名字及控制台里的常驻记忆。',
@@ -800,7 +800,16 @@ export class Hud {
     }
     el('day').onclick = c.day
     el('speaker').setAttribute('aria-pressed', String(chat.muted))
-    el('settings').onclick = () => this.options()
+    el('settings').onclick = () => {
+      this.options()
+      // The console can change providers between turns.
+      const previous = [chat.info.model, chat.info.externalProvider]
+      void chat.refresh().then(() => {
+        if (this.tab === '控制与设置' &&
+            (previous[0] !== chat.info.model || previous[1] !== chat.info.externalProvider))
+          this.options()
+      }).catch(() => this.toast('暂时无法同步模型设置。'))
+    }
     el('where').onclick = () => this.places()
     el('moments').onclick = () => this.moments()
     el('journal').onclick = () => {

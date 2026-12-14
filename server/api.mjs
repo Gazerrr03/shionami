@@ -3,6 +3,7 @@ import { provider, startModel, streamText } from './model.mjs'
 import { hasSpeech, recognize, synthesize, warmup, wav, pace, preset } from './speech.mjs'
 import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
+import { byokConfigPath, resolveProvider } from './byok.mjs'
 import { gameSettings, mateConfigPath } from './mate-config.mjs'
 import { mateLoop } from './loop.mjs'
 import { scriptedReply } from './mate-context.mjs'
@@ -24,10 +25,12 @@ async function read(req, limit) {
 export function api({
   statePath = '.local/keepsakes.json',
   config = provider(),
+  byokPath = statePath === '.local/keepsakes.json' ? byokConfigPath : null,
   settingsPath = statePath === '.local/keepsakes.json' ? mateConfigPath : null,
 } = {}) {
   mkdirSync('.local', { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
+  const activeProvider = () => resolveProvider(config, byokPath)
   const readSettings = gameSettings(settingsPath)
   const startup = readSettings()
   const clock = changes()
@@ -61,10 +64,12 @@ export function api({
     try {
       if (req.method === 'GET' && path === '/api/state') {
         const state = current()
+        const selected = activeProvider()
         return send(200, {
           paired,
           consolePath: !paired && settingsPath ? '/console' : null,
-          model: config?.name ?? null,
+          model: selected?.name ?? null,
+          externalProvider: Boolean(selected && !selected.local),
           speech: hasSpeech,
           greetingName: greetingName(state),
           ...state,
@@ -179,7 +184,7 @@ export function api({
         const { recent } = snapshot
         const settings = readSettings()
         const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
-        const stream = mateLoop(config, data, journal.snapshot, abort.signal, agent, settings.config)
+        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config)
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)

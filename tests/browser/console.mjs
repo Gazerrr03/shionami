@@ -98,9 +98,22 @@ try {
   assert.equal(await page.inputValue('#sp'), draft.systemPrompt)
   await page.selectOption('#example', { label: '确认名字' })
   await waitFor('游戏场景规则')
+  await tab('byok')
+  await page.getByRole('button', { name: '＋ 自定义' }).click()
+  await page.getByLabel('模型 ID').fill('fixture-model')
+  await page.getByLabel('API Key').fill('synthetic-test-key')
+  await page.getByLabel('接口地址').fill('http://127.0.0.1:11434/v1')
+  await page.click('#saveByok')
+  await page.waitForFunction(() => document.querySelector('#byokStatus').textContent === '已生效')
+  assert.equal(await page.getByLabel('API Key').inputValue(), '')
+  assert.doesNotMatch(await page.textContent('#raw'), /synthetic-test-key/)
+  await page.reload()
+  await tab('byok')
+  assert.equal(await page.getByLabel('模型 ID').inputValue(), 'fixture-model')
+  assert.equal(await page.getByLabel('API Key').inputValue(), '')
   for (const width of [1440, 1024, 768, 360]) {
     await page.setViewportSize({ width, height: 830 })
-    for (const key of ['persona', 'memory', 'skills']) {
+    for (const key of ['persona', 'memory', 'skills', 'byok']) {
       await tab(key)
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),

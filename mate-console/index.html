@@ -65,6 +65,11 @@
                 <path d="m10 3 2.2 6.7L19 12l-6.8 2.3L10 21l-2.2-6.7L1 12l6.8-2.3ZM20 2v6M17 5h6" /></svg
               >技能 <small>Skills</small>
             </button>
+            <button data-tab="byok" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v6m0 6v6M3 12h6m6 0h6" /></svg
+              >路由 <small>BYOK</small>
+            </button>
           </nav>
           <div class="panel" id="persona">
             <div class="row">
@@ -119,6 +124,25 @@
             </div>
             <p>玩家提到触发词时加入指引，每轮最多使用前两个匹配项。只调整回复，不执行脚本。</p>
             <div id="custom"></div>
+          </div>
+          <div class="panel" id="byok" hidden>
+            <div class="row">
+              <h2>当前对话路由</h2>
+              <div class="actions">
+                <span id="byokStatus">未修改</span>
+                <button id="saveByok" class="primary small" disabled>保存路由</button>
+              </div>
+            </div>
+            <p>支持热切换本机模型、DeepSeek、OpenAI、OpenRouter 或 Ollama。密钥以明文保存在本机 <code>.local/byok.json</code>，仅用于向选定接口发起请求。测试会发送一条 hi，可能产生费用。更换接口地址请重新输入密钥。</p>
+            <div class="byok-active">
+              <label for="byokActive">生效路由</label>
+              <select id="byokActive"></select>
+            </div>
+            <div class="row byok-bar">
+              <h3>已配置路由</h3>
+              <div class="byok-presets" id="byokPresets"></div>
+            </div>
+            <div id="byokList"></div>
           </div>
           <div class="bottom">
             <button id="reset" class="link">恢复默认配置</button>

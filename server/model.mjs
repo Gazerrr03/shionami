@@ -96,6 +96,9 @@ export async function startModel(config) {
 }
 
 export function sampling(config) {
+  if (config.byok && config.sampling) {
+    return { max_tokens: 160, ...config.sampling }
+  }
   return {
     max_tokens: 160,
     ...(config.local

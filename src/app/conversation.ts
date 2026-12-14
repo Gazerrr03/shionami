@@ -21,6 +21,7 @@ export type Info = {
   consolePath?: '/console' | null
   greetingName?: string
   model: string | null
+  externalProvider?: boolean
   speech: boolean
   recent: Turn[]
   saved: Turn[]
@@ -411,11 +412,11 @@ export class Conversation {
       const code = (error as Error).message
       this.hooks.toast(
         code === 'credentials'
-          ? 'DeepSeek 凭据无效，请检查 Mac 上的 .env'
+          ? '模型凭据无效，请检查 Mac 上的控制台或 .env'
           : code === 'unstarred'
             ? '这张明信片已取消收藏，刚才的话没有发给模型。'
             : code === 'unconfigured'
-              ? '未安装本地模型，也没有配置 DeepSeek'
+              ? '请在 Mac 上检查对话模型和控制台配置'
               : code === '409'
                 ? '另一端正在说话，请稍后重试'
                 : '暂时没有收到回复，请再试一下',

@@ -18,6 +18,16 @@ import {
   spPresets,
   validateConfig,
 } from './mate-config.mjs'
+import {
+  ByokError,
+  byokConfigPath,
+  byokPresets,
+  maskByok,
+  readByokConfig,
+  saveByokConfig,
+  testByokProfile,
+} from './byok.mjs'
+
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
@@ -84,6 +94,7 @@ function preview(data, state) {
 export function createConsoleServer({
   configPath = mateConfigPath,
   statePath = '.local/keepsakes.json',
+  byokPath = configPath === mateConfigPath ? byokConfigPath : dirname(configPath) + '/byok.json',
 } = {}) {
   const snapshot = () => createJournal(statePath).snapshot()
   return createServer(async (req, res) => {
@@ -130,7 +141,22 @@ export function createConsoleServer({
           story,
         })
       }
+      if (req.method === 'GET' && path === '/api/byok') {
+        return send(200, {
+          ...maskByok(readByokConfig(byokPath)),
+          presets: byokPresets,
+        })
+      }
       if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(415, {})
+      if (req.method === 'PUT' && path === '/api/byok') {
+        const request = await body(req)
+        const saved = saveByokConfig(request, byokPath)
+        return send(200, maskByok(saved))
+      }
+      if (req.method === 'POST' && path === '/api/byok/test') {
+        const request = await body(req)
+        return send(200, await testByokProfile(request, byokPath))
+      }
       if (req.method === 'POST' && path === '/api/preview') {
         const request = await body(req)
         const state = snapshot()
@@ -145,7 +171,7 @@ export function createConsoleServer({
       }
       send(404, {})
     } catch (error) {
-      if (error instanceof ConfigError) return send(400, { error: error.message })
+      if (error instanceof ConfigError || error instanceof ByokError) return send(400, { error: error.message })
       send(500, { error: '无法访问本机配置或存档，请检查文件格式和权限。' })
     }
   })
