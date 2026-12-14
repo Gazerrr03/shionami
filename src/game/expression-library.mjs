@@ -32,6 +32,13 @@ function namesFor({ skills, aliases = [] }) {
 
 export const expressionNames = Object.freeze(namesFor(catalog))
 
+const aliases = new Map(catalog.aliases?.flatMap(group =>
+  group.map(word => [normalize(word), normalize(group[0])])))
+export function intentKey(name) {
+  const key = normalize(name)
+  return aliases.get(key) ?? key
+}
+
 const reviews = {
   art: ['low', 'medium', 'high', 'speech', 'blink', 'interrupt', 'front', 'left', 'right'],
   context: ['positive', 'counterexample', 'distinct', 'regression'],
