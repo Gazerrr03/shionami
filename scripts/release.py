@@ -13,6 +13,7 @@ BASE = """
 README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
 .gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command public/credits.txt
 打开VR组件库.command public/vr-glass.json src/ui/README.md
+public/models/quest3/kagurazaka.glb public/models/quest3/mio.glb public/models/quest3/ReActIdle-LICENSE.txt
 tests/audio/arrival.wav tests/audio/README.md
 tests/fixtures/performance-contexts.mjs
 docs/performance-eval/README.md docs/performance-eval/run.jsonl docs/performance-eval/rehearsal.jsonl
@@ -25,8 +26,35 @@ studio/Mio.blend studio/Mio-Rig.blend studio/Shionami.blend studio/Evening.blend
 studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
 output/导览.html output/rex/Mio.zip output/playwright/results.json output/showcase/Duet.mp4
 output/showcase/Evening.mp4 output/showcase/Shionami.mp4 output/showcase/Stereo.mp4 output/showcase/Call.mp4
-output/showcase/Recital.mp4 output/showcase/Walk.mp4 output/showcase/Window.mp4
+output/showcase/Recital.mp4 output/showcase/Walk.mp4
+docs/Mate架构图.html docs/Mate控制台.html docs/Mate生活预演.html
 """
+# Keep the public studies separate from private inputs and generated auditions.
+STUDIES = {
+    "studio/quest3/mio/assembly": """
+        README.md assemble.py build.sh check.py preview.py timing.mjs verify.mjs
+    """,
+    "studio/quest3/mio/hair": """
+        README.md bake.mjs build.sh check.py contact.mjs review.mjs shots.ts
+        strands.py studies.json verify.mjs
+    """,
+    "docs/quest3/whale-maid-tripo": """
+        README.md index.html prompts.md reference/hair-front-plain-v2.png reference/shy-beats.png
+        expressions/angry.png expressions/blink.png expressions/happy.png expressions/relaxed.png
+        expressions/sad.png expressions/shy.png expressions/surprised.png
+        rig/README.md rig/Mio-baked.glb rig/Mio-live.glb rig/Mio-motion.mp4 rig/Mio-study.blend
+        rig/measurements.json rig/source/blender.py rig/source/head.mjs rig/source/motion.mjs
+        tripo/01-head/front.png tripo/01-head/left.png
+        tripo/02-hair/back.png tripo/02-hair/front.png tripo/02-hair/left.png tripo/02-hair/right.png
+        tripo/03-body/back.png tripo/03-body/front.png tripo/03-body/left.png tripo/03-body/right.png
+        tripo/04-tail/front.png tripo/04-tail/left.png
+    """,
+    "output/qa/quest3-tts-20261214": """
+        README.md measurements.json probe/README.md probe/android.patch probe/audio.h
+        probe/awake.txt probe/check-cosy.cpp probe/contrast.txt probe/core.txt probe/cpu.patch
+        probe/live.cpp probe/onlycache.txt probe/playback.txt probe/probe.cpp probe/targets.cmake probe/vk.txt
+    """,
+}
 # Use shallow globs in source folders only. The application data directory,
 # private test fixtures, certificates, browser profiles and logs have no match.
 GLOBS = """
@@ -34,7 +62,6 @@ studio/ui/*.html studio/ui/*.mjs
 mate-console/*.html mate-console/*.css mate-console/*.mjs mate-console/*.svg
 docs/*.md public/*.js public/*.svg public/*.png public/*.webmanifest
 public/art/*.webp public/audio/*.mp3 public/models/*.glb
-public/models/quest3/kagurazaka.glb public/models/quest3/mio.glb public/models/quest3/ReActIdle-LICENSE.txt
 src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag
 server/*.mjs server/*.py studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
 tests/*.mjs tests/browser/*.mjs tests/browser/*.html tests/rex/*.mjs tests/rex/*.py
@@ -73,6 +100,12 @@ webkit-hello webkit-deck rex0 tour-wide-0 tour-hand-1
 
 def files():
     paths = {ROOT / name for name in BASE.split()}
+    for folder, names in STUDIES.items():
+        paths.update(ROOT / folder / name for name in names.split())
+    # This standalone Blender film is not used by the offline tour.
+    film = ROOT / "output/showcase/Window.mp4"
+    if film.exists() or film.is_symlink():
+        paths.add(film)
     paths.update(ROOT / "output/renders" / f"{name}.png" for name in STILLS.split())
     paths.update(ROOT / "output/playwright" / f"{name}.png" for name in EVIDENCE.split())
     for mask in GLOBS.split():
