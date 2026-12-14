@@ -14,6 +14,8 @@ README.md package.json package-lock.json tsconfig.json vite.config.mjs index.htm
 .gitignore .env.example 启动潮间.command 连接Quest.command public/credits.txt
 tests/audio/arrival.wav tests/audio/README.md
 tests/fixtures/performance-contexts.mjs
+docs/performance-eval/README.md docs/performance-eval/run.jsonl docs/performance-eval/rehearsal.jsonl
+docs/performance-eval/pilot.jsonl docs/performance-eval/ballot/blind.md docs/performance-eval/ballot/key.jsonl
 studio/quest3/mio/expressions/remembered.json studio/quest3/mio/expressions/README.md
 studio/quest3/mio/expressions/author.mjs studio/quest3/mio/expressions/preview.mjs
 studio/quest3/mio/expressions/render.py studio/quest3/mio/expressions/SKILL.md
