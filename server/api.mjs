@@ -1,18 +1,21 @@
-import { expressionStudio } from './expression-studio.mjs'
 import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
+import { mateLoop } from './loop.mjs'
+import { expressionStudio } from './expression-studio.mjs'
 import { hasRecognizer, recognize, synthesize, warmup, warmJapanese, wav, pace, preset } from './speech.mjs'
 import { hasChineseVoice, hasJapaneseVoice } from './voices.mjs'
 import { japaneseReply, speechLanguage } from './language.mjs'
 import { record, greetingName } from './recall.mjs'
 import { presence, spoken } from './presence.mjs'
-import { byokConfigPath, resolveProvider } from './byok.mjs'
-import { gameSettings, mateConfigPath } from './mate-config.mjs'
-import { mateLoop } from './loop.mjs'
 import { scriptedReply } from './mate-context.mjs'
+import { adultProfile, gameSettings, mateConfigPath } from './mate-config.mjs'
+import { byokConfigPath, resolveProvider } from './byok.mjs'
 import { changes } from './changes.mjs'
 import { serial } from './serial.mjs'
 import { mkdirSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { createDesire, ordinaryConfig, canStart } from './desire.mjs'
+import { decideIntimacy } from './intimacy.mjs'
 
 async function read(req, limit) {
   let size = 0
@@ -28,22 +31,27 @@ async function read(req, limit) {
 export function api({
   statePath = '.local/keepsakes.json',
   config = provider(),
-  byokPath = statePath === '.local/keepsakes.json' ? byokConfigPath : null,
   settingsPath = statePath === '.local/keepsakes.json' ? mateConfigPath : null,
+  byokPath = statePath === '.local/keepsakes.json' ? byokConfigPath : null,
+  desire = createDesire(),
+  decide = decideIntimacy,
 } = {}) {
   mkdirSync('.local', { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
   const studio = expressionStudio(statePath === '.local/keepsakes.json' ? '.local/expression-drafts.json' : undefined)
-  const activeProvider = () => resolveProvider(config, byokPath)
   const readSettings = gameSettings(settingsPath)
+  const activeProvider = () => resolveProvider(config, byokPath)
   const startup = readSettings()
   const clock = changes()
-  const current = () => ({ ...journal.snapshot(), ...clock.state(), hasDrafts: studio.hasDrafts })
+  const current = () => {
+    const state = journal.snapshot()
+    return { ...state, greetingName: greetingName(state), ...clock.state(), hasDrafts: studio.hasDrafts }
+  }
   if (config?.local) {
     config.ready = startModel(config)
     // Cache the constant local system prompt while the 3D world loads.
     const wake = async () => {
-      const prefix = messages({ text: '你好' }, [], [], 'beach', journal.snapshot().mate.name, startup.config)
+      const prefix = messages({ text: '你好' }, [], [], 'beach', journal.snapshot().mate.name, ordinaryConfig(startup.config))
       for await (const _ of streamText(config, prefix, AbortSignal.timeout(15000))) break
     }
     wake().catch(() => console.warn('本地模型预热未完成，可在开始对话时重试'))
@@ -52,7 +60,26 @@ export function api({
   const synth = serial()
   const listen = serial(2)
   let busy = false
-  return async function route(req, res, path, paired = false) {
+  const enabled = () => !!activeProvider() && canStart(readSettings().config)
+  async function consider(session, token, plan, settings, signal) {
+    const guard = AbortSignal.any([signal, plan.controller.signal, AbortSignal.timeout(22_000)])
+    let outcome
+    try {
+      outcome = await decide(activeProvider(), plan, settings.config, journal.snapshot().mate.name, guard)
+    } catch {
+      // A timeout or invalid response never starts a movement or canned line.
+    }
+    if (plan.controller.signal.aborted || desire.get(token) !== session) return {}
+    if (guard.aborted || !enabled() || readSettings().revision !== settings.revision) outcome = undefined
+    return desire.resolve(session,plan,outcome)
+  }
+  // Only the loopback editor can read a session summary. Speech is opt-in.
+  route.inspectDesire = (update) => {
+    if (!enabled()) desire.clear()
+    return desire.inspect(update)
+  }
+  return route
+  async function route(req, res, path, paired = false) {
     res.setHeader('Content-Type', 'application/json; charset=utf-8')
     res.setHeader('Cache-Control', 'no-store')
     const send = (status, value) => {
@@ -65,16 +92,17 @@ export function api({
       if (req.method === 'GET' && path === '/api/state') {
         const state = current()
         const selected = activeProvider()
+        const { config: profile } = readSettings()
         return send(200, {
           paired,
           consolePath: !paired && settingsPath ? '/console' : null,
-          motion: Boolean(selected) && readSettings().config.skills.compose_motion.enabled,
           model: selected?.name ?? null,
           externalProvider: Boolean(selected && !selected.local),
+          motion: !!selected && profile.skills.compose_motion.enabled,
+          adultMotion: adultProfile(profile),
           speech: hasRecognizer,
           chineseVoice: hasChineseVoice,
           japaneseVoice: hasJapaneseVoice,
-          greetingName: greetingName(state),
           ...state,
         })
       }
@@ -98,6 +126,33 @@ export function api({
       }
       const data = JSON.parse((await read(req, 8192)).toString())
       if (!data || typeof data !== 'object' || Array.isArray(data)) return send(400, {})
+      if (path === '/api/adult') {
+        const { op, token } = data
+        if (!enabled()) {
+          desire.clear()
+          return send(403, {})
+        }
+        if (op === 'open' && data.confirm === true) {
+          const opened = desire.open(paired)
+          return opened ? send(200, { token: opened }) : send(409, {})
+        }
+        const session = desire.get(token)
+        if (!session || session.paired !== paired) return send(403, {})
+        if (op === 'close') desire.close(token)
+        else if (op === 'mirror') desire.mirror(session, data.enabled)
+        else if (op === 'dismiss') {
+          if (session.offer?.id === data.invitation) session.offer = null
+        }
+        else if (op === 'pause') desire.pause(session)
+        else if (op === 'present') desire.presented(session, data)
+        else if (op === 'tick') {
+          const tick = desire.tick(session, { ...data, text:undefined, ready:!busy && data.ready === true })
+          const result = tick.plan ? await consider(session,token,tick.plan,readSettings(),abort.signal) : tick
+          return send(200, result)
+        }
+        else return send(400, {})
+        return send(200, {})
+      }
       if (path === '/api/mate') {
         if (busy) return send(409, {})
         if (!journal.rename(data.name)) return send(400, {})
@@ -125,8 +180,9 @@ export function api({
           return send(400, {})
         if (busy) return send(409, {})
         if (!single) {
-          studio.clear()
           journal.forget()
+          studio.clear()
+          desire.clear()
         } else if (!journal.remove(data.id)) return send(404, {})
         clock.publish(true)
         return send(200, current())
@@ -174,34 +230,80 @@ export function api({
       )
         return send(400, {})
       if (busy) return send(409, {})
+      const settings = readSettings()
+      const privateTurn = data.body?.adult === true
+      const token = data.adultSession
+      const session = privateTurn && desire.get(token)
+      delete data.adultSession
+      delete data.affect
+      if (!privateTurn && (token !== undefined || data.replyTo !== undefined)) return send(403, {})
+      if (privateTurn && (!session || session.paired !== paired || !enabled() || data.body.version !== 1))
+        return send(403, {})
+      const valid = () => !abort.signal.aborted && (!session ||
+        (enabled() && settings.revision === readSettings().revision && desire.get(token) === session))
       busy = true
       try {
         res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
-        const emit = (payload) => res.write(JSON.stringify(payload) + '\n')
-        const snapshot = journal.snapshot()
+        const emit = (payload) => {
+          if (valid()) res.write(JSON.stringify(payload) + '\n')
+        }
+        const state = () => session ? { ...journal.snapshot(), recent: session.recent.slice() } : journal.snapshot()
+        const snapshot = state()
+        const finish = (text, mood, meta) => {
+          if (!valid()) return
+          if (session) {
+            const turn = { id: randomUUID(), user: data.text, text, mood, mateName: snapshot.mate.name, place: data.place, at: Date.now() }
+            session.recent = [...session.recent.slice(-5), turn]
+            emit({ turn, ...meta, private: true, offerSave: false })
+          } else {
+            emit({ turn: journal.add(data, text, mood), ...meta })
+            clock.publish()
+          }
+        }
         if (data.reference !== undefined && !snapshot.saved.some((t) => t.id === data.reference)) {
           emit({ error: 'unstarred' })
           return
         }
-        const rehearsal = studio.rehearse(data, snapshot.mate.name)
+        const { name } = snapshot.mate
+        const rehearsal = !session && studio.rehearse(data, name)
         if (rehearsal) {
+          // A one-shot review has no publication authority. The journal
+          // receives only the spoken line, never the score or tool output.
           emit({ line: { ...rehearsal, language:'zh' }, scripted:true })
-          emit({ turn: journal.add(data, rehearsal.text, rehearsal.mood), source:'rehearsal' })
+          emit({ turn:journal.add(data,rehearsal.text,rehearsal.mood), source:'rehearsal' })
           clock.publish()
           return
         }
-        const settings = readSettings()
-        const scripted = scriptedReply(data, snapshot, journal.moments, settings.config)
+        const response = session && desire.turn(session, data, name)
+        if (response?.plan) {
+          const decision = await consider(session,token,response.plan,settings,abort.signal)
+          if (!valid()) return
+          if (!decision.line) {
+            emit(decision.unavailable && response.plan.phase !== 'decline' ? {error:'unavailable'} : {quiet:true})
+            return
+          }
+          const { line, id, kind, step, accepted } = decision
+          if (step) emit({motion:[step],accepted})
+          emit({line, proposal:id ? {id,kind} : undefined})
+          finish(line.text,line.mood,{source:'intimacy'})
+          return
+        }
+        let profile = session ? settings.config : ordinaryConfig(settings.config)
+        if (response?.effect) data.affect = response.effect
+        if (session && (!response.effect || response.effect.tone === '平静'))
+          profile = { ...profile, systemPrompt: ordinaryConfig(profile).systemPrompt }
+        const scripted = scriptedReply(data, snapshot, journal.moments, profile)
         if (scripted) {
           const { matched, source } = scripted
+          if (session && matched.offerSave) {
+            const text = data.language === 'ja' ? '今の会話は保存しないよ。' : '本次是私密对话，不会加入收藏。'
+            emit({ line: { text, mood: 'soft', language: data.language }, scripted: true })
+            finish(text, 'soft', { source })
+            return
+          }
           for (const line of matched.lines ?? [matched])
             emit({ line: data.language ? { ...line, language: line.language ?? 'zh' } : line, scripted: true })
-          emit({
-            turn: journal.add(data, matched.text, matched.mood),
-            offerSave: matched.offerSave,
-            source,
-          })
-          clock.publish()
+          finish(matched.text, matched.mood, { offerSave: matched.offerSave, source })
           return
         }
         const japanese = japaneseReply(data)
@@ -210,19 +312,29 @@ export function api({
           warmJapanese()?.catch(() => console.warn('日语音色预热失败，播放时会重试'))
         const { recent } = snapshot
         const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
-        const stream = mateLoop(activeProvider(), data, journal.snapshot, abort.signal, agent, settings.config, studio,
-          (steps) => {
-            if (!abort.signal.aborted && readSettings().config.skills.compose_motion.enabled)
-              emit({ motion: steps })
-          })
+        const stream = mateLoop(
+          activeProvider(), data, state, abort.signal, agent, profile, session ? undefined : studio,
+          steps => {
+            const current = readSettings().config
+            if (abort.signal.aborted || !current.skills.compose_motion.enabled) return
+            if (data.body?.adult && !adultProfile(current)) return
+            emit({ motion: steps })
+          },
+        )
         let text = '',
           mood = 'soft'
         const style = presence(data, recent)
         const reviewSentence = style.tender || style.justListen || style.denied.length > 0
-        for await (const line of spoken(clauses(stream, reviewSentence, snapshot.mate.name), style, snapshot.mate.name)) {
-          if (abort.signal.aborted) return
-          if (!text && !agent.fallback && agent.tools.some((t) => t.name === 'ring_chime' && t.ok))
+        for await (const line of spoken(clauses(stream, reviewSentence, name), style, name)) {
+          if (!valid()) return
+          if (!text && data.affect && !reviewSentence && !agent.fallback && !agent.tools.length) {
+            line.affect = line.mood === 'care' || line.mood === 'think'
+              ? { ...data.affect, face: null, gesture: null }
+              : data.affect
+          }
+          if (!text && !agent.fallback && agent.tools.some((t) => t.name === 'ring_chime' && t.ok)) {
             line.cue = 'ring_chime'
+          }
           // A prewritten fallback already knows its language. Otherwise trust
           // the selected language, even for a short line with only shared Han.
           if (agent.expression) line.language = 'zh'
@@ -234,15 +346,14 @@ export function api({
         }
         if (!text) throw new Error('empty')
         if (!abort.signal.aborted) {
-          if (!agent.expression && !agent.fallback && !reviewSentence) {
+          if (!session && !agent.expression && !agent.fallback && !reviewSentence) {
             const draft = studio.observe(data, text, mood)
             if (draft) agent.expression = draft
           }
-          emit({ turn: journal.add(data, text, mood), source: 'model', agent })
-          clock.publish()
+          finish(text, mood, { source: 'model', agent })
         }
       } catch (err) {
-        if (!abort.signal.aborted)
+        if (valid())
           res.write(
             JSON.stringify({
               error: ['credentials', 'unconfigured'].includes(err.message) ? err.message : 'unavailable',
@@ -255,7 +366,8 @@ export function api({
     } catch (err) {
       // Once PCM has begun a JSON error would be mistaken for another packet.
       if (res.headersSent && !res.writableEnded) return res.destroy()
-      if (!res.headersSent && !abort.signal.aborted)
+      if (!res.headersSent && !abort.signal.aborted) {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
         send(
           err.message === 'busy'
             ? 503
@@ -264,6 +376,7 @@ export function api({
               : 500,
           {},
         )
+      }
     }
   }
 }

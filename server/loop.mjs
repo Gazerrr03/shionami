@@ -57,8 +57,11 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
   const user = history.pop()
   const used = new Set()
   const motion = tools.find(t => t.name === 'compose_motion')
+  // Local Qwen sometimes writes stage directions in a speech tag. Ask it
+  // for a structured choice on social turns. Empty steps explicitly opt out.
+  const chooseGesture = config.local && motion && !motion.required && tools.length === 1
   const results = new Map()
-  const outstanding = () => tools.filter((t) => t.required && !used.has(t.name))
+  const outstanding = () => tools.filter((t) => (t.required || chooseGesture && t === motion) && !used.has(t.name))
   const stop = new AbortController()
   const active = AbortSignal.any([signal, stop.signal, AbortSignal.timeout(30000)])
   let failure
@@ -71,7 +74,9 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       if (author) return history
       const names = outstanding().map((t) => t.name)
       if (!names.length) return history
-      const content = selectionPrompt(state.mate.name, names, motion?.constraint)
+      const content = chooseGesture
+        ? `你是伴侣「${state.mate.name}」。调用compose_motion自主决定怎样表达情绪，合适时主动发起一个小互动，不替对方决定接触。比如安慰时both shoulder，庆祝时right high across，关心时head left。不合适就给空steps。只选一件事，不说话。`
+        : selectionPrompt(state.mate.name, names, motion?.constraint)
       if (names.includes('compose_motion')) {
         // Keep the reply-language cue out of planning. The original history
         // (including speech language) is restored for the final answer.
@@ -132,7 +137,8 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       active.throwIfAborted()
       if (event.type === 'tool_execution_end') {
         const known = tools.find((t) => t.name === event.toolName)
-        trace.tools.push({ name: known?.name ?? 'unknown', ok: !event.isError })
+        const skipped = event.result?.details?.skipped
+        trace.tools.push({ name: known?.name ?? 'unknown', ok: !event.isError, ...(skipped && { skipped: true }) })
         if (known && !event.isError) results.set(known.name, event.result.content[0].text)
         // Body execution overlaps the second Pi pass and speech. This is
         // a proposal, never a claim that the client has made contact.

@@ -58,6 +58,16 @@ export function prepareTurn(input, state, config = defaultMateConfig, snapshot =
   }
   if (disabled.length)
     system += '\n本轮不能' + disabled.map((t) => t.label).join('、') + '，不要猜测或声称已经执行。'
+  if (motion.adult && input.affect && !direct) {
+    system += '\n当前相处方式：' + input.affect.style +
+      '先回答对方实际聊的内容，用自己的话说一句。不代替对方决定，不宣称发生接触，本轮不提出新动作。'
+    // Keep the cue next to the current utterance, as with the language cue
+    // in buildMessages. Never store these directions in the conversation.
+    if (input.language === 'zh' && input.affect.tone !== '平静')
+      prompt.at(-1).content += input.affect.tone === '含蓄'
+        ? '这次含蓄一点，心里的喜欢只透露一点。'
+        : '直接说出自己的心意，别嘴硬或岔开话题。'
+  }
   prompt[0].content = system
   return {
     prompt,

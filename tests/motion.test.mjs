@@ -7,21 +7,26 @@ import { locations } from '../src/game/home.ts'
 import { motionAccess, validPlan, stopMotion } from '../src/game/motion.mjs'
 import { mateLoop } from '../server/loop.mjs'
 import { prepareTurn, scriptedReply } from '../server/mate-context.mjs'
-import { defaultMateConfig, readMateConfig } from '../server/mate-config.mjs'
+import { defaultMateConfig, readMateConfig, spPresets } from '../server/mate-config.mjs'
 import { provider } from '../server/model.mjs'
 import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 
 const state = { mate: { name: '岚' }, recent: [], saved: [], story: 'beach' }
-const input = (text) => ({
+const romantic = {
+  ...defaultMateConfig,
+  profile: 'adult-romance',
+  systemPrompt: spPresets.find((p) => p.id === 'adult-romance').systemPrompt,
+}
+const input = (text, adult = false) => ({
   place: 'room',
   text,
   voice: true,
-  body: { version: 1, free: true, status: 'idle', distance: 1.3 },
+  body: { version: 1, free: true, status: 'idle', distance: 1.3, adult },
 })
-const tool = (line) =>
-  prepareTurn(input(line), state).tools.find((t) => t.name === 'compose_motion')
+const tool = (line, adult = false) =>
+  prepareTurn(input(line, adult), state).tools.find((t) => t.name === 'compose_motion')
 const root = await source('mio')
 const step = (part, to, path = 'still', options) => ({ part, to, path, ...options })
 
@@ -44,7 +49,15 @@ const ordinary = [
     step('right', 'chest', 'still', { at: 0.65 }),
   ],
 ]
-function scene() {
+const personal = [
+  ['凑到我耳边讲悄悄话', step('head', 'ear')],
+  ['亲一下我的脸颊', step('head', 'cheek')],
+  ['和我额头贴额头', step('head', 'brow')],
+  ['搂住我的腰一起慢舞', step('both', 'waist', 'sway')],
+  ['用双手抱紧我', step('both', 'back')],
+  ['和我接吻吧', step('head', 'lips')],
+]
+function scene(adult = false) {
   const { feet, partner } = locations.room
   const eyes = new Vector3(...feet)
   eyes.y += 1.54
@@ -53,6 +66,7 @@ function scene() {
   actor.rotation.y = Math.atan2(eyes.x - actor.position.x, eyes.z - actor.position.z)
   const body = new Body(actor)
   const motion = body.motion
+  motion.adult = adult
   const forward = actor.position.clone().sub(eyes).setY(0).normalize()
   const start = (plan, line) => motion.start(plan, line, eyes, feet[1], forward)
   const frame = () => {
@@ -88,6 +102,36 @@ function reply(steps, text = '[smile]好呀。') {
   return new Response(data + 'data: [DONE]\n\n', { headers: { 'content-type': 'text/event-stream' } })
 }
 
+for (const steps of [[], [step('both', 'shoulder')]]) {
+  test('local Pi may choose to invite or just speak, tracks=' + steps.length, async (t) => {
+    const config = { ...provider({ DEEPSEEK_API_KEY: 'synthetic' }), local: true }
+    const trace = { steps: 0, tools: [] }
+    const proposals = [],
+      requests = []
+    t.mock.method(globalThis, 'fetch', async (_, options) => {
+      requests.push(JSON.parse(options.body))
+      return requests.length === 1 ? reply(steps) : reply(null, '[care][high+across]辛苦啦。')
+    })
+    const run = mateLoop(
+      config,
+      input('今天一个人搬家累了，现在特别想要一点安慰。'),
+      () => state,
+      AbortSignal.timeout(3000),
+      trace,
+      defaultMateConfig,
+      undefined,
+      (plan) => proposals.push(plan),
+    )
+    assert.equal((await Array.fromAsync(run)).join(''), '[care]辛苦啦。')
+    assert.deepEqual(
+      requests.map((r) => r.tool_choice),
+      ['required', 'none'],
+    )
+    assert.deepEqual(proposals, steps.length ? [steps] : [])
+    assert.equal(!!trace.tools[0].skipped, !steps.length)
+  })
+}
+
 test('the tool list is read from live settings, without performing an action', () => {
   const q = input('你能调用什么工具？')
   const config = structuredClone(defaultMateConfig)
@@ -105,11 +149,12 @@ test('the tool list is read from live settings, without performing an action', (
   assert.equal(scriptedReply(input('你可以给我挥挥手吗？'), state), null)
 })
 
-for (const fixture of ordinary) {
+for (const fixture of [...ordinary, ...personal]) {
   const [text, ...steps] = fixture
+  const adult = personal.includes(fixture)
   test('Pi → body: ' + text, async (t) => {
     const config = provider({ DEEPSEEK_API_KEY: 'synthetic' })
-    const { body, actor, motion, frame, start, eyes, forward } = scene()
+    const { body, actor, motion, frame, start, eyes, forward } = scene(adult)
     let calls = 0,
       proposed = 0
     const trace = { steps: 0, tools: [] }
@@ -125,11 +170,11 @@ for (const fixture of ordinary) {
     })
     const stream = mateLoop(
       config,
-      input(text),
+      input(text, adult),
       () => state,
       AbortSignal.timeout(3000),
       trace,
-      defaultMateConfig,
+      adult ? romantic : defaultMateConfig,
       undefined,
       (plan) => {
         assert.deepEqual(plan, steps)
@@ -177,9 +222,15 @@ for (const fixture of ordinary) {
       if (steps[0].part !== 'left') assert.ok(peak.right > 1.56)
     }
     if (steps[0].to === 'palm' || steps[0].to === 'shoulder') assert.ok(mark.has('contact'))
-    if (steps[0].part === 'head') assert.ok(peak.head > 0.17)
+    if (steps[0].part === 'head' && !adult) assert.ok(peak.head > 0.17)
     if (steps[0].part === 'torso') assert.ok(peak.chest > 0.4)
     if (steps[0].part === 'feet') assert.ok(actor.position.distanceTo(begin) > 0.22)
+    if (adult) {
+      assert.ok(!tool(text))
+      assert.ok(!validPlan(steps, motionAccess(text, false)))
+      if (steps[0].part === 'head') assert.ok(peak.chest > 0.28)
+      assert.ok(motion.snapshot(eyes).distance >= 0.7)
+    }
   })
 }
 
@@ -209,7 +260,7 @@ test('a mention of contact is not an invitation to approach', () => {
     assert.ok(validPlan([step('left', 'palm')], motionAccess(text)), text)
 })
 
-test('live policy, invitations, quotes, withdrawals and invalid plans', () => {
+test('live policy, L2 invitations, quotes, withdrawals and invalid plans', () => {
   for (const line of [
     '别抱我',
     '我不想牵手',
@@ -222,23 +273,26 @@ test('live policy, invitations, quotes, withdrawals and invalid plans', () => {
     '我腰疼',
     '不要和我接吻',
   ]) {
-    assert.equal(tool(line), undefined, line)
+    assert.equal(tool(line, true), undefined, line)
   }
-  assert.equal(tool('今天好累呀'), undefined)
+  assert.equal(tool('今天好累呀').required, false)
   assert.equal(tool('你能调用什么工具？'), undefined)
   assert.match(prepareTurn(input('你能调用什么工具？'), state).prompt[0].content, /握手.*摇风铃/)
   assert.ok(!validPlan([step('feet', 'near')], motionAccess('挥挥手')))
   assert.ok(!validPlan([step('both', 'shoulder')], motionAccess('挥挥手')))
   assert.ok(!validPlan([step('right', 'palm')], motionAccess('挥挥手')))
   assert.ok(!validPlan([step('both', 'waist')], motionAccess('抱抱我')))
-  const access = motionAccess('点点头')
+  const invited = motionAccess('今天好累呀', true)
+  assert.ok(validPlan([step('both', 'shoulder')], invited))
+  assert.ok(!validPlan([step('both', 'waist')], invited))
+  const access = motionAccess('亲亲我的脸颊', true)
   for (const plan of [
     [step('head', 'lips')],
-    [step('head', 'player', 'still', { x: 1 })],
+    [step('head', 'cheek', 'still', { x: 1 })],
     [step('head', 'cheek'), step('left', 'back')],
-    [step('head', 'player', 'still', { unexpected: true })],
-    [step('head', 'player', 'still', { at: -1 })],
-    [step('head', 'player', 'still', { size: Infinity })],
+    [step('head', 'cheek', 'still', { unexpected: true })],
+    [step('head', 'cheek', 'still', { at: -1 })],
+    [step('head', 'cheek', 'still', { size: Infinity })],
     Array(7).fill(step('head', 'cheek')),
   ]) {
     assert.ok(!validPlan(plan, access))
@@ -248,8 +302,15 @@ test('live policy, invitations, quotes, withdrawals and invalid plans', () => {
   disabled.skills.compose_motion.enabled = false
   assert.equal(prepareTurn(input('挥手'), state, disabled).tools.length, 0)
   assert.equal(prepareTurn({ ...input('挥手'), recital: 'playing' }, state).tools.length, 0)
-  const { motion, eyes, tick, start, body } = scene()
-  assert.ok(start([step('both', 'shoulder')], '抱抱我'))
+  const { motion, eyes, tick, start, body } = scene(true)
+  assert.ok(start([step('head', 'cheek')], '亲亲我的脸颊'))
+  tick(0.45)
+  motion.adult = false
+  tick(0.1)
+  assert.equal(motion.status, 'cancelled')
+  tick(2)
+  assert.ok(!start([step('head', 'cheek')], '亲亲我的脸颊'))
+  assert.ok(start([step('both', 'shoulder')], '今天好累呀'))
   tick(7)
   assert.equal(motion.status, 'expired')
   assert.ok(!body.palm.connected)
@@ -268,6 +329,21 @@ test('live policy, invitations, quotes, withdrawals and invalid plans', () => {
   assert.equal(motion.status, 'cancelled')
   assert.equal(body.gait.moving, false)
   assert.ok(motion.snapshot(eyes).free)
+})
+
+test('ordinary gestures and invalid plans remain constrained', () => {
+  const access = motionAccess('点点头')
+  for (const plan of [
+    [step('head', 'lips')],
+    [step('head', 'player', 'still', { x: 1 })],
+    [step('head', 'cheek'), step('left', 'back')],
+    [step('head', 'player', 'still', { unexpected: true })],
+    [step('head', 'player', 'still', { at: -1 })],
+    [step('head', 'player', 'still', { size: Infinity })],
+    Array(7).fill(step('head', 'cheek')),
+  ]) {
+    assert.ok(!validPlan(plan, access))
+  }
 })
 
 test('v1 config gains motion without replacing notes, revision or the file', (t) => {
@@ -314,6 +390,39 @@ test('the model can combine walking, independent arms and a later beat without a
   )
   body.relocate()
   assert.equal(motion.status, 'idle')
+})
+
+test('only the designated adult profile plus the current opt-in can offer an invited target', () => {
+  const line = '和我接吻吧'
+  const can = (config, enabled) =>
+    prepareTurn(input(line, enabled), state, config).tools.some((t) => t.name === 'compose_motion')
+  assert.equal(can(defaultMateConfig, true), false)
+  assert.equal(can(romantic, false), false)
+  assert.equal(can(romantic, true), true)
+  assert.equal(can({ ...romantic, systemPrompt: '未成年' }, true), false)
+  for (const text of [
+    '聊聊接吻',
+    '接吻是什么感觉',
+    '电影里两个人接吻',
+    '我怕你和我接吻',
+    '接吻很浪漫',
+    '我不同意你和我接吻',
+    '不要吻我的嘴唇',
+    '我还没准备好接吻',
+    '昨天他亲了我的脸',
+    '我腰疼',
+    '他让我和你接吻',
+  ]) {
+    assert.equal(prepareTurn(input(text, true), state, romantic).tools.length, 0, text)
+  }
+  const { motion, start, eyes, forward, tick } = scene(true)
+  assert.ok(start([step('head', 'lips')], line))
+  tick(1.55)
+  eyes.addScaledVector(forward, -0.22)
+  tick(0.05)
+  assert.equal(motion.status, 'cancelled')
+  tick(4)
+  assert.ok(!motion.active)
 })
 
 test('a failed or forged plan never emits a motion event', async (t) => {

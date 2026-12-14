@@ -78,8 +78,15 @@ export const skillCatalog = {
   compose_motion: {
     title: '身体动作',
     scope: '移动与互动',
-    trigger: '按玩家邀请编排脚步、视线和双手。接触由游戏确认。',
+    trigger: '按对话编排脚步、视线和双手。可以主动发出邀请，接触由游戏确认。',
   },
+}
+
+// The preset remains a policy choice even after editing the dialogue examples.
+// A custom prompt cannot promote an ordinary profile to close interaction.
+export function adultProfile(config) {
+  return config.profile === 'adult-romance' && /成年/.test(config.systemPrompt) &&
+    !/未成年|未满\s*18|少女|小学生|初中生|(?:^|\D)(?:1[0-7]|[0-9])岁/.test(config.systemPrompt)
 }
 
 export class ConfigError extends Error {}
@@ -174,7 +181,8 @@ export function readMateConfig(path = mateConfigPath) {
     const config = JSON.parse(raw)
     if (config?.version === 1 && !Object.hasOwn(config, 'profile'))
       config.profile = spPresets.find(p => p.systemPrompt === config.systemPrompt)?.id ?? 'companion'
-    // Only update the file when the owner saves the settings.
+    // Upgrade existing v1 profiles in memory. Preserve the revision and the
+    // original file until the owner explicitly saves from the console.
     if (config?.version === 1 && config.skills && !Object.hasOwn(config.skills, 'compose_motion'))
       config.skills.compose_motion = { ...defaultMateConfig.skills.compose_motion }
     return { config: validateConfig(config), revision: revision(raw) }
@@ -211,6 +219,10 @@ export function gameSettings(path = mateConfigPath) {
       current = readMateConfig(path)
       warned = false
     } catch {
+      // Ordinary profiles keep the existing offline fallback. A broken
+      // adult configuration must not keep a previously granted mode live.
+      if (current.config.profile === 'adult-romance')
+        current = { config: defaultMateConfig, revision: 'default' }
       if (!warned) console.warn('Mate 配置读取失败，沿用上一次有效配置或内置默认值。')
       warned = true
     }

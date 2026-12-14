@@ -10,10 +10,20 @@ import {
   validPlan,
 } from '../src/game/motion.mjs'
 import { withoutAddress } from '../src/game/mate.mjs'
+import { adultProfile } from './mate-config.mjs'
 
 const numbers = Object.fromEntries(
   Object.entries(motionLimits).map(([key, [minimum, maximum]]) => [key, opt(num({ minimum, maximum }))]),
 )
+const nearby = {
+  ear: '耳侧',
+  cheek: '脸颊',
+  lips: '双唇',
+  brow: '额头',
+  waist: '腰侧',
+  back: '上背',
+}
+
 function motionAvailable(input, config) {
   return (
     config.skills.compose_motion?.enabled === true &&
@@ -53,20 +63,21 @@ export function toolInventory(input, config) {
 export function motionTurn(input, name, config) {
   const state = input.body
   if (state?.version !== 1) return {}
-  const access = motionAccess(withoutAddress(input.text, name, input.voice))
+  const adult = state.adult === true && adultProfile(config)
+  const access = motionAccess(withoutAddress(input.text, name, input.voice), adult)
+  const touchEnabled = state.touchEnabled !== false
   const available = motionAvailable(input, config)
   const status = motionStates.includes(state.status) ? state.status : 'idle'
   const distance = Number.isFinite(state.distance)
     ? Math.min(30, Math.max(0, state.distance)).toFixed(1) + '米'
     : '未知'
   const body = '你和玩家相距' + distance + '，上次身体状态 ' + status + '。'
-  const touchEnabled = state.touchEnabled !== false
   const abilities = '能走近、转头、鞠躬、挥手、画心' +
     (touchEnabled ? '、伸手击掌或握手、张臂邀请拥抱。' : '。对方关闭了触碰，不能发起接触动作。')
   let context =
     body +
     (available ? abilities : '此刻无法发起新动作。') +
-    '保持日常交往距离。'
+    (adult ? '本次是成年角色与成年玩家互动，亲密接近仅遵循本轮邀请。' : '普通模式，保持日常交往距离。')
   const contact = {
     touch: '对方轻碰了你的腹部',
     stroke: '对方轻抚了你的腹部',
@@ -81,8 +92,14 @@ export function motionTurn(input, name, config) {
       '对方在问你的能力。本轮只列举，不执行。严格限于下面的例子，不扩展到拿物品或操控设备。' +
       toolInventory(input, config)
   }
-  if (!available || !access.eligible || (!touchEnabled && (access.hug || access.palm || access.tap)))
-    return { context }
+  if (!available || !access.eligible ||
+      (!touchEnabled && (access.hug || access.palm || access.tap || access.zones.length))) return { context, adult }
+  const extra = access.zones
+    .map(
+      (zone) =>
+        nearby[zone] + ' part=' + (['waist', 'back'].includes(zone) ? 'both' : 'head') + ',to=' + zone,
+    )
+    .join('，')
   // Small local models tend to fill every optional property. Offer timing
   // and offsets for directed composition, keep a plain gesture inexpensive.
   const detailed = /秒|米|先|再|然后|同时|慢|快|轻|大一点|小一点|高一点|低一点|偏|ゆっくり/.test(input.text)
@@ -95,31 +112,38 @@ export function motionTurn(input, name, config) {
     'path可选across左右往复、vertical上下往复、circle圆、heart画心、sway慢舞。挥手high+across，击掌high，点头player+vertical，摇头player+across。' +
     '先走再同时动。' +
     (detailed ? 'at延迟秒数，seconds持续秒数，size幅度，x/y/z手的偏移米。' : '')
-  const constraint =
-    '例：右手挥手用right high across，击掌用right high，画心用right chest heart，点头用head player vertical，摇头用head player across。' +
-      (access.hug ? '邀请拥抱用both shoulder。' : '') +
+  const constraint = extra
+    ? '本轮必须包含邀请的目标 ' + extra + '，自动靠近，慢舞用path=sway。'
+    : '例：右手挥手用right high across，击掌用right high，拥抱用both shoulder，画心用right chest heart，点头用head player vertical，摇头用head player across。' +
       (access.palm ? '对方的手是palm。握手用right palm vertical，牵手用right palm still。' : '')
   return {
-    context,
+    adult,
+    context:
+      context +
+      (access.offer
+        ? '现在是你主动关心对方的机会。优先考虑先用compose_motion表达情绪，再用短句接住对方。比如张臂邀请、歪头倾听或挥手庆祝。若不适合就只说话。'
+        : ''),
     tool: {
       name: 'compose_motion',
       label: '编排身体动作',
-      required: true,
+      required: access.direct,
       constraint,
-      description: guide,
+      description: guide + (access.offer ? '不想做动作时，steps传空数组。' : ''),
       parameters: obj({
         steps: arr(
           obj({
-            part: oneOf(access.walk ? parts : parts.filter((p) => p !== 'feet')),
+            part: oneOf(access.walk ? parts : parts.filter(p => p !== 'feet')),
             to: oneOf(motionTargets(access)),
             path: opt(oneOf(paths)),
             ...(detailed && numbers),
           }),
-          { minItems: 1, maxItems: 6 },
+          { minItems: access.offer ? 0 : 1, maxItems: 6 },
         ),
       }),
       async execute(_id, { steps }, signal) {
         signal?.throwIfAborted()
+        if (access.offer && Array.isArray(steps) && !steps.length)
+          return { content: [{ type: 'text', text: '这次选择只说话。' }], details: { skipped: true } }
         steps = resolveTargets(steps)
         if (!validPlan(steps, access)) throw Error('身体无法执行这个组合。')
         return {

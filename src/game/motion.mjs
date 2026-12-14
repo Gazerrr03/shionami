@@ -39,6 +39,9 @@ const question =
   /工具|能力|会什么|能做什么|能做哪些|会哪些|有哪些|什么动作|能干嘛|什么功能|会不会|支持|できること|ツール/
 const directed =
   /走[到来向近过]|来我|过来|我身边|近一点|靠近|站[到在]|挪过|挥|抬|伸|举|招手|摆手|[击拍](?:个|一下)?掌|握[一握下]*手|牵|握住|抱|比[个颗]?心|画.{0,5}[圈心圆弧]|鞠个?躬|弯腰|歪|侧身|转[头身向过]|看[看着向]?[我你]|看左|看右|点(?:点|个|一下)?头|摇(?:摇|个|一下)?头|摸|搭|亲亲|吻|搂|揽|贴贴|跳舞|慢舞|右手|左手|双手|两手|换[只个一另]?手|动作|こっち|近く|手を|握手|ハグ|お辞儀|うなず|こっちを見て|振って|キス|抱き|寄り添/
+const social =
+  /好累|累了|难过|伤心|失落|开心|想你|想念|孤单|寂寞|陪陪|安慰|鼓励|太棒|成功了|回来啦|你好呀|再见|拜拜|晚安|疲れた|寂しい|悲しい|うれしい|ただいま|おやすみ/
+
 // Language only limits what may be proposed. It never supplies a movement.
 // In particular an open invitation cannot become unsolicited close contact.
 export function motionAccess(text, adult = false) {
@@ -94,7 +97,9 @@ export function motionAccess(text, adult = false) {
     /(?:还|正在|已经|现在).*(?:抱|牵|握)着.*(?:吗|么|嘛)$/.test(request)
   const walk = palm || hug || tap || /走[到来向近过]|来我|过来|我身边|近一点|靠近|站[到在]|挪过|こっち|近く/.test(command)
   const direct = eligible && (zones.length > 0 || (!mention && (directed.test(command) || tap || palm)))
-  return { capabilities, palm, tap, hug, walk, zones, eligible: direct }
+  const offer = eligible && !direct && !mention &&
+    (social.test(line) || /陪我|来一个|做个|试着|模仿|表演|庆祝|给我看看|用身体|用手|来点|来个|试试看|やって/.test(line))
+  return { capabilities, direct, offer, zones, tap, walk, palm: palm || offer, hug: hug || offer, eligible: direct || offer }
 }
 
 export function motionTargets(access) {
