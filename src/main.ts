@@ -68,13 +68,22 @@ async function boot() {
       }
     },
     action: (text, voice) => director.action(text, voice),
+    idle: () => ({
+      night,
+      visible: !document.hidden && (!player.xr || renderer.xr.getSession()?.visibilityState === 'visible'),
+      ready: active && !player.locked && !director.label && !director.inviting &&
+        !el<HTMLInputElement>('message').value.trim() && player.situation().companion === player.current,
+      place: player.current,
+      body: body.motion.snapshot(player.eyes),
+      reduced,
+    }),
     motion: (text) => {
       const here = player.current
       const eyes = player.eyes.clone()
       const facing = camera.getWorldDirection(new Vector3())
-      return (steps) => {
+      return (steps, invitation) => {
         if (here !== player.current || eyes.distanceTo(player.eyes) > 0.28) return false
-        return body.motion.start(steps, text, player.eyes, world.rig.position.y, facing)
+        return body.motion.start(steps, text, player.eyes, world.rig.position.y, facing, invitation)
       }
     },
     nearChime: () => player.current === 'deck' || player.current === 'room',
@@ -178,6 +187,7 @@ async function boot() {
   })
   if (await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false)) el('vr').hidden = false
   const end = () => {
+    chat.setAdult(false)
     clearTimeout(transition)
     director.dismiss()
     el('toast').hidden = true
@@ -224,6 +234,7 @@ async function boot() {
       ui.mode()
     },
     wear: async (file) => {
+      chat.setAdult(false)
       body.motion.stop(true)
       body.touches?.reset()
       body.senses.reset()
@@ -290,6 +301,7 @@ async function boot() {
       void chat.refresh().catch(() => chat.closeMic())
   })
   window.addEventListener('pagehide', () => {
+    chat.setAdult(false)
     chat.audio.stopMusic()
     chat.closeMic()
     chat.cancel()

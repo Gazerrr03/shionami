@@ -1,7 +1,7 @@
-import { contactLabel } from './contact-view'
 import { watchFace } from './watchFace'
 import { lensCaption } from '../ui/caption'
 import type { LiquidGlass } from '../ui/liquidGlass'
+import { contactLabel } from './contact-view'
 import type { Player } from './player'
 import type { Conversation, Speaker } from '../app/conversation'
 import { locations, type Place, type EventName } from '../game/home'
@@ -99,17 +99,26 @@ export function watchMenu(
             cmd.toast(next === 'ja' ? '下一轮用日语聊天' : '下一轮用中文聊天')
           }])
         }
+        if (chat.info.motion && chat.info.adultMotion) settings.push([
+          chat.adult ? '关闭成人互动' : '已满18 · 成人互动',
+          () => chat.setAdult(!chat.adult),
+        ])
         settings.push(['身体互动', 'body'], ['退出 VR', exit])
         return settings
       }
       case 'body': {
         const senses = body.senses
-        return [
+        const options: Choice[] = [
           [senses.showHands ? '隐藏双手' : '显示双手', () => { senses.showHands = !senses.showHands }],
           [senses.enabled ? '关闭触碰' : '开启触碰', () => body.setTouchEnabled(!senses.enabled)],
           [senses.debug ? '关闭调试' : '接触调试', () => { senses.debug = !senses.debug }],
-          ['停止动作', () => chat.cancel()],
+          ['停止动作', () => chat.interrupt()],
         ]
+        if (chat.adult) options.push([
+          chat.shareLines ? '停止共享台词' : '共享台词到控制台',
+          () => chat.setShareLines(!chat.shareLines),
+        ])
+        return options
       }
       case 'move':
         return (Object.keys(controls) as (keyof typeof controls)[]).map((k) => [
@@ -206,6 +215,10 @@ export function watchMenu(
       chat.mateName,
       chat.dialogueLanguage,
       chat.info.japaneseVoice,
+      chat.adult,
+      chat.shareLines,
+      chat.info.motion,
+      chat.info.adultMotion,
       chat.info.story,
       chat.info.saved.length,
       chat.audio.guitar.playing,
@@ -269,7 +282,7 @@ export function watchMenu(
     },
     back() {
       if (tab()) change()
-      else chat.cancel()
+      else chat.interrupt()
     },
     draw(hover: string, night: boolean, showDial: boolean) {
       const state = cmd.read()

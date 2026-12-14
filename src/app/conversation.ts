@@ -1,3 +1,4 @@
+import { withdrawn, replyWindow, type expressionFor } from '../game/desire.mjs'
 import { motionAccess, stopMotion } from '../game/motion.mjs'
 import { withoutAddress } from '../game/mate.mjs'
 import { records } from './stream'
@@ -13,7 +14,16 @@ import { locations, reactions } from '../game/home'
 
 export type DialogueLanguage = 'zh' | 'ja'
 const languageKey = 'shionami.dialogueLanguage'
-export type Line = { rehearsal?: unknown; language?: DialogueLanguage; text: string; mood: Mood; look?: Item; sound?: 'chime' | 'duet'; cue?: 'ring_chime' }
+export type Line = {
+  language?: DialogueLanguage
+  text: string
+  mood: Mood
+  look?: Item
+  sound?: 'chime' | 'duet'
+  cue?: 'ring_chime'
+  rehearsal?: unknown
+  affect?: ReturnType<typeof expressionFor>
+}
 export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
@@ -32,6 +42,7 @@ export type Info = {
   japaneseVoice?: boolean
   hasDrafts?: boolean
   motion?: boolean
+  adultMotion?: boolean
   recent: Turn[]
   saved: Turn[]
 }
@@ -47,7 +58,8 @@ export type Hooks = {
     backdrop?: Place
     body?: ReturnType<Body['motion']['snapshot']>
   }
-  motion?: (text: string) => (steps: unknown) => boolean
+  idle: () => { visible: boolean; ready: boolean; reduced: boolean; night:boolean; place: Place; body: ReturnType<Body['motion']['snapshot']> }
+  motion?: (text: string) => (steps: unknown, invitation?: string) => boolean
   action: (text: string, voice: boolean) => (() => void) | undefined
   glance: (item?: Item) => void
   nearChime: () => boolean
@@ -79,14 +91,8 @@ export async function request(
 export async function transcribe(pcm: ArrayBuffer, signal: AbortSignal): Promise<string> {
   return (await (await request('hear', pcm, signal)).json()).text
 }
-type TalkEvent = {
-  motion?: unknown
-  line?: Line
-  turn?: Turn
-  error?: string
-  offerSave?: boolean
-  scripted?: boolean
-}
+type TalkEvent = { motion?: unknown; accepted?: string; proposal?: {id:string;kind:string}; quiet?:boolean; line?: Line; turn?: Turn; private?: boolean; error?: string; offerSave?: boolean; scripted?: boolean }
+type Invitation = { id: string; kind: string; place: Place; until: number; presented?: Promise<unknown> }
 export class Conversation {
   private active?: AbortController
   private voice?: AbortController
@@ -105,6 +111,14 @@ export class Conversation {
   private language: DialogueLanguage = 'zh'
   paused = false
   private greeting = false
+  private session?: Promise<string | undefined>
+  private timer?: number
+  private invitation?: Invitation
+  private sequence = 0
+  private stopped = false
+  private sharing = false
+  private recordEnd = 0
+  inMenu = false
   constructor(
     readonly info: Info,
     private body: Body,
@@ -132,6 +146,123 @@ export class Conversation {
   }
   get dialogueLanguage() {
     return this.language
+  }
+  get adult() {
+    return !!this.body.motion?.adult
+  }
+  get shareLines() {
+    return this.adult && this.sharing
+  }
+  setShareLines(enabled: boolean) {
+    if (!this.adult) return
+    this.sharing = enabled
+    this.report('mirror', { enabled })
+  }
+  setAdult(enabled: boolean) {
+    if (enabled === this.adult || enabled && !(this.info.adultMotion && this.info.motion)) return
+    this.cancel()
+    this.hooks.caption('', '')
+    this.body.performance.reset()
+    this.body.gesture.reset()
+    this.body.motion.adult = enabled
+    this.stopped = false
+    this.sharing = false
+    if (!enabled) {
+      clearInterval(this.timer)
+      void this.session?.then(token => token ? fetch('/api/adult', {
+        method: 'POST', headers: { 'X-Mate': '1' }, keepalive: true,
+        body: JSON.stringify({ op: 'close', token }),
+      }) : undefined).catch(() => {})
+      this.session = undefined
+      this.hooks.toast('已回到普通模式')
+      return
+    }
+    this.recordEnd = this.audio.record.ended
+    const pending = request('adult', { op: 'open', confirm: true }, AbortSignal.timeout(6000))
+      .then(r => r.json()).then(({ token }) => typeof token === 'string' ? token : undefined)
+      .catch(() => undefined)
+    this.session = pending
+    void pending.then(token => {
+      if (this.session !== pending) return
+      if (!token) return this.disconnected()
+      this.hooks.toast('仅本次开启。空闲时也会调用当前模型。说“停”或按打断可停止主动邀请。')
+      let checking = false
+      const check = () => {
+        if (checking) return
+        checking = true
+        void this.consider(token, pending).finally(() => { checking = false })
+      }
+      check()
+      this.timer = window.setInterval(check, 1500)
+    })
+  }
+  private disconnected() {
+    this.setAdult(false)
+    this.hooks.change()
+    this.hooks.toast('成人互动已关闭。请检查游戏连接和 Mate 设置。')
+  }
+  private idle() {
+    const scene = this.hooks.idle()
+    const ready = scene.ready && scene.visible && scene.body.free && !this.paused && !this.inMenu &&
+      !this.body.listening && !this.body.holding && !this.body.guitar && !this.body.costume &&
+      !this.audio.record.playing && !this.stopped && this.body.senses.enabled
+    return { ...scene, ready }
+  }
+  private async consider(token: string, session: Promise<string | undefined>) {
+    const scene = this.idle()
+    const seq = this.sequence
+    const ended = this.audio.record.ended
+    try {
+      const res = await request('adult', {
+        op: 'tick', token, visible: scene.visible, ready: scene.ready && !this.busy,
+        place: scene.place, night:scene.night, body: scene.body, language: this.language,
+        touchEnabled: this.body.senses.enabled,
+        hand: this.body.palm.connected, songEnded: ended !== this.recordEnd,
+      }, AbortSignal.timeout(26500))
+      const { line, kind, id, preview, glance } = await res.json()
+      if (this.session !== session) return
+      this.recordEnd = ended
+      const silent = preview ?? glance
+      if (silent && !this.busy && seq === this.sequence && this.idle().ready && this.idle().place === scene.place) {
+        if (this.idle().reduced) {
+          if (preview) this.hooks.toast('试演已跳过，请先关闭「减少动态效果」')
+        } else {
+          this.body.performance.colorFace(silent.eyes,silent.blush)
+          this.report('present', {silent:preview?'preview':'glance',eyes:silent.eyes,blush:silent.blush})
+        }
+        return
+      }
+      if (!line || !id || !kind) return
+      if (this.busy || seq !== this.sequence || !this.idle().ready || this.idle().place !== scene.place) {
+        this.report('dismiss', { invitation: id })
+        return
+      }
+      const task = this.begin()
+      try {
+        const invite = { id, kind, place: scene.place, until: performance.now() + replyWindow }
+        await this.read(line, this.prepare(line, task.signal), task.signal, true, undefined, invite)
+      } finally {
+        this.end(task)
+      }
+    } catch {
+      if (this.session === session) this.disconnected()
+    }
+  }
+  private report(op: 'pause' | 'present' | 'dismiss' | 'mirror', data = {}) {
+    const session = this.session
+    return session?.then(token => {
+      if (token && this.session === session) return request('adult', { ...data, op, token }, AbortSignal.timeout(8000))
+    }).catch(() => {
+      if (session === this.session) this.disconnected()
+    })
+  }
+  interrupt() {
+    this.cancel()
+    this.hooks.caption('', '')
+    if (this.adult) {
+      this.stopped = true
+      this.report('pause')
+    }
   }
   setDialogueLanguage(language: DialogueLanguage) {
     if (language === 'ja' && !this.info.japaneseVoice) return
@@ -193,7 +324,7 @@ export class Conversation {
       this.closeMic()
       return
     }
-    this.cancel()
+    this.cancel(false, true, true)
     if (!this.info.speech) {
       this.hooks.toast('本机未安装语音包，可以先打字')
       return
@@ -210,7 +341,7 @@ export class Conversation {
             signal.aborted ||
             !this.live ||
             this.paused ||
-            (this.active && !this.interruptible) ||
+            (this.active && !this.interruptible && (!this.body.motion?.active || this.body.speaking)) ||
             performance.now() < this.echoUntil
           )
             return
@@ -218,7 +349,7 @@ export class Conversation {
             frame,
             this.body.holding ? undefined : transcribe,
           )
-          if (talking && this.active) this.cancel(true)
+          if (talking && this.active) this.cancel(true, true, true)
           if (this.body.listening !== talking) {
             this.body.listening = talking
             this.status(talking ? '听你说' : '')
@@ -270,7 +401,9 @@ export class Conversation {
     this.body.listening = false
     if (!this.active) this.status(paused && this.live ? '暂停聆听' : '')
   }
-  cancel(preserveInput = false, stopMovement = true) {
+  cancel(preserveInput = false, stopMovement = true, replying = false) {
+    this.sequence++
+    if (!replying) this.dismiss()
     if (stopMovement) {
       this.body.motion?.stop()
       this.body.touches?.reset()
@@ -289,8 +422,13 @@ export class Conversation {
     this.echoUntil = preserveInput ? 0 : performance.now() + 181
     this.status()
   }
+  private dismiss() {
+    if (this.invitation) this.report('dismiss', { invitation: this.invitation.id })
+    this.invitation = undefined
+  }
   private begin() {
-    this.cancel(false, false)
+    // A new question can observe an ongoing interaction, e.g. “还牵着吗”.
+    this.cancel(false, false, true)
     this.audio.enable()
     return (this.active = new AbortController())
   }
@@ -332,7 +470,8 @@ export class Conversation {
     clip: Promise<Response | undefined>,
     signal: AbortSignal,
     accent = false,
-    cue?: { user: string, place: Place, token: number },
+    cue?: { user: string, place: Place, token: number, sample?: string },
+    invitation?: Invitation,
   ) {
     if (signal.aborted) return
     // A tool only queues this cue. Recheck the room on the playback device.
@@ -360,12 +499,44 @@ export class Conversation {
     }
     const audio = await clip
     if (signal.aborted) return
+    if (invitation && (!this.idle().ready || this.idle().place !== invitation.place || performance.now() >= invitation.until)) {
+      this.report('dismiss', { invitation: invitation.id })
+      void audio?.body?.cancel().catch(() => {})
+      return
+    }
     let finishCue: (() => void) | undefined
     const onset = (source: 'audio' | 'caption') => {
+      if (invitation) {
+        invitation.until = performance.now() + replyWindow
+        this.invitation = invitation
+      }
       // Keep the caption visible for the whole phrase, even on slow devices.
       this.hooks.caption('mate', line.text, 0)
+      // Only mirror what was actually presented, starting with the first
+      // clause of a new reply. Do not send the player's words to the editor.
+      if (cue && this.shareLines && (accent || cue.sample !== undefined)) {
+        cue.sample = ((cue.sample ?? '') + line.text).slice(0, 240)
+        if (!accent) this.report('present', { continuation: true, sample: cue.sample, seq: this.sequence })
+      }
       this.body.mood = line.mood
-      if (accent && !this.body.motion?.active) this.body.gesture.start(line.mood)
+      const effect = this.adult && !this.stopped ? line.affect : undefined
+      const free = !this.adult || (!this.hooks.idle().reduced && !this.body.costume && this.body.motion.free)
+      const animate = this.actingEnabled && effect && free
+      let face = null, gesture = null
+      if (animate && effect.face && this.body.performance.express(effect.face, effect.strength))
+        face = effect.face
+      if (animate) this.body.performance.colorFace(effect.eyes, effect.blush)
+      if (accent) {
+        const move = animate ? (effect.gesture === 'care' || effect.gesture === 'bright' ? effect.gesture : null) : line.mood
+        if (free && !this.body.motion?.active && move && this.body.gesture.start(move)) gesture = move
+        if (this.adult) {
+          const sent = this.report('present', { tone: effect?.tone ?? '日常', mood: line.mood, face,
+            gesture, invitation: invitation?.id, sample: this.shareLines ? cue?.sample ?? line.text : undefined,
+            eyes: animate ? effect.eyes : 'natural', blush: animate ? effect.blush : 0, seq: this.sequence })
+          if (invitation) invitation.presented = sent
+        }
+      }
+      if (this.adult) return
       if (line.rehearsal) {
         if (this.actingEnabled && cue && !signal.aborted)
           this.body.performance.rehearse(line.rehearsal, cue.token)
@@ -406,16 +577,22 @@ export class Conversation {
   }
   async say(text: string, task = this.begin(), voice = false, held = false, heard?: (final: string, reply: string) => boolean) {
     const requestText = withoutAddress(text, this.mateName, voice)
+    const pending = this.invitation
+    this.invitation = undefined
+    if (!held && this.adult && stopMotion(requestText)) {
+      this.interrupt()
+      return
+    }
     if (!held && this.body.motion?.active) {
-      if (stopMotion(requestText) || /^(?:请|你)?(?:别|不要|放开|先停|松开|我不想|我反悔)/.test(requestText)) {
-        this.cancel()
-        this.hooks.caption('', '')
+      if (stopMotion(requestText) || (this.adult && withdrawn(requestText, true)) || /^(?:请|你)?(?:别|不要|放开|先停|松开|我不想|我反悔)/.test(requestText)) {
+        this.interrupt()
         return
       }
-      if (motionAccess(requestText).eligible) this.body.motion.stop()
+      if (motionAccess(requestText, this.adult).direct) this.body.motion.stop()
     }
     const action = !held && this.hooks.action(text, voice)
     if (action) {
+      if (pending) this.report('dismiss', { invitation: pending.id })
       this.end(task)
       action()
       return
@@ -430,7 +607,12 @@ export class Conversation {
     try {
       // A language change applies to the next turn, never halfway through this one.
       const language = this.dialogueLanguage
+      if (pending) await pending.presented
+      const adultSession = this.session && await this.session
+      if (signal.aborted || (this.adult && !adultSession)) return
       const context = this.hooks.context(held ? '' : text, voice)
+      const reply = adultSession && !held && this.body.senses.enabled && pending?.place === context.place &&
+        pending.until > performance.now() ? pending : undefined
       const propose = !held && this.hooks.motion?.(requestText)
       let proposed = false
       const cue = { user: text, place: context.place, token: this.body.performance.token }
@@ -438,6 +620,9 @@ export class Conversation {
         'talk',
         {
           text,
+          adultSession,
+          replyTo: reply?.id,
+          touchEnabled: this.body.senses?.enabled,
           event,
           language,
           muted: this.muted,
@@ -454,27 +639,31 @@ export class Conversation {
       let played = Promise.resolve(),
         first = true,
         streaming = true
-      for await (const { line, turn, error, offerSave, scripted, motion } of records<TalkEvent>(response)) {
+      for await (const { line, turn, error, offerSave, scripted, motion, quiet, accepted, proposal, private: transient } of records<TalkEvent>(response)) {
         if (error) throw Error(error)
         if (signal.aborted) return
+        if (quiet) this.hooks.caption('', '')
         if (motion && propose && !proposed && this.info.motion) {
           proposed = true
-          if (!propose(motion)) this.hooks.toast('现在无法完成这个动作。请留一点空间再试。')
+          if (accepted && (!reply || accepted !== reply.id || performance.now() >= reply.until)) continue
+          if (!propose(motion, accepted ? reply?.kind : undefined)) this.hooks.toast('现在无法完成这个动作。请留一点空间再试。')
         }
         if (line) {
           const spoken = { language, ...line }
           const clip = this.prepare(spoken, signal, scripted)
           const accent = first
           first = false
-          const repeat = accent && heard?.(text, line.text)
+          const invite = proposal && adultSession
+            ? { ...proposal, place: context.place, until: performance.now() + replyWindow } : undefined
+          const repeat = !adultSession && accent && heard?.(text, line.text)
           played = played.then(async () => {
-            await this.read(spoken, clip, signal, accent, repeat ? undefined : cue)
+            await this.read(spoken, clip, signal, accent, repeat ? undefined : cue, invite)
             // A slow stream may leave a gap after the last audible sentence.
             // Never let a cancelled reader light up a newer turn.
             if (streaming && !signal.aborted) this.body.waiting = true
           })
         }
-        if (turn) {
+        if (turn && !transient && !adultSession) {
           if (!this.info.recent.some((t) => t.id === turn.id))
             this.info.recent = [...this.info.recent.slice(-11), turn]
           if (offerSave) this.hooks.suggestSave(turn.id)
@@ -488,6 +677,7 @@ export class Conversation {
       if (signal.aborted) return
       this.cancel()
       const code = (error as Error).message
+      if (code === '403' && this.adult) return this.disconnected()
       this.hooks.toast(
         code === 'credentials'
           ? '模型凭据无效，请检查 Mac 上的控制台或 .env'
@@ -504,6 +694,7 @@ export class Conversation {
     }
   }
   async script(line: Line) {
+    this.dismiss()
     const task = this.begin()
     this.status((name) => `${name}在回应`)
     try {
@@ -577,6 +768,7 @@ export class Conversation {
     delete this.info.greetingName
     const previousName = this.mateName
     Object.assign(this.info, state)
+    if (this.adult && (!this.info.adultMotion || !this.info.motion)) this.setAdult(false)
     if (state.motion === false) this.body.motion?.stop()
     if (!this.info.japaneseVoice) this.language = 'zh'
     if (this.mateStatus && previousName !== this.mateName) this.status(this.mateStatus)

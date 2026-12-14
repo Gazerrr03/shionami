@@ -210,6 +210,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
   // A system panel can leave XR animation frames running, even with a
   // physical button held. Never treat its release as a new gesture.
   function pause() {
+    chat.inMenu = false
     player.body.touches?.reset()
     senses.reset()
     senses.player.reset()
@@ -315,6 +316,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
       for (const w of wands) w.cancel()
     }
     const ui = wasOpen || changed || watch.occupied
+    chat.inMenu = menu.open || curtain.visible
     if (!ui && yKey && !curtain.visible) cmd.fire('come')
     player.body.position('Head', head).y += 0.112
     player.body.handCenter('L', left)
@@ -422,6 +424,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
   }
   let prior = false
   xr.addEventListener('sessionend', () => {
+    chat.setAdult(false)
     chat.audio.headset(false)
     pause()
     for (const { pointer, grip } of wands) pointer.visible = grip.visible = false

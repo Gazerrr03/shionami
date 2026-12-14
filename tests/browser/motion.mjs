@@ -10,7 +10,7 @@ import { preview } from 'vite'
 import { chromium } from 'playwright-core'
 import { observe, wrist } from './watch.mjs'
 import { emulate } from './xr.mjs'
-import { defaultMateConfig } from '../../server/mate-config.mjs'
+import { defaultMateConfig, spPresets } from '../../server/mate-config.mjs'
 
 const dist = resolve(process.argv[2] || 'dist')
 const out = resolve(process.argv[3] || '.work/motion-review')
@@ -54,7 +54,16 @@ try {
   model.listen(0, '127.0.0.1')
   await once(model, 'listening')
   const settingsPath = join(tmp, 'profile.json')
-  writeFileSync(settingsPath, JSON.stringify(defaultMateConfig))
+  const use = (id) =>
+    writeFileSync(
+      settingsPath,
+      JSON.stringify({
+        ...defaultMateConfig,
+        profile: id,
+        systemPrompt: spPresets.find((p) => p.id === id).systemPrompt,
+      }),
+    )
+  use('adult-romance')
   const route = api({
     statePath: join(tmp, 'house.json'),
     settingsPath,
@@ -144,8 +153,8 @@ try {
   })
   await snap('raised')
   await page.click('#stop')
-  const b = await send('别走过来')
-  assert.equal(b.status, 'cancelled')
+  const cancelled = await send('别走过来')
+  assert.equal(cancelled.status, 'cancelled')
   await page.click('#stop')
   await send('挥挥右手', [{ part: 'right', to: 'high', path: 'across' }])
   await page.waitForFunction(() => {
@@ -156,6 +165,25 @@ try {
   await page.fill('#message', '停！')
   await page.press('#message', 'Enter')
   await page.waitForSelector('#stop', { state: 'hidden' })
+  await snap('stopped')
+  const b = await send('亲一下我的脸颊')
+  assert.equal(b.adult, false)
+  assert.equal(b.status, 'cancelled')
+  await page.click('#stop')
+  await page.click('#settings')
+  const adult = page.getByRole('button', { name: /已满 18/ })
+  await adult.click()
+  assert.equal(await adult.getAttribute('aria-pressed'), 'true')
+  await page.getByRole('button', { name: '身体接触调试' }).click()
+  await snap('settings')
+  await page.click('#close')
+  const r = await send('和我额头贴额头', [{ part: 'head', to: 'brow' }])
+  assert.equal(r.adult, true)
+  await page.waitForFunction(() => window.part('ContactInspector')?.userData.readout.includes('贴合'))
+  await snap('near')
+  await page.fill('#message', '停！')
+  await page.press('#message', 'Enter')
+  await page.waitForFunction(() => window.part('ContactInspector').userData.ready)
   await snap('released')
   await send('牵我的手', [{ part: 'left', to: 'palm' }])
   await page.waitForTimeout(1500)
@@ -164,7 +192,7 @@ try {
   await page.waitForTimeout(500)
   await send('抱抱我吧', [{ part: 'both', to: 'shoulder' }])
   await page.waitForTimeout(1300)
-  await snap('offer')
+  await snap('explicit-offer')
   const calls = requests.length
   await page.fill('#message', '不抱了')
   await page.press('#message', 'Enter')
@@ -172,6 +200,11 @@ try {
   const after = await send('你能调用什么工具？')
   assert.equal(after.status, 'cancelled')
   assert.equal(requests.length, calls, 'withdrawal must be handled locally')
+  await page.click('#stop')
+  await send('今天好累呀', [{ part: 'both', to: 'shoulder' }])
+  assert.equal(requests.at(-2).tool_choice, undefined)
+  await page.waitForTimeout(1300)
+  await snap('offer')
   await page.click('#stop')
   // Enter a fresh emulated Quest 3 session. Audio goes through the real
   // browser voice gate, with a synthetic recognition result and no microphone.
@@ -200,12 +233,16 @@ try {
       return pose
     }
   })
+  await watch.tap('x')
+  await watch.select('设置')
+  await snap('wrist')
+  await watch.select('已满18 · 成人互动')
   plan = [{ part: 'left', to: 'palm' }]
   const spoken = page.waitForResponse((r) => r.url().endsWith('/api/talk'))
   await watch.tap('a')
   const response = await spoken
   assert.ok(response.request().postDataJSON().voice)
-  assert.equal(response.request().postDataJSON().body.version, 1)
+  assert.ok(response.request().postDataJSON().body.adult)
   assert.deepEqual(JSON.parse((await response.text()).split('\n')[0]).motion, plan)
   await page.waitForFunction(() => {
     const at = (n) => part('Face').skeleton.bones.find((b) => b.name === n).matrixWorld.elements[13]
@@ -271,6 +308,10 @@ try {
   console.log('pinch', await readout())
   assert.match(await readout(), /腰腹围裙 · 捏合/)
   await snap('pinch')
+  let talks = 0
+  page.on('request', (req) => {
+    if (req.url().endsWith('/api/talk')) talks++
+  })
   await page.evaluate(() => {
     const rig = part('WristProjection').parent
     const waist = part('Abdomen')
@@ -294,16 +335,23 @@ try {
   await xr.frames(26)
   console.log('wrap', await readout())
   await snap('wrap')
-  assert.match(await readout(), /环抱/)
+  assert.match(await readout(), /环抱|回抱/)
+  // Pin each wrist once in the room. Do not move it along with the avatar.
+  await page.waitForFunction(() => part('ContactInspector').userData.readout.includes('回抱'))
+  await xr.frames(65)
+  assert.match(await readout(), /回抱/)
+  assert.equal(talks, 0)
+  assert.equal(await page.evaluate(() => part('Abdomen').material.color.getHex()), 0x76ffce)
+  await snap('returned')
   await page.evaluate(() => {
     device.primaryInputMode = 'controller'
     device.quaternion.set(0, 0, 0, 1)
     for (const side of ['left', 'right']) device.controllers[side].position.set(0, 1, 0.3)
   })
   await xr.frames(23)
-  assert.doesNotMatch(await readout(), /环抱/)
-  // Stand within reach but wait for an actual invitation. Neither a
-  // completed tool call nor our palms alone can count as a returned hug.
+  assert.doesNotMatch(await readout(), /环抱|回抱|贴合/)
+  await page.waitForFunction(() => part('ContactInspector').userData.ready)
+  // A new verbal offer still waits, even after a successful local hug.
   plan = [{ part: 'both', to: 'shoulder' }]
   const proposal = page.waitForResponse((r) => r.url().endsWith('/api/talk'))
   await page.evaluate(() => {
@@ -312,21 +360,16 @@ try {
   })
   const hug = await proposal
   assert.deepEqual(JSON.parse((await hug.text()).split('\n')[0]).motion, plan)
-  assert.equal(hug.request().postDataJSON().body.mutual, false)
+  assert.equal(hug.request().postDataJSON().body.mutual, true)
   await page.waitForFunction(() => part('ContactInspector').userData.readout.includes('等待'))
   await page.evaluate(() => {
     device.primaryInputMode = 'hand'
-    const follow = () => {
-      holdSides()
-      window.around = session.requestAnimationFrame(follow)
-    }
-    follow()
+    holdSides()
   })
   await page.waitForFunction(() => part('ContactInspector').userData.readout.includes('回抱'))
   console.log('returned', await readout())
-  await snap('returned')
+  await snap('invited')
   await page.evaluate(() => {
-    session.cancelAnimationFrame(window.around)
     device.primaryInputMode = 'controller'
     device.position.z += 0.25
   })
@@ -345,7 +388,7 @@ try {
   })
   await xr.frames(25)
   assert.equal(await page.evaluate(() => part('TrackedHands').visible), false)
-  assert.match(await readout(), /环抱/)
+  assert.match(await readout(), /环抱|回抱/)
   await page.evaluate(() => (device.primaryInputMode = 'controller'))
   await xr.frames(6)
   await toggleBody('关闭触碰')
@@ -359,8 +402,13 @@ try {
   console.log(
     'Quest 3 emulation: wrist, synthetic voice, controller, bare hands, hug, release and toggles passed.',
   )
+  use('companion')
+  await page.reload()
+  await page.waitForSelector('#hud:visible')
+  await page.click('#settings')
+  assert.equal(await adult.count(), 0)
   assert.deepEqual(errors, [])
-  console.log('Browser motion and cancellation checks passed.')
+  console.log('Browser motion, cancellation, L2 and mode checks passed.')
 } finally {
   await browser?.close()
   await game?.close()

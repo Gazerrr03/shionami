@@ -164,6 +164,8 @@ export class Hud {
   private removing?: string
   private chat!: Conversation
   private displayedName = ''
+  private adultToggle?: HTMLButtonElement
+  private shareToggle?: HTMLButtonElement
   private speaker: Speaker = ''
   private player!: Player
   private controls!: Controls
@@ -442,7 +444,7 @@ export class Hud {
       link.rel = 'noopener noreferrer'
       link.setAttribute('aria-label', 'Mate 控制台')
       const hint = document.createElement('small')
-      hint.textContent = '人设 · 记忆 · 技能'
+      hint.textContent = '人设 · 记忆 · 技能 · 欲望'
       link.append(icon(SlidersHorizontal), 'Mate 控制台', hint, icon(ArrowUpRight))
       this.panel.append(link)
     }
@@ -457,6 +459,7 @@ export class Hud {
       button.setAttribute('aria-pressed', String(get()))
       button.append(document.createElement('span'))
       switches.append(button)
+      return button
     }
     toggle(
       Mic,
@@ -478,6 +481,25 @@ export class Hud {
       () => c.quiet(),
       () => c.toggleQuiet(),
     )
+    this.adultToggle = info.motion && info.adultMotion ? toggle(
+      Heart,
+      '我已满 18 岁 · 本次开启成人互动',
+      () => this.chat.adult,
+      () => {
+        this.chat.setAdult(!this.chat.adult)
+        if (this.shareToggle) {
+          this.shareToggle.hidden = !this.chat.adult
+          this.shareToggle.setAttribute('aria-pressed', 'false')
+        }
+      },
+    ) : undefined
+    this.shareToggle = this.adultToggle && toggle(
+      MessageCircle,
+      '本次在控制台显示她的台词',
+      () => this.chat.shareLines,
+      () => this.chat.setShareLines(!this.chat.shareLines),
+    )
+    if (this.shareToggle) this.shareToggle.hidden = !this.chat.adult
     toggle(
       Hand,
       '允许触碰互动',
@@ -772,6 +794,14 @@ export class Hud {
       : `拖动环顾　·　W A S D 走动　·　点头发互动　·　F 看向${name}`
   }
   changed(offer: string) {
+    if (this.tab === '控制与设置') {
+      if (!!this.adultToggle !== !!(this.chat.info.motion && this.chat.info.adultMotion)) this.options()
+      else this.adultToggle?.setAttribute('aria-pressed', String(this.chat.adult))
+      if (this.shareToggle) {
+        this.shareToggle.hidden = !this.chat.adult
+        this.shareToggle.setAttribute('aria-pressed', String(this.chat.shareLines))
+      }
+    }
     if (this.displayedName !== this.chat.mateName) {
       this.showName()
       el('proposal').textContent = offer
@@ -874,7 +904,7 @@ export class Hud {
     el('focus').onclick = () => player.focus()
     el('mic').onclick = () => void chat.mic()
     el('stop').onclick = () => {
-      chat.cancel()
+      chat.interrupt()
       this.caption('', '')
     }
     el('close').onclick = () => this.close()
@@ -915,7 +945,7 @@ export class Hud {
       if (this.sheet.open || e.repeat || player.xr || el('hud').hidden) return
       if (e.key === 'Escape') {
         message.blur()
-        chat.cancel()
+        chat.interrupt()
         this.caption('', '')
         return
       }
