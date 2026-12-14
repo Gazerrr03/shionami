@@ -1,0 +1,9 @@
+cold cached chinese 68 当然可以，我在呢。
+short1 cached chinese 68 当然可以，我在呢。
+long1 cached chinese 80 好呀，我在呢，想聊聊什么？
+short2 cached chinese 68 当然可以，我在呢。
+long2 cached chinese 80 好呀，我在呢，想聊聊什么？
+short3 cached chinese 68 当然可以，我在呢。
+cut interrupt chinese 80 好呀，我在呢，想聊聊什么？
+precut early chinese 80 好呀，我在呢，想聊聊什么？
+resume cached chinese 68 当然可以，我在呢。

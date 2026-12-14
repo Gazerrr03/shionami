@@ -1,0 +1,6 @@
+prime cached chinese 3 当然可以，我在呢。
+uncached raw chinese 68 当然可以，我在呢。
+original original chinese 68 当然可以，我在呢。
+normal cached chinese 68 当然可以，我在呢。
+emb vector chinese 68 当然可以，我在呢。
+plain direct chinese 68 当然可以，我在呢。

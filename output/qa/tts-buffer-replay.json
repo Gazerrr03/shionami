@@ -1,0 +1,434 @@
+{
+  "kind": "离线回放同一句话的音频包到达时间，无新增推理或录音",
+  "recorded": "2026-12-14",
+  "device": "Apple M4, 16 GB",
+  "engine": "Qwen3-TTS-12Hz-0.6B-Base-8bit, mlx-audio 0.6.10",
+  "text": "当然可以，我在呢。",
+  "speed": 1.041,
+  "units": "ms, except frame rate and counts",
+  "source": "Previously logged by .work/voice-speed/draw.mjs in .work/{voice-speed,voice-sync}/draw.log. Replayed all uncapped rendering runs (59/60 fps) and the noDraw controls. Cold starts, warm-up and capped FPS excluded.",
+  "scope": "TTS request to PCM arrival at a local test client. Excludes Pi generation, leading-silence detection, real playback, and device/display latency. Same fixed phrase. No randomization. The noDraw group ran last. Cannot isolate GPU cost.",
+  "formulas": {
+    "arrivals": "Time since the TTS request. Chunk durations are recorded PCM lengths rounded to milliseconds, before playback speed adjustment.",
+    "immediate": "Start on the first packet. Whenever the next packet comes after the currently scheduled end, the gap is its arrival time minus that end, and playback resumes on arrival.",
+    "estimatedCurrentStart": "Simulate the client in src/app/sound.ts at 1.041x including src/app/stream.ts speechWait and the between-packet timer. Assumes precise clocks and no additional scheduling overhead.",
+    "idealNoGapStart": "max_i(arrival_ms[i] - sum(chunk_ms[0...i-1])/speed). Requires future packet knowledge. This is a lower bound.",
+    "requiredWait": "idealNoGapStart - first",
+    "possibleSavingWithPerfectTiming": "estimatedCurrentStart - idealNoGapStart. An upper bound on what pure buffering changes could save without a gap, assuming the same packet timings.",
+    "summary": "All arrays in the summary are [min, median, max]. Gaps measure missing scheduled audio, not natural silence."
+  },
+  "summary": {
+    "withRendering": {
+      "samples": 6,
+      "immediateStalls": 6,
+      "currentStalls": 0,
+      "first": [
+        561,
+        776,
+        1316
+      ],
+      "immediateMaxGap": [
+        44,
+        74.5,
+        166
+      ],
+      "immediateTotalGap": [
+        44,
+        108.5,
+        199
+      ],
+      "requiredWait": [
+        44,
+        108.5,
+        199
+      ],
+      "estimatedCurrentStart": [
+        773,
+        1221,
+        1535
+      ],
+      "possibleSavingWithPerfectTiming": [
+        67,
+        168,
+        456
+      ],
+      "estimatedMaxGap": [
+        0,
+        0,
+        0
+      ],
+      "estimatedTotalGap": [
+        0,
+        0,
+        0
+      ]
+    },
+    "withoutRendering": {
+      "samples": 4,
+      "immediateStalls": 3,
+      "currentStalls": 0,
+      "first": [
+        444,
+        503,
+        548
+      ],
+      "immediateMaxGap": [
+        0,
+        17,
+        51
+      ],
+      "immediateTotalGap": [
+        0,
+        17,
+        51
+      ],
+      "requiredWait": [
+        0,
+        17,
+        51
+      ],
+      "estimatedCurrentStart": [
+        598,
+        704,
+        735
+      ],
+      "possibleSavingWithPerfectTiming": [
+        154,
+        168,
+        168
+      ],
+      "estimatedMaxGap": [
+        0,
+        0,
+        0
+      ],
+      "estimatedTotalGap": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "runs": [
+    {
+      "batch": "voice-speed",
+      "fps": 60,
+      "arrivals": [
+        1316,
+        1535,
+        1737,
+        1944,
+        2163,
+        2366,
+        2605
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 2703,
+      "first": 1316,
+      "immediateMaxGap": 51,
+      "immediateTotalGap": 51,
+      "idealNoGapStart": 1367,
+      "requiredWait": 51,
+      "estimatedCurrentStart": 1535,
+      "possibleSavingWithPerfectTiming": 168,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-speed",
+      "fps": 59,
+      "arrivals": [
+        561,
+        773,
+        958,
+        1143,
+        1362,
+        1570,
+        1776
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 1845,
+      "first": 561,
+      "immediateMaxGap": 44,
+      "immediateTotalGap": 44,
+      "idealNoGapStart": 605,
+      "requiredWait": 44,
+      "estimatedCurrentStart": 773,
+      "possibleSavingWithPerfectTiming": 168,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-speed",
+      "fps": 60,
+      "arrivals": [
+        647,
+        865,
+        1073,
+        1258,
+        1446,
+        1645,
+        1878
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 1998,
+      "first": 647,
+      "immediateMaxGap": 50,
+      "immediateTotalGap": 50,
+      "idealNoGapStart": 697,
+      "requiredWait": 50,
+      "estimatedCurrentStart": 865,
+      "possibleSavingWithPerfectTiming": 168,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-speed",
+      "fps": 0,
+      "arrivals": [
+        548,
+        730,
+        895,
+        1046,
+        1202,
+        1356,
+        1507
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 1561,
+      "first": 548,
+      "immediateMaxGap": 14,
+      "immediateTotalGap": 14,
+      "idealNoGapStart": 562,
+      "requiredWait": 14,
+      "estimatedCurrentStart": 730,
+      "possibleSavingWithPerfectTiming": 168,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-speed",
+      "fps": 0,
+      "arrivals": [
+        444,
+        598,
+        751,
+        914,
+        1087,
+        1259,
+        1430
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 1492,
+      "first": 444,
+      "immediateMaxGap": 0,
+      "immediateTotalGap": 0,
+      "idealNoGapStart": 444,
+      "requiredWait": 0,
+      "estimatedCurrentStart": 598,
+      "possibleSavingWithPerfectTiming": 154,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-sync",
+      "fps": 60,
+      "arrivals": [
+        1200,
+        1466,
+        1729,
+        1991,
+        2406,
+        2754,
+        3104
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 3456,
+      "first": 1200,
+      "immediateMaxGap": 98,
+      "immediateTotalGap": 199,
+      "idealNoGapStart": 1399,
+      "requiredWait": 199,
+      "estimatedCurrentStart": 1466,
+      "possibleSavingWithPerfectTiming": 67,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-sync",
+      "fps": 60,
+      "arrivals": [
+        744,
+        1012,
+        1286,
+        1566,
+        1917,
+        2284,
+        2647
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 2888,
+      "first": 744,
+      "immediateMaxGap": 100,
+      "immediateTotalGap": 198,
+      "idealNoGapStart": 942,
+      "requiredWait": 198,
+      "estimatedCurrentStart": 1012,
+      "possibleSavingWithPerfectTiming": 70,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-sync",
+      "fps": 60,
+      "arrivals": [
+        808,
+        1142,
+        1430,
+        1684,
+        1898,
+        2109,
+        2325
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 2459,
+      "first": 808,
+      "immediateMaxGap": 166,
+      "immediateTotalGap": 166,
+      "idealNoGapStart": 974,
+      "requiredWait": 166,
+      "estimatedCurrentStart": 1430,
+      "possibleSavingWithPerfectTiming": 456,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-sync",
+      "fps": 0,
+      "arrivals": [
+        490,
+        678,
+        849,
+        1073,
+        1271,
+        1440,
+        1607
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 1677,
+      "first": 490,
+      "immediateMaxGap": 20,
+      "immediateTotalGap": 20,
+      "idealNoGapStart": 510,
+      "requiredWait": 20,
+      "estimatedCurrentStart": 678,
+      "possibleSavingWithPerfectTiming": 168,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    },
+    {
+      "batch": "voice-sync",
+      "fps": 0,
+      "arrivals": [
+        516,
+        735,
+        928,
+        1129,
+        1319,
+        1525,
+        1724
+      ],
+      "chunkDurations": [
+        175,
+        320,
+        320,
+        320,
+        320,
+        320,
+        320
+      ],
+      "end": 1796,
+      "first": 516,
+      "immediateMaxGap": 51,
+      "immediateTotalGap": 51,
+      "idealNoGapStart": 567,
+      "requiredWait": 51,
+      "estimatedCurrentStart": 735,
+      "possibleSavingWithPerfectTiming": 168,
+      "estimatedMaxGap": 0,
+      "estimatedTotalGap": 0
+    }
+  ]
+}

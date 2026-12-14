@@ -1,0 +1,61 @@
+--- a/src/backend.h
++++ b/src/backend.h
+@@ -31,2 +31,4 @@
+     int n = (int) std::thread::hardware_concurrency() / 2;
++    const char * requested = std::getenv("MATE_BENCH_THREADS");
++    if (requested && std::atoi(requested) >= 1 && std::atoi(requested) <= 6) n = std::atoi(requested);
+     return n > 0 ? n : 1;
+--- a/src/pipeline-tts.cpp
++++ b/src/pipeline-tts.cpp
+@@ -146,2 +146,8 @@
+                        float         codec_chunk_sec) {
++    BackendPair codec_backend = bp;
++    if (bp.has_gpu && std::getenv("MATE_CPU_TALKER")) {
++        bp.backend = bp.cpu_backend;
++        bp.has_gpu = false;
++        qt_log(QT_LOG_INFO, "[Probe] Talker CPU, codec Vulkan");
++    }
+     pt->bp                  = bp;
+@@ -189,3 +195,3 @@
+
+-    if (!talker_weights_load(&pt->talker, pt->gguf_talker, pt->backend)) {
++    if (!talker_weights_load(&pt->talker, pt->gguf_talker, pt->backend, bp.cpu_backend)) {
+         gf_close(&pt->gguf_talker);
+@@ -207,3 +213,3 @@
+
+-    if (!pipeline_codec_load(&pt->codec, codec_gguf_path, bp)) {
++    if (!pipeline_codec_load(&pt->codec, codec_gguf_path, codec_backend)) {
+         code_predictor_weights_free(&pt->code_predictor);
+@@ -256,3 +262,3 @@
+     if (!kv_cache_init(&pt->talker_kv, pt->talker.num_hidden_layers, pt->talker.num_key_value_heads,
+-                       pt->talker.head_dim, 4096, pt->max_batch, pt->backend)) {
++                       pt->talker.head_dim, 512, pt->max_batch, pt->backend)) {
+         ggml_backend_sched_free(pt->sched);
+--- a/src/talker-weights.h
++++ b/src/talker-weights.h
+@@ -85,2 +85,4 @@
+     struct ggml_tensor * text_embedding;
++    struct ggml_context * text_ctx;
++    ggml_backend_buffer_t text_buf;
+     struct ggml_tensor * text_proj_fc1_w;
+@@ -98,3 +100,3 @@
+
+-static bool talker_weights_load(TalkerWeights * tw, const GGUFModel & gf, ggml_backend_t backend) {
++static bool talker_weights_load(TalkerWeights * tw, const GGUFModel & gf, ggml_backend_t backend, ggml_backend_t cpu) {
+     tw->hidden_size         = (int) gf_get_u32(gf, "qwen3-tts.talker.embedding_length");
+@@ -133,3 +135,9 @@
+     tw->codec_embedding = gf_load_tensor(&wctx, gf, "talker.codec_embd.weight");
+-    tw->text_embedding  = gf_load_tensor(&wctx, gf, "talker.text_embd.weight");
++    WeightCtx text_weights;
++    wctx_init(&text_weights, 4);
++    tw->text_embedding = gf_load_tensor(&text_weights, gf, "talker.text_embd.weight");
++    if (!wctx_alloc(&text_weights, cpu)) return false;
++    tw->text_ctx = text_weights.ctx;
++    tw->text_buf = text_weights.buffer;
++    qt_log(QT_LOG_INFO,"[Probe] embedding on CPU: %zu bytes",ggml_nbytes(tw->text_embedding));
+     tw->text_proj_fc1_w = gf_load_tensor(&wctx, gf, "talker.text_proj.fc1.weight");
+@@ -190,2 +198,4 @@
+ static void talker_weights_free(TalkerWeights * tw) {
++    if(tw->text_buf) { ggml_backend_buffer_free(tw->text_buf); tw->text_buf=nullptr; }
++    if(tw->text_ctx) { ggml_free(tw->text_ctx); tw->text_ctx=nullptr; }
+     if (tw->weight_buf) {

@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-14",
+  "unit": "ms",
+  "browser": "Chrome headless on Mac",
+  "clock": "Browser-estimated first sample over 0.009 vs DOM subtitle update. No physical output measurement.",
+  "model": "Qwen 本地 4B",
+  "voice": {
+    "zh": "Qwen3-TTS-12Hz-0.6B-Base-8bit",
+    "ja": "GPT-SoVITS v2 D"
+  },
+  "input": "Same synthetic microphone input, isolated preview with separate history. No microphone recording.",
+  "notes": "Two separate runs, not a controlled A/B. Load, utterances and generation times varied. The second run sampled the output timestamp at caption time. Desktop voice tests preceded the final frame ordering change for XR.",
+  "piReplies": [
+    {
+      "buffer": "wholePacketWait",
+      "firstPhraseToVoice": {
+        "min": 6042,
+        "median": 6740,
+        "max": 7104
+      },
+      "lastLoudPacketToVoice": {
+        "min": 8176,
+        "median": 8414,
+        "max": 9307
+      },
+      "captionSkew": {
+        "min": 11,
+        "median": 15,
+        "max": 20
+      },
+      "samples": [
+        {
+          "heard": "今天心情有点低落陪我聊一会好吗",
+          "recognitionStarts": 238,
+          "recognition": 158,
+          "lastLoudPacketToChat": 422,
+          "firstText": 1950,
+          "synthesis": 2659,
+          "playbackSetup": 3286,
+          "leadingSilence": 97,
+          "captionSkew": 11,
+          "lastLoudPacketToVoice": 8414,
+          "longestGapIncludingSentenceBreaks": 3883,
+          "captionOffset": 11,
+          "phrases": [
+            "好呀，我在呢。",
+            "今天发生什么了？"
+          ],
+          "firstPhraseToVoice": 6042
+        },
+        {
+          "heard": "今天心情有点低落陪我聊一会好吗",
+          "recognitionStarts": 238,
+          "recognition": 98,
+          "lastLoudPacketToChat": 397,
+          "firstText": 1038,
+          "synthesis": 2369,
+          "playbackSetup": 4292,
+          "leadingSilence": 79,
+          "captionSkew": 20,
+          "lastLoudPacketToVoice": 8176,
+          "longestGapIncludingSentenceBreaks": 3195,
+          "captionOffset": 20,
+          "phrases": [
+            "当然可以，我在呢。",
+            "今天发生什么了？"
+          ],
+          "firstPhraseToVoice": 6740
+        },
+        {
+          "heard": "今天心情有点低落陪我聊一会好吗",
+          "recognitionStarts": 238,
+          "recognition": 109,
+          "lastLoudPacketToChat": 398,
+          "firstText": 1806,
+          "synthesis": 2191,
+          "playbackSetup": 4811,
+          "leadingSilence": 102,
+          "captionSkew": 15,
+          "lastLoudPacketToVoice": 9307,
+          "longestGapIncludingSentenceBreaks": 0,
+          "captionOffset": 15,
+          "phrases": [
+            "好呀，我在呢，想听你慢慢说。"
+          ],
+          "firstPhraseToVoice": 7104
+        }
+      ]
+    },
+    {
+      "buffer": "adjustableWait",
+      "firstPhraseToVoice": {
+        "min": 1184,
+        "median": 1425,
+        "max": 1471
+      },
+      "lastLoudPacketToVoice": {
+        "min": 2393,
+        "median": 2405,
+        "max": 2862
+      },
+      "captionSkew": {
+        "min": 2,
+        "median": 13,
+        "max": 13
+      },
+      "samples": [
+        {
+          "heard": "今天心情有点低落陪我聊一会好吗",
+          "recognitionStarts": 238,
+          "recognition": 110,
+          "lastLoudPacketToChat": 399,
+          "firstText": 993,
+          "synthesis": 1131,
+          "playbackSetup": 234,
+          "leadingSilence": 106,
+          "captionSkew": 13,
+          "lastLoudPacketToVoice": 2862,
+          "longestGapIncludingSentenceBreaks": 0,
+          "captionOffset": 13,
+          "phrases": [
+            "好呀，我在呢，想聊聊什么？"
+          ],
+          "firstPhraseToVoice": 1471
+        },
+        {
+          "heard": "今天心情有点低落陪我聊一会好吗",
+          "recognitionStarts": 238,
+          "recognition": 105,
+          "lastLoudPacketToChat": 397,
+          "firstText": 571,
+          "synthesis": 1117,
+          "playbackSetup": 229,
+          "leadingSilence": 79,
+          "captionSkew": 13,
+          "lastLoudPacketToVoice": 2393,
+          "longestGapIncludingSentenceBreaks": 60,
+          "captionOffset": 13,
+          "phrases": [
+            "当然可以，我在呢。",
+            "想聊聊还是想静静待会儿？"
+          ],
+          "firstPhraseToVoice": 1425
+        },
+        {
+          "heard": "今天心情有点低落陪我聊一会好吗",
+          "recognitionStarts": 239,
+          "recognition": 114,
+          "lastLoudPacketToChat": 397,
+          "firstText": 823,
+          "synthesis": 855,
+          "playbackSetup": 222,
+          "leadingSilence": 107,
+          "captionSkew": 2,
+          "lastLoudPacketToVoice": 2405,
+          "longestGapIncludingSentenceBreaks": 0,
+          "captionOffset": 2,
+          "phrases": [
+            "好呀，我在呢，想说什么尽管说。"
+          ],
+          "firstPhraseToVoice": 1184
+        }
+      ]
+    }
+  ],
+  "voiceRoutingWithFixedTestText": [
+    {
+      "language": "ja",
+      "text": "大丈夫。",
+      "sampleRateHz": 32000,
+      "packets": 1,
+      "requestToFirstSchedule": 5461,
+      "requestToCompletion": 5461,
+      "captionOffset": 14
+    },
+    {
+      "language": "zh",
+      "text": "我在听呢，慢慢说就好。",
+      "sampleRateHz": 24000,
+      "packets": 10,
+      "requestToFirstSchedule": 4345,
+      "requestToCompletion": 6032,
+      "captionOffset": 21
+    },
+    {
+      "language": "zh",
+      "text": "我在听呢，慢慢说就好。",
+      "sampleRateHz": 24000,
+      "packets": 10,
+      "requestToFirstSchedule": 798,
+      "requestToCompletion": 2275,
+      "captionOffset": 6
+    }
+  ],
+  "simulatedQuest3": {
+    "speech": "synthetic packets, captions enabled",
+    "domFrame": 125,
+    "xrFrame": 125
+  }
+}

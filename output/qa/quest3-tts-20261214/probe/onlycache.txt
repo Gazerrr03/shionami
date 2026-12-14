@@ -1,0 +1,4 @@
+cold cached chinese 68 当然可以，我在呢。
+short1 cached chinese 68 当然可以，我在呢。
+short2 cached chinese 68 当然可以，我在呢。
+short3 cached chinese 68 当然可以，我在呢。

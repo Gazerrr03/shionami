@@ -1,0 +1,3736 @@
+{
+  "cosyvoiceCheck": {
+    "scope": "Lourdle/cosyvoice.cpp 0.3.0 header check only, no inference. AArch64 target accepts whole string and audio callback; no append entry point found in reviewed C API.",
+    "sha256": "98bd069bcd32ee34d0dec3f18a3baa81c023fc7d0623f5048728a7aa91187ccb"
+  },
+  "date": "2026-12-14",
+  "device": "Quest 3 / Android 14 / Adreno 740 / ARM64",
+  "scope": "Native standalone TTS process on Quest 3, no 3D scene, no live Pi loop. Two real prior Pi output strings. All syntheses generated in this run. Full utterances, streamed audio. Only the live job attempts speaker playback. ASR verified separately on the host.",
+  "inputSource": "../voice-sync.json, piReplies[].samples[].phrases[]",
+  "qwentts.cpp": "5916bf7c79dbb4e66fc059cdc507a79a23a28bb4",
+  "ggml": "cc5df49a6b878db2b68b9a7b45976e279594627d",
+  "ndk": "r27d",
+  "modelRevision": "b7ee2e8c7459c3bea99da23e3d178125a7d1713c",
+  "modelSHA256": {
+    "qwen-talker-0.6b-base-Q4_K_M.gguf": "4b468ec7b1f62b90ef4ca316c0aa57deadfd54b2cf9651703ea753cedaf04226",
+    "qwen-talker-0.6b-base-Q8_0.gguf": "d54dbaf10591421fa764ed630d764efa717ae40cd959bd48c66d4eb1af226426",
+    "qwen-tokenizer-12hz-Q8_0.gguf": "1883beeed99348fc35e23dd225e9082f93f6f8c109330a33d935baa8acdbfd94"
+  },
+  "seed": 27,
+  "reference": "9.6 s mono 24000 Hz. Raw for speaker embedding and 0.72 s additional trailing silence for acoustic codes unless marked raw, original, vector or direct.",
+  "method": {
+    "chunks": "[ms since qt_synthesize start, number of 24 kHz float samples]",
+    "firstVoiceChunkMs": "First callback containing a sample whose absolute value exceeds 0.009. This is a signal threshold, not human hearing.",
+    "minGaplessOnsetMs": "Offline lower bound at 1.0x. max(chunkReadyMs - previousSamples/24) + leadingMs. Does not include device playback latency.",
+    "rtf": "Wall time of whole synthesis / generated audio duration.",
+    "postFirstRtf": "Time between first and final callback / audio duration after first callback.",
+    "asr": "Offline Zipformer CTC zh INT8 on the host, 16 kHz. No reference or test audio sent to an external service.",
+    "peakMiB": "Android getrusage ru_maxrss. Includes mapped pages. Does not measure game or full GPU memory.",
+    "state": "Android thermal status, battery level percent, battery temperature in tenths of C, MemAvailable KiB."
+  },
+  "failures": [
+    "Initial Vulkan Q4 (512 positions) failed on talker.text_embd.weight, 255252480 bytes vs 134217728 maxStorageBufferRange.",
+    "USB session interruption during initial model transfer and a control run. Retried with verified files. Incomplete runs excluded."
+  ],
+  "groups": {
+    "q4-core": {
+      "configuration": "Q4_K_M, 4096 positions, 3 CPU threads, no affinity",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 88,
+        "temperature": 260,
+        "MemAvailable": 4444548
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 88,
+        "temperature": 270,
+        "MemAvailable": 4837432
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 21959.07,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3336832,
+          "chunks": [
+            [
+              16071.17,
+              1920
+            ],
+            [
+              16416.79,
+              3840
+            ],
+            [
+              17106.91,
+              7680
+            ],
+            [
+              18489.18,
+              15360
+            ],
+            [
+              19862.49,
+              15360
+            ],
+            [
+              21232.31,
+              15360
+            ],
+            [
+              21958.87,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 16071.17,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 7.8425,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1646,
+          "prefillMs": 1813.4,
+          "codecMs": 17731.1,
+          "buildMs": 8.2,
+          "talkerMs": 932.5,
+          "predictorMs": 1471.2,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 17106.91,
+          "largestGapStartImmediatelyMs": 1062.27,
+          "minGaplessOnsetMs": 19880.37
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7598.85,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3337176,
+          "chunks": [
+            [
+              1802.7,
+              1920
+            ],
+            [
+              2147.8,
+              3840
+            ],
+            [
+              2811.37,
+              7680
+            ],
+            [
+              4198.16,
+              15360
+            ],
+            [
+              5543.69,
+              15360
+            ],
+            [
+              6898.64,
+              15360
+            ],
+            [
+              7598.61,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1802.7,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.7139,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1308,
+          "prefillMs": 1653.4,
+          "codecMs": 3577.7,
+          "buildMs": 8.6,
+          "talkerMs": 896.5,
+          "predictorMs": 1459.9,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2811.37,
+          "largestGapStartImmediatelyMs": 1066.79,
+          "minGaplessOnsetMs": 5520.11
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 8843.96,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3337460,
+          "chunks": [
+            [
+              1830.76,
+              1920
+            ],
+            [
+              2167.41,
+              3840
+            ],
+            [
+              2843.72,
+              7680
+            ],
+            [
+              4216.88,
+              15360
+            ],
+            [
+              5592.83,
+              15360
+            ],
+            [
+              6954.21,
+              15360
+            ],
+            [
+              8317.81,
+              15360
+            ],
+            [
+              8739.42,
+              3840
+            ],
+            [
+              8843.76,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 1830.76,
+          "peak": 0.38199,
+          "floatPcmHash": "090c4e438b13e5aa832f3de7b28a3317fed48d7eac2c58638d7c756b243244c1",
+          "rtf": 2.6321,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1381,
+          "prefillMs": 1680.5,
+          "codecMs": 4254.5,
+          "buildMs": 8.6,
+          "talkerMs": 1145.7,
+          "predictorMs": 1751.2,
+          "leadingMs": 133.12,
+          "firstVoiceChunkMs": 2167.41,
+          "largestGapStartImmediatelyMs": 1053.16,
+          "minGaplessOnsetMs": 5970.93
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7634.83,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3337460,
+          "chunks": [
+            [
+              1805.49,
+              1920
+            ],
+            [
+              2146.89,
+              3840
+            ],
+            [
+              2823.92,
+              7680
+            ],
+            [
+              4204.26,
+              15360
+            ],
+            [
+              5552.69,
+              15360
+            ],
+            [
+              6908.38,
+              15360
+            ],
+            [
+              7634.62,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1805.49,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.7267,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1431,
+          "prefillMs": 1654.1,
+          "codecMs": 3544.2,
+          "buildMs": 8.0,
+          "talkerMs": 961.4,
+          "predictorMs": 1464.3,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2823.92,
+          "largestGapStartImmediatelyMs": 1060.34,
+          "minGaplessOnsetMs": 5556.12
+        },
+        {
+          "id": "long2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 8850.77,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3337460,
+          "chunks": [
+            [
+              1826.51,
+              1920
+            ],
+            [
+              2153.41,
+              3840
+            ],
+            [
+              2829.86,
+              7680
+            ],
+            [
+              4207.69,
+              15360
+            ],
+            [
+              5571.59,
+              15360
+            ],
+            [
+              6945.38,
+              15360
+            ],
+            [
+              8298.03,
+              15360
+            ],
+            [
+              8741.13,
+              3840
+            ],
+            [
+              8850.62,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 1826.51,
+          "peak": 0.38199,
+          "floatPcmHash": "090c4e438b13e5aa832f3de7b28a3317fed48d7eac2c58638d7c756b243244c1",
+          "rtf": 2.6342,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1415,
+          "prefillMs": 1666.0,
+          "codecMs": 4315.2,
+          "buildMs": 8.6,
+          "talkerMs": 1115.3,
+          "predictorMs": 1742.4,
+          "leadingMs": 133.12,
+          "firstVoiceChunkMs": 2153.41,
+          "largestGapStartImmediatelyMs": 1057.83,
+          "minGaplessOnsetMs": 5951.16
+        },
+        {
+          "id": "short3",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7607.64,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3337460,
+          "chunks": [
+            [
+              1812.43,
+              1920
+            ],
+            [
+              2138.04,
+              3840
+            ],
+            [
+              2825.88,
+              7680
+            ],
+            [
+              4162.56,
+              15360
+            ],
+            [
+              5516.53,
+              15360
+            ],
+            [
+              6888.33,
+              15360
+            ],
+            [
+              7607.47,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1812.43,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.717,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1305,
+          "prefillMs": 1654.0,
+          "codecMs": 3536.7,
+          "buildMs": 8.1,
+          "talkerMs": 921.4,
+          "predictorMs": 1484.8,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2825.88,
+          "largestGapStartImmediatelyMs": 1016.68,
+          "minGaplessOnsetMs": 5528.97
+        },
+        {
+          "id": "cut",
+          "mode": "interrupt",
+          "status": -5,
+          "totalMs": 2143.19,
+          "cancelLagMs": 245.35,
+          "peakKiB": 3337460,
+          "chunks": [
+            [
+              1797.83,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "",
+          "intendedStop": true,
+          "audioMs": 80.0,
+          "firstPcmMs": 1797.83,
+          "peak": 1e-05,
+          "floatPcmHash": "3804bd256d8908c471b54723b3966fa7f7d16804af4bd10b0d8eba226f6c745b",
+          "rtf": 26.7899,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0
+        },
+        {
+          "id": "precut",
+          "mode": "early",
+          "status": -5,
+          "totalMs": 1704.58,
+          "cancelLagMs": 1604.58,
+          "peakKiB": 3337460,
+          "chunks": [],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": null,
+          "intendedStop": true
+        },
+        {
+          "id": "resume",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7630.02,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3337460,
+          "chunks": [
+            [
+              1834.33,
+              1920
+            ],
+            [
+              2180.11,
+              3840
+            ],
+            [
+              2842.27,
+              7680
+            ],
+            [
+              4193.88,
+              15360
+            ],
+            [
+              5561.5,
+              15360
+            ],
+            [
+              6917.52,
+              15360
+            ],
+            [
+              7629.86,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1834.33,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.725,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1307,
+          "prefillMs": 1677.4,
+          "codecMs": 3575.2,
+          "buildMs": 9.6,
+          "talkerMs": 907.5,
+          "predictorMs": 1458.0,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2842.27,
+          "largestGapStartImmediatelyMs": 1031.61,
+          "minGaplessOnsetMs": 5551.36
+        }
+      ],
+      "setup": {
+        "initMs": 1495.0,
+        "referenceMs": 3158.87,
+        "paddedReferenceMs": 2933.47,
+        "initPeakKiB": 2588312,
+        "referencePeakKiB": 3170832
+      },
+      "peakMiB": 3259.2,
+      "short": {
+        "n": 3,
+        "median": {
+          "firstPcmMs": 1805.49,
+          "firstVoiceChunkMs": 2823.92,
+          "leadingMs": 401.5,
+          "minGaplessOnsetMs": 5528.97,
+          "totalMs": 7607.64,
+          "audioMs": 2800.0,
+          "rtf": 2.717,
+          "postFirstRtf": 2.131,
+          "prefillMs": 1654.0,
+          "codecMs": 3544.2
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 1828.635,
+          "firstVoiceChunkMs": 2160.41,
+          "leadingMs": 133.12,
+          "minGaplessOnsetMs": 5961.045,
+          "totalMs": 8847.365,
+          "audioMs": 3360.0,
+          "rtf": 2.633,
+          "postFirstRtf": 2.14,
+          "prefillMs": 1673.25,
+          "codecMs": 4284.85
+        },
+        "deterministicPcm": true
+      },
+      "powerStateSampleDuringRun": "Asleep"
+    },
+    "q4-onlycache": {
+      "configuration": "Q4_K_M, 512 positions, 3 CPU threads, no affinity",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4402628
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4796044
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 20772.78,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534096,
+          "chunks": [
+            [
+              14939.98,
+              1920
+            ],
+            [
+              15291.36,
+              3840
+            ],
+            [
+              15988.65,
+              7680
+            ],
+            [
+              17333.59,
+              15360
+            ],
+            [
+              18725.39,
+              15360
+            ],
+            [
+              20066.54,
+              15360
+            ],
+            [
+              20772.58,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 14939.98,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 7.4188,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1443,
+          "prefillMs": 1658.6,
+          "codecMs": 16726.1,
+          "buildMs": 11.7,
+          "talkerMs": 930.3,
+          "predictorMs": 1443.4,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 15988.65,
+          "largestGapStartImmediatelyMs": 1024.94,
+          "minGaplessOnsetMs": 18694.08
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7675.18,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534408,
+          "chunks": [
+            [
+              1840.87,
+              1920
+            ],
+            [
+              2180.61,
+              3840
+            ],
+            [
+              2867.25,
+              7680
+            ],
+            [
+              4218.32,
+              15360
+            ],
+            [
+              5582.49,
+              15360
+            ],
+            [
+              6954.15,
+              15360
+            ],
+            [
+              7675.03,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1840.87,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.7411,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1449,
+          "prefillMs": 1679.8,
+          "codecMs": 3571.5,
+          "buildMs": 9.4,
+          "talkerMs": 949.9,
+          "predictorMs": 1461.7,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2867.25,
+          "largestGapStartImmediatelyMs": 1031.07,
+          "minGaplessOnsetMs": 5596.53
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7617.9,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534420,
+          "chunks": [
+            [
+              1807.25,
+              1920
+            ],
+            [
+              2135.76,
+              3840
+            ],
+            [
+              2824.4,
+              7680
+            ],
+            [
+              4179.71,
+              15360
+            ],
+            [
+              5553.72,
+              15360
+            ],
+            [
+              6912.6,
+              15360
+            ],
+            [
+              7617.71,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1807.25,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.7207,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1362,
+          "prefillMs": 1657.8,
+          "codecMs": 3556.1,
+          "buildMs": 8.0,
+          "talkerMs": 935.9,
+          "predictorMs": 1457.3,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2824.4,
+          "largestGapStartImmediatelyMs": 1035.31,
+          "minGaplessOnsetMs": 5539.21
+        },
+        {
+          "id": "short3",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7583.42,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534664,
+          "chunks": [
+            [
+              1816.27,
+              1920
+            ],
+            [
+              2166.19,
+              3840
+            ],
+            [
+              2834.79,
+              7680
+            ],
+            [
+              4179.32,
+              15360
+            ],
+            [
+              5497.35,
+              15360
+            ],
+            [
+              6872.81,
+              15360
+            ],
+            [
+              7583.2,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1816.27,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.7084,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 2.1202,
+          "prefillMs": 1660.6,
+          "codecMs": 3552.0,
+          "buildMs": 8.1,
+          "talkerMs": 922.4,
+          "predictorMs": 1437.7,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2834.79,
+          "largestGapStartImmediatelyMs": 1024.53,
+          "minGaplessOnsetMs": 5504.7
+        }
+      ],
+      "setup": {
+        "initMs": 925.82,
+        "referenceMs": 2665.61,
+        "paddedReferenceMs": 2842.11,
+        "initPeakKiB": 1785400,
+        "referencePeakKiB": 2367800
+      },
+      "peakMiB": 2475.3,
+      "short": {
+        "n": 3,
+        "median": {
+          "firstPcmMs": 1816.27,
+          "firstVoiceChunkMs": 2834.79,
+          "leadingMs": 401.5,
+          "minGaplessOnsetMs": 5539.21,
+          "totalMs": 7617.9,
+          "audioMs": 2800.0,
+          "rtf": 2.721,
+          "postFirstRtf": 2.136,
+          "prefillMs": 1660.6,
+          "codecMs": 3556.1
+        },
+        "deterministicPcm": true
+      }
+    },
+    "q4-chat": {
+      "configuration": "Q4_K_M, 512 positions, 4 CPU threads on cores 2–5",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 88,
+        "temperature": 270,
+        "MemAvailable": 4830312
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 280,
+        "MemAvailable": 4817604
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 15262.0,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2533764,
+          "chunks": [
+            [
+              10806.99,
+              1920
+            ],
+            [
+              11077.13,
+              3840
+            ],
+            [
+              11599.56,
+              7680
+            ],
+            [
+              12651.96,
+              15360
+            ],
+            [
+              13689.54,
+              15360
+            ],
+            [
+              14726.72,
+              15360
+            ],
+            [
+              15261.81,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 10806.99,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 5.4507,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6378,
+          "prefillMs": 1190.9,
+          "codecMs": 12080.7,
+          "buildMs": 8.3,
+          "talkerMs": 742.7,
+          "predictorMs": 1236.9,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 11599.56,
+          "largestGapStartImmediatelyMs": 732.4,
+          "minGaplessOnsetMs": 13288.22
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5723.37,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534356,
+          "chunks": [
+            [
+              1309.38,
+              1920
+            ],
+            [
+              1569.11,
+              3840
+            ],
+            [
+              2085.31,
+              7680
+            ],
+            [
+              3120.29,
+              15360
+            ],
+            [
+              4153.45,
+              15360
+            ],
+            [
+              5187.79,
+              15360
+            ],
+            [
+              5723.19,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1309.38,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.0441,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6227,
+          "prefillMs": 1190.1,
+          "codecMs": 2563.0,
+          "buildMs": 6.6,
+          "talkerMs": 734.6,
+          "predictorMs": 1226.7,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2085.31,
+          "largestGapStartImmediatelyMs": 714.98,
+          "minGaplessOnsetMs": 3749.29
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 6644.89,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534372,
+          "chunks": [
+            [
+              1309.98,
+              1920
+            ],
+            [
+              1569.27,
+              3840
+            ],
+            [
+              2083.66,
+              7680
+            ],
+            [
+              3121.69,
+              15360
+            ],
+            [
+              4157.12,
+              15360
+            ],
+            [
+              5192.61,
+              15360
+            ],
+            [
+              6228.98,
+              15360
+            ],
+            [
+              6567.86,
+              3840
+            ],
+            [
+              6644.7,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 1309.98,
+          "peak": 0.38199,
+          "floatPcmHash": "090c4e438b13e5aa832f3de7b28a3317fed48d7eac2c58638d7c756b243244c1",
+          "rtf": 1.9776,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6264,
+          "prefillMs": 1188.1,
+          "codecMs": 3077.7,
+          "buildMs": 6.8,
+          "talkerMs": 885.7,
+          "predictorMs": 1483.3,
+          "leadingMs": 133.12,
+          "firstVoiceChunkMs": 1569.27,
+          "largestGapStartImmediatelyMs": 718.03,
+          "minGaplessOnsetMs": 3882.1
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5723.95,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534372,
+          "chunks": [
+            [
+              1308.77,
+              1920
+            ],
+            [
+              1568.88,
+              3840
+            ],
+            [
+              2084.95,
+              7680
+            ],
+            [
+              3119.58,
+              15360
+            ],
+            [
+              4152.5,
+              15360
+            ],
+            [
+              5186.53,
+              15360
+            ],
+            [
+              5723.75,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1308.77,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.0443,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6232,
+          "prefillMs": 1189.2,
+          "codecMs": 2566.8,
+          "buildMs": 6.6,
+          "talkerMs": 733.7,
+          "predictorMs": 1225.1,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2084.95,
+          "largestGapStartImmediatelyMs": 714.63,
+          "minGaplessOnsetMs": 3748.03
+        },
+        {
+          "id": "long2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 6644.85,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534372,
+          "chunks": [
+            [
+              1312.74,
+              1920
+            ],
+            [
+              1572.68,
+              3840
+            ],
+            [
+              2086.46,
+              7680
+            ],
+            [
+              3123.09,
+              15360
+            ],
+            [
+              4158.95,
+              15360
+            ],
+            [
+              5193.46,
+              15360
+            ],
+            [
+              6229.24,
+              15360
+            ],
+            [
+              6567.74,
+              3840
+            ],
+            [
+              6644.66,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 1312.74,
+          "peak": 0.38199,
+          "floatPcmHash": "090c4e438b13e5aa832f3de7b28a3317fed48d7eac2c58638d7c756b243244c1",
+          "rtf": 1.9776,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6256,
+          "prefillMs": 1190.1,
+          "codecMs": 3074.9,
+          "buildMs": 7.0,
+          "talkerMs": 889.1,
+          "predictorMs": 1480.8,
+          "leadingMs": 133.12,
+          "firstVoiceChunkMs": 1572.68,
+          "largestGapStartImmediatelyMs": 716.63,
+          "minGaplessOnsetMs": 3882.36
+        },
+        {
+          "id": "short3",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5735.91,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534372,
+          "chunks": [
+            [
+              1318.56,
+              1920
+            ],
+            [
+              1578.7,
+              3840
+            ],
+            [
+              2097.0,
+              7680
+            ],
+            [
+              3131.09,
+              15360
+            ],
+            [
+              4164.99,
+              15360
+            ],
+            [
+              5199.28,
+              15360
+            ],
+            [
+              5735.71,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1318.56,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.0485,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.624,
+          "prefillMs": 1197.5,
+          "codecMs": 2566.6,
+          "buildMs": 6.5,
+          "talkerMs": 734.8,
+          "predictorMs": 1228.0,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2097.0,
+          "largestGapStartImmediatelyMs": 714.09,
+          "minGaplessOnsetMs": 3760.78
+        },
+        {
+          "id": "cut",
+          "mode": "interrupt",
+          "status": -5,
+          "totalMs": 1570.96,
+          "cancelLagMs": 161.32,
+          "peakKiB": 2534372,
+          "chunks": [
+            [
+              1309.64,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "",
+          "intendedStop": true,
+          "audioMs": 80.0,
+          "firstPcmMs": 1309.64,
+          "peak": 1e-05,
+          "floatPcmHash": "3804bd256d8908c471b54723b3966fa7f7d16804af4bd10b0d8eba226f6c745b",
+          "rtf": 19.637,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0
+        },
+        {
+          "id": "precut",
+          "mode": "early",
+          "status": -5,
+          "totalMs": 1196.91,
+          "cancelLagMs": 1096.91,
+          "peakKiB": 2534372,
+          "chunks": [],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": null,
+          "intendedStop": true
+        },
+        {
+          "id": "resume",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5724.59,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2534372,
+          "chunks": [
+            [
+              1307.5,
+              1920
+            ],
+            [
+              1567.42,
+              3840
+            ],
+            [
+              2086.6,
+              7680
+            ],
+            [
+              3121.42,
+              15360
+            ],
+            [
+              4154.93,
+              15360
+            ],
+            [
+              5189.16,
+              15360
+            ],
+            [
+              5724.4,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1307.5,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.0445,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6239,
+          "prefillMs": 1188.7,
+          "codecMs": 2559.6,
+          "buildMs": 6.5,
+          "talkerMs": 735.8,
+          "predictorMs": 1231.3,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2086.6,
+          "largestGapStartImmediatelyMs": 714.82,
+          "minGaplessOnsetMs": 3750.66
+        }
+      ],
+      "setup": {
+        "initMs": 790.3,
+        "referenceMs": 2128.99,
+        "paddedReferenceMs": 2249.91,
+        "initPeakKiB": 1785196,
+        "referencePeakKiB": 2367676
+      },
+      "peakMiB": 2475.0,
+      "short": {
+        "n": 3,
+        "median": {
+          "firstPcmMs": 1309.38,
+          "firstVoiceChunkMs": 2085.31,
+          "leadingMs": 401.5,
+          "minGaplessOnsetMs": 3749.29,
+          "totalMs": 5723.95,
+          "audioMs": 2800.0,
+          "rtf": 2.044,
+          "postFirstRtf": 1.623,
+          "prefillMs": 1190.1,
+          "codecMs": 2566.6
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 1311.36,
+          "firstVoiceChunkMs": 1570.975,
+          "leadingMs": 133.12,
+          "minGaplessOnsetMs": 3882.23,
+          "totalMs": 6644.87,
+          "audioMs": 3360.0,
+          "rtf": 1.978,
+          "postFirstRtf": 1.626,
+          "prefillMs": 1189.1,
+          "codecMs": 3076.3
+        },
+        "deterministicPcm": true
+      }
+    },
+    "q8-chat": {
+      "configuration": "Q8_0, 512 positions, 4 CPU threads on cores 2–5",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 280,
+        "MemAvailable": 4813416
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4821616
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 15572.89,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3243920,
+          "chunks": [
+            [
+              10901.65,
+              1920
+            ],
+            [
+              11212.24,
+              3840
+            ],
+            [
+              11831.89,
+              7680
+            ],
+            [
+              13075.55,
+              15360
+            ],
+            [
+              14324.42,
+              15360
+            ],
+            [
+              15545.63,
+              15360
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2480.0,
+          "firstPcmMs": 10901.65,
+          "peak": 0.28479,
+          "floatPcmHash": "46a0f244f6e339cc229ceb22e40dee34bb018332640de778ae44e3d6a7f7921e",
+          "rtf": 6.2794,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.935,
+          "prefillMs": 1241.3,
+          "codecMs": 11855.0,
+          "buildMs": 7.4,
+          "talkerMs": 847.5,
+          "predictorMs": 1619.3,
+          "leadingMs": 286.54,
+          "firstVoiceChunkMs": 11831.89,
+          "largestGapStartImmediatelyMs": 923.66,
+          "minGaplessOnsetMs": 13992.17
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5997.91,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3244476,
+          "chunks": [
+            [
+              1379.5,
+              1920
+            ],
+            [
+              1689.25,
+              3840
+            ],
+            [
+              2298.9,
+              7680
+            ],
+            [
+              3522.56,
+              15360
+            ],
+            [
+              4747.6,
+              15360
+            ],
+            [
+              5970.24,
+              15360
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2480.0,
+          "firstPcmMs": 1379.5,
+          "peak": 0.28479,
+          "floatPcmHash": "46a0f244f6e339cc229ceb22e40dee34bb018332640de778ae44e3d6a7f7921e",
+          "rtf": 2.4185,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.9128,
+          "prefillMs": 1241.8,
+          "codecMs": 2277.8,
+          "buildMs": 7.8,
+          "talkerMs": 849.5,
+          "predictorMs": 1618.8,
+          "leadingMs": 286.54,
+          "firstVoiceChunkMs": 2298.9,
+          "largestGapStartImmediatelyMs": 903.66,
+          "minGaplessOnsetMs": 4416.78
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7524.38,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3244476,
+          "chunks": [
+            [
+              1379.45,
+              1920
+            ],
+            [
+              1686.65,
+              3840
+            ],
+            [
+              2298.15,
+              7680
+            ],
+            [
+              3520.12,
+              15360
+            ],
+            [
+              4743.32,
+              15360
+            ],
+            [
+              5971.64,
+              15360
+            ],
+            [
+              7191.2,
+              15360
+            ],
+            [
+              7524.18,
+              3840
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3280.0,
+          "firstPcmMs": 1379.45,
+          "peak": 0.41808,
+          "floatPcmHash": "f65a805a6c5666f80918a31ec1e048c0ed098b6a769dcfab9a839c3ce5e3cc59",
+          "rtf": 2.294,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.9202,
+          "prefillMs": 1242.1,
+          "codecMs": 3007.1,
+          "buildMs": 8.0,
+          "talkerMs": 1123.5,
+          "predictorMs": 2140.5,
+          "leadingMs": 133.25,
+          "firstVoiceChunkMs": 1686.65,
+          "largestGapStartImmediatelyMs": 901.97,
+          "minGaplessOnsetMs": 4844.45
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 6003.55,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3244476,
+          "chunks": [
+            [
+              1380.02,
+              1920
+            ],
+            [
+              1697.87,
+              3840
+            ],
+            [
+              2307.51,
+              7680
+            ],
+            [
+              3533.69,
+              15360
+            ],
+            [
+              4755.78,
+              15360
+            ],
+            [
+              5976.14,
+              15360
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2480.0,
+          "firstPcmMs": 1380.02,
+          "peak": 0.28479,
+          "floatPcmHash": "46a0f244f6e339cc229ceb22e40dee34bb018332640de778ae44e3d6a7f7921e",
+          "rtf": 2.4208,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.9151,
+          "prefillMs": 1242.2,
+          "codecMs": 2278.9,
+          "buildMs": 7.5,
+          "talkerMs": 857.2,
+          "predictorMs": 1615.5,
+          "leadingMs": 286.54,
+          "firstVoiceChunkMs": 2307.51,
+          "largestGapStartImmediatelyMs": 906.18,
+          "minGaplessOnsetMs": 4422.68
+        },
+        {
+          "id": "long2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 7533.98,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3244492,
+          "chunks": [
+            [
+              1379.37,
+              1920
+            ],
+            [
+              1689.11,
+              3840
+            ],
+            [
+              2298.15,
+              7680
+            ],
+            [
+              3521.48,
+              15360
+            ],
+            [
+              4748.47,
+              15360
+            ],
+            [
+              5969.71,
+              15360
+            ],
+            [
+              7198.76,
+              15360
+            ],
+            [
+              7533.76,
+              3840
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3280.0,
+          "firstPcmMs": 1379.37,
+          "peak": 0.41808,
+          "floatPcmHash": "f65a805a6c5666f80918a31ec1e048c0ed098b6a769dcfab9a839c3ce5e3cc59",
+          "rtf": 2.2969,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.9232,
+          "prefillMs": 1241.1,
+          "codecMs": 3014.3,
+          "buildMs": 7.8,
+          "talkerMs": 1127.2,
+          "predictorMs": 2140.7,
+          "leadingMs": 133.25,
+          "firstVoiceChunkMs": 1689.11,
+          "largestGapStartImmediatelyMs": 903.33,
+          "minGaplessOnsetMs": 4852.01
+        },
+        {
+          "id": "short3",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5996.19,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3244492,
+          "chunks": [
+            [
+              1382.4,
+              1920
+            ],
+            [
+              1688.72,
+              3840
+            ],
+            [
+              2299.09,
+              7680
+            ],
+            [
+              3523.75,
+              15360
+            ],
+            [
+              4745.2,
+              15360
+            ],
+            [
+              5968.32,
+              15360
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2480.0,
+          "firstPcmMs": 1382.4,
+          "peak": 0.28479,
+          "floatPcmHash": "46a0f244f6e339cc229ceb22e40dee34bb018332640de778ae44e3d6a7f7921e",
+          "rtf": 2.4178,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.9108,
+          "prefillMs": 1242.8,
+          "codecMs": 2279.0,
+          "buildMs": 7.5,
+          "talkerMs": 849.0,
+          "predictorMs": 1615.5,
+          "leadingMs": 286.54,
+          "firstVoiceChunkMs": 2299.09,
+          "largestGapStartImmediatelyMs": 904.66,
+          "minGaplessOnsetMs": 4414.86
+        },
+        {
+          "id": "cut",
+          "mode": "interrupt",
+          "status": -5,
+          "totalMs": 1566.05,
+          "cancelLagMs": 86.32,
+          "peakKiB": 3244492,
+          "chunks": [
+            [
+              1379.73,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "",
+          "intendedStop": true,
+          "audioMs": 80.0,
+          "firstPcmMs": 1379.73,
+          "peak": 2e-05,
+          "floatPcmHash": "811f442aff6caf6b779a937ed8e29de93b2b4454e9374effcde14615e3aa49cb",
+          "rtf": 19.5756,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0
+        },
+        {
+          "id": "precut",
+          "mode": "early",
+          "status": -5,
+          "totalMs": 1252.4,
+          "cancelLagMs": 1152.4,
+          "peakKiB": 3244496,
+          "chunks": [],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": null,
+          "intendedStop": true
+        },
+        {
+          "id": "resume",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5994.39,
+          "cancelLagMs": -1.0,
+          "peakKiB": 3244496,
+          "chunks": [
+            [
+              1379.2,
+              1920
+            ],
+            [
+              1685.45,
+              3840
+            ],
+            [
+              2297.35,
+              7680
+            ],
+            [
+              3519.67,
+              15360
+            ],
+            [
+              4742.58,
+              15360
+            ],
+            [
+              5966.25,
+              15360
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2480.0,
+          "firstPcmMs": 1379.2,
+          "peak": 0.28479,
+          "floatPcmHash": "46a0f244f6e339cc229ceb22e40dee34bb018332640de778ae44e3d6a7f7921e",
+          "rtf": 2.4171,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.9113,
+          "prefillMs": 1241.4,
+          "codecMs": 2273.3,
+          "buildMs": 7.8,
+          "talkerMs": 852.3,
+          "predictorMs": 1617.3,
+          "leadingMs": 286.54,
+          "firstVoiceChunkMs": 2297.35,
+          "largestGapStartImmediatelyMs": 902.32,
+          "minGaplessOnsetMs": 4412.79
+        }
+      ],
+      "setup": {
+        "initMs": 932.01,
+        "referenceMs": 2172.59,
+        "paddedReferenceMs": 2262.85,
+        "initPeakKiB": 2495764,
+        "referencePeakKiB": 3078380
+      },
+      "peakMiB": 3168.5,
+      "short": {
+        "n": 3,
+        "median": {
+          "firstPcmMs": 1380.02,
+          "firstVoiceChunkMs": 2299.09,
+          "leadingMs": 286.54,
+          "minGaplessOnsetMs": 4416.78,
+          "totalMs": 5997.91,
+          "audioMs": 2480.0,
+          "rtf": 2.418,
+          "postFirstRtf": 1.913,
+          "prefillMs": 1242.2,
+          "codecMs": 2278.9
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 1379.41,
+          "firstVoiceChunkMs": 1687.88,
+          "leadingMs": 133.25,
+          "minGaplessOnsetMs": 4848.23,
+          "totalMs": 7529.18,
+          "audioMs": 3280.0,
+          "rtf": 2.295,
+          "postFirstRtf": 1.922,
+          "prefillMs": 1241.6,
+          "codecMs": 3010.7
+        },
+        "deterministicPcm": true
+      }
+    },
+    "q4-contrast2": {
+      "configuration": "Q4_K_M, 512 positions, reference conditioning control, 4 CPU threads on cores 2–5",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4762064
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4703164
+      },
+      "runs": [
+        {
+          "id": "prime",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 11063.85,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2454888,
+          "chunks": [
+            [
+              10784.76,
+              1920
+            ],
+            [
+              10983.94,
+              1920
+            ],
+            [
+              11063.66,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 3,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 240.0,
+          "firstPcmMs": 10784.76,
+          "peak": 5e-05,
+          "floatPcmHash": "78315913a53176c1dd56aa73ce4c02c29862f71654f8500af5222ef163ac9996",
+          "rtf": 46.0994,
+          "hitTokenLimit": true,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.7431,
+          "prefillMs": 1189.0,
+          "codecMs": 9711.3,
+          "buildMs": 7.2,
+          "talkerMs": 45.4,
+          "predictorMs": 110.3
+        },
+        {
+          "id": "uncached",
+          "mode": "raw",
+          "status": 0,
+          "totalMs": 17537.05,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2542712,
+          "chunks": [
+            [
+              12169.53,
+              1920
+            ],
+            [
+              12434.44,
+              3840
+            ],
+            [
+              12963.43,
+              7680
+            ],
+            [
+              14015.46,
+              15360
+            ],
+            [
+              15051.6,
+              15360
+            ],
+            [
+              16088.4,
+              15360
+            ],
+            [
+              17124.07,
+              15360
+            ],
+            [
+              17460.05,
+              3840
+            ],
+            [
+              17536.85,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 12169.53,
+          "peak": 0.5564,
+          "floatPcmHash": "94f407ac1abdd7f390dbf8ad0a99a30468a11cd670c261838ab601140f3019f3",
+          "rtf": 5.2194,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6364,
+          "prefillMs": 1116.9,
+          "codecMs": 12022.5,
+          "buildMs": 6.7,
+          "talkerMs": 885.5,
+          "predictorMs": 1480.2,
+          "leadingMs": 717.54,
+          "firstVoiceChunkMs": 14015.46,
+          "largestGapStartImmediatelyMs": 732.03,
+          "minGaplessOnsetMs": 15361.61
+        },
+        {
+          "id": "original",
+          "mode": "original",
+          "status": 0,
+          "totalMs": 6590.51,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2543148,
+          "chunks": [
+            [
+              1241.13,
+              1920
+            ],
+            [
+              1503.13,
+              3840
+            ],
+            [
+              2018.25,
+              7680
+            ],
+            [
+              3057.09,
+              15360
+            ],
+            [
+              4096.08,
+              15360
+            ],
+            [
+              5134.13,
+              15360
+            ],
+            [
+              6172.54,
+              15360
+            ],
+            [
+              6513.47,
+              3840
+            ],
+            [
+              6590.33,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 1241.13,
+          "peak": 0.5564,
+          "floatPcmHash": "94f407ac1abdd7f390dbf8ad0a99a30468a11cd670c261838ab601140f3019f3",
+          "rtf": 1.9615,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6309,
+          "prefillMs": 1119.2,
+          "codecMs": 3080.1,
+          "buildMs": 6.5,
+          "talkerMs": 892.5,
+          "predictorMs": 1489.3,
+          "leadingMs": 717.54,
+          "firstVoiceChunkMs": 3057.09,
+          "largestGapStartImmediatelyMs": 718.84,
+          "minGaplessOnsetMs": 4410.08
+        },
+        {
+          "id": "normal",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 5734.34,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2543248,
+          "chunks": [
+            [
+              1310.53,
+              1920
+            ],
+            [
+              1571.16,
+              3840
+            ],
+            [
+              2090.14,
+              7680
+            ],
+            [
+              3126.25,
+              15360
+            ],
+            [
+              4161.41,
+              15360
+            ],
+            [
+              5197.26,
+              15360
+            ],
+            [
+              5734.1,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 1310.53,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 2.048,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6263,
+          "prefillMs": 1190.8,
+          "codecMs": 2565.2,
+          "buildMs": 6.6,
+          "talkerMs": 735.4,
+          "predictorMs": 1233.8,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 2090.14,
+          "largestGapStartImmediatelyMs": 716.11,
+          "minGaplessOnsetMs": 3758.76
+        },
+        {
+          "id": "emb",
+          "mode": "vector",
+          "status": 0,
+          "totalMs": 4065.56,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2543248,
+          "chunks": [
+            [
+              276.07,
+              1920
+            ],
+            [
+              539.84,
+              3840
+            ],
+            [
+              1055.89,
+              7680
+            ],
+            [
+              2093.39,
+              15360
+            ],
+            [
+              3132.74,
+              15360
+            ],
+            [
+              3841.22,
+              7680
+            ],
+            [
+              3988.87,
+              3840
+            ],
+            [
+              4065.43,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2400.0,
+          "firstPcmMs": 276.07,
+          "peak": 0.34743,
+          "floatPcmHash": "65dd1b8bc5089a3f33a39a55648f7813677fee199dffd9671f1daae6e07b694d",
+          "rtf": 1.694,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6333,
+          "prefillMs": 161.3,
+          "codecMs": 2197.9,
+          "buildMs": 1.6,
+          "talkerMs": 640.1,
+          "predictorMs": 1062.1,
+          "leadingMs": 639.17,
+          "firstVoiceChunkMs": 2093.39,
+          "largestGapStartImmediatelyMs": 717.5,
+          "minGaplessOnsetMs": 2640.39
+        },
+        {
+          "id": "plain",
+          "mode": "direct",
+          "status": 0,
+          "totalMs": 3403.84,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2543248,
+          "chunks": [
+            [
+              264.08,
+              1920
+            ],
+            [
+              528.07,
+              3840
+            ],
+            [
+              1043.92,
+              7680
+            ],
+            [
+              2082.54,
+              15360
+            ],
+            [
+              3123.61,
+              15360
+            ],
+            [
+              3403.73,
+              3840
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在啦",
+          "intendedStop": false,
+          "audioMs": 2000.0,
+          "firstPcmMs": 264.08,
+          "peak": 0.35883,
+          "floatPcmHash": "6bb486dd94ce39a846759ef2795d0e717c7c81edd63cefa20f43e8e5e30c924d",
+          "rtf": 1.7019,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 1.6352,
+          "prefillMs": 150.6,
+          "codecMs": 1829.8,
+          "buildMs": 1.7,
+          "talkerMs": 533.8,
+          "predictorMs": 885.7,
+          "leadingMs": 61.08,
+          "firstVoiceChunkMs": 264.08,
+          "largestGapStartImmediatelyMs": 718.62,
+          "minGaplessOnsetMs": 1984.69
+        }
+      ],
+      "setup": {
+        "initMs": 815.51,
+        "referenceMs": 2152.77,
+        "paddedReferenceMs": 2280.41,
+        "initPeakKiB": 1785200,
+        "referencePeakKiB": 2367856
+      },
+      "peakMiB": 2483.6
+    },
+    "q4-vk-hybrid": {
+      "configuration": "Q4_K_M, CPU talker + Vulkan codec, 512 positions. Failed audio checks.",
+      "eligibleCpuBenchmark": false,
+      "before": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4703260
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 310,
+        "MemAvailable": 4609828
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 13777.5,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2232936,
+          "chunks": [
+            [
+              12624.15,
+              1920
+            ],
+            [
+              12924.82,
+              3840
+            ],
+            [
+              13396.52,
+              7680
+            ],
+            [
+              13701.44,
+              3840
+            ],
+            [
+              13777.31,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 10,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 800.0,
+          "firstPcmMs": 12624.15,
+          "peak": 1.0,
+          "floatPcmHash": "6c7ed8e72898b0870effd05558a37c81884e9f9b7d6b9710467e6ed3597134f9",
+          "rtf": 17.2219,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.568,
+          "postFirstRtf": 1.6016,
+          "prefillMs": 1185.3,
+          "codecMs": 12052.4,
+          "buildMs": 6.4,
+          "talkerMs": 191.9,
+          "predictorMs": 340.5,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 12624.15,
+          "largestGapStartImmediatelyMs": 311.7,
+          "minGaplessOnsetMs": 13156.52
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 9207.28,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2232936,
+          "chunks": [
+            [
+              1412.65,
+              1920
+            ],
+            [
+              1711.27,
+              3840
+            ],
+            [
+              2181.23,
+              7680
+            ],
+            [
+              3095.97,
+              15360
+            ],
+            [
+              4010.88,
+              15360
+            ],
+            [
+              4926.55,
+              15360
+            ],
+            [
+              5840.81,
+              15360
+            ],
+            [
+              6755.27,
+              15360
+            ],
+            [
+              7667.74,
+              15360
+            ],
+            [
+              8592.47,
+              15360
+            ],
+            [
+              9131.11,
+              7680
+            ],
+            [
+              9207.04,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 5440.0,
+          "firstPcmMs": 1412.65,
+          "peak": 1.0,
+          "floatPcmHash": "620d44ca6542a70f17416206f9964f230dbd9d9d6f2a750b3fec488296b06ef4",
+          "rtf": 1.6925,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.218,
+          "postFirstRtf": 1.4542,
+          "prefillMs": 1188.7,
+          "codecMs": 4260.8,
+          "buildMs": 7.0,
+          "talkerMs": 1423.0,
+          "predictorMs": 2323.7,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 1412.65,
+          "largestGapStartImmediatelyMs": 594.74,
+          "minGaplessOnsetMs": 4192.47
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 10486.96,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2232936,
+          "chunks": [
+            [
+              1321.92,
+              1920
+            ],
+            [
+              1598.04,
+              3840
+            ],
+            [
+              2080.84,
+              7680
+            ],
+            [
+              2995.21,
+              15360
+            ],
+            [
+              3911.57,
+              15360
+            ],
+            [
+              4828.04,
+              15360
+            ],
+            [
+              5737.87,
+              15360
+            ],
+            [
+              6649.2,
+              15360
+            ],
+            [
+              7561.09,
+              15360
+            ],
+            [
+              8489.03,
+              15360
+            ],
+            [
+              9417.77,
+              15360
+            ],
+            [
+              10348.34,
+              15360
+            ],
+            [
+              10486.71,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 6400.0,
+          "firstPcmMs": 1321.92,
+          "peak": 1.0,
+          "floatPcmHash": "bef265591f8191b3e01bc97c3e7be524e80c982effd90a8d396ec61c9a4f8134",
+          "rtf": 1.6386,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.095,
+          "postFirstRtf": 1.4501,
+          "prefillMs": 1188.4,
+          "codecMs": 4863.1,
+          "buildMs": 7.1,
+          "talkerMs": 1679.2,
+          "predictorMs": 2744.3,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 1321.92,
+          "largestGapStartImmediatelyMs": 594.37,
+          "minGaplessOnsetMs": 4668.34
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 9103.36,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2232936,
+          "chunks": [
+            [
+              1323.91,
+              1920
+            ],
+            [
+              1596.29,
+              3840
+            ],
+            [
+              2067.63,
+              7680
+            ],
+            [
+              2981.83,
+              15360
+            ],
+            [
+              3899.52,
+              15360
+            ],
+            [
+              4816.09,
+              15360
+            ],
+            [
+              5732.37,
+              15360
+            ],
+            [
+              6651.5,
+              15360
+            ],
+            [
+              7562.98,
+              15360
+            ],
+            [
+              8489.14,
+              15360
+            ],
+            [
+              9027.22,
+              7680
+            ],
+            [
+              9103.14,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 5440.0,
+          "firstPcmMs": 1323.91,
+          "peak": 1.0,
+          "floatPcmHash": "620d44ca6542a70f17416206f9964f230dbd9d9d6f2a750b3fec488296b06ef4",
+          "rtf": 1.6734,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.218,
+          "postFirstRtf": 1.4513,
+          "prefillMs": 1191.0,
+          "codecMs": 4139.0,
+          "buildMs": 7.1,
+          "talkerMs": 1428.1,
+          "predictorMs": 2333.8,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 1323.91,
+          "largestGapStartImmediatelyMs": 594.2,
+          "minGaplessOnsetMs": 4089.14
+        }
+      ],
+      "setup": {
+        "initMs": 889.81,
+        "referenceMs": 3571.28,
+        "paddedReferenceMs": 1901.19,
+        "initPeakKiB": 1811384,
+        "referencePeakKiB": 2151988
+      },
+      "peakMiB": 2180.6,
+      "short": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 1368.28,
+          "firstVoiceChunkMs": 1368.28,
+          "leadingMs": 0.0,
+          "minGaplessOnsetMs": 4140.805,
+          "totalMs": 9155.32,
+          "audioMs": 5440.0,
+          "rtf": 1.683,
+          "postFirstRtf": 1.453,
+          "prefillMs": 1189.85,
+          "codecMs": 4199.9
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 1,
+        "median": {
+          "firstPcmMs": 1321.92,
+          "firstVoiceChunkMs": 1321.92,
+          "leadingMs": 0.0,
+          "minGaplessOnsetMs": 4668.34,
+          "totalMs": 10486.96,
+          "audioMs": 6400.0,
+          "rtf": 1.639,
+          "postFirstRtf": 1.45,
+          "prefillMs": 1188.4,
+          "codecMs": 4863.1
+        },
+        "deterministicPcm": true
+      }
+    },
+    "q4-vk-fp32": {
+      "configuration": "Q4_K_M, CPU talker + Vulkan codec, FP16 disabled and fusion disabled. Experimental.",
+      "eligibleCpuBenchmark": false,
+      "before": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 330,
+        "MemAvailable": 3576744
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 85,
+        "temperature": 350,
+        "MemAvailable": 3917980
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 24038.15,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2178572,
+          "chunks": [
+            [
+              20335.61,
+              1920
+            ],
+            [
+              21282.71,
+              3840
+            ],
+            [
+              22947.58,
+              7680
+            ],
+            [
+              23866.31,
+              3840
+            ],
+            [
+              24037.82,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 10,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 800.0,
+          "firstPcmMs": 20335.61,
+          "peak": 1.0,
+          "floatPcmHash": "4fb32d3f001adfe4781cee021a6ad6f8d8890a539e7b547697728adad5d84358",
+          "rtf": 30.0477,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.042,
+          "postFirstRtf": 5.142,
+          "prefillMs": 2164.5,
+          "codecMs": 19231.3,
+          "buildMs": 14.4,
+          "talkerMs": 939.6,
+          "predictorMs": 1687.2,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 20335.61,
+          "largestGapStartImmediatelyMs": 1504.87,
+          "minGaplessOnsetMs": 23317.82
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 24866.49,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2178572,
+          "chunks": [
+            [
+              2383.28,
+              1920
+            ],
+            [
+              2932.2,
+              3840
+            ],
+            [
+              4256.12,
+              7680
+            ],
+            [
+              7120.03,
+              15360
+            ],
+            [
+              9917.88,
+              15360
+            ],
+            [
+              12084.77,
+              15360
+            ],
+            [
+              15179.8,
+              15360
+            ],
+            [
+              18296.46,
+              15360
+            ],
+            [
+              20660.48,
+              15360
+            ],
+            [
+              23170.63,
+              15360
+            ],
+            [
+              24737.66,
+              7680
+            ],
+            [
+              24866.27,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 5440.0,
+          "firstPcmMs": 2383.28,
+          "peak": 1.0,
+          "floatPcmHash": "f8acb448e615f86dd6f09caa45d388bd3cc40a577e4aff4181f244d2b7362961",
+          "rtf": 4.571,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.445,
+          "postFirstRtf": 4.1946,
+          "prefillMs": 2071.1,
+          "codecMs": 7898.5,
+          "buildMs": 12.5,
+          "talkerMs": 5429.0,
+          "predictorMs": 9450.5,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 2383.28,
+          "largestGapStartImmediatelyMs": 2543.91,
+          "minGaplessOnsetMs": 19697.66
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 27927.23,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2178572,
+          "chunks": [
+            [
+              2795.46,
+              1920
+            ],
+            [
+              3487.87,
+              3840
+            ],
+            [
+              4765.39,
+              7680
+            ],
+            [
+              7275.54,
+              15360
+            ],
+            [
+              9871.93,
+              15360
+            ],
+            [
+              12343.46,
+              15360
+            ],
+            [
+              14871.79,
+              15360
+            ],
+            [
+              17370.75,
+              15360
+            ],
+            [
+              19983.05,
+              15360
+            ],
+            [
+              22579.21,
+              15360
+            ],
+            [
+              25065.65,
+              15360
+            ],
+            [
+              27662.13,
+              15360
+            ],
+            [
+              27926.96,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 6400.0,
+          "firstPcmMs": 2795.46,
+          "peak": 1.0,
+          "floatPcmHash": "eb7dfac8a8a8d9de1440dff4a3f53c5108c80d77216f85ff886389d740e797d5",
+          "rtf": 4.3636,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.087,
+          "postFirstRtf": 3.9765,
+          "prefillMs": 2490.8,
+          "codecMs": 7972.2,
+          "buildMs": 27.0,
+          "talkerMs": 6512.8,
+          "predictorMs": 10918.0,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 2795.46,
+          "largestGapStartImmediatelyMs": 2190.15,
+          "minGaplessOnsetMs": 21982.13
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 23234.17,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2178572,
+          "chunks": [
+            [
+              2726.77,
+              1920
+            ],
+            [
+              3382.86,
+              3840
+            ],
+            [
+              4579.14,
+              7680
+            ],
+            [
+              6983.24,
+              15360
+            ],
+            [
+              9510.8,
+              15360
+            ],
+            [
+              11927.41,
+              15360
+            ],
+            [
+              14483.21,
+              15360
+            ],
+            [
+              16884.88,
+              15360
+            ],
+            [
+              19314.83,
+              15360
+            ],
+            [
+              21754.87,
+              15360
+            ],
+            [
+              23104.52,
+              7680
+            ],
+            [
+              23233.86,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 5440.0,
+          "firstPcmMs": 2726.77,
+          "peak": 1.0,
+          "floatPcmHash": "f8acb448e615f86dd6f09caa45d388bd3cc40a577e4aff4181f244d2b7362961",
+          "rtf": 4.271,
+          "hitTokenLimit": true,
+          "clippedPercent": 96.445,
+          "postFirstRtf": 3.8259,
+          "prefillMs": 2413.9,
+          "codecMs": 6834.7,
+          "buildMs": 11.5,
+          "talkerMs": 5258.7,
+          "predictorMs": 8709.5,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 2726.77,
+          "largestGapStartImmediatelyMs": 2084.1,
+          "minGaplessOnsetMs": 18064.52
+        }
+      ],
+      "setup": {
+        "initMs": 1923.27,
+        "referenceMs": 6022.35,
+        "paddedReferenceMs": 3220.53,
+        "initPeakKiB": 1808768,
+        "referencePeakKiB": 2149988
+      },
+      "peakMiB": 2127.5,
+      "short": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 2555.025,
+          "firstVoiceChunkMs": 2555.025,
+          "leadingMs": 0.0,
+          "minGaplessOnsetMs": 18881.09,
+          "totalMs": 24050.33,
+          "audioMs": 5440.0,
+          "rtf": 4.421,
+          "postFirstRtf": 4.01,
+          "prefillMs": 2242.5,
+          "codecMs": 7366.6
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 1,
+        "median": {
+          "firstPcmMs": 2795.46,
+          "firstVoiceChunkMs": 2795.46,
+          "leadingMs": 0.0,
+          "minGaplessOnsetMs": 21982.13,
+          "totalMs": 27927.23,
+          "audioMs": 6400.0,
+          "rtf": 4.364,
+          "postFirstRtf": 3.977,
+          "prefillMs": 2490.8,
+          "codecMs": 7972.2
+        },
+        "deterministicPcm": true
+      }
+    },
+    "q4-vk-row": {
+      "configuration": "Q4_K_M, text embeddings moved to CPU, Vulkan compute pipeline failed.",
+      "eligibleCpuBenchmark": false,
+      "before": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4551556
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 87,
+        "temperature": 300,
+        "MemAvailable": 4551276
+      },
+      "runs": [],
+      "failure": "Error: vk::Device::createComputePipeline: ErrorUnknown"
+    },
+    "q8-vk-row": {
+      "configuration": "Q8_0, text embeddings moved to CPU, Vulkan, FP16 disabled and fusion disabled. Experimental.",
+      "eligibleCpuBenchmark": false,
+      "before": {
+        "Thermal Status": 0,
+        "level": 85,
+        "temperature": 350,
+        "MemAvailable": 3938560
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 84,
+        "temperature": 370,
+        "MemAvailable": 3801568
+      },
+      "runs": [
+        {
+          "id": "cold",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 28374.55,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2811672,
+          "chunks": [
+            [
+              24921.25,
+              1920
+            ],
+            [
+              26195.34,
+              3840
+            ],
+            [
+              27408.37,
+              7680
+            ],
+            [
+              28217.38,
+              3840
+            ],
+            [
+              28374.24,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 10,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 800.0,
+          "firstPcmMs": 24921.25,
+          "peak": 1.0,
+          "floatPcmHash": "0bdb72366e1c46d0e2c799dce355f3f56509129bb8384ea117f76c5e08abc396",
+          "rtf": 35.4682,
+          "hitTokenLimit": true,
+          "clippedPercent": 95.031,
+          "postFirstRtf": 4.7958,
+          "prefillMs": 4626.7,
+          "codecMs": 20285.2,
+          "buildMs": 363.5,
+          "talkerMs": 1071.2,
+          "predictorMs": 2023.8,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 24921.25,
+          "largestGapStartImmediatelyMs": 1194.09,
+          "minGaplessOnsetMs": 27657.38
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 24137.88,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2811672,
+          "chunks": [
+            [
+              4131.69,
+              1920
+            ],
+            [
+              4745.06,
+              3840
+            ],
+            [
+              5930.64,
+              7680
+            ],
+            [
+              8291.59,
+              15360
+            ],
+            [
+              10652.01,
+              15360
+            ],
+            [
+              13086.66,
+              15360
+            ],
+            [
+              15541.05,
+              15360
+            ],
+            [
+              17931.96,
+              15360
+            ],
+            [
+              20264.67,
+              15360
+            ],
+            [
+              22595.18,
+              15360
+            ],
+            [
+              23983.57,
+              7680
+            ],
+            [
+              24137.65,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 5440.0,
+          "firstPcmMs": 4131.69,
+          "peak": 1.0,
+          "floatPcmHash": "33e0c6629f5138fe92f0725282124fc65fbc187be7083a6981be89d63a1a9fd9",
+          "rtf": 4.4371,
+          "hitTokenLimit": true,
+          "clippedPercent": 95.326,
+          "postFirstRtf": 3.7325,
+          "prefillMs": 3819.0,
+          "codecMs": 8093.8,
+          "buildMs": 17.0,
+          "talkerMs": 3174.9,
+          "predictorMs": 9027.8,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 4131.69,
+          "largestGapStartImmediatelyMs": 2040.95,
+          "minGaplessOnsetMs": 18943.57
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 26922.77,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2811672,
+          "chunks": [
+            [
+              4169.28,
+              1920
+            ],
+            [
+              4787.58,
+              3840
+            ],
+            [
+              5988.95,
+              7680
+            ],
+            [
+              8345.87,
+              15360
+            ],
+            [
+              10692.3,
+              15360
+            ],
+            [
+              13068.2,
+              15360
+            ],
+            [
+              15409.45,
+              15360
+            ],
+            [
+              17648.0,
+              15360
+            ],
+            [
+              19884.1,
+              15360
+            ],
+            [
+              22119.76,
+              15360
+            ],
+            [
+              24359.43,
+              15360
+            ],
+            [
+              26604.67,
+              15360
+            ],
+            [
+              26922.53,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 6400.0,
+          "firstPcmMs": 4169.28,
+          "peak": 1.0,
+          "floatPcmHash": "297a35b7f1f0c5a7fad3e00f6865cd5ab3f545e23363fe904561bf877fad267d",
+          "rtf": 4.2067,
+          "hitTokenLimit": true,
+          "clippedPercent": 95.327,
+          "postFirstRtf": 3.6002,
+          "prefillMs": 3846.9,
+          "codecMs": 9124.7,
+          "buildMs": 28.5,
+          "talkerMs": 3638.8,
+          "predictorMs": 10277.2,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 4169.28,
+          "largestGapStartImmediatelyMs": 2036.92,
+          "minGaplessOnsetMs": 20924.67
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 22972.95,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2811672,
+          "chunks": [
+            [
+              3907.3,
+              1920
+            ],
+            [
+              4490.06,
+              3840
+            ],
+            [
+              5626.5,
+              7680
+            ],
+            [
+              7862.6,
+              15360
+            ],
+            [
+              10113.04,
+              15360
+            ],
+            [
+              12349.65,
+              15360
+            ],
+            [
+              14594.3,
+              15360
+            ],
+            [
+              16847.6,
+              15360
+            ],
+            [
+              19181.23,
+              15360
+            ],
+            [
+              21469.42,
+              15360
+            ],
+            [
+              22821.32,
+              7680
+            ],
+            [
+              22972.72,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 5440.0,
+          "firstPcmMs": 3907.3,
+          "peak": 1.0,
+          "floatPcmHash": "33e0c6629f5138fe92f0725282124fc65fbc187be7083a6981be89d63a1a9fd9",
+          "rtf": 4.223,
+          "hitTokenLimit": true,
+          "clippedPercent": 95.326,
+          "postFirstRtf": 3.557,
+          "prefillMs": 3611.5,
+          "codecMs": 7766.5,
+          "buildMs": 15.8,
+          "talkerMs": 3011.6,
+          "predictorMs": 8562.0,
+          "leadingMs": 0.0,
+          "firstVoiceChunkMs": 3907.3,
+          "largestGapStartImmediatelyMs": 1916.1,
+          "minGaplessOnsetMs": 17781.32
+        }
+      ],
+      "setup": {
+        "initMs": 2708.16,
+        "referenceMs": 5756.32,
+        "paddedReferenceMs": 3051.72,
+        "initPeakKiB": 2535056,
+        "referencePeakKiB": 2811672
+      },
+      "peakMiB": 2745.8,
+      "short": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 4019.495,
+          "firstVoiceChunkMs": 4019.495,
+          "leadingMs": 0.0,
+          "minGaplessOnsetMs": 18362.445,
+          "totalMs": 23555.415,
+          "audioMs": 5440.0,
+          "rtf": 4.33,
+          "postFirstRtf": 3.645,
+          "prefillMs": 3715.25,
+          "codecMs": 7930.15
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 1,
+        "median": {
+          "firstPcmMs": 4169.28,
+          "firstVoiceChunkMs": 4169.28,
+          "leadingMs": 0.0,
+          "minGaplessOnsetMs": 20924.67,
+          "totalMs": 26922.77,
+          "audioMs": 6400.0,
+          "rtf": 4.207,
+          "postFirstRtf": 3.6,
+          "prefillMs": 3846.9,
+          "codecMs": 9124.7
+        },
+        "deterministicPcm": true
+      }
+    },
+    "q4-awake": {
+      "configuration": "Q4_K_M, CPU 4 threads on cores 2–5, 512 positions, Quest awake before and after. No audio output.",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 83,
+        "temperature": 380,
+        "MemAvailable": 4153432
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 83,
+        "temperature": 400,
+        "MemAvailable": 4218428
+      },
+      "runs": [
+        {
+          "id": "prime",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 18184.52,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2454560,
+          "chunks": [
+            [
+              17570.44,
+              1920
+            ],
+            [
+              18048.26,
+              1920
+            ],
+            [
+              18184.3,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 3,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 240.0,
+          "firstPcmMs": 17570.44,
+          "peak": 5e-05,
+          "floatPcmHash": "78315913a53176c1dd56aa73ce4c02c29862f71654f8500af5222ef163ac9996",
+          "rtf": 75.7688,
+          "hitTokenLimit": true,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 3.8366,
+          "prefillMs": 1783.7,
+          "codecMs": 15960.3,
+          "buildMs": 13.4,
+          "talkerMs": 126.1,
+          "predictorMs": 300.5
+        },
+        {
+          "id": "short1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 11357.54,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2533400,
+          "chunks": [
+            [
+              2042.03,
+              1920
+            ],
+            [
+              2614.34,
+              3840
+            ],
+            [
+              3870.17,
+              7680
+            ],
+            [
+              6029.45,
+              15360
+            ],
+            [
+              8155.12,
+              15360
+            ],
+            [
+              10298.58,
+              15360
+            ],
+            [
+              11357.34,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 2042.03,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 4.0563,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 3.4247,
+          "prefillMs": 1827.3,
+          "codecMs": 4459.2,
+          "buildMs": 10.8,
+          "talkerMs": 1861.6,
+          "predictorMs": 3195.4,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 3870.17,
+          "largestGapStartImmediatelyMs": 1839.28,
+          "minGaplessOnsetMs": 9278.84
+        },
+        {
+          "id": "long1",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 12887.59,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2533712,
+          "chunks": [
+            [
+              2075.0,
+              1920
+            ],
+            [
+              2577.55,
+              3840
+            ],
+            [
+              3605.62,
+              7680
+            ],
+            [
+              5674.21,
+              15360
+            ],
+            [
+              7756.25,
+              15360
+            ],
+            [
+              9874.1,
+              15360
+            ],
+            [
+              11925.52,
+              15360
+            ],
+            [
+              12736.6,
+              3840
+            ],
+            [
+              12887.39,
+              1920
+            ]
+          ],
+          "text": "好呀，我在呢，想聊聊什么？",
+          "limitFrames": 80,
+          "asr": "好呀我在呢想聊聊什么",
+          "intendedStop": false,
+          "audioMs": 3360.0,
+          "firstPcmMs": 2075.0,
+          "peak": 0.38199,
+          "floatPcmHash": "090c4e438b13e5aa832f3de7b28a3317fed48d7eac2c58638d7c756b243244c1",
+          "rtf": 3.8356,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 3.2965,
+          "prefillMs": 1837.1,
+          "codecMs": 5121.4,
+          "buildMs": 12.9,
+          "talkerMs": 2211.3,
+          "predictorMs": 3701.3,
+          "leadingMs": 133.12,
+          "firstVoiceChunkMs": 2577.55,
+          "largestGapStartImmediatelyMs": 1748.59,
+          "minGaplessOnsetMs": 9749.73
+        },
+        {
+          "id": "short2",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 11337.49,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2533920,
+          "chunks": [
+            [
+              2205.46,
+              1920
+            ],
+            [
+              2754.23,
+              3840
+            ],
+            [
+              3844.43,
+              7680
+            ],
+            [
+              5984.94,
+              15360
+            ],
+            [
+              8130.59,
+              15360
+            ],
+            [
+              10235.76,
+              15360
+            ],
+            [
+              11337.13,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 2205.46,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 4.0491,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 3.3572,
+          "prefillMs": 1959.6,
+          "codecMs": 4225.0,
+          "buildMs": 16.6,
+          "talkerMs": 1921.2,
+          "predictorMs": 3212.1,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 3844.43,
+          "largestGapStartImmediatelyMs": 1820.51,
+          "minGaplessOnsetMs": 9258.63
+        }
+      ],
+      "setup": {
+        "initMs": 1510.02,
+        "referenceMs": 3363.3,
+        "paddedReferenceMs": 3320.66,
+        "initPeakKiB": 1785092,
+        "referencePeakKiB": 2367328
+      },
+      "peakMiB": 2474.5,
+      "short": {
+        "n": 2,
+        "median": {
+          "firstPcmMs": 2123.745,
+          "firstVoiceChunkMs": 3857.3,
+          "leadingMs": 401.5,
+          "minGaplessOnsetMs": 9268.735,
+          "totalMs": 11347.515,
+          "audioMs": 2800.0,
+          "rtf": 4.053,
+          "postFirstRtf": 3.391,
+          "prefillMs": 1893.45,
+          "codecMs": 4342.1
+        },
+        "deterministicPcm": true
+      },
+      "long": {
+        "n": 1,
+        "median": {
+          "firstPcmMs": 2075.0,
+          "firstVoiceChunkMs": 2577.55,
+          "leadingMs": 133.12,
+          "minGaplessOnsetMs": 9749.73,
+          "totalMs": 12887.59,
+          "audioMs": 3360.0,
+          "rtf": 3.836,
+          "postFirstRtf": 3.296,
+          "prefillMs": 1837.1,
+          "codecMs": 5121.4
+        },
+        "deterministicPcm": true
+      },
+      "wakefulnessAtStartAndEnd": [
+        "Awake",
+        "Awake"
+      ],
+      "loadAverage1mAtStartAndEnd": [
+        9.59,
+        11.21
+      ]
+    },
+    "q4-playback": {
+      "configuration": "Q4_K_M, 512 positions, CPU 4 threads on cores 2–5, CPU text embedding, live AAudio timestamp test.",
+      "eligibleCpuBenchmark": true,
+      "before": {
+        "Thermal Status": 0,
+        "level": 84,
+        "temperature": 370,
+        "MemAvailable": 3847008
+      },
+      "after": {
+        "Thermal Status": 0,
+        "level": 84,
+        "temperature": 370,
+        "MemAvailable": 4187688
+      },
+      "runs": [
+        {
+          "id": "prime",
+          "mode": "cached",
+          "status": 0,
+          "totalMs": 21643.56,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2365936,
+          "chunks": [
+            [
+              21132.85,
+              1920
+            ],
+            [
+              21509.84,
+              1920
+            ],
+            [
+              21643.28,
+              1920
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 3,
+          "asr": "",
+          "intendedStop": false,
+          "audioMs": 240.0,
+          "firstPcmMs": 21132.85,
+          "peak": 5e-05,
+          "floatPcmHash": "78315913a53176c1dd56aa73ce4c02c29862f71654f8500af5222ef163ac9996",
+          "rtf": 90.1815,
+          "hitTokenLimit": true,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 3.1902,
+          "prefillMs": 1826.6,
+          "codecMs": 19444.7,
+          "buildMs": 37.1,
+          "talkerMs": 98.9,
+          "predictorMs": 235.6
+        },
+        {
+          "id": "spoken",
+          "mode": "live",
+          "status": 0,
+          "totalMs": 11251.7,
+          "cancelLagMs": -1.0,
+          "peakKiB": 2365936,
+          "chunks": [
+            [
+              2181.17,
+              1920
+            ],
+            [
+              2779.19,
+              3840
+            ],
+            [
+              3862.26,
+              7680
+            ],
+            [
+              5917.75,
+              15360
+            ],
+            [
+              8018.05,
+              15360
+            ],
+            [
+              10133.37,
+              15360
+            ],
+            [
+              11251.49,
+              7680
+            ]
+          ],
+          "text": "当然可以，我在呢。",
+          "limitFrames": 68,
+          "asr": "当然可以我在呢",
+          "intendedStop": false,
+          "audioMs": 2800.0,
+          "firstPcmMs": 2181.17,
+          "peak": 0.43095,
+          "floatPcmHash": "31d2308abecb16ab4f61b91c610158fb5e7098dcf40d5ed4fd362357d6028c52",
+          "rtf": 4.0185,
+          "hitTokenLimit": false,
+          "clippedPercent": 0.0,
+          "postFirstRtf": 3.3347,
+          "prefillMs": 1891.6,
+          "codecMs": 4344.2,
+          "buildMs": 18.0,
+          "talkerMs": 1866.5,
+          "predictorMs": 3128.2,
+          "leadingMs": 401.5,
+          "firstVoiceChunkMs": 3862.26,
+          "largestGapStartImmediatelyMs": 1735.49,
+          "minGaplessOnsetMs": 9172.99
+        }
+      ],
+      "setup": {
+        "initMs": 2338.62,
+        "referenceMs": 5414.5,
+        "paddedReferenceMs": 8581.24,
+        "initPeakKiB": 1790824,
+        "referencePeakKiB": 2361968
+      },
+      "peakMiB": 2310.5,
+      "output": "[Output] status=0 rate=24000 threshold=44160 trim=7716 requestMs=8019.30 onsetMs=8095.92 stamps=123 frames=59484 xruns=3 emptyEvents=2 produced=67200",
+      "outputNumbers": {
+        "status": 0.0,
+        "rate": 24000.0,
+        "threshold": 44160.0,
+        "trim": 7716.0,
+        "requestMs": 8019.3,
+        "onsetMs": 8095.92,
+        "stamps": 123.0,
+        "frames": 59484.0,
+        "xruns": 3.0,
+        "emptyEvents": 2.0,
+        "produced": 67200.0
+      },
+      "powerStateSampleNearEnd": "Awake"
+    }
+  }
+}

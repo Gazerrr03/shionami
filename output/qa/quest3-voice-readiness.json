@@ -1,0 +1,186 @@
+{
+  "capturedAtUTC": "2026-12-14T15:36:19.469Z",
+  "scope": "Read-only device inventory and host file checks. No on-headset speech inference or performance test.",
+  "headset": {
+    "model": "Quest 3",
+    "androidRelease": "14",
+    "apiLevel": 34,
+    "abi": "arm64-v8a",
+    "socModel": "SXR2230P",
+    "cpuInfo": {
+      "coresReported": 6,
+      "coresWithAsimdDp": 6,
+      "coresWithI8mm": 0
+    },
+    "vulkanComputeFeature": true,
+    "memTotalKiB": 7943084,
+    "memAvailableKiBAtCapture": 4355384
+  },
+  "host": {
+    "deviceSharingEnabled": false,
+    "modelFileBytes": 2740937888,
+    "zh": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit",
+      "localAssetsPresent": true,
+      "quantizationBits": 8,
+      "referenceSeconds": 9.6,
+      "talkerFileBytes": 1304461214,
+      "speechTokenizerFileBytes": 682293092,
+      "configuredCodecLanguages": [
+        "chinese",
+        "english",
+        "german",
+        "italian",
+        "portuguese",
+        "spanish",
+        "japanese",
+        "korean",
+        "french",
+        "russian"
+      ]
+    },
+    "ja": {
+      "model": "GPT-SoVITS v2",
+      "voice": "D",
+      "localAssetsPresent": true
+    },
+    "textProbe": {
+      "scope": "Synthetic two-sentence samples, one per Qwen language. Node.js host only. No Pi, TTS, microphone, server requests, or measurements on Quest.",
+      "method": "Each sample has fewer than 44 characters. Pass characters to clauses([...line]) with its defaults, then run speechLanguage and pronunciation per emitted part without a language hint. Only zh and ja are currently selectable. The other samples probe the fallback path, not model quality.",
+      "samples": [
+        {
+          "language": "chinese",
+          "line": "今天去公园吧。我想和你走走。",
+          "emitted": [
+            {
+              "text": "今天去公园吧。",
+              "autoSelected": "zh",
+              "pronunciation": "今天去公园吧。",
+              "hasLettersOrDigits": true
+            },
+            {
+              "text": "我想和你走走。",
+              "autoSelected": "zh",
+              "pronunciation": "我想和你走走。",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "japanese",
+          "line": "今日は公園に行こう。一緒に歩きたいな。",
+          "emitted": [
+            {
+              "text": "今日は公園に行こう。",
+              "autoSelected": "ja",
+              "pronunciation": "今日は公園に行こう。",
+              "hasLettersOrDigits": true
+            },
+            {
+              "text": "一緒に歩きたいな。",
+              "autoSelected": "ja",
+              "pronunciation": "一緒に歩きたいな。",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "english",
+          "line": "Let's go to the park. Are you free?",
+          "emitted": [
+            {
+              "text": "Let's go to the park. Are you free?",
+              "autoSelected": "zh",
+              "pronunciation": "Let s go to the park. Are you free?",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "korean",
+          "line": "오늘은 공원에 가자. 같이 걷고 싶어.",
+          "emitted": [
+            {
+              "text": "오늘은 공원에 가자. 같이 걷고 싶어.",
+              "autoSelected": "zh",
+              "pronunciation": ".         .",
+              "hasLettersOrDigits": false
+            }
+          ]
+        },
+        {
+          "language": "french",
+          "line": "Allons au parc. Ça te dit ?",
+          "emitted": [
+            {
+              "text": "Allons au parc. Ça te dit ?",
+              "autoSelected": "zh",
+              "pronunciation": "Allons au parc.  a te dit ?",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "german",
+          "line": "Es ist schön. Gehen wir in den Park?",
+          "emitted": [
+            {
+              "text": "Es ist schön. Gehen wir in den Park?",
+              "autoSelected": "zh",
+              "pronunciation": "Es ist sch n. Gehen wir in den Park?",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "italian",
+          "line": "Che bella città! Andiamo al parco?",
+          "emitted": [
+            {
+              "text": "Che bella città! Andiamo al parco?",
+              "autoSelected": "zh",
+              "pronunciation": "Che bella citt ! Andiamo al parco?",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "portuguese",
+          "line": "Olá! Vamos ao parque?",
+          "emitted": [
+            {
+              "text": "Olá! Vamos ao parque?",
+              "autoSelected": "zh",
+              "pronunciation": "Ol ! Vamos ao parque?",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "spanish",
+          "line": "¡Qué día! ¿Vamos al parque?",
+          "emitted": [
+            {
+              "text": "¡Qué día! ¿Vamos al parque?",
+              "autoSelected": "zh",
+              "pronunciation": "Qu  d a!  Vamos al parque?",
+              "hasLettersOrDigits": true
+            }
+          ]
+        },
+        {
+          "language": "russian",
+          "line": "Пойдём в парк. Ты свободен?",
+          "emitted": [
+            {
+              "text": "Пойдём в парк. Ты свободен?",
+              "autoSelected": "zh",
+              "pronunciation": ".            ?",
+              "hasLettersOrDigits": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

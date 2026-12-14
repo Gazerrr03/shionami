@@ -1,0 +1,86 @@
+{
+  "model": "Qwen 本地 4B",
+  "voice": "mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit",
+  "reply": "pi",
+  "synthetic": true,
+  "unit": "ms",
+  "sameInput": true,
+  "hardwareOutputLatencyIncluded": false,
+  "median": 11669,
+  "min": 7358,
+  "max": 16647,
+  "samples": [
+    {
+      "heard": "今天心情有点低落陪我聊一会好吗",
+      "recognitionStarts": 239,
+      "recognition": 388,
+      "lastLoudPacketToChat": 647,
+      "firstText": 4015,
+      "synthesis": 7686,
+      "playbackSetup": 4220,
+      "leadingSilence": 79,
+      "lastLoudPacketToVoice": 16647,
+      "longestGapIncludingSentenceBreaks": 5191
+    },
+    {
+      "heard": "今天心情有点低落陪我聊一会好吗",
+      "recognitionStarts": 238,
+      "recognition": 141,
+      "lastLoudPacketToChat": 401,
+      "firstText": 1683,
+      "synthesis": 2261,
+      "playbackSetup": 2916,
+      "leadingSilence": 97,
+      "lastLoudPacketToVoice": 7358,
+      "longestGapIncludingSentenceBreaks": 0
+    },
+    {
+      "heard": "今天心情有点低落陪我聊一会好吗",
+      "recognitionStarts": 239,
+      "recognition": 135,
+      "lastLoudPacketToChat": 399,
+      "firstText": 2397,
+      "synthesis": 2171,
+      "playbackSetup": 8116,
+      "leadingSilence": 100,
+      "lastLoudPacketToVoice": 13182,
+      "longestGapIncludingSentenceBreaks": 0
+    },
+    {
+      "heard": "今天心情有点低落陪我聊一会好吗",
+      "recognitionStarts": 238,
+      "recognition": 151,
+      "lastLoudPacketToChat": 399,
+      "firstText": 2611,
+      "synthesis": 2246,
+      "playbackSetup": 7701,
+      "leadingSilence": 97,
+      "lastLoudPacketToVoice": 13054,
+      "longestGapIncludingSentenceBreaks": 0
+    },
+    {
+      "heard": "今天心情有点低落陪我聊一会好吗",
+      "recognitionStarts": 239,
+      "recognition": 129,
+      "lastLoudPacketToChat": 399,
+      "firstText": 1317,
+      "synthesis": 3172,
+      "playbackSetup": 2866,
+      "leadingSilence": 97,
+      "lastLoudPacketToVoice": 7851,
+      "longestGapIncludingSentenceBreaks": 3952
+    },
+    {
+      "heard": "今天心情有点低落陪我聊一会好吗",
+      "recognitionStarts": 238,
+      "recognition": 140,
+      "lastLoudPacketToChat": 399,
+      "firstText": 1994,
+      "synthesis": 2372,
+      "playbackSetup": 5423,
+      "leadingSilence": 97,
+      "lastLoudPacketToVoice": 10284,
+      "longestGapIncludingSentenceBreaks": 0
+    }
+  ]
+}
