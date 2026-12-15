@@ -1,3 +1,4 @@
+import { scene as homeScene } from '../game/scene.mjs'
 import * as T from 'three'
 
 const west = new T.Vector3(-0.445, 0.292, 0.847).normalize()
@@ -58,7 +59,7 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
     )
       cast(source)
   })
-  const guitar = house.getObjectByName('Guitar')
+  const guitar = house.getObjectByName(homeScene.nodes.guitar)
   if (guitar instanceof T.Mesh) cast(guitar)
   const uniforms = {
     sunMatrix: { value: home.matrix },

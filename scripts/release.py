@@ -14,18 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 NAMES = {"player": "Shionami", "studio": "Shionami-Studio", "showcase": "Shionami-Showcase"}
 STORED = {".png", ".webp", ".mp4", ".mp3", ".glb", ".blend"}
 PLAYER = """
-README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
+README.md project.json assets/mates/whale-01/mate.json package.json package-lock.json tsconfig.json vite.config.mjs index.html
 .gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command 打开VR组件库.command
 public/credits.txt public/vr-glass.json public/manifest.webmanifest public/mark.svg
 public/mark-192.png public/mark-512.png public/pcm.js
-public/art/komorebi.webp public/art/hoshizora.webp public/art/sleeves.webp
 public/audio/guitar.mp3 public/audio/record.mp3
-public/models/quest3/kagurazaka.glb public/models/quest3/deepseek.glb public/models/quest3/ReActIdle-LICENSE.txt
+public/models/quest3/ReActIdle-LICENSE.txt
 scripts/check-voice.mjs scripts/check-content.mjs scripts/release.py scripts/setup-models.sh scripts/quest.mjs scripts/prepare-lines.mjs scripts/film.mjs
 src/main.ts server/start.mjs server/api.mjs server/voices.mjs server/tts-worker.py server/japanese.py
 mate-console/index.html mate-console/app.mjs mate-console/style.css studio/ui/build.mjs studio/ui/index.html
 tests/browser/vr-ui.mjs tests/browser/server.mjs tests/browser/watch.mjs tests/browser/xr.mjs
-docs/对话与行为.md docs/设备与验收.md docs/资源与交付.md docs/architecture/README.md docs/architecture/plan.md
+docs/对话与行为.md docs/设备与验收.md docs/资源与交付.md docs/architecture/README.md docs/architecture/plan.md docs/architecture/content.md
 """
 STUDIO = """
 studio/quest3/home/Kagurazaka.blend studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
@@ -116,16 +115,28 @@ def main():
     parser.add_argument("--target", choices=NAMES, default="player")
     parser.add_argument("--check", action="store_true", help="只检查，不生成 ZIP")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--require-voice", choices=("zh", "ja"), help="检查当前设备上所有住户的对应声音依赖")
     args = parser.parse_args()
+    if args.require_voice and (not args.check or args.target == "showcase"):
+        parser.error("--require-voice 仅用于游戏或制作环境的本机检查")
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
     paths = source_files(args.target, tracked)
     report = {"target": args.target, "files": len(paths), "errors": problems(ROOT, paths, tracked)}
     if not report["errors"] and args.target != "showcase":
-        check = subprocess.run(["node", "scripts/check-content.mjs"], cwd=ROOT, capture_output=True, text=True)
+        check = subprocess.run(["node", "--env-file-if-exists=.env", "scripts/check-content.mjs"], cwd=ROOT, capture_output=True, text=True)
         if check.stdout:
             report.update(json.loads(check.stdout))
         if check.returncode and not report["errors"]:
             report["errors"].append({"reason": "content-check-failed", "detail": check.stderr.strip()})
+        assets = report.pop("projectFiles", [])
+        paths.update(assets)
+        report["files"] = len(paths)
+        report["errors"].extend(problems(ROOT, assets, tracked))
+        if args.require_voice:
+            for mate in {v["mateId"] for v in report.get("localVoices", [])}:
+                if not any(v["language"] == args.require_voice and v["mateId"] == mate and v["ready"]
+                           for v in report["localVoices"]):
+                    report["errors"].append({"reason": "voice-not-ready", "mateId": mate, "language": args.require_voice})
     if not report["errors"] and not args.check:
         report["archive"] = write_package(ROOT, args.target, paths)
     print(json.dumps(report, ensure_ascii=False, indent=None if args.json else 2))

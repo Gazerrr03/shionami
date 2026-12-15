@@ -1,0 +1,20 @@
+{
+  "id": "whale-01",
+  "version": 1,
+  "avatar": {
+    "adapter": "deepseek",
+    "url": "/models/quest3/deepseek.glb"
+  },
+  "persona": "persona/default.md",
+  "agentProfile": "companion",
+  "voices": {
+    "zh": {
+      "id": "whale-zh-v1",
+      "engine": "qwen3-tts"
+    },
+    "ja": {
+      "id": "whale-ja-v1",
+      "engine": "gpt-sovits-v2"
+    }
+  }
+}

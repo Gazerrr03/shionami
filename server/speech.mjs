@@ -3,9 +3,10 @@ import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import {
-  chineseModel, chinesePython, chinesePath, chineseAnchor, hasChineseVoice,
-  japanesePath, japanesePython, hasJapaneseVoice,
+  chineseModel, chinesePython, chinesePath, chineseAnchor, hasChineseVoice, chineseRefAudio, chineseRefMeta,
+  japanesePath, japanesePython, hasJapaneseVoice, japaneseRefAudio, japaneseRefMeta,
 } from './voices.mjs'
+import { active } from './project.mjs'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
@@ -18,8 +19,8 @@ const small = join(dir, 'sherpa-onnx-paraformer-zh-small-2024-03-09')
 const asr = existsSync(join(zipformer, 'model.int8.onnx')) ? zipformer : small
 const server = dirname(fileURLToPath(import.meta.url))
 const worker = join(server, 'tts-worker.py')
-const chinese = { python: chinesePython, language: 'zh', path: chinesePath }
-const japanese = { python: japanesePython, language: 'ja', path: japanesePath }
+const chinese = { python: chinesePython, language: 'zh', path: chinesePath, audio: chineseRefAudio, meta: chineseRefMeta }
+const japanese = { python: japanesePython, language: 'ja', path: japanesePath, audio: japaneseRefAudio, meta: japaneseRefMeta }
 const voices = new Map()
 const { OfflineRecognizer } = sherpa
 let recognizer
@@ -43,8 +44,8 @@ export function openRecognizer(
   })
 }
 
-function openVoice({ python, language, path }, onClose, warm) {
-  const args = [worker, language, path]
+function openVoice({ python, language, path, audio, meta }, onClose, warm) {
+  const args = [worker, language, path, audio, meta ?? '']
   if (warm) args.push('--warm')
   const child = spawn(python, args, { stdio: ['pipe', 'pipe', 'inherit'] })
   const pending = new Map()
@@ -195,13 +196,13 @@ export const pace = (mood) => (mood === 'care' ? 0.947 : mood === 'bright' ? 1.0
 // Files are created only from the public screenplay by scripts/prepare-lines.mjs.
 export function presetPath({ text, mood }) {
   const hash = createHash('sha256')
-    .update([chineseModel, chineseAnchor, pace(mood), text].join('/'))
+    .update([active.mateId, active.mate.voices.zh.id, chineseModel, chineseAnchor, pace(mood), text].join('/'))
     .digest('hex')
   return '.local/lines/' + hash + '.wav'
 }
 
 export function preset(line) {
-  if (speechLanguage(line.text, line.language) !== 'zh') return null
+  if (!chineseAnchor || speechLanguage(line.text, line.language) !== 'zh') return null
   const path = presetPath(line)
   return existsSync(path) ? readFileSync(path) : null
 }

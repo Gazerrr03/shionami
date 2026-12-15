@@ -32,6 +32,9 @@ export async function preview({ secure = true, dev = false, graphics = false } =
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
+        SHIONAMI_VOICE_DIR: process.env.SHIONAMI_VOICE_DIR,
+        HF_HOME: process.env.HF_HOME,
+        HF_HUB_CACHE: process.env.HF_HUB_CACHE,
         PORT: String(port),
         PREVIEW_TLS_PORT: String(tlsPort),
         COMPANION_SIZE: process.env.TEST_MODEL_SIZE || '',

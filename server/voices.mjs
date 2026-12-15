@@ -1,14 +1,46 @@
 // Startup and synthesis must check the same local files. A partial download
 // already creates the hub directory, long before the weights are usable.
 import { createHash } from 'node:crypto'
-import { readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { active } from './project.mjs'
 
 export const chineseModel = 'mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit'
 export const chinesePython = '.local/speech/tts-venv/bin/python'
-export const chineseRefAudio = '.local/speech/voice-ref.wav'
-export const chineseRefMeta = '.local/speech/voice-ref.json'
+// A present but incomplete override must not silently use somebody else's voice.
+// Team installations may mount a read-only directory outside the public repository.
+export function voiceFiles(mate, lang, root = '.', team = process.env.SHIONAMI_VOICE_DIR) {
+  const binding = mate.voices[lang]
+  if (!binding) return
+  const local = join(root, '.local/voices', mate.id, binding.id)
+  const reference = (dir, source) => ({
+    source, audio: join(dir, 'voice-ref.wav'), meta: join(dir, 'voice-ref.json'),
+  })
+  if (existsSync(local)) return reference(local, 'local')
+  if (mate.id === 'whale-01' && binding.id === 'whale-' + lang + '-v1') {
+    const legacy = join(root, '.local/speech')
+    if (lang === 'zh') {
+      const files = reference(legacy, 'legacy')
+      if (existsSync(files.audio) || existsSync(files.meta)) return files
+    } else {
+      for (const audio of [join(legacy, 'voice-D.wav'), join(root, 'server/voice-D.wav')])
+        if (existsSync(audio)) return { source: 'legacy', audio }
+    }
+  }
+  if (team) {
+    const folder = join(team, mate.id, binding.id)
+    if (existsSync(folder)) return reference(folder, 'team')
+  }
+  return reference(local, 'missing')
+}
+
+const zh = voiceFiles(active.mate, 'zh')
+const ja = voiceFiles(active.mate, 'ja')
+export const chineseRefAudio = zh.audio
+export const chineseRefMeta = zh.meta
+export const japaneseRefAudio = ja?.audio
+export const japaneseRefMeta = ja?.meta
 const hub = process.env.HF_HUB_CACHE || join(process.env.HF_HOME || join(homedir(), '.cache/huggingface'), 'hub')
 export const chineseCache = join(hub, 'models--' + chineseModel.replace('/', '--'))
 
@@ -67,4 +99,17 @@ export function japaneseModelInstalled(folder = japanesePath) {
   ].every(installed)
 }
 export const hasJapaneseModel = japaneseModelInstalled()
-export const hasJapaneseVoice = hasJapaneseModel && installed(join(japanesePath, '..', 'voice-D.wav'))
+function referenceReady(files) {
+  return Boolean(files && (files.meta ? referenceId(files.audio, files.meta) : installed(files.audio)))
+}
+
+export const hasJapaneseVoice = hasJapaneseModel && referenceReady(ja)
+
+export function voiceStatus(mate) {
+  return Object.entries(mate.voices).map(([language, binding]) => {
+    const files = voiceFiles(mate, language)
+    const reference = referenceReady(files)
+    const model = language === 'zh' ? hasChineseModel : hasJapaneseModel
+    return { mateId: mate.id, language, voiceId: binding.id, source: files.source, reference, model, ready: reference && model }
+  })
+}

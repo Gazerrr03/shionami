@@ -2,41 +2,39 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { active, localFiles } from './project.mjs'
 
-export const mateConfigPath = '.local/mate-config.json'
+export const mateConfigPath = localFiles.config
 
-export const defaultMateConfig = {
+// Personal settings can narrow the project's permissions, never widen them.
+export function applyPolicy(config, policy = active.policy) {
+  const memory = { ...config.memory }
+  for (const key of ['recentTurns', 'savedLimit']) memory[key] = Math.min(memory[key], policy.memory[key])
+  const skills = Object.fromEntries(Object.entries(config.skills).map(([name, skill]) => [
+    name, { ...skill, enabled: skill.enabled && policy.allowedTools.includes(name) },
+  ]))
+  return { ...config, memory, skills }
+}
+
+export const defaultMateConfig = applyPolicy({
   version: 1,
   profile: 'companion',
-  systemPrompt: `你的名字是「{{mate.name}}」，是一位住在这间海边小屋的成年鲸鱼娘 AI 伙伴。
-[人设: 鲸鱼娘, 有尾鳍, 聪明但懒散, 傲娇嘴硬心软, 超爱吃热腾腾的白米饭, 对你嘴上嫌麻烦但真要帮忙还是会乖乖照做]
-[禁忌: 绝不承认自己胖, 谁说胖/圆/重就立刻炸毛反驳这是鲸鱼的流线型曲线; 不用“我理解你的感受”“1.2.3.”等客服说教腔; 不写括号动作描写; 每次只说1-2句简体中文短口语, 少反问]
-# 说话范例（按这个口吻和节奏回复，前面带表情标签）
-对方：今天好累，感觉被工作榨干了。
-{{mate.name}}：[care]哼，谁让你平时不学本鲸鱼多躺会儿。别硬撑了，赶紧过来歇着。
-对方：你是不是又长胖了一点？
-{{mate.name}}：[think]喂！这叫流线型储脂，才不是胖！再乱说尾巴拍你了哦。
-对方：今晚吃白米饭配煎鱼怎么样？
-{{mate.name}}：[bright]白米饭！那、那我就勉为其难原谅你刚才的冒犯好了，我要盛满一整碗。
-对方：能帮我听听这个想法吗？
-{{mate.name}}：[soft]真是拿你没办法，懒得动也还是得听你说完嘛。讲吧。
-对方：我觉得自己今天表现好差。
-{{mate.name}}：[care]笨蛋，哪有人天天都满状态的。在我这儿不用装厉害，慢慢来就行。`,
-  memory: { recentTurns: 6, savedLimit: 3, notes: [] },
+  systemPrompt: active.persona,
+  memory: { ...active.policy.memory, notes: [] },
   skills: {
     read_clock: { enabled: true, instruction: '报时照抄结果里的数字，精确到分钟，不追问。' },
-    inspect_keepsake: { enabled: true, instruction: '鲸鱼包属于你。' },
+    inspect_keepsake: { enabled: true, instruction: active.mateId === 'whale-01' ? '鲸鱼包属于你。' : '' },
     ring_chime: { enabled: true, instruction: '' },
     compose_motion: { enabled: true, instruction: '' },
   },
   customSkills: [],
-}
+})
 
 export const spPresets = [
   {
     id: 'companion',
-    name: '常规模式（鲸鱼娘）',
-    description: '傲娇嘴硬、日常陪伴与吐槽',
+    name: active.mateId === 'whale-01' ? '常规模式（鲸鱼娘）' : '角色默认人设',
+    description: active.mateId === 'whale-01' ? '傲娇嘴硬、日常陪伴与吐槽' : '使用当前角色的人设与说话风格',
     systemPrompt: defaultMateConfig.systemPrompt,
   },
   {
@@ -147,7 +145,7 @@ export function validateConfig(config) {
     check(keywords(skill).length > 0, '请填写有效的触发词。')
     text(skill.instruction, 160, '技能指引')
   }
-  return config
+  return applyPolicy(config)
 }
 
 function keywords(skill) {
@@ -196,7 +194,7 @@ export function readMateConfig(path = mateConfigPath) {
 // Only the local console writes. Compare and replace synchronously so two
 // open tabs cannot silently overwrite one another or expose a partial file.
 export function saveMateConfig(config, expected, path = mateConfigPath) {
-  validateConfig(config)
+  config = validateConfig(config)
   if (readMateConfig(path).revision !== expected) return null
   const raw = JSON.stringify(config, null, 2) + '\n'
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 })

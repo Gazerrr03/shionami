@@ -1,6 +1,6 @@
 # 潮间的创作环境与游戏运行架构
 
-2026-12-15 确认方向 · 基线 [c789849](https://github.com/Gazerrr03/shionami/commit/c7898494ffb59af11cdf880037e0424963418d85) · [实施计划与验收](plan.md)
+2026-12-15 确认方向 · 基线 [c789849](https://github.com/Gazerrr03/shionami/commit/c7898494ffb59af11cdf880037e0424963418d85) · [实施计划与验收](plan.md) · [内容接入与旧档恢复](content.md)
 
 ## 已决定的产品方向
 

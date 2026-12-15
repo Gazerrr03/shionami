@@ -14,7 +14,6 @@ os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
 import numpy as np
 
-SPEECH_DIR = Path(".local/speech")
 # Qwen produces 12.5 codec frames/sec. Return four frames at a time.
 CHUNK_SECONDS = 0.32
 
@@ -51,12 +50,12 @@ def prepare_reference(model, audio, mx):
     return audio
 
 
-def load_chinese(model_path, warm):
+def load_chinese(model_path, warm, audio_path, meta_path):
     import mlx.core as mx
     from mlx_audio.tts.utils import load_model
     from mlx_audio.utils import load_audio
 
-    meta = json.loads((SPEECH_DIR / "voice-ref.json").read_text(encoding="utf-8"))
+    meta = json.loads(Path(meta_path).read_text(encoding="utf-8"))
     ref_text = meta["ref_text"].strip()
     if not ref_text:
         raise ValueError("voice-ref.json requires ref_text")
@@ -65,7 +64,7 @@ def load_chinese(model_path, warm):
     # Bound reusable buffers from startup while keeping the model warm.
     mx.set_cache_limit(64 * 1024**2)
     model = load_model(model_path)
-    reference = load_audio(str(SPEECH_DIR / "voice-ref.wav"), sample_rate=model.sample_rate)
+    reference = load_audio(audio_path, sample_rate=model.sample_rate)
     reference = prepare_reference(model, reference, mx)
 
     def synthesize(text, stream, cancelled):
@@ -117,10 +116,10 @@ def load_chinese(model_path, warm):
     return synthesize
 
 
-def load_japanese(model_path):
+def load_japanese(model_path, audio_path, meta_path):
     from japanese import load
 
-    speak = load(model_path)
+    speak = load(model_path, audio_path, meta_path)
 
     def synthesize(text, stream, cancelled):
         if not cancelled.is_set():
@@ -165,10 +164,10 @@ def send(payload):
 
 
 def main():
-    language, model_path = sys.argv[1:3]
+    language, model_path, audio_path, meta_path = sys.argv[1:5]
     synthesize = (
-        load_japanese(model_path) if language == "ja"
-        else load_chinese(model_path, "--warm" in sys.argv)
+        load_japanese(model_path, audio_path, meta_path) if language == "ja"
+        else load_chinese(model_path, "--warm" in sys.argv, audio_path, meta_path)
     )
     send({"ready": True})
     for req, cancelled in requests():

@@ -48,7 +48,7 @@ class Delivery(unittest.TestCase):
 
     def test_guide_links_in_source(self):
         for name in ("README.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",
-                     "docs/对话与行为.md", "docs/architecture/README.md", "docs/architecture/plan.md"):
+                     "docs/对话与行为.md", "docs/architecture/README.md", "docs/architecture/plan.md", "docs/architecture/content.md"):
             doc = ROOT / name
             for href in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
                 path = unquote(href.split("#")[0])

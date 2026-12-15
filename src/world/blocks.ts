@@ -1,3 +1,4 @@
+import { scene as homeScene } from '../game/scene.mjs'
 import {
   BatchedMesh,
   BufferAttribute,
@@ -21,9 +22,9 @@ export function staticParts(house: Group) {
   return house.children.filter(
     (n): n is Mesh =>
       n instanceof Mesh &&
-      n.name !== 'BlueMug' &&
-      n.name !== 'Furin' &&
-      n.name !== 'Guitar' &&
+      n.name !== homeScene.nodes.cup &&
+      n.name !== homeScene.nodes.chime &&
+      n.name !== homeScene.nodes.guitar &&
       n.children.length === 0 &&
       n.matrixWorld.equals(identity) &&
       !n.morphTargetInfluences &&

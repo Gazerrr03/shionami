@@ -23,13 +23,13 @@ speech() {
 }
 if [ "${1:-}" = "--ja" ]; then
   japanese_status() {
-    if node scripts/check-voice.mjs ja; then
+    if node --env-file-if-exists=.env scripts/check-voice.mjs ja; then
       echo '日语模型和参考声已安装。请重启潮间。'
     else
-      echo '日语模型已安装。请按「对话与行为」准备 .local/speech/voice-D.wav 后重启潮间。'
+      echo '日语模型已安装。请按「对话与行为」准备当前角色的日语参考声后重启潮间。'
     fi
   }
-  if node scripts/check-voice.mjs ja-model; then
+  if node --env-file-if-exists=.env scripts/check-voice.mjs ja-model; then
     japanese_status
     exit 0
   fi
@@ -61,8 +61,10 @@ if [ "${1:-}" = "--ja" ]; then
   japanese_weight chinese-hubert-base/pytorch_model.bin 24164f129c66499d1346e2aa55f183250c223161ec2770c0da3d3b08cf432d3c
   japanese_weight gsv-v2final-pretrained/s1bert25hz-5kh-longer-epoch=12-step=369668.ckpt 732f94e63b148066e24c7f9d2637f3374083e637635f07fbdb695dee20ddbe1f
   japanese_weight gsv-v2final-pretrained/s2G2333k.pth 924fdccaa3c574bf139c25c9759aa1ed3b3f99e19a7c529ee996c2bc17663695
-  if [ -s .local/speech/voice-D.wav ]; then
-    "$py" -c 'import sys; sys.path.insert(0, "server"); from japanese import load; load(sys.argv[1])' "$dir"
+  ja_audio=$(node --env-file-if-exists=.env --input-type=module -e "import { japaneseRefAudio } from './server/voices.mjs'; console.log(japaneseRefAudio ?? '')")
+  ja_meta=$(node --env-file-if-exists=.env --input-type=module -e "import { japaneseRefMeta } from './server/voices.mjs'; console.log(japaneseRefMeta ?? '')")
+  if [ -s "$ja_audio" ] && { [ -z "$ja_meta" ] || [ -s "$ja_meta" ]; }; then
+    "$py" -c 'import sys; sys.path.insert(0, "server"); from japanese import load; load(*sys.argv[1:])' "$dir" "$ja_audio" "$ja_meta"
   else
     "$py" -c 'import sys; sys.path.insert(0, "server"); import japanese'
   fi
@@ -72,7 +74,7 @@ if [ "${1:-}" = "--ja" ]; then
 fi
 
 speech asr-models sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03 f3ad1814fea34c407eab0cc3df6f6b625419ac9a60d8aebd8efe772a8e85ef67 model.int8.onnx
-if ! node scripts/check-voice.mjs model; then
+if ! node --env-file-if-exists=.env scripts/check-voice.mjs model; then
   if ! command -v uv >/dev/null; then
     echo "安装本机语音需要 uv。请先安装 uv，再重新打开潮间。" >&2
     exit 1
@@ -83,7 +85,7 @@ if ! node scripts/check-voice.mjs model; then
   uv pip install --python .local/speech/tts-venv/bin/python mlx-audio==0.6.10 soundfile
   model=$(node --input-type=module -e "import { chineseModel } from './server/voices.mjs'; console.log(chineseModel)")
   .local/speech/tts-venv/bin/python -c 'import sys; from huggingface_hub import snapshot_download; snapshot_download(sys.argv[1])' "$model"
-  node scripts/check-voice.mjs model
+  node --env-file-if-exists=.env scripts/check-voice.mjs model
 fi
 if [ "${1:-}" = "--local" ]; then
   if [ "$(uname -sm)" != 'Darwin arm64' ]; then echo 'Install llama.cpp manually on this platform.'; exit 1; fi

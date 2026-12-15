@@ -28,6 +28,6 @@ export default defineConfig({
     ],
   },
   server: {
-    fs: { deny: ['**/.local/**', '**/.work/**', '**/.env*', '**/.git/**', '**/*.{pem,crt,key}'] },
+    fs: { deny: ['**/server/*.wav', '**/assets/mates/**/persona/**', '**/.local/**', '**/.work/**', '**/.env*', '**/.git/**', '**/*.{pem,crt,key}'] },
   },
 })

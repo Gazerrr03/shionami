@@ -1,5 +1,6 @@
 // Validate the actual shipped models, then decode them (including Meshopt).
-import { readFile } from 'node:fs/promises'
+import { readFile, realpath } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
@@ -7,12 +8,22 @@ import { validateBytes } from 'gltf-validator'
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
 await MeshoptDecoder.ready
-const report = { errors: [], models: [] }
-for (const [file, anchors] of [
-  ['public/models/quest3/deepseek.glb', []],
-  ['public/models/quest3/kagurazaka.glb', ['BlueMug', 'Guitar', 'Furin']],
-]) {
+const { residents, projectFiles, active } = await import('../server/project.mjs').catch(error => {
+  console.log(JSON.stringify({ errors: [{ reason: 'invalid-project', detail: error.message }] }))
+  process.exit(1)
+})
+const { scene } = await import('../src/game/scene.mjs')
+const { voiceStatus } = await import('../server/voices.mjs')
+const mates = new Map(residents.map(({ mate }) => [mate.id, mate]))
+const report = {
+  errors: [], models: [], projectFiles, activeResident: active.residentId, scene: scene.id,
+  localVoices: [...mates.values()].flatMap(voiceStatus),
+}
+const models = new Map([...mates.values()].map(mate => ['public' + mate.avatar.url, []]))
+models.set('public' + scene.model, [scene.nodes.cup, scene.nodes.guitar, scene.nodes.chime])
+for (const [file, anchors] of models) {
   try {
+    if ((await realpath(file)) !== resolve(file)) throw Error('Redirected model file')
     const bytes = await readFile(file)
     const { issues } = await validateBytes(new Uint8Array(bytes))
     if (issues.numErrors) throw Error(issues.messages.find(m => m.severity === 0)?.message || 'GLB validation failed')

@@ -28,6 +28,7 @@ export type Turn = Line & { id: string; user: string; place: Place; at: number; 
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
 export type Info = {
+  selection?: { residentId: string; mateId: string; sceneId: string; avatar: { adapter: string; url: string } }
   mate: { name: string }
   version: number
   cleared: number
