@@ -1,6 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three'
 
-// Apply the same rest-pose conversion when wearing a VRM and exporting Mio.
+// Apply the same rest-pose conversion when wearing a VRM and exporting DeepSeek.
 export function restArm(side: number, elbow: Vector3, wrist: Vector3) {
   const axis = new Vector3(side, 0, 0)
   const lift = (part: Vector3) => new Quaternion().setFromUnitVectors(part.clone().normalize(), axis)

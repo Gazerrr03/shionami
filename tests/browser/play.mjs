@@ -187,7 +187,7 @@ async function wardrobe(browser) {
   await page.click('#settings')
   const chooser = page.waitForEvent('filechooser')
   await page.getByRole('button', { name: '试用自己的 VRM 1.0 模型' }).click()
-  await (await chooser).setFiles('output/rex/Mio/Mio.vrm')
+  await (await chooser).setFiles('output/rex/DeepSeek/DeepSeek.vrm')
   await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('已换上'))
   await snap(page, 'wardrobe', 1421)
   await page.locator('#view').click({ position: { x: 546, y: 192 } })

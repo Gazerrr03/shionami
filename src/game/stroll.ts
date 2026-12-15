@@ -3,7 +3,7 @@ import { stairSample } from './spiral.ts'
 import { ground, clearLine } from './walk.ts'
 import layout from './layout.json' with { type: 'json' }
 
-// The view is a safe place to stand one stride behind Mio. A player can walk
+// The view is a safe place to stand one stride behind DeepSeek. A player can walk
 // there, aim a teleport, or explicitly take the offered cut. Never steer an HMD.
 type Landing = { stop: Spot; view: Spot; via?: Spot[] }
 const up = (x: number, z: number): Spot => [x, ground(x, z, layout.storey)!, z]
@@ -70,7 +70,7 @@ export class Stroll {
 }
 
 // On a flat screen a visitor can choose a continuous tracking shot. Walk
-// along the ground already crossed by Mio rather than cutting a diagonal
+// along the ground already crossed by DeepSeek rather than cutting a diagonal
 // through the banister. Only the last stride is needed.
 const gap = (a: Spot, b: Spot) => Math.hypot(a[0] - b[0], a[2] - b[2])
 export class Trail {

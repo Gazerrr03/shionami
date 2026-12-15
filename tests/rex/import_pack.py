@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 source = Path(sys.argv[1]).resolve() / "server"
-package = Path(__file__).resolve().parents[2] / "output/rex/Mio.zip"
+package = Path(__file__).resolve().parents[2] / "output/rex/DeepSeek.zip"
 
 
 def module(name, **members):
@@ -79,7 +79,7 @@ def exercise(home):
         prefix = transfer["pack_prefix_in_zip"](archive)
         result = transfer["import_pack_from_zip"](dbh, archive, prefix=prefix)
     dbh.commit()
-    assert result["name"] == "Mio"
+    assert result["name"] == "DeepSeek"
     info = dict(dbh.execute("SELECT id,pack_key,name,vrm_path,vrma_idle_path FROM avatars").fetchone())
     rows = lambda table: [dict(r) for r in dbh.execute("SELECT * FROM " + table)]
     gestures = rows("avatar_gestures")

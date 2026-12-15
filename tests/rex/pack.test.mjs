@@ -12,8 +12,8 @@ import {
 } from '@pixiv/three-vrm-animation'
 import { validateBytes } from 'gltf-validator'
 
-const zip = 'output/rex/Mio.zip'
-const load = (name) => readFileSync('output/rex/Mio/' + name)
+const zip = 'output/rex/DeepSeek.zip'
+const load = (name) => readFileSync('output/rex/DeepSeek/' + name)
 const payload = (name) => {
   const b = load(name)
   return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
@@ -57,7 +57,7 @@ test('VRM 1.0 loads with its expressions and can perform every VRMA', async () =
   assert.equal(vrm.meta.metaVersion, '1')
   assert.equal(Object.keys(vrm.humanoid.humanBones).length, 51)
   const proxy = new VRMLookAtQuaternionProxy(vrm.lookAt)
-  proxy.name = 'Mio_LookAt'
+  proxy.name = 'DeepSeek_LookAt'
   vrm.scene.add(proxy)
   for (const key of ['aa', 'oh', 'happy', 'sad', 'blink', 'blinkRight', 'blinkLeft']) {
     assert.ok(vrm.expressionManager.getExpression(key), key)

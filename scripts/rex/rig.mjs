@@ -13,7 +13,7 @@ export const turn = (a, b) =>
 export function humanoid(source, { scene, doc }, animation = false) {
   const bones = new Map(),
     parts = new Map()
-  const root = doc.createNode('Mio')
+  const root = doc.createNode('DeepSeek')
   scene.addChild(root)
   const add = (name, parent, part, offset, rotation = new Quaternion()) => {
     const base = bones.get(parent)

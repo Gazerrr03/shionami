@@ -15,12 +15,12 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import roomLight from './room.glsl?raw'
 import houseVertex from './house.vert?raw'
 import houseFragment from './house.frag?raw'
-import { Mio } from '../game/mio'
+import { DeepSeek } from '../game/deepseek'
 import bayFragment from './bay.frag?raw'
 
 const manifest = {
   home: '/models/quest3/kagurazaka.glb',
-  partner: '/models/quest3/mio.glb',
+  partner: '/models/quest3/deepseek.glb',
   covers: '/art/sleeves.webp',
   day: '/art/komorebi.webp',
   night: '/art/hoshizora.webp',
@@ -60,7 +60,7 @@ export async function stage(canvas: HTMLCanvasElement) {
   const house = home.scene
   const night = { value: 0 },
     time = { value: 0 }
-  const actor = new Mio(partner, night)
+  const actor = new DeepSeek(partner, night)
   const recordTime = { value: 0 }
   const surf = tide(time)
   const meteors = new Stars()

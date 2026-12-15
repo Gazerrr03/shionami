@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import draft from '../studio/quest3/mio/expressions/remembered.json' with { type: 'json' }
+import draft from '../studio/quest3/deepseek/expressions/remembered.json' with { type: 'json' }
 import { checkSkill, occupied, performanceTake, samplePerformance } from '../src/game/performance.mjs'
 
 test('validate authoring data before playback and pinpoint the invalid field', () => {

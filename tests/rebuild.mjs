@@ -19,7 +19,7 @@ import { levels } from '../src/world/display.ts'
 
 const blender = process.env.BLENDER || '/Applications/Blender.app/Contents/MacOS/Blender'
 const sha = (path) => createHash('sha256').update(readFileSync(path)).digest('hex')
-const models = { house: 'build', mio: 'mio' }
+const models = { house: 'build', deepseek: 'deepseek' }
 const report = {
   blender: execFileSync(blender, ['--version'], { encoding: 'utf8' }).split('\n')[0],
   inputs: ['studio/*.py', 'studio/art', 'src/game/layout.json'],

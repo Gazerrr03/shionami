@@ -8,9 +8,9 @@ import type { Stars } from './stars'
 import { Gait } from './gait.ts'
 import { Motion } from './motion.ts'
 import { Contact } from './contact.ts'
-import { MioTouch } from './mio-touch.ts'
-import { Mio } from './mio.ts'
-import { layerFace, MioPerformance } from './mio-performance.ts'
+import { DeepSeekTouch } from './deepseek-touch.ts'
+import { DeepSeek } from './deepseek.ts'
+import { layerFace, DeepSeekPerformance } from './deepseek-performance.ts'
 import type { EventName, Mood } from './home'
 
 const { damp, clamp } = MathUtils
@@ -39,7 +39,7 @@ export class Body {
   readonly gait: Gait
   readonly palm = new Palm()
   readonly senses = new Contact()
-  readonly touches?: MioTouch
+  readonly touches?: DeepSeekTouch
   setTouchEnabled(enabled: boolean) {
     this.senses.enabled = enabled
     this.senses.reset()
@@ -57,7 +57,7 @@ export class Body {
   }
   readonly motion = new Motion(this)
   readonly gesture = new Gesture()
-  readonly performance = new MioPerformance()
+  readonly performance = new DeepSeekPerformance()
   private tilt = new HeadTilt()
   sky?: Stars
   private metAt = -20
@@ -112,7 +112,7 @@ export class Body {
   readonly root: Group
   constructor(root: Group) {
     this.root = root
-    if (root instanceof Mio) this.touches = new MioTouch(root, this.senses)
+    if (root instanceof DeepSeek) this.touches = new DeepSeekTouch(root, this.senses)
     root.traverse((o) => { this.bones[o.name] ??= o })
     this.gait = new Gait(root)
     this.bones.Head.scale.set(1.133, 1.064, 1.058)
@@ -134,7 +134,7 @@ export class Body {
     this.motion.stop(true)
     this.senses.reset()
     this.performance.reset()
-    if (this.root instanceof Mio) this.root.hair.reset()
+    if (this.root instanceof DeepSeek) this.root.hair.reset()
     this.guitar = undefined
     this.stopLooking()
     this.gait.stop('relocate')
@@ -163,7 +163,7 @@ export class Body {
     this.lookBackUntil = this.clock + 3.24
   }
   position(name: string, out: Vector3) {
-    const live = this.root instanceof Mio ? this.root.bones[
+    const live = this.root instanceof DeepSeek ? this.root.bones[
       name === 'ShoeR' ? 'FootL' : name === 'ShoeL' ? 'FootR' : name
     ] : undefined
     return (this.costume?.point(name) ?? live ?? this.bones[name]).getWorldPosition(out)
@@ -172,7 +172,7 @@ export class Body {
     const name = 'Hand' + side
     const joint = this.costume?.point(name)
     if (joint) return joint.localToWorld(out.set(side === 'R' ? 0.068 : -0.068, 0, 0))
-    if (this.root instanceof Mio)
+    if (this.root instanceof DeepSeek)
       return this.root.bones[side === 'R' ? 'HandL' : 'HandR'].localToWorld(out.set(0, .054, 0))
     return this.bones[name].localToWorld(out.set(0, -0.067, 0))
   }
@@ -188,7 +188,7 @@ export class Body {
     const gait = this.gait
     const senses = this.senses
     senses.player.desktop(eyes, this.root.position)
-    const skeleton = this.root instanceof Mio ? this.root.bones : b
+    const skeleton = this.root instanceof DeepSeek ? this.root.bones : b
     skeleton.Spine.localToWorld(senses.center.set(0, 0.032, 0.006))
     skeleton.Hips.getWorldQuaternion(senses.rotation)
     senses.update(
@@ -453,7 +453,7 @@ export class Body {
     this.shape('Skirt', 'sit', seated ? 1 : 0)
     if (seated) {
       // Leave the bag on the next cushion. Keep its clasp and souvenir in
-      // the same place while Mio shifts her weight and lifts the cup.
+      // the same place while DeepSeek shifts her weight and lifts the cup.
       b.Bag.position.set(0.42 - b.Hips.position.x, 0.124, 0.269)
       b.Bag.rotation.set(-0.12, -0.25, 0.12)
     } else {
@@ -586,7 +586,7 @@ export class Body {
     const accent = this.performance.step(dt, still || !!this.costume)
     const canLook = !glanceAt && pat < .1 && !stargazing && !meeting && !this.palm.offered &&
       !this.palm.connected && this.showing < .01 && !lookDown && !playing && !touch
-    const legacyLook = canLook && !(this.root instanceof Mio)
+    const legacyLook = canLook && !(this.root instanceof DeepSeek)
     const emphasis = (accent.eyes ?? 0)
     const brow = (accent.brow ?? 0)
     b.Fringe.rotation.x = -0.022 * pat - 0.014 * breath - .045 * (accent.curl ?? 0)
@@ -648,7 +648,7 @@ export class Body {
     const smile = this.happy + (1 - this.happy) * (accent.smile ?? 0)
     this.shape('Voice', 'smile', smile * (1 - 0.52 * this.mouth))
     this.shape('Voice', 'sad', this.empathy * 0.71)
-    if (this.root instanceof Mio && !this.costume) {
+    if (this.root instanceof DeepSeek && !this.costume) {
       if (still) this.root.hair.reset()
       const legs = Math.max(walking, this.pivot, shift, Number(seated))
       const both = Math.max(legs, rest, this.gesture.amount)

@@ -3,7 +3,7 @@ import { reachWrist } from './arms.ts'
 import type { Spot } from './home'
 
 // The settee is a prop, not walkable floor. These two marks keep the
-// player outside its collision box and put Mio on the centre cushion.
+// player outside its collision box and put DeepSeek on the centre cushion.
 export const sofa = {
   feet: [-2.475, 2.94, -0.985] as Spot,
   partner: [-3.588, 2.94, 0.196] as Spot,

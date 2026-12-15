@@ -5,9 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { checkSkill, samplePerformance } from '../src/game/performance.mjs'
-import { composeDraft as author } from '../studio/quest3/mio/expressions/author.mjs'
-import { previewPlan } from '../studio/quest3/mio/expressions/preview.mjs'
-import remembered from '../studio/quest3/mio/expressions/remembered.json' with { type: 'json' }
+import { composeDraft as author } from '../studio/quest3/deepseek/expressions/author.mjs'
+import { previewPlan } from '../studio/quest3/deepseek/expressions/preview.mjs'
+import remembered from '../studio/quest3/deepseek/expressions/remembered.json' with { type: 'json' }
 
 const fixed = { skills: [remembered], history: [] }
 const composeDraft = (text,base) => author(text, base, fixed)
@@ -95,7 +95,7 @@ test('the command saves a standalone draft and decision, refuses overwrite and s
   const library = join(root, 'fixed.json')
   writeFileSync(library, JSON.stringify(fixed))
   const run = (text, dir, ...args) => execFileSync(process.execPath, [
-    '--experimental-strip-types', 'studio/quest3/mio/expressions/author.mjs', text, '--library', library, '--out', join(root, dir), ...args,
+    '--experimental-strip-types', 'studio/quest3/deepseek/expressions/author.mjs', text, '--library', library, '--out', join(root, dir), ...args,
   ], { stdio: 'pipe' })
   const read = path => JSON.parse(readFileSync(join(root, path), 'utf8'))
   run(direction, 'one')

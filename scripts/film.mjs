@@ -49,7 +49,7 @@ export function motion(model) {
   const tracks = {}
   function sample(node) {
     if (node === model) return
-    const o = node.name === 'Mio' ? model : node
+    const o = node.name === 'DeepSeek' ? model : node
     const q = o.quaternion
     const changes = {
       location: vector(o.position),

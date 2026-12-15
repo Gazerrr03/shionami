@@ -44,7 +44,7 @@ const stopName = /别再?叫我|不要再?叫我|别再?这么叫我|我不叫/
 // Old turns were recorded before names could change. Read their address
 // as it was at the time, even if the player has since renamed the mate.
 function playerName(turn) {
-  return turn && introduction(withoutAddress(turn.user, turn.mateName ?? '澪'))
+  return turn && introduction(withoutAddress(turn.user, turn.mateName ?? 'deepseek'))
 }
 function lastName({ saved, recent }) {
   return [...saved, ...recent].reduce((latest, turn) => {

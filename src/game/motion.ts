@@ -3,7 +3,7 @@ import { arm, intimate, motionAccess, trackDuration as duration, validPlan } fro
 import { acceptedOffer } from './desire.mjs'
 import { reachWrist } from './arms.ts'
 import { ContactFit } from './fit.ts'
-import { Mio } from './mio.ts'
+import { DeepSeek } from './deepseek.ts'
 import { clearLine } from './walk.ts'
 import type { Body } from './body.ts'
 import type { Spot } from './home'
@@ -122,7 +122,7 @@ export class Motion {
     this.origin.copy(eyes)
     this.tracks = plan
     this.close = plan.find((s) => intimate.includes(s.to)) ?? plan.find((s) => s.to === 'shoulder')
-    this.fitting = !!this.close && this.body.root instanceof Mio && !this.body.costume
+    this.fitting = !!this.close && this.body.root instanceof DeepSeek && !this.body.costume
     this.fit.reset()
     this.joining = this.mutual = this.handLed = false
     this.releaseAt = Infinity
@@ -276,7 +276,7 @@ export class Motion {
       this.wrapUsed = true
       if (
         this.free &&
-        b.root instanceof Mio &&
+        b.root instanceof DeepSeek &&
         !b.patted &&
         !b.costume &&
         Math.abs(eyes.y - p.y - 1.55) <= 0.32 &&
@@ -391,7 +391,7 @@ export class Motion {
   }
   // Apply only to the final rendered skeleton. Count measured contact, never
   // a path reaching the last keyframe. Accepting an invitation is separate.
-  settle(actor: Mio, dt: number) {
+  settle(actor: DeepSeek, dt: number) {
     const t = this.close
     if (!this.fitting || !t || this.walking || (t.to === 'shoulder' && !this.joining)) return
     const began = t.to === 'shoulder' ? this.closeTime : (t.at ?? 0)

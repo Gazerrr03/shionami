@@ -132,9 +132,9 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 mkdirSync('public/models/quest3', { recursive: true })
 mkdirSync('public/art', { recursive: true })
 const targets = process.argv.slice(2)
-if (targets.some((id) => !['house', 'mio', 'art', 'kagurazaka'].includes(id)))
-  throw Error('Expected house, kagurazaka, mio or art')
-for (const id of targets.length ? targets : ['house', 'mio']) {
+if (targets.some((id) => !['house', 'deepseek', 'art', 'kagurazaka'].includes(id)))
+  throw Error('Expected house, kagurazaka, deepseek or art')
+for (const id of targets.length ? targets : ['house', 'deepseek']) {
   if (id === 'art') continue
   const src = '.work/' + id + '.glb',
     dest = 'public/models/' + (id === 'kagurazaka' ? 'quest3/' : '') + id + '.glb'
@@ -145,7 +145,7 @@ for (const id of targets.length ? targets : ['house', 'mio']) {
     !doc
       .getRoot()
       .listNodes()
-      .some((n) => n.getName() === (id === 'mio' ? 'Contour' : 'Furin'))
+      .some((n) => n.getName() === (id === 'deepseek' ? 'Contour' : 'Furin'))
   )
     throw Error('Unexpected source model. Regenerate the Blender export.')
 
@@ -167,7 +167,7 @@ for (const id of targets.length ? targets : ['house', 'mio']) {
     doc
       .getRoot()
       .listNodes()
-      .map((n) => [n, lightIndex(n, id === 'mio')]),
+      .map((n) => [n, lightIndex(n, id === 'deepseek')]),
   )
   if (id === 'house' || id === 'kagurazaka') {
     batchRooms(doc, indices)

@@ -11,13 +11,13 @@ import { initialDesire, expressionFor, acceptedOffer } from '../src/game/desire.
 import { motionAccess } from '../src/game/motion.mjs'
 import { prepareTurn } from '../server/mate-context.mjs'
 import { parseDecision, decisionMessages } from '../server/intimacy.mjs'
-import { MioPerformance } from '../src/game/mio-performance.ts'
+import { DeepSeekPerformance } from '../src/game/deepseek-performance.ts'
 
 const adult = { ...defaultMateConfig, profile:'adult-romance', systemPrompt:spPresets.find(p=>p.id==='adult-romance').systemPrompt }
 const high = { libido:86, arousal:86, inhibition:10, initiative:85 }
 const body = { version:1, adult:true, free:true, status:'idle', distance:1.4 }
 const scene = { body, visible:true, ready:true, place:'room' }
-const snapshot = { mate:{name:'澪'}, recent:[], saved:[], story:'beach' }
+const snapshot = { mate:{name:'deepseek'}, recent:[], saved:[], story:'beach' }
 
 function fixture(values = high) {
   let at = 1000
@@ -30,7 +30,7 @@ function fixture(values = high) {
     at += elapsed
     return store.tick(get(), { ...scene, ...overrides })
   }
-  const turn = (text, replyTo, extra) => store.turn(get(), { ...scene, text, replyTo, ...extra }, '澪')
+  const turn = (text, replyTo, extra) => store.turn(get(), { ...scene, text, replyTo, ...extra }, 'deepseek')
   function offer(language='zh', spoken=true, choice=language==='ja'?'hug':'cheek') {
     tick()
     const {plan} = tick(12000,{language})
@@ -66,7 +66,7 @@ test('separate desire, inhibition and initiative drive live expression skills, n
   assert.equal(bold.eligible,true)
   assert.equal(expressionFor({...high,inhibition:95}).face,null)
   assert.equal(expressionFor({...high,initiative:0}).eligible,false)
-  const player = new MioPerformance()
+  const player = new DeepSeekPerformance()
   for (const e of [shy,bold]) {
     assert.equal(player.express(e.face,e.strength),true)
     for (let i=0;i<7;i++) player.step(.1,false)
@@ -276,7 +276,7 @@ test('the model sees the current situation and recent private context but no pla
   x.get().recent.push({user:'上一轮的问题',text:'上一轮的回答'})
   x.tick(0,{hand:true})
   const {plan}=x.tick(12000,{place:'studio',night:true,hand:true,token:x.token})
-  const messages=decisionMessages(plan,adult,'澪')
+  const messages=decisionMessages(plan,adult,'deepseek')
   const details=JSON.parse(messages.at(-1).content)
   assert.equal(details.所在位置,'卧室')
   assert.equal(details.时间,'夜晚')
@@ -286,7 +286,7 @@ test('the model sees the current situation and recent private context but no pla
   assert.deepEqual(details.对话,[['上一轮的问题','上一轮的回答']])
   assert.equal(JSON.stringify(messages).includes(x.token),false)
   const off={...adult,memory:{...adult.memory,recentTurns:0}}
-  assert.deepEqual(JSON.parse(decisionMessages(plan,off,'澪')[1].content).对话,[])
+  assert.deepEqual(JSON.parse(decisionMessages(plan,off,'deepseek')[1].content).对话,[])
   const silence=x.store.resolve(x.get(),plan,generate(plan,'wait',''))
   assert.deepEqual(silence, {quiet:true,glance:{eyes:'heart',blush:plan.effect.blush*.55}})
   x.store.presented(x.get(),{silent:'glance',...silence.glance})
@@ -415,7 +415,7 @@ test('a one-off face preview never changes preferences, calls the model or autho
 })
 
 test('iris shapes and cheek tint rise, fade and clear on interruption or reduced motion',()=>{
-  const perf=new MioPerformance()
+  const perf=new DeepSeekPerformance()
   const tint={set:(...values)=>values}
   for(const [eye,values] of [['heart',[1,0,.9]],['star',[0,1,.9]],['natural',[0,0,.9]]]){
     perf.colorFace(eye,.9)

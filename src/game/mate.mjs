@@ -12,7 +12,7 @@ export function validMateName(value) {
 // Accept the old recogniser's homophones only when that name is selected.
 export function withoutAddress(text, name = defaultMateName, voice = false) {
   const line = text.trimStart()
-  if (voice && name === '澪') return line.replace(/^小?[澪零玲铃灵凌][，,、\s]*/, '')
+  if (voice && name === 'deepseek') return line.replace(/^小?(?:deepseek|[零玲铃灵凌])[，,、\s]*/i, '')
   for (const prefix of [name, '小' + name]) {
     const start = line.slice(0, prefix.length)
     if (start.toLowerCase() !== prefix.toLowerCase()) continue

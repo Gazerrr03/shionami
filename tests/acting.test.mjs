@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Acting } from '../src/app/acting.ts'
-import { MioPerformance } from '../src/game/mio-performance.ts'
-import draft from '../studio/quest3/mio/expressions/remembered.json' with { type: 'json' }
+import { DeepSeekPerformance } from '../src/game/deepseek-performance.ts'
+import draft from '../studio/quest3/deepseek/expressions/remembered.json' with { type: 'json' }
 
 const live = { ...draft, status: 'live', reply:['记得'] }
 const input = { speaker: 'mio', history: [{ speaker:'user', text:'我还记得你喜欢蓝色' }], text:'原来你记得' }
@@ -10,7 +10,7 @@ const flush = () => new Promise(done => setImmediate(done))
 
 test('at caption and audio onset only the final clause can trigger a score', async () => {
   for (const source of ['caption','audio']) {
-    const actor = new MioPerformance()
+    const actor = new DeepSeekPerformance()
     const a = new Acting(actor, () => [live])
     const done = a.present({ ...input, text: '以为你忘了……' }, source, actor.token)
     await flush()
@@ -31,7 +31,7 @@ test('at caption and audio onset only the final clause can trigger a score', asy
 test('playback never waits for a decision and expired or withdrawn work is dropped', async () => {
   for (const reason of ['late', 'interrupted', 'muted', 'relocated', 'ended', 'replaced', 'withdrawn', 'failure']) {
     let time = 0, pool = [live]
-    const actor = new MioPerformance()
+    const actor = new DeepSeekPerformance()
     const pending = Promise.withResolvers()
     const a = new Acting(actor, () => pool, () => pending.promise, () => time)
     const end = a.present(input, 'audio', actor.token)
@@ -52,7 +52,7 @@ test('playback never waits for a decision and expired or withdrawn work is dropp
 })
 
 test('a semantic stop leaves the next clause of the same turn playable', async () => {
-  const actor = new MioPerformance()
+  const actor = new DeepSeekPerformance()
   const other = { ...live, id:'other', intent:'另一段', reply:['谢谢你'] }
   const acting = new Acting(actor, () => [live, other])
   const token = actor.token
@@ -71,7 +71,7 @@ test('missing audio onset keeps a timed caption and skips the accent', async () 
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const fail of [false,true]) {
       const captions = []
-      const chat = new Conversation({ speech:true, mate:{name:'海音'} }, { performance:new MioPerformance() }, {
+      const chat = new Conversation({ speech:true, mate:{name:'海音'} }, { performance:new DeepSeekPerformance() }, {
         caption: (...args) => captions.push(args), toast(){}, status(){},
       }, () => [live])
       chat.audio.play = async () => { if (fail) throw Error('decode failed') }

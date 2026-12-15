@@ -52,7 +52,7 @@ function render(ms) {
   }
   watch.panel.visible = fields.wrist.checked
   watch.draw(title, hover, light, false, false)
-  caption.draw(fields.captions.checked ? fields.line.value.trim() : '', fields.speaker.value, '澪')
+  caption.draw(fields.captions.checked ? fields.line.value.trim() : '', fields.speaker.value, 'deepseek')
   const aspect = camera.aspect
   // At depth 1 the viewport is one metre high. The sheet stays at a
   // constant pixel density even when the caption has just one word.

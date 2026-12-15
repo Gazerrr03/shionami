@@ -1,5 +1,5 @@
 import { MathUtils, Quaternion, Vector3, type Matrix4 } from 'three'
-import { contactOnly, grabbable, type Hit, type MioSurface } from './mio-surface.ts'
+import { contactOnly, grabbable, type Hit, type DeepSeekSurface } from './deepseek-surface.ts'
 
 const { clamp, smoothstep } = MathUtils
 const up = new Vector3(0, 1, 0)
@@ -169,7 +169,7 @@ function skin(p: Vector3, allowance: number) {
   return radial >= 0.62 && radial <= 1 + allowance / belt.z
 }
 export class Contact {
-  surface?: MioSurface
+  surface?: DeepSeekSurface
   player = new PlayerFrame()
   left = new Hand()
   right = new Hand()
@@ -238,9 +238,9 @@ export class Contact {
     if (this.enabled && !this.embracing && (!this.lock || type === 'pinch' || this.which === 'touch'))
       this.fire(type, side)
   }
-  // On the live Mio rig, accept only the visible garment or exposed skin.
+  // On the live DeepSeek rig, accept only the visible garment or exposed skin.
   // Keep the compact belt for other rigs and for the two-palm wrap test.
-  private inspectSurface(h: Hand, dt: number, surface: MioSurface) {
+  private inspectSurface(h: Hand, dt: number, surface: DeepSeekSurface) {
     const p = h.pointing ? h.index : h.palm
     const pad = h.grip !== undefined
     // A missing thumb can still leave a valid index touch. Reacquiring

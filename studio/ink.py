@@ -22,7 +22,7 @@ def ramp(nt, name, source, x, y, stops):
 
 def material(template, name, colours, edge):
     mat = template.copy()
-    mat.name = "Mio | " + name
+    mat.name = "DeepSeek | " + name
     nt = mat.node_tree
     nt.nodes.clear()
     output = node(nt, "OutputMaterial", 710, 351)

@@ -201,7 +201,7 @@ test('late recognition is discarded after cancellation, and quiet still closes t
   assert.deepEqual(next.status, ['quiet'])
   assert.equal(next.sent.length, 0)
   const voice = draft()
-  voice.api.mateName = () => '澪'
+  voice.api.mateName = () => 'deepseek'
   for (const text of ['我还在想', '零你可以说了', '零关掉麦克风']) {
     await voice.d.receive(new TextEncoder().encode(text).buffer)
   }

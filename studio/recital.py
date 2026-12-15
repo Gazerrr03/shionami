@@ -1,6 +1,6 @@
 """Camera blocking for 《给窗留一条缝》.
 
-M is relative to Mio's seat. G is relative to the bridge and strings.
+M is relative to DeepSeek's seat. G is relative to the bridge and strings.
 All final poses are ordinary editable Blender cameras, with focus pull
 keyframes and a shot marker on each cut.
 """
@@ -11,7 +11,7 @@ from mathutils import Vector as V
 
 def cameras(scene, data, lens):
     scene.frame_set(93)
-    seat = bpy.data.objects["Mio"].matrix_world.copy()
+    seat = bpy.data.objects["DeepSeek"].matrix_world.copy()
     neck = bpy.data.objects["Guitar"].matrix_world.copy()
 
     def m(x, y, z):

@@ -54,7 +54,7 @@
     "model": "Qwen 本地 4B",
     "source": "scene",
     "input": "你是人吗？",
-    "reply": "我是澪，住在这间海边小屋里的 AI 伙伴。",
+    "reply": "我是deepseek，住在这间海边小屋里的 AI 伙伴。",
     "mood": "soft",
     "initial": 1,
     "ms": 1

@@ -39,37 +39,37 @@ const examples = [
   ['现在已经好多了，谢谢你听我说。', undefined],
 ]
 const addressed = [
-  ['澪，看看我。', 'turn'],
-  ['澪，我们到阳台去吧。', 'deck'],
-  ['小澪，过来陪陪我。', 'come'],
-  ['澪，来击个掌。', 'five'],
-  ['澪，能牵一下我的手吗？', 'palm'],
-  ['澪，先听我说完。', 'listen'],
-  ['澪，能陪我坐一会儿吗？', 'tea'],
-  ['澪，关掉麦克风。', 'quiet'],
-  ['澪，让我安静一会儿。', 'quiet'],
-  ['澪，一起听首歌吧。', 'record'],
-  ['澪，把音乐关掉。', 'stopRecord'],
-  ['澪，我们一起等流星吧。', 'coast'],
-  ['澪，我们去海边吧。', 'coast'],
-  ['澪，我不想去海边。'],
-  ['澪，昨天我跟朋友去看海了。'],
-  ['澪，我没叫你过来。'],
-  ['澪，你记得我喜欢的颜色吗？'],
-  ['澪，我真的不知道今天该做什么了。'],
+  ['deepseek，看看我。', 'turn'],
+  ['deepseek，我们到阳台去吧。', 'deck'],
+  ['小deepseek，过来陪陪我。', 'come'],
+  ['deepseek，来击个掌。', 'five'],
+  ['deepseek，能牵一下我的手吗？', 'palm'],
+  ['deepseek，先听我说完。', 'listen'],
+  ['deepseek，能陪我坐一会儿吗？', 'tea'],
+  ['deepseek，关掉麦克风。', 'quiet'],
+  ['deepseek，让我安静一会儿。', 'quiet'],
+  ['deepseek，一起听首歌吧。', 'record'],
+  ['deepseek，把音乐关掉。', 'stopRecord'],
+  ['deepseek，我们一起等流星吧。', 'coast'],
+  ['deepseek，我们去海边吧。', 'coast'],
+  ['deepseek，我不想去海边。'],
+  ['deepseek，昨天我跟朋友去看海了。'],
+  ['deepseek，我没叫你过来。'],
+  ['deepseek，你记得我喜欢的颜色吗？'],
+  ['deepseek，我真的不知道今天该做什么了。'],
   ['我昨天跟小玲说，我们去海边吧。'],
   ['小玲说，明天和我去看海吧。'],
   ['零点的时候我还在等地铁。'],
-  ['澪，今天先不放音乐了。'],
-  ['澪，你先别关麦克风。'],
-  ['澪，你还记得那次陪我喝茶吗？'],
-  ['澪，我今天很高兴。'],
-  ['澪，别叫我一起回家。'],
+  ['deepseek，今天先不放音乐了。'],
+  ['deepseek，你先别关麦克风。'],
+  ['deepseek，你还记得那次陪我喝茶吗？'],
+  ['deepseek，我今天很高兴。'],
+  ['deepseek，别叫我一起回家。'],
 ]
 // Keep later activities separate so the original recognizer comparison
 // can still be replayed against the same lines and room noise.
 const outings = [
-  ['澪，今天有点累，可以给我弹一小段吗？', 'recital'],
+  ['deepseek，今天有点累，可以给我弹一小段吗？', 'recital'],
   ['能给我弹一段吉他吗？', 'recital'],
   ['我想听你弹吉他。', 'recital'],
   ['你能弹首曲子给我听吗？', 'recital'],
@@ -81,7 +81,7 @@ const outings = [
   ['我们走路去海边吧。', 'stroll'],
   ['你能走慢一点吗？', 0.66],
   ['正常走吧。', 1],
-  ['澪，等等我。', 'pause'],
+  ['deepseek，等等我。', 'pause'],
   ['你能等我一下吗？', 'pause'],
   ['接着走吧。', 'resume'],
   ['继续散步吧。', 'resume'],
@@ -218,10 +218,10 @@ for (const { text, expected, pcm } of lines) {
     transcript,
     expected === 'pick' || expected === 'hang' ? expected : !activities,
     true,
-    '澪',
+    'deepseek',
   )
   const actual =
-    (activities ? walkingPace(transcript, true, '澪') : undefined) ??
+    (activities ? walkingPace(transcript, true, 'deepseek') : undefined) ??
     (typeof action === 'object'
       ? ['tea', 'tide', 'recital', 'stroll'].find((k) => action[k]) || action.place
       : action)

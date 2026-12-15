@@ -195,7 +195,7 @@ try {
             }
           }
           last = label
-          if (checkpoint++ > 160) throw Error('Mio did not reach the shore')
+          if (checkpoint++ > 160) throw Error('DeepSeek did not reach the shore')
           if (process.env.SURVEY) await snap('guided' + String(checkpoint).padStart(3, '0'))
           await p.waitForTimeout(process.env.SURVEY ? 660 : 430)
         }

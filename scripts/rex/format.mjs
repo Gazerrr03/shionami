@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { validateBytes } from 'gltf-validator'
 
-export const destination = 'output/rex/Mio/'
+export const destination = 'output/rex/DeepSeek/'
 mkdirSync(destination, { recursive: true })
 
 export async function source(name) {

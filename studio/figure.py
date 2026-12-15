@@ -1,4 +1,4 @@
-"""Mio's layered knit, skirt, hands, bag and jewellery. Pivots are in rest space."""
+"""DeepSeek's layered knit, skirt, hands, bag and jewellery. Pivots are in rest space."""
 
 from math import asin, cos, exp, pi, sin, tau
 

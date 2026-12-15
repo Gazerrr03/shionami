@@ -1,5 +1,5 @@
 import { Euler, MathUtils, Quaternion, Vector3, type Object3D } from 'three'
-import type { Mio } from './mio.ts'
+import type { DeepSeek } from './deepseek.ts'
 import type { PlayerFrame } from './contact.ts'
 
 const { clamp, smoothstep } = MathUtils
@@ -65,7 +65,7 @@ function chain(base: Object3D, hinge: Object3D, end: Object3D, goal: Vector3, hi
   turn(hinge, c.sub(b), d.copy(a).addScaledVector(axis, len).sub(b), weight)
 }
 
-function placeFoot(actor: Mio, side: string, point: Vector3, rotation: Quaternion) {
+function placeFoot(actor: DeepSeek, side: string, point: Vector3, rotation: Quaternion) {
   const k = actor.bones,
     foot = k['Foot' + side]
   pole.set(0, 0, 1).applyQuaternion(actor.quaternion)
@@ -117,7 +117,7 @@ export class ContactFit {
   // Run after the listening clip and gesture retargeting so their transforms
   // cannot overwrite the contact. Grip strength is independent of gait.
   solve(
-    actor: Mio,
+    actor: DeepSeek,
     viewer: PlayerFrame,
     zone: string,
     part: string,

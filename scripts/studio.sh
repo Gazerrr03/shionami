@@ -30,10 +30,10 @@ case "${1:-all}" in
     shift
     run_blender stills "$@"
     ;;
-  house|mio)
+  house|deepseek)
     id="$1"
     shift
-    if [[ "$id" == house ]]; then run_blender build "$@"; else run_blender mio "$@"; fi
+    if [[ "$id" == house ]]; then run_blender build "$@"; else run_blender deepseek "$@"; fi
     if [[ "$id" == house && " $* " == *" check "* ]]; then exit 0; fi
     node scripts/pack.mjs "$id"
     ;;
@@ -41,10 +41,10 @@ case "${1:-all}" in
     mode="${1:-all}"
     if [[ "$mode" == final ]]; then
       run_blender build final all
-      run_blender mio final portrait threequarter full blink profile
+      run_blender deepseek final portrait threequarter full blink profile
     else
       run_blender build final
-      run_blender mio final
+      run_blender deepseek final
     fi
     node scripts/pack.mjs
     npm run rex
@@ -88,7 +88,7 @@ case "${1:-all}" in
     node scripts/encode.mjs "$film"
     ;;
   *)
-    echo 'usage: npm run studio -- all|final|house|stills|mio|rig|take|window|prints|movie|resume|encode [evening|window]'
+    echo 'usage: npm run studio -- all|final|house|stills|deepseek|rig|take|window|prints|movie|resume|encode [evening|window]'
     exit 2
     ;;
 esac

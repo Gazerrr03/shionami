@@ -15,11 +15,11 @@ sys.path.insert(0, str(HERE))
 from mesh import studio_view
 
 ROOT = HERE.parent
-PACK = ROOT / "output/rex/Mio"
+PACK = ROOT / "output/rex/DeepSeek"
 manifest = json.loads((PACK / "avatar.json").read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
-# Isolate the extension change. Mio.glb and mio.glb are the same file on APFS.
-with tempfile.TemporaryDirectory(prefix="mio-import-") as folder:
+# Isolate the extension change. DeepSeek.glb and deepseek.glb are the same file on APFS.
+with tempfile.TemporaryDirectory(prefix="deepseek-import-") as folder:
     temp = Path(folder) / "rig.glb"
     shutil.copyfile(PACK / manifest["vrm"], temp)
     bpy.ops.import_scene.gltf(filepath=str(temp))
@@ -30,8 +30,8 @@ if len(rig.pose.bones) != 51:
 rig.show_in_front = True
 rig.data.display_type = "STICK"
 rig.data.show_names = False
-rig.name = "Mio | Humanoid"
-scene.name = "Mio | VRM pose studio"
+rig.name = "DeepSeek | Humanoid"
+scene.name = "DeepSeek | VRM pose studio"
 scene.render.fps = 24
 
 
@@ -126,7 +126,7 @@ bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True)
 studio_view()
 bpy.context.preferences.filepaths.save_version = 0
-bpy.ops.wm.save_as_mainfile(filepath=str(HERE / "Mio-Rig.blend"), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(HERE / "DeepSeek-Rig.blend"), compress=True)
 for name, f in stills.items():
     if name in sys.argv or "all" in sys.argv:
         scene.frame_set(f)

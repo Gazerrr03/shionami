@@ -383,7 +383,7 @@ export class Player {
     this.body.sky = this.world.meteors
     this.body.view = 'shore'
     if (this.xr) return
-    // A deliberate scene cut lets a caller see both the sky and Mio.
+    // A deliberate scene cut lets a caller see both the sky and DeepSeek.
     // The headset keeps its actual pose throughout.
     if (this.phone) {
       this.skyCall = true

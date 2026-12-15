@@ -4,6 +4,7 @@ import { AmbientLight, Group, PerspectiveCamera, Scene, Vector3, WebGLRenderer }
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { Conversation } from '../../src/app/conversation.ts'
 import { Body } from '../../src/game/body.ts'
+import { DeepSeek } from '../../src/game/deepseek.ts'
 import { locations } from '../../src/game/home.ts'
 import { checkLibrary } from '../../src/game/expression-library.mjs'
 
@@ -34,7 +35,7 @@ async function replay(enabled, renderer, scene, camera, rig) {
   const { feet, partner } = locations.room
   const eyes = new Vector3(...feet)
   eyes.y += 1.54
-  const root = rig.clone()
+  const root = new DeepSeek(rig, { value: 0 })
   root.position.set(...partner)
   root.rotation.y = Math.atan2(eyes.x-root.position.x, eyes.z-root.position.z)
   scene.add(root)
@@ -68,11 +69,11 @@ async function replay(enabled, renderer, scene, camera, rig) {
   }
   const frames = [], cases = []
   let current, lastActive, last = now(), views = 0
-  const brow = root.getObjectByName('BrowL')
+  const face = rig.scene.getObjectByName('Face')
   const relative = new Vector3(0,0,-1)
   const ready = Promise.withResolvers()
   let submitted, warmFrames = 0
-  brow.onAfterRender = () => { submitted = true }
+  face.onAfterRender = () => { submitted = true }
   // The XR session already owns its frame loop. Registering another
   // window loop after XR startup can submit and count the same frame twice.
   const loop = STEREO ? renderer.xr : renderer
@@ -94,10 +95,10 @@ async function replay(enabled, renderer, scene, camera, rig) {
       if (body.performance.active) {
         const id = body.performance.active
         if (lastActive !== id) current.started.push(id)
-        // The target scores lift BrowL. Exclude its ambient lift and
+        // The target scores lift the left brow. Exclude its ambient lift and
         // require the actual mesh to be submitted, even in stereo.
-        const base = body.delight * .71 + body.question * .09 + body.happy * .11
-        const lift = brow.morphTargetInfluences[brow.morphTargetDictionary.lift]
+        const base = body.delight * .47 + body.question * .5 + body.happy * .12
+        const lift = face.morphTargetInfluences[face.morphTargetDictionary['Brow.Lift.L']]
         if (submitted && lift - base >= .025) current.firstVisibleMs ??= elapsed
       }
       lastActive = body.performance.active
@@ -232,9 +233,11 @@ async function run() {
       renderer.xr.setFramebufferScaleFactor(.6)
       await renderer.xr.setSession(session)
     }
-    const { scene:rig } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/mio.glb')
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+    const bytes = await (await send('/deepseek.glb')).arrayBuffer()
     for (const enabled of [false,true]) {
       text.textContent = enabled ? '开启候选表演，回放合成对话' : '关闭候选表演，回放合成对话'
+      const rig = await loader.parseAsync(bytes.slice(0), '')
       results.push(await replay(enabled,renderer,scene,camera,rig))
     }
   } finally {

@@ -1,5 +1,5 @@
 import type { SpeechProgress } from './listen.ts'
-import type { MioPerformance } from '../game/mio-performance.ts'
+import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
 import { routePerformance, skipListening } from '../game/performance-router.mjs'
 
 type Cue = { id: string, version: number, status: string }
@@ -23,7 +23,7 @@ function reliable(text: string) {
 }
 
 export class ListeningReaction {
-  private actor: MioPerformance
+  private actor: DeepSeekPerformance
   private pool: Cue[]
   private utterance = 0
   private revision = 0
@@ -31,7 +31,7 @@ export class ListeningReaction {
   private closed = false
   private seen = new Set<string>()
 
-  constructor(actor: MioPerformance, pool: Cue[]) {
+  constructor(actor: DeepSeekPerformance, pool: Cue[]) {
     this.actor = actor
     this.pool = pool
   }

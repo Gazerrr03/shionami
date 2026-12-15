@@ -13,28 +13,28 @@ BASE = """
 README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
 .gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command public/credits.txt
 打开VR组件库.command public/vr-glass.json src/ui/README.md
-public/models/quest3/kagurazaka.glb public/models/quest3/mio.glb public/models/quest3/ReActIdle-LICENSE.txt
+public/models/quest3/kagurazaka.glb public/models/quest3/deepseek.glb public/models/quest3/ReActIdle-LICENSE.txt
 tests/audio/arrival.wav tests/audio/README.md
 tests/fixtures/performance-contexts.mjs
 docs/performance-eval/README.md docs/performance-eval/run.jsonl docs/performance-eval/rehearsal.jsonl
 docs/performance-eval/pilot.jsonl docs/performance-eval/ballot/blind.md docs/performance-eval/ballot/key.jsonl
-studio/quest3/mio/expressions/remembered.json studio/quest3/mio/expressions/README.md
-studio/quest3/mio/expressions/author.mjs studio/quest3/mio/expressions/preview.mjs
-studio/quest3/mio/expressions/render.py studio/quest3/mio/expressions/SKILL.md
-studio/quest3/mio/expressions/library.mjs studio/quest3/mio/expressions/plates.mjs studio/quest3/mio/expressions/LIBRARY.md
-studio/Mio.blend studio/Mio-Rig.blend studio/Shionami.blend studio/Evening.blend studio/Window.blend
+studio/quest3/deepseek/expressions/remembered.json studio/quest3/deepseek/expressions/README.md
+studio/quest3/deepseek/expressions/author.mjs studio/quest3/deepseek/expressions/preview.mjs
+studio/quest3/deepseek/expressions/render.py studio/quest3/deepseek/expressions/SKILL.md
+studio/quest3/deepseek/expressions/library.mjs studio/quest3/deepseek/expressions/plates.mjs studio/quest3/deepseek/expressions/LIBRARY.md
+studio/DeepSeek.blend studio/DeepSeek-Rig.blend studio/Shionami.blend studio/Evening.blend studio/Window.blend
 studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
-output/导览.html output/rex/Mio.zip output/playwright/results.json output/showcase/Duet.mp4
+output/导览.html output/rex/DeepSeek.zip output/playwright/results.json output/showcase/Duet.mp4
 output/showcase/Evening.mp4 output/showcase/Shionami.mp4 output/showcase/Stereo.mp4 output/showcase/Call.mp4
 output/showcase/Recital.mp4 output/showcase/Walk.mp4
 docs/Mate架构图.html docs/Mate控制台.html docs/Mate生活预演.html
 """
 # Keep the public studies separate from private inputs and generated auditions.
 STUDIES = {
-    "studio/quest3/mio/assembly": """
+    "studio/quest3/deepseek/assembly": """
         README.md assemble.py build.sh check.py preview.py timing.mjs verify.mjs
     """,
-    "studio/quest3/mio/hair": """
+    "studio/quest3/deepseek/hair": """
         README.md bake.mjs build.sh check.py contact.mjs review.mjs shots.ts
         strands.py studies.json verify.mjs
     """,
@@ -42,7 +42,7 @@ STUDIES = {
         README.md index.html prompts.md reference/hair-front-plain-v2.png reference/shy-beats.png
         expressions/angry.png expressions/blink.png expressions/happy.png expressions/relaxed.png
         expressions/sad.png expressions/shy.png expressions/surprised.png
-        rig/README.md rig/Mio-baked.glb rig/Mio-live.glb rig/Mio-motion.mp4 rig/Mio-study.blend
+        rig/README.md rig/DeepSeek-baked.glb rig/DeepSeek-live.glb rig/DeepSeek-motion.mp4 rig/DeepSeek-study.blend
         rig/measurements.json rig/source/blender.py rig/source/head.mjs rig/source/motion.mjs
         tripo/01-head/front.png tripo/01-head/left.png
         tripo/02-hair/back.png tripo/02-hair/front.png tripo/02-hair/left.png tripo/02-hair/right.png
@@ -65,7 +65,7 @@ public/art/*.webp public/audio/*.mp3 public/models/*.glb
 src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag
 server/*.mjs server/*.py studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
 tests/*.mjs tests/browser/*.mjs tests/browser/*.html tests/rex/*.mjs tests/rex/*.py
-output/rex/Mio/*.vrm output/rex/Mio/*.vrma output/rex/Mio/*.glb output/rex/Mio/avatar.json
+output/rex/DeepSeek/*.vrm output/rex/DeepSeek/*.vrma output/rex/DeepSeek/*.glb output/rex/DeepSeek/avatar.json
 output/qa/*.json output/qa/quality/*.json output/qa/quality/*.png
 """
 STILLS = """

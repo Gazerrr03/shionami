@@ -22,14 +22,14 @@ data = json.loads((ROOT / ".work" / ("window.json" if recital else "take.json"))
 bpy.ops.wm.open_mainfile(filepath=str(HERE / "Shionami.blend"))
 scene = bpy.context.scene
 scene.name = "Shionami | A window left ajar" if recital else "Shionami | An evening together"
-cast = bpy.data.collections.new("08  /  Mio")
+cast = bpy.data.collections.new("08  /  DeepSeek")
 scene.collection.children.link(cast)
-with bpy.data.libraries.load(str(HERE / "Mio.blend"), link=False) as (src, dst):
-    dst.collections = [name for name in src.collections if name.startswith("Mio | ")]
+with bpy.data.libraries.load(str(HERE / "DeepSeek.blend"), link=False) as (src, dst):
+    dst.collections = [name for name in src.collections if name.startswith("DeepSeek | ")]
 for collection in dst.collections:
     cast.children.link(collection)
-if "Mio" not in cast.all_objects:
-    raise ValueError("Rebuild Mio.blend before sampling a take.")
+if "DeepSeek" not in cast.all_objects:
+    raise ValueError("Rebuild DeepSeek.blend before sampling a take.")
 
 
 def animate():

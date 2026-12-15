@@ -10,7 +10,7 @@ import { departure, Stroll, Trail } from '../src/game/stroll.ts'
 import { surfaceAt } from '../src/game/steps.ts'
 
 const house = await source('house'),
-  model = await source('mio')
+  model = await source('deepseek')
 house.updateMatrixWorld(true)
 const solids = [],
   parts = [],

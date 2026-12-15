@@ -45,7 +45,7 @@
 <p class="note">原起居层与旧阳台相差 26 厘米。先试调整宅内高度和踏步，外部庭院与海岸的坐标保持不动。</p>
 <div class="hint"><a href="references/kagurazaka-overview.jpg" target="_blank">看神乐坂原型</a>　/　<a href="kagurazaka/audit.json" target="_blank">住宅资产检查</a></div></div></section><section id="wrist" hidden class="grid"><div>
 <div class="mock" id="mock"><button hidden id="watch" class="watch" title="点表收起" aria-label="点表收起"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="14" cy="14" r="11"/><path d="M14 7V14L20 16"/></svg></button><div id="glass" class="glass" hidden><div class="sub"><span id="heading">潮间</span><button id="back">收起 ×</button></div><div id="choices"></div></div></div>
-<div class="keys"><button data-cmd="x"><b>X</b> 唤表 / 收表</button><button data-cmd="b"><b>B</b> 打断 / 返回</button><button data-cmd="a"><b>A</b> 麦克风</button><button data-cmd="y"><b>Y</b> 叫澪</button></div>
+<div class="keys"><button data-cmd="x"><b>X</b> 唤表 / 收表</button><button data-cmd="b"><b>B</b> 打断 / 返回</button><button data-cmd="a"><b>A</b> 麦克风</button><button data-cmd="y"><b>Y</b> 叫deepseek</button></div>
 <div class="bar"><span id="status" role="status">菜单隐藏，按 X 试试。</span><button id="dim" class="hint">预览暗背景</button></div>
 <p class="hint">原包起居室静帧 + 桌面交互示意。可以直接按键盘 A、B、X、Y。不会启动麦克风或连接设备。</p></div>
 <div class="notes"><div class="tag">02　/　交互</div><h2>表在手边，视线留给她。</h2>
@@ -55,16 +55,16 @@
 <div style="margin-top:14px" class="hint"><a href="../../output/playwright/xr-activities.png" target="_blank">查看旧版双眼菜单</a></div>
 </div></section>
 <section id="looks" hidden><div class="ref">
-<figure class="card"><a class="oldbox" href="../../output/playwright/full.png" target="_blank"><img class="old" alt="旧版短发水手服澪" src="../../output/playwright/full.png"></a><figcaption>旧版游戏画面　/　留作差距对照</figcaption></figure>
+<figure class="card"><a class="oldbox" href="../../output/playwright/full.png" target="_blank"><img class="old" alt="旧版短发水手服deepseek" src="../../output/playwright/full.png"></a><figcaption>旧版游戏画面　/　留作差距对照</figcaption></figure>
 <figure class="card"><a href="references/whale-maid.png" target="_blank"><img src="references/whale-maid.png" alt="用户提供的鲸鱼女仆四视图和表情"></a><figcaption>建模依据　/　用户提供的原画，点开查看原图</figcaption></figure></div>
 <div class="shots"><div><h3>先对脸和轮廓</h3><p>用正、侧、背三面看脸型、蓝灰长发、环形呆毛、鳍耳和尾根。抬手的四分之三视图留作复核。要求有实际扩散模型生成的原始三维网格。</p></div>
 <div><h3>再看三渲二</h3><p><a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=8s" target="_blank">00:08</a> 看睫毛和肤色，<a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=39s" target="_blank">00:39</a> 看视线和转头。眼睑要真正合拢，侧脸能读出口型，刘海暗部随朝向稳定移动。</p></div>
 <div><h3>最后看她是否在房间里</h3><p><a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=63s" target="_blank">01:03</a> 看餐厨背光，<a href="https://www.youtube.com/watch?v=qzN8u9TtaGA&t=55s" target="_blank">00:55</a> 看夜灯范围。窗光、衣料和脚下阴影要相互呼应。保留自由视角，验证左右眼画面。</p></div></div></section>
-<div class="foot"><span>方向讨论稿　·　未接入游戏　·　2026.12.13</span><div><a href="../../output/qa/quest-dialogue-review/试听与动作调研/澪的声音试听.html" target="_blank">中日试听</a><a href="../../output/qa/quest-dialogue-review/试听与动作调研/澪的自主动作与通用骨骼.md" target="_blank">动作与骨骼</a><a href="方向校准.md" target="_blank">完整验收说明</a><a href="给原会话的指令.txt" target="_blank">纯文本指令</a></div></div>
+<div class="foot"><span>方向讨论稿　·　未接入游戏　·　2026.12.13</span><div><a href="../../output/qa/quest-dialogue-review/试听与动作调研/deepseek的声音试听.html" target="_blank">中日试听</a><a href="../../output/qa/quest-dialogue-review/试听与动作调研/deepseek的自主动作与通用骨骼.md" target="_blank">动作与骨骼</a><a href="方向校准.md" target="_blank">完整验收说明</a><a href="给原会话的指令.txt" target="_blank">纯文本指令</a></div></div>
 </main>
 <dialog id="pop"><div class="bar"><h2>给原会话的纠偏指令</h2><button id="close">关闭 ×</button></div><p>已包含人物、住宅、腕表、对话、语音与动作。复制全文后粘贴到「拆解猫娘 VR 陪伴项目」。此处不会自动发送。</p><textarea id="prompt" aria-label="给原会话的指令" readonly>请立即校正《潮间》的工作方向。以这条消息和 /Users/qizhi_dong/ImmersiveChat/docs/quest3/方向校准.md 为本阶段依据。先读文档及同目录的「空间与腕表预演.html」，核对当前文件和中断任务，保留旧版回退。暂停新增剧情、吉他曲目、手指微调、散步扩展、手机端和展示视频。保住现有对话、打断、动作、记忆与存档。
 
-第一份可评审成果是 Quest 3 第一人称下的一段连续相处。玩家在神乐坂住宅的餐桌旁，看见澪迎着窗光转身、对视、说话，能靠近侧移看清脸和背后的鲸尾，随时打断她。全程默认无菜单，主动唤表后可操作，收腕回到房间。最终目标是脱离 Mac、断网可运行的 Android 独立应用。
+第一份可评审成果是 Quest 3 第一人称下的一段连续相处。玩家在神乐坂住宅的餐桌旁，看见deepseek迎着窗光转身、对视、说话，能靠近侧移看清脸和背后的鲸尾，随时打断她。全程默认无菜单，主动唤表后可操作，收腕回到房间。最终目标是脱离 Mac、断网可运行的 Android 独立应用。
 
 1. 人物只认 docs/quest3/references/whale-maid.png 原画，正侧背和表情严格对齐。必须真实使用多视图扩散模型生成 3D 底模。核查 Tripo、Meshy 的具体版本，无法确认扩散架构时选有技术说明的 Hunyuan3D-2mv 等。记录输入、版本、任务号或本地运行记录、原网格与转台。再用 Blender 精修脸、眼、长发、鳍耳、裙装和立体鲸尾，重拓扑、绑骨、表情、口型，复用 VRM 动作。旧水手服、小包、程序拼模或二维效果图不能替代交付。需要登录、付费或缺少素材外传授权时说明具体缺口，继续推进住宅和 UI。
 
@@ -72,11 +72,11 @@
 
 3. 只重做民宅。以项目根目录 Kagurazaka_完整项目.zip 的可编辑工程和原始平剖为依据。保留旋梯、挑空、窗匣和前起居后厨房的动线，按做饭、喝茶、并坐和错身局部扩宽。先解决 3.20 米与旧阳台 2.94 米高差、上下层导航、碰撞与交互点。保留外部庭院、道路、海岸和灯塔，只做接口必需的最小调整。不可整包替换世界。
 
-4. VR 移除常驻贴脸操作条、悬停和空点弹菜单。按键优先，默认 A 麦克风、B 打断或返回、X 显隐腕表、Y 叫澪过来。保留摇杆移动、转向、瞬移及扳机指物。腕表首层仅地点、一起做、设置，借鉴 Vision Pro 的轻薄玻璃、边缘高光和可读性。用真机检查误触、遮脸、左右眼与跟踪丢失。
+4. VR 移除常驻贴脸操作条、悬停和空点弹菜单。按键优先，默认 A 麦克风、B 打断或返回、X 显隐腕表、Y 叫deepseek过来。保留摇杆移动、转向、瞬移及扳机指物。腕表首层仅地点、一起做、设置，借鉴 Vision Pro 的轻薄玻璃、边缘高光和可读性。用真机检查误触、遮脸、左右眼与跟踪丢失。
 
-沿用已经完成的调研，先读项目内 output/qa/quest-dialogue-review/ 下的《澪的本地配置清单.md》《检查报告.md》《汐诺评论区与澪的动作设计.md》，以及其「试听与动作调研」子目录中的《澪的声音试听.html》《试听说明与参数.md》《澪的自主动作与通用骨骼.md》。以下候选用于分阶段验证。先做人物、住宅、腕表小样，再把一句话、一个眼神、一次打断串起来。不要为此批量装模型或重写动作系统。
+沿用已经完成的调研，先读项目内 output/qa/quest-dialogue-review/ 下的《deepseek的本地配置清单.md》《检查报告.md》《汐诺评论区与deepseek的动作设计.md》，以及其「试听与动作调研」子目录中的《deepseek的声音试听.html》《试听说明与参数.md》《deepseek的自主动作与通用骨骼.md》。以下候选用于分阶段验证。先做人物、住宅、腕表小样，再把一句话、一个眼神、一次打断串起来。不要为此批量装模型或重写动作系统。
 
-5. 对话先区分听错、记错、模型答错和程序改错。对照识别文本、召回内容、原始回复与实际出声，查 agent、recall、presence 的提示词和分流。澪是成年女性，温柔俏皮，用玩家当下的中文或日语简短口语回应，接住具体细节，有自己的偏好。允许成年人之间自愿的暧昧、调情与亲密关系，不描写露骨性行为，犹豫或拒绝就停。测试否定、改名、主客体、时间、跨六轮记忆和「只听我说→换你问我」，以最新明确表达为准。
+5. 对话先区分听错、记错、模型答错和程序改错。对照识别文本、召回内容、原始回复与实际出声，查 agent、recall、presence 的提示词和分流。deepseek是成年女性，温柔俏皮，用玩家当下的中文或日语简短口语回应，接住具体细节，有自己的偏好。允许成年人之间自愿的暧昧、调情与亲密关系，不描写露骨性行为，犹豫或拒绝就停。测试否定、改名、主客体、时间、跨六轮记忆和「只听我说→换你问我」，以最新明确表达为准。
 
 6. 保留 Mac 的 Qwen3.5-4B Q4_K_M 做质量基准。独立版先试 llama.cpp + Qwen3.5-2B Q4_K_M，上下文 2048、关闭思考、CPU 2/4 线程对比，核实实际加载的模型。用同题同提示词与 4B 对照。理解力仍不足才评估 Gemma 4 E2B-it + LiteRT-LM。优先本地运行，不自动转云端。
 
@@ -111,7 +111,7 @@ function cmd(k){
  if(k==='x')menu(tab?'':'首页')
  if(k==='b'){if(tab)menu(tab==='首页'?'':'首页');else feedback('打断本轮对话与动作（模拟）')}
  if(k==='a'){mic=!mic;menu(tab);feedback('麦克风'+(mic?'开':'关')+'（模拟）');document.querySelector('[data-cmd=a]').setAttribute('aria-pressed',mic)}
- if(k==='y')feedback(tab?'腕表操作中，场景召唤暂停。':'请澪来身边（模拟）')
+ if(k==='y')feedback(tab?'腕表操作中，场景召唤暂停。':'请deepseek来身边（模拟）')
 }
 all('[data-cmd]').forEach(b=>b.onclick=()=>cmd(b.dataset.cmd))
 $('watch').onclick=()=>cmd('x');$('back').onclick=()=>cmd('b')

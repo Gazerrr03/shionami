@@ -358,7 +358,7 @@ def guitar(x, y, z, yaw):
         tube((0, 0, 0.045), (0, 0.171, 0.014), 0.014, BLACK, n=6)
         tube((0, 0.041, 0.028), (0, 0.118, 0.459), 0.012, BLACK, n=6)
     # Keep the tilted stand pose on the object. In local coordinates the
-    # strings run up +Z, so the same guitar can sit across Mio's knees.
+    # strings run up +Z, so the same guitar can sit across DeepSeek's knees.
     instrument = section("Guitar", LIVING, (x, y, z + 0.011))
     instrument.rotation = (-0.157, -0.155, yaw)
     spec = PLAN["guitar"]

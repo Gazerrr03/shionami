@@ -93,7 +93,7 @@ export class Gait {
       const turn = angle(Math.atan2(dx, dz) + (backing ? Math.PI : 0) - this.root.rotation.y)
       this.root.rotation.y += clamp(turn, -3.52 * dt, 3.52 * dt)
       // While leading, the player can follow close behind. Stop if they
-      // overtake Mio and stand in her way, not when they catch up to her.
+      // overtake DeepSeek and stand in her way, not when they catch up to her.
       const close =
         Math.abs(pos.y - viewer[1]) < 0.52 &&
         Math.hypot(pos.x - viewer[0], pos.z - viewer[2]) < clearance &&

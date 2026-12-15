@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import catalog from '../src/game/expressions.json' with { type: 'json' }
-import remembered from '../studio/quest3/mio/expressions/remembered.json' with { type: 'json' }
+import remembered from '../studio/quest3/deepseek/expressions/remembered.json' with { type: 'json' }
 import { checkLibrary, expressionNames, publishedVersion, repertoire, revision } from '../src/game/expression-library.mjs'
-import { MioPerformance, layerFace } from '../src/game/mio-performance.ts'
-import { composeDraft } from '../studio/quest3/mio/expressions/author.mjs'
-import { composeMioFace } from '../src/game/mio-face.ts'
+import { DeepSeekPerformance, layerFace } from '../src/game/deepseek-performance.ts'
+import { composeDraft } from '../studio/quest3/deepseek/expressions/author.mjs'
+import { composeDeepSeekFace } from '../src/game/deepseek-face.ts'
 import { checkSkill, occupied, samplePerformance } from '../src/game/performance.mjs'
-import { addDraft, record, reviewSheet } from '../studio/quest3/mio/expressions/library.mjs'
+import { addDraft, record, reviewSheet } from '../studio/quest3/deepseek/expressions/library.mjs'
 
 // Isolated decisions for fictional scores. No change is written to the catalog.
 const drafts = { ...catalog, skills: catalog.skills.filter(s => s.version === 1), history: [] }
@@ -83,7 +83,7 @@ test('speech and a full blink retain their channels at every authored beat and s
     const [lo, hi] = skill.strength
     for (const strength of [lo, (lo + hi) / 2, hi]) for (const [phase] of skill.beats) {
       const { eyes = 0, smile = 0 } = samplePerformance(skill, phase, strength)
-      const face = composeMioFace({
+      const face = composeDeepSeekFace({
         'Blink.L': 1, 'Blink.R': 1,
         'Lid.Soft.L': Math.max(0, -eyes), 'Lid.Soft.R': Math.max(0, -eyes),
         'Lid.Wide.L': Math.max(0, eyes), 'Lid.Wide.R': Math.max(0, eyes),
@@ -223,7 +223,7 @@ test('each score can be rehearsed, interrupted, and revised without being publis
   for (const score of drafts.skills) {
     const skill = composeDraft(score.id, undefined, drafts).skill
     assert.deepEqual(skill, score)
-    const actor = new MioPerformance()
+    const actor = new DeepSeekPerformance()
     // Synthetic approval in this isolated test only.
     for (const phase of [.08, .46, .86]) {
       const duration = skill.duration[0]
@@ -232,7 +232,7 @@ test('each score can be rehearsed, interrupted, and revised without being publis
       for (let i=0; i<duration*phase*72; i++) {
         const accent = actor.step(1/72)
         const pose = layerFace({ 'Blink.L': 1 }, accent, true)
-        const face = composeMioFace(pose, { open: .85, round: .4 })
+        const face = composeDeepSeekFace(pose, { open: .85, round: .4 })
         assert.equal(face['Blink.L'], 1)
         assert.equal(face['Lid.Wide.L'] + face['Lid.Soft.L'], 0)
         assert.ok(Object.values(face).every(Number.isFinite))

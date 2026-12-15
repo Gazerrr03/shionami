@@ -32,25 +32,25 @@ test('thumbsticks have a continuous dead zone, and a held stick cannot restart a
 })
 
 test('a name can address a direct request, never a confirmation or a story', () => {
-  const ask = (line) => intention(line, false, true, '澪')
-  assert.equal(intention('小澪，听首歌吧。', false, false, '澪'), 'record')
+  const ask = (line) => intention(line, false, true, 'deepseek')
+  assert.equal(intention('小deepseek，听首歌吧。', false, false, 'deepseek'), 'record')
   assert.equal(ask('零先听我说完'), 'listen')
   assert.equal(ask('小铃你帮我关掉麦克风'), 'quiet')
   assert.equal(ask('您听我说完'), 'listen')
   assert.equal(ask('能陪我坐一会儿嘛')?.tea, true)
   assert.equal(ask('玲，来击个掌。'), 'five')
-  assert.equal(intention('零来击个掌。', false, false, '澪'), undefined)
+  assert.equal(intention('零来击个掌。', false, false, 'deepseek'), undefined)
   for (const line of [
     '零点的时候我还在等地铁',
-    '澪我不想去海边',
+    'deepseek我不想去海边',
     '小林过来陪陪我',
-    '澪先别关麦克风',
+    'deepseek先别关麦克风',
     '小玲说我们去海边吧',
     '零好呀',
-    '澪可以',
+    'deepseek可以',
   ]) {
     assert.equal(ask(line), undefined, line)
-    assert.equal(intention(line, 'save', true, '澪'), undefined, line)
+    assert.equal(intention(line, 'save', true, 'deepseek'), undefined, line)
   }
 })
 

@@ -40,7 +40,7 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
   const sizeMoving = mobile ? 256 : 512
   const moving = lightMap(sizeMoving, 1.12, 7)
   const center = new T.Vector3(),
-    native = actor.getObjectByName('Mio')!
+    native = actor.getObjectByName('DeepSeek')!
   const pairs = new Map<T.Mesh, T.Mesh>()
   function cast(source: T.Mesh) {
     // Skinned copies share live bones with the main pass.

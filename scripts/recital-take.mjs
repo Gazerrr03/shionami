@@ -28,7 +28,7 @@ const audio = soundtrack(
   ],
   fps,
 )
-const model = await source('mio'),
+const model = await source('deepseek'),
   house = await source('house')
 const body = new Body(model)
 const guitar = house.getObjectByName('Guitar')

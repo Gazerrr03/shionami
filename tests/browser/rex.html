@@ -14,7 +14,7 @@
     const gltf = new GLTFLoader()
       .register((p) => new VRMLoaderPlugin(p))
       .register((p) => new VRMAnimationLoaderPlugin(p))
-    const dir = '/output/rex/Mio/'
+    const dir = '/output/rex/DeepSeek/'
     const pack = await (await fetch(dir + 'avatar.json')).json()
     const [model, scene, ...clips] = await Promise.all(
       [pack.vrm, pack.backgrounds[0].glb, pack.vrma_idle, ...pack.gestures.map((g) => g.vrma)].map(

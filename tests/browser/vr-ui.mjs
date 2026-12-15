@@ -26,7 +26,7 @@ try {
   const watch = wrist(p, xr)
   const info = await (await home.call('state')).json()
   await p.route('**/api/state', r => r.fulfill({ json: {
-    ...info, mate: { name: '澪' }, model: 'fixture', speech: false, chineseVoice: false,
+    ...info, mate: { name: 'deepseek' }, model: 'fixture', speech: false, chineseVoice: false,
   } }))
   await p.addInitScript(() => {
     const fetch = window.fetch, paint = CanvasRenderingContext2D.prototype.fillText
@@ -179,7 +179,7 @@ try {
   }, phrase)
   await p.waitForFunction(() => !part('ReplyBubbles').visible && window.ink.length > 1)
   const ink = await p.evaluate(() => window.ink)
-  assert.equal(ink[0], '澪')
+  assert.equal(ink[0], 'deepseek')
   assert.equal(ink.slice(1).join(''), phrase)
   await snap('dialogue')
   const dialogue = await sample()

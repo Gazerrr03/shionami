@@ -1,4 +1,4 @@
-import type { MioPerformance } from '../game/mio-performance.ts'
+import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
 import { routePerformance } from '../game/performance-router.mjs'
 
 type Input = Parameters<typeof routePerformance>[0]
@@ -12,7 +12,7 @@ type Trace = { source: Clock, atMs: number, precision: 'clause', delayMs: number
 // A cue starts at playback, not when synthesis is requested. No retained
 // transcript or per-word claims. Scope this clock to a single conversation.
 export class Acting {
-  private actor: MioPerformance
+  private actor: DeepSeekPerformance
   private pool: () => Edition[]
   private decide: Decision
   private now: () => number
@@ -20,7 +20,7 @@ export class Acting {
   private last?: Played
   readonly trace: Trace[] = []
 
-  constructor(actor: MioPerformance, pool: () => Edition[], decide: Decision = routePerformance,
+  constructor(actor: DeepSeekPerformance, pool: () => Edition[], decide: Decision = routePerformance,
               now = () => performance.now()) {
     this.actor = actor
     this.pool = pool

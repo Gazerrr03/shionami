@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ListeningReaction } from '../src/app/listening-reaction.ts'
-import { MioPerformance } from '../src/game/mio-performance.ts'
+import { DeepSeekPerformance } from '../src/game/deepseek-performance.ts'
 import catalog from '../src/game/expressions.json' with { type:'json' }
 
 function rehearsal() {
-  const actor = new MioPerformance()
+  const actor = new DeepSeekPerformance()
   const pool = catalog.skills.filter(s => s.speaker === 'listener').map(s => ({ ...s, status:'live' }))
   const listener = new ListeningReaction(actor, pool)
   const event = (text, revision = 1) => listener.update({ kind:'update', text,
@@ -77,7 +77,7 @@ test('an actual voice gate publishes a reaction before completion without dispat
   try {
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const ready of [false, true]) {
-      const actor = new MioPerformance()
+      const actor = new DeepSeekPerformance()
       const library = () => ready ? catalog.skills.map(s => ({...s,status:'live'})) : []
       const chat = new Conversation({}, { performance:actor, gesture:{ release() {} } },
         { status() {}, glance() {}, action(){ assert.fail('partial action') } }, library)

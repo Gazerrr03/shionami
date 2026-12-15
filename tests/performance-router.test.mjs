@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { routePerformance } from '../src/game/performance-router.mjs'
 import { performanceCases } from './fixtures/performance-contexts.mjs'
-import draft from '../studio/quest3/mio/expressions/remembered.json' with { type: 'json' }
+import draft from '../studio/quest3/deepseek/expressions/remembered.json' with { type: 'json' }
 
 // Test editions are never part of the shipped repertoire.
 const answer = { ...draft, id: 'tea', status: 'live', user: ['喝茶的习惯'], reply: ['我记得'] }

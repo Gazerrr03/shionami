@@ -61,6 +61,9 @@ def load_chinese(model_path, warm):
     if not ref_text:
         raise ValueError("voice-ref.json requires ref_text")
     seed = int(meta.get("seed", 27))
+    # An interrupted stream can skip mlx-audio's final cache cleanup.
+    # Bound reusable buffers from startup while keeping the model warm.
+    mx.set_cache_limit(64 * 1024**2)
     model = load_model(model_path)
     reference = load_audio(str(SPEECH_DIR / "voice-ref.wav"), sample_rate=model.sample_rate)
     reference = prepare_reference(model, reference, mx)

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { MioPerformance } from '../src/game/mio-performance.ts'
+import { DeepSeekPerformance } from '../src/game/deepseek-performance.ts'
 import { checkSkill } from '../src/game/performance.mjs'
 import { repertoire } from '../src/game/expression-library.mjs'
 import { expressionStudio, composeDraft } from '../server/expression-studio.mjs'
@@ -28,7 +28,7 @@ test('the score is validated data and supports independently authored, withheld 
 })
 
 test('only explicit creative turns expose the Pi tool, edits preserve the original, abort discards',async t=>{
-  const dir=mkdtempSync(join(tmpdir(),'mio-studio-'))
+  const dir=mkdtempSync(join(tmpdir(),'deepseek-studio-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const file=join(dir,'drafts.json')
   const studio=expressionStudio(file)
@@ -67,7 +67,7 @@ test('rehearsal is one-shot, explicit and can compare the previous unpublished v
   const prior=studio.rehearse({text:'试演上一版表情'},'澪').rehearsal
   assert.equal(last.version,2)
   assert.equal(prior.version,1)
-  const layer=new MioPerformance()
+  const layer=new DeepSeekPerformance()
   layer.rehearse(last)
   assert(layer.step(.24,false).curl>0)
   for(let i=0;i<30;i++)layer.step(.1,false)
@@ -79,7 +79,7 @@ test('rehearsal is one-shot, explicit and can compare the previous unpublished v
 
 test('named rehearsals stay outside the approved library and respect interruption', () => {
   const studio = expressionStudio()
-  const actor = new MioPerformance()
+  const actor = new DeepSeekPerformance()
   for (const [name,id] of [['害羞','bashful'],['被记住','remembered'],['分享喜悦','warmth-reply']]) {
     const { rehearsal } = studio.rehearse({text:'试演'+name+'表情'}, '澪')
     assert.equal(rehearsal.id, id)
@@ -98,7 +98,7 @@ test('named rehearsals stay outside the approved library and respect interruptio
 })
 
 test('clearing removes authored drafts, but a malformed file cannot be overwritten by a new take', async t => {
-  const dir = mkdtempSync(join(tmpdir(),'mio-draft-clear-'))
+  const dir = mkdtempSync(join(tmpdir(),'deepseek-draft-clear-'))
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   const file = join(dir,'drafts.json')
   const signal = new AbortController().signal

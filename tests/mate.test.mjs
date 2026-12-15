@@ -14,7 +14,7 @@ test('an existing save keeps the player, quotes and story when the mate is renam
   const dir = mkdtempSync(join(tmpdir(), 'mate-'))
   t.after(() => rmSync(dir, { recursive: true }))
   const path = join(dir, 'save.json')
-  const old = { id: 'old', user: '澪，请记住，以后叫我小树。', text: '好的。', at: 1 }
+  const old = { id: 'old', user: 'deepseek，请记住，以后叫我小树。', text: '好的。', at: 1 }
   writeFileSync(path, JSON.stringify({ saved: [old], story: 'bag' }))
   const book = createJournal(path)
   assert.equal(book.snapshot().mate.name, 'mate')
@@ -53,7 +53,7 @@ test('the profile is a name, not arbitrary prompt markup or an empty label', () 
     assert.equal(validMateName(name), undefined)
   assert.equal(validMateName('  海音·A  B  '), '海音·A B')
   assert.equal(validMateName('Élodie'), 'Élodie')
-  assert.equal(validMateName('小澪'), '小澪')
+  assert.equal(validMateName('小deepseek'), '小deepseek')
 })
 
 test('one name controls personal replies, model instructions, cues, saves and spoken labels', async () => {
@@ -69,7 +69,7 @@ test('one name controls personal replies, model instructions, cues, saves and sp
   const input = { text: '小满，我今天很开心。', mate: { name: '伪造' } }
   const prompt = messages(input, [], [], state.story, name)
   assert.match(prompt[0].content, /小满/)
-  assert.doesNotMatch(prompt[0].content, /澪|伪造/)
+  assert.doesNotMatch(prompt[0].content, /deepseek|伪造/)
   assert.equal(prompt.at(-1).content, input.text)
   const lines = clauses(['小', '满：高', '兴【bright】真好！'], false, name)
   assert.deepEqual(await Array.fromAsync(lines), [{ mood: 'bright', text: '真好！' }])
@@ -83,7 +83,7 @@ test('only the chosen address can start an action, never a consent shortcut', ()
   assert.equal(intention('小满，保存吧', 'save', false, '小满'), undefined)
   assert.equal(intention('别过来', false, false, '别'), 'wait')
   assert.equal(intention('小满，我不想去海边', true, false, '小满'), undefined)
-  assert.equal(intention('澪，过来', false, false, '小满'), undefined)
+  assert.equal(intention('deepseek，过来', false, false, '小满'), undefined)
   assert.equal(intention('零，关麦', false, true, '小满'), undefined)
   assert.equal(intention('Mate，来击个掌', false), 'five')
   assert.equal(walkingPace('海 音，等等我', false, '海 音'), 'pause')

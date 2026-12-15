@@ -31,7 +31,7 @@ export async function avatar(source) {
     bones.values(),
     (b) => new Matrix4().makeTranslation(b.position.clone().negate()).elements,
   ).flat()
-  const skin = doc.createSkin('Mio').setInverseBindMatrices(attr(new Float32Array(inverse), 'MAT4'))
+  const skin = doc.createSkin('DeepSeek').setInverseBindMatrices(attr(new Float32Array(inverse), 'MAT4'))
   for (const b of bones.values()) skin.addJoint(b.node)
   skin.setSkeleton(bones.get('hips').node)
   const material = doc
@@ -98,7 +98,7 @@ export async function avatar(source) {
         .setSkin(skin),
     )
   })
-  await write('Mio.vrm', doc, (json, index) => {
+  await write('DeepSeek.vrm', doc, (json, index) => {
     const bind = (name, key, weight = 1) => ({
       node: index('Mesh_' + name),
       index: transforms.get(name)[key],
@@ -133,7 +133,7 @@ export async function avatar(source) {
       VRMC_vrm: {
         specVersion: '1.0',
         meta: {
-          name: '澪 · 潮间',
+          name: 'deepseek · 潮间',
           version: '1.0',
           authors: ['潮间'],
           licenseUrl: 'https://vrm.dev/licenses/1.0/',

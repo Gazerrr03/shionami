@@ -9,11 +9,11 @@ from math import cos, exp, pi, sin, sqrt
 import mesh as kit
 from mesh import V, ball, choice, grid, mix, parts, section, smooth_points, tube
 
-BODY = "Mio | 01 / Figure"
-PORTRAIT = "Mio | 02 / Portrait"
-HAIR = "Mio | 03 / Hair"
-CLOTH = "Mio | 04 / Clothes"
-JEWEL = "Mio | 05 / Details"
+BODY = "DeepSeek | 01 / Figure"
+PORTRAIT = "DeepSeek | 02 / Portrait"
+HAIR = "DeepSeek | 03 / Hair"
+CLOTH = "DeepSeek | 04 / Clothes"
+JEWEL = "DeepSeek | 05 / Details"
 SKIN, INK, LOCK, CLOTHES, GEM, GOLD, LIGHT = range(10, 17)
 PEACH = "ffddce"
 SHADE = "f4ab9e"

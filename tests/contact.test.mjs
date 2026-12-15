@@ -5,7 +5,7 @@ import { Vector3, Quaternion, MeshBasicMaterial, Group } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Body } from '../src/game/body.ts'
 import { Contact, PlayerFrame } from '../src/game/contact.ts'
-import { Mio } from '../src/game/mio.ts'
+import { DeepSeek } from '../src/game/deepseek.ts'
 import { locations } from '../src/game/home.ts'
 import { walk } from '../src/game/walk.ts'
 import { readViewer } from '../src/world/tracking.ts'
@@ -119,7 +119,7 @@ test('a return hug needs two opposed palms, survives brief occlusion, and releas
   assert.equal(c.reciprocated, false)
 })
 
-const bytes = await readFile(new URL('../public/models/quest3/mio.glb', import.meta.url))
+const bytes = await readFile(new URL('../public/models/quest3/deepseek.glb', import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skip-materials', loadMaterial: async () => new MeshBasicMaterial() }))
 async function scene(height = 1.55) {
@@ -127,7 +127,7 @@ async function scene(height = 1.55) {
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length),
     '',
   )
-  const actor = new Mio(gltf, { value: 0 }),
+  const actor = new DeepSeek(gltf, { value: 0 }),
     body = new Body(actor),
     m = body.motion
   const { partner, feet } = locations.room

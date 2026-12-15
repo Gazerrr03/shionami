@@ -32,7 +32,7 @@ export async function fit(world: Stage, file: File): Promise<Costume> {
   const vrm: VRM = result.userData.vrm
   if (!vrm?.humanoid) throw Error('未找到人物骨骼')
   const { actor, scene, night } = world
-  const native = actor.getObjectByName('Mio')!
+  const native = actor.getObjectByName('DeepSeek')!
   const get = (key: string) => native.getObjectByName(key)!
   const joint = (name: VRMHumanBoneName) => vrm.humanoid.getNormalizedBoneNode(name)
   const height = joint('head')!.getWorldPosition(new T.Vector3()).y
