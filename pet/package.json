@@ -1,0 +1,17 @@
+{
+  "name": "deepseek-pet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "deepseek娘 Live2D 风格桌宠：透明置顶窗口 + 点击/拖拽交互 + 表情与动作",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "snapshot": "electron . --snapshot",
+    "preview": "node preview.mjs",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0"
+  }
+}
