@@ -1,0 +1,56 @@
+"""No real user directory, model download or game process is used."""
+
+import re
+import subprocess
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote
+from zipfile import ZipFile
+
+from scripts.release import ROOT, problems, source_files, write_package
+
+
+class Delivery(unittest.TestCase):
+    def test_scopes(self):
+        tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
+        private = {".local/keepsakes.json", ".work/avatar.blend", ".env", "output/qa/result.json",
+                   "server/voice-D.wav", "server/voice-ref.json", "public/audio/audition.mp3",
+                   "docs/quest3/whale-maid-tripo/reference/turnaround.jpg", "output/playwright/a.png"}
+        player, studio, show = (source_files(t, tracked | private) for t in ("player", "studio", "showcase"))
+        self.assertFalse((player | studio | show) & private)
+        self.assertLess(player, studio)
+        self.assertFalse(any(p.endswith((".blend", ".mp4")) for p in player))
+        self.assertIn("studio/quest3/home/Kagurazaka.blend", studio)
+        self.assertEqual(len([p for p in show if p.endswith(".mp4")]), 7)
+        self.assertIn("public/models/quest3/ReActIdle-LICENSE.txt", player)
+        for names in (player, studio, show):
+            self.assertEqual(problems(ROOT, names, tracked), [])
+
+    def test_invalid_paths_and_deterministic_output(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "ok.sh").write_text("exit 0")
+            (root / "empty").touch()
+            (root / "alias").symlink_to("ok.sh")
+            (root / "ignored").write_text("private")
+            names = {"ok.sh", "alias", "empty", "missing", "ignored"}
+            errors = problems(root, names, names - {"ignored"})
+            self.assertEqual({e["file"] for e in errors}, names - {"ok.sh"})
+            target = root / "output" / write_package(root, "player", {"ok.sh"})
+            before = target.read_bytes()
+            (root / "ok.sh").touch()
+            write_package(root, "player", {"ok.sh"})
+            self.assertEqual(before, target.read_bytes())
+            with ZipFile(target) as package:
+                self.assertEqual(package.namelist(), ["Shionami/ok.sh"])
+                self.assertTrue(package.getinfo("Shionami/ok.sh").external_attr >> 16 & 0o111)
+
+    def test_guide_links_in_source(self):
+        for name in ("README.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",
+                     "docs/对话与行为.md", "docs/architecture/README.md", "docs/architecture/plan.md"):
+            doc = ROOT / name
+            for href in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+                path = unquote(href.split("#")[0])
+                if path and "://" not in path:
+                    self.assertTrue((doc.parent / path).exists(), (name, path))

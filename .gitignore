@@ -12,6 +12,8 @@ output/playwright/
 __pycache__/
 
 output/Shionami.zip*
+output/Shionami-Studio.zip*
+output/Shionami-Showcase.zip*
 Kagurazaka_完整项目.zip
 output/quest3/
 output/renders/

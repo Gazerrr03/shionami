@@ -56,6 +56,8 @@
     "test:tour": "node tests/browser/tour.mjs",
     "test:listen": "node tests/browser/listener.mjs",
     "test:latency": "node tests/browser/play.mjs speech --repeat",
+    "test:release": "python3 -B -m unittest discover -s tests -p test_release.py",
+    "project:check": "python3 scripts/release.py --check",
     "release": "python3 scripts/release.py",
     "test:recital": "node --experimental-strip-types tests/browser/recital.mjs",
     "test:stroll": "node --experimental-strip-types tests/browser/stroll.mjs",

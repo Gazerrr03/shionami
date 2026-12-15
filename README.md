@@ -4,7 +4,7 @@
 
 这是一套 **Mac 在家运行、浏览器负责画面和输入** 的单人游戏。头显用 WebXR，手机默认是竖屏通话，电脑能用键鼠自由走动。三端用同一个对话和故事存档。当前没有独立 APK、商店版、多人账户或远程中继。
 
-先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和静帧，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
+先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和住宅参考图，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
 
 团队开发见[项目架构与三张设计图](docs/architecture/README.md)和[分阶段实施计划](docs/architecture/plan.md)。
 
@@ -68,11 +68,11 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 **看字幕和等待提示**　在腕表「设置 → 打开字幕」后，对话会跟着视线停在右上方。字幕和腕表共用液态玻璃，短句只占一小块，长句向左、向下展开。青色是伴侣，暖黄色是你。等待回复时，她头顶会出现带三个光点的小气泡。转头看别处时，气泡会缩到右上方。关闭字幕仍能看到气泡。
 
-| [移动方式](output/playwright/xr-move-menu.png) | 使用感受 |
+| 移动方式 | 使用感受 |
 | --- | --- |
 | 定点聊天 | 摇杆、右握把都停用。适合坐着听故事 |
 | 只用瞬移 | 右摇杆转身或选落点。没有连续步行。系统要求减少动态时默认用这一档 |
-| 步行带暗角 | 左摇杆走动时[视野边缘变暗](output/playwright/xr-move-moving.png)，放开恢复 |
+| 步行带暗角 | 左摇杆走动时视野边缘变暗，放开恢复 |
 | 自由步行 | 可以走、转身、瞬移和用右握把换地点。一般情况下默认用这一档 |
 
 切换后先松开摇杆，再推一下。偏好只存在这个浏览器里。头显中不会自动跟着deepseek移动，散步时可以自己走，或等她停下，再选「跟上mate」。
@@ -137,13 +137,14 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 调整模型、语音和记忆 | [对话与行为](docs/对话与行为.md) |
 | 试用手势、环抱和会话开关 | [身体互动与撤回](docs/Mate身体动作.md) |
 | 查看 Mate 设计提案 | [架构](docs/Mate架构.md) · [架构图](docs/Mate架构图.html) · [控制台原型](docs/Mate控制台.html) · [动作与玩法](docs/Mate动作与玩法.md) |
-| 复查角色制作 | [早期样件](docs/quest3/whale-maid-tripo/README.md) · [头身装配](studio/quest3/deepseek/assembly/README.md) · [发束测试](studio/quest3/deepseek/hair/README.md) |
+| 复查角色制作 | [人物工坊](.agents/skills/character-workshop/SKILL.md) · [头身装配](studio/quest3/deepseek/assembly/README.md) · [发束测试](studio/quest3/deepseek/hair/README.md) |
 | 检查运行结果、在设备验收 | [设备与验收](docs/设备与验收.md) · [Quest 独立语音调研](docs/本地语音延迟调研.md) |
 | 微调 VR 玻璃、字幕和腕表 | 双击 [打开VR组件库.command](打开VR组件库.command)，在 Mate 控制台的[「VR 界面」](http://localhost:5190/#vr-ui)里预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
 | 迁移、打包和核对素材来源 | [资源与交付](docs/资源与交付.md) · [组件鸣谢](public/credits.txt) |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
-| 导入 Rexclaw | [DeepSeek.zip](output/rex/DeepSeek.zip) 包含 VRM、4 段 VRMA 和一座静态住宅。主游戏和 Rexclaw 之间不共享对话、逻辑、存档 |
-| 编辑原始工程 | [住宅](studio/Shionami.blend) · [角色](studio/DeepSeek.blend) · [标准骨架](studio/DeepSeek-Rig.blend) · [回家](studio/Evening.blend) · [弹琴](studio/Window.blend) |
+| 编辑住宅 | [神乐坂住宅](studio/quest3/home/Kagurazaka.blend) · [制作脚本](studio/quest3/home/) |
+
+在 Git 工作区安装依赖后，运行 `npm run project:check` 检查游戏包。`npm run release` 生成游戏源码包，制作和展示分别加 `-- --target studio` 和 `-- --target showcase`。详情见[交付边界](docs/资源与交付.md)。
 
 开发时在项目根目录执行下列命令。运行应用不需要装 Blender。
 
