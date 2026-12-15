@@ -27,6 +27,7 @@ tests/browser/vr-ui.mjs tests/browser/server.mjs tests/browser/watch.mjs tests/b
 docs/对话与行为.md docs/设备与验收.md docs/资源与交付.md docs/architecture/README.md docs/architecture/plan.md docs/architecture/content.md
 """
 STUDIO = """
+AGENTS.md
 studio/quest3/home/Kagurazaka.blend studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
 tests/audio/arrival.wav tests/audio/README.md .agents/skills/character-workshop/SKILL.md
 scripts/pack.mjs

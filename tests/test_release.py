@@ -11,15 +11,33 @@ from zipfile import ZipFile
 from scripts.release import ROOT, problems, source_files, write_package
 
 
+def tracked_files():
+    return set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")) - {""}
+
+
 class Delivery(unittest.TestCase):
+    def test_repository_guide(self):
+        heading = "项目结构与文件管理规范"
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn(f"](#{heading})", readme)
+        self.assertIn(f"](README.md#{heading})", (ROOT / "AGENTS.md").read_text(encoding="utf-8"))
+        _, title, rest = readme.partition(f"\n## {heading}\n")
+        self.assertTrue(title, "Missing repository guide in README.md")
+        guide = rest.partition("\n## ")[0]
+        folders = {path.split("/", 1)[0] for path in tracked_files() if "/" in path}
+        missing = sorted(folder for folder in folders if f"`{folder}/" not in guide)
+        self.assertFalse(missing, f"Document these top-level directories in README.md under {heading}: {missing}")
+
     def test_scopes(self):
-        tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
+        tracked = tracked_files()
         private = {".local/keepsakes.json", ".work/avatar.blend", ".env", "output/qa/result.json",
                    "server/voice-D.wav", "server/voice-ref.json", "public/audio/audition.mp3",
                    "docs/quest3/whale-maid-tripo/reference/turnaround.jpg", "output/playwright/a.png"}
         player, studio, show = (source_files(t, tracked | private) for t in ("player", "studio", "showcase"))
         self.assertFalse((player | studio | show) & private)
         self.assertLess(player, studio)
+        self.assertIn("README.md", player)
+        self.assertIn("AGENTS.md", studio)
         self.assertFalse(any(p.endswith((".blend", ".mp4")) for p in player))
         self.assertIn("studio/quest3/home/Kagurazaka.blend", studio)
         self.assertEqual(len([p for p in show if p.endswith(".mp4")]), 7)
@@ -47,7 +65,7 @@ class Delivery(unittest.TestCase):
                 self.assertTrue(package.getinfo("Shionami/ok.sh").external_attr >> 16 & 0o111)
 
     def test_guide_links_in_source(self):
-        for name in ("README.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",
+        for name in ("README.md", "AGENTS.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",
                      "docs/对话与行为.md", "docs/architecture/README.md", "docs/architecture/plan.md", "docs/architecture/content.md"):
             doc = ROOT / name
             for href in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
