@@ -19,7 +19,7 @@ async function boot() {
   const [world, info] = await Promise.all([stage(el<HTMLCanvasElement>('view')), connect()])
   const { actor, camera, renderer, scene, chime } = world
   const body = new Body(actor)
-  const showContacts = contactView(scene, body)
+  const showContacts = contactView(scene, body, (text) => ui.debugContact(text))
   let night = false,
     active = true,
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches

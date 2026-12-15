@@ -28,6 +28,7 @@ import {
   saveByokConfig,
   testByokProfile,
 } from './byok.mjs'
+import { handleGlassApi } from './vr-glass.mjs'
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
@@ -129,8 +130,24 @@ export function createConsoleServer({
   inspect = (update) => localGame(configPath, update),
   statePath = '.local/keepsakes.json',
   byokPath = configPath === mateConfigPath ? byokConfigPath : dirname(configPath) + '/byok.json',
+  root = process.cwd(),
+  vrAssets,
 } = {}) {
   const snapshot = () => createJournal(statePath).snapshot()
+  let vrBundle
+  async function loadVrScript() {
+    if (vrAssets) {
+      const resolved = typeof vrAssets === 'function' ? await vrAssets() : await vrAssets
+      return resolved.script
+    }
+    vrBundle ??= import('../studio/ui/build.mjs')
+      .then((m) => m.previewAssets())
+      .catch((err) => {
+        vrBundle = undefined
+        throw err
+      })
+    return (await vrBundle).script
+  }
   return createServer(async (req, res) => {
     const send = (code, value) => {
       res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' })
@@ -141,7 +158,7 @@ export function createConsoleServer({
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'",
+      "default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'",
     )
     const { host, origin } = req.headers
     const port = req.socket.localPort
@@ -158,12 +175,18 @@ export function createConsoleServer({
         res.writeHead(200, { 'Content-Type': type + '; charset=utf-8' })
         return res.end(data)
       }
+      if (req.method === 'GET' && path === '/vr-ui/preview.js') {
+        const script = await loadVrScript()
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+        return res.end(script)
+      }
       if (req.headers['x-mate-console'] !== '1' || req.headers['sec-fetch-site'] === 'cross-site')
         return send(403, {})
       if (req.method === 'GET' && path === '/api/health') {
         res.setHeader('X-Mate-Workspace', workspace(configPath))
         return send(200, { service: 'mate-console' })
       }
+      if (path === '/api/glass') return handleGlassApi(req, res, { root, host, send })
       if (path === '/api/desire' && req.method === 'GET') return send(200, await inspect())
       if (req.method === 'GET' && path === '/api/config') {
         const { mate, story } = snapshot()
@@ -262,6 +285,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1
   })
   server.listen(Number(process.env.MATE_CONSOLE_PORT || 5190), '127.0.0.1', () => {
-    console.log('潮间 · Mate 控制台  http://localhost:' + server.address().port + '/')
+    const hash = process.argv.includes('--vr-ui') ? '#vr-ui' : ''
+    console.log('潮间 · Mate 控制台  http://localhost:' + server.address().port + '/' + hash)
   })
 }

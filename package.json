@@ -9,10 +9,10 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env server/start.mjs --dev",
     "console": "node server/mate-console.mjs",
-    "test:console": "node tests/browser/console.mjs",
+    "test:console": "node tests/browser/console.mjs && node tests/browser/console-vr.mjs",
     "test:settings": "node tests/browser/settings.mjs",
     "ui:vr": "node studio/ui/build.mjs",
-    "ui:edit": "node studio/ui/server.mjs",
+    "ui:edit": "node server/mate-console.mjs --vr-ui",
     "test:vr-ui": "node tests/browser/vr-ui.mjs",
     "test:glass": "node tests/browser/glass.mjs",
     "build": "tsc -p tsconfig.json && vite build",

@@ -75,6 +75,12 @@
                 <path d="M12 3v6m0 6v6M3 12h6m6 0h6" /></svg
               >路由 <small>BYOK</small>
             </button>
+            <button data-tab="vr-ui" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="10" rx="4" />
+                <path d="M9 17c1-2.5 5-2.5 6 0" /></svg
+              >VR 界面 <small>Glass</small>
+            </button>
           </nav>
           <div class="panel" id="persona">
             <div class="row">
@@ -173,6 +179,60 @@
               </div>
             </fieldset>
             <p id="liveHint">只在这次会话里生效。关闭成人互动会清空状态。</p>
+          </div>
+          <div class="panel" id="vr-ui" hidden>
+            <form id="vrForm" autocomplete="off">
+              <section class="vr-section" data-vr="glass">
+                <div class="row">
+                  <h2>液态玻璃</h2>
+                  <button type="button" class="link" data-vr="defaults">恢复默认</button>
+                </div>
+                <p>同时调整镜片字幕和腕表投影。应用后写入 <code>public/vr-glass.json</code> 与已构建游戏，VR 会自动更新。</p>
+                <div class="vr-actions">
+                  <button type="button" data-vr="revert" disabled>撤销调整</button>
+                  <button type="button" class="primary" data-vr="apply" disabled>应用到游戏</button>
+                </div>
+                <div class="vr-notice" data-vr="notice" role="status" aria-live="polite">正在读取游戏设置…</div>
+              </section>
+              <section class="vr-section">
+                <div class="row">
+                  <h3>预览环境</h3>
+                </div>
+                <fieldset class="vr-segment" aria-label="环境">
+                  <label><input type="radio" name="light" value="day" checked />日落</label>
+                  <label><input type="radio" name="light" value="night" />夜晚</label>
+                </fieldset>
+              </section>
+              <details class="vr-details">
+                <summary>字幕、腕表与气泡</summary>
+                <section class="vr-section">
+                  <label class="row">镜片字幕<input class="toggle" name="captions" type="checkbox" role="switch" checked /></label>
+                  <fieldset class="vr-segment" aria-label="说话人">
+                    <label><input type="radio" name="speaker" value="mate" checked /><span data-vr="mate-speaker">mate</span></label>
+                    <label><input type="radio" name="speaker" value="player" />你</label>
+                    <label><input type="radio" name="speaker" value="" />系统提示</label>
+                  </fieldset>
+                  <textarea name="line" rows="3" aria-label="字幕内容" maxlength="400" spellcheck="false" placeholder="在这里输入一句话">我想把窗外的海风，和你今天讲的故事一起留在这里。</textarea>
+                  <div class="examples">
+                    <button type="button" class="small">短句</button>
+                    <button type="button" class="small">对话</button>
+                    <button type="button" class="small">长句</button>
+                    <button type="button" class="small">日语</button>
+                  </div>
+                </section>
+                <section class="vr-section">
+                  <label class="row">腕表投影<input class="toggle" name="wrist" type="checkbox" role="switch" checked /></label>
+                  <fieldset class="vr-segment" aria-label="表盘页面">
+                    <label><input type="radio" name="page" value="home" checked />主页</label>
+                    <label><input type="radio" name="page" value="settings" />设置</label>
+                  </fieldset>
+                  <p>把光标移到腕表上，或轻点按钮查看高亮。</p>
+                </section>
+                <section class="vr-section">
+                  <label class="row">等待气泡<input class="toggle" name="waiting" type="checkbox" role="switch" /></label>
+                </section>
+              </details>
+            </form>
           </div>
           <div class="bottom">
             <button id="reset" class="link">恢复默认配置</button>
@@ -277,6 +337,16 @@
             <ol id="liveLog"></ol>
             <p id="livePrivacy">默认只显示状态、模型选择和动作反馈。</p>
           </div>
+        </aside>
+        <aside id="vrStage" hidden>
+          <div class="row viewbar">
+            <h2>VR 实时预览</h2>
+            <button type="button" id="scene" class="small" data-vr="scene">还原场景</button>
+          </div>
+          <div class="vr-viewport">
+            <canvas id="vrCanvas" aria-label="在潮间的房间里预览字幕、腕表和等待气泡"></canvas>
+          </div>
+          <p class="foot">拖动字幕或腕表，看看不同背景下的效果。预览使用静态场景，位置与大小仅供参考。</p>
         </aside>
       </div>
       <footer>

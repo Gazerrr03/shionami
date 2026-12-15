@@ -82,6 +82,7 @@ details[open] { padding-bottom:10px }
   .number input { font-size:16px }
 }
 </style>
+<body data-vr-standalone="1">
 <main><canvas aria-label="在潮间的房间里预览字幕、腕表和等待气泡"></canvas></main>
 <form autocomplete="off">
   <header>
@@ -107,7 +108,7 @@ details[open] { padding-bottom:10px }
   <section>
     <label class="row">镜片字幕<input name="captions" type="checkbox" role="switch" checked></label>
     <fieldset aria-label="说话人">
-      <label><input type="radio" name="speaker" value="mate" checked>deepseek</label>
+      <label><input type="radio" name="speaker" value="mate" checked><span data-vr="mate-speaker">mate</span></label>
       <label><input type="radio" name="speaker" value="player">你</label>
       <label><input type="radio" name="speaker" value="">系统提示</label>
     </fieldset>
@@ -132,4 +133,5 @@ details[open] { padding-bottom:10px }
   <footer>拖动字幕或腕表，看看不同背景下的效果。<br>预览使用静态场景，位置与大小仅供参考。</footer>
 </form>
 <script src="/preview.js"></script>
+</body>
 </html>

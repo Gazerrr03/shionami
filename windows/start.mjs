@@ -51,7 +51,7 @@ function npm(args) {
 async function ready(ms = 2000) {
   try {
     const response = await fetch(url + 'api/health', {
-      headers: { 'X-Mio': '1' },
+      headers: { 'X-Mate': '1' },
       redirect: 'error',
       signal: AbortSignal.timeout(ms),
     })

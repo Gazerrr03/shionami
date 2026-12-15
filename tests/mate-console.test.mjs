@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { mkdtempSync, rmSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createConsoleServer } from '../server/mate-console.mjs'
@@ -77,6 +77,31 @@ test('local editor protects saves, rejects foreign requests and stale or invalid
   assert.deepEqual(JSON.parse(readFileSync(configPath, 'utf8')), config)
   assert.equal(statSync(configPath).mode & 0o077, 0)
   assert.equal(readFileSync(statePath, 'utf8'), original)
+})
+
+test('the unified console serves VR glass settings with its own header, origin and stale-draft guards', async (t) => {
+  const dir = directory(t)
+  mkdirSync(join(dir, 'public'))
+  mkdirSync(join(dir, 'dist'))
+  const initial = { transparency: 50, blur: 50, highlight: 50 }
+  writeFileSync(join(dir, 'public/vr-glass.json'), JSON.stringify(initial))
+  writeFileSync(join(dir, 'dist/index.html'), 'x')
+  const base = await serve(t, createConsoleServer({
+    configPath: join(dir, 'settings.json'), statePath: join(dir, 'save.json'), root: dir,
+    vrAssets: { script: 'globalThis.ShionamiVrPreview={}' },
+  }))
+  assert.equal((await fetch(base + '/api/glass')).status, 403)
+  assert.deepEqual(await (await call(base, 'glass')).json(), initial)
+  const next = { transparency: 30, blur: 60, highlight: 10 }
+  const put = (body, extra) => call(base, 'glass', 'PUT', body, { Origin: base.replace('127.0.0.1', '127.0.0.1'), ...extra })
+  assert.equal((await put({ previous: initial, next }, { Origin: 'http://evil.test' })).status, 403)
+  assert.equal((await put({ previous: initial, next: { ...next, extra: 1 } })).status, 400)
+  assert.equal((await put({ previous: initial, next })).status, 200)
+  const stale = await put({ previous: initial, next: initial })
+  assert.equal(stale.status, 409)
+  assert.deepEqual(await stale.json(), next)
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, 'dist/vr-glass.json'), 'utf8')), next)
+  assert.match(await (await fetch(base + '/vr-ui/preview.js')).text(), /ShionamiVrPreview/)
 })
 
 test('free chat applies memory limits, custom instructions and tool switches without changing game state', () => {

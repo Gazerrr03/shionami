@@ -137,7 +137,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 查看 Mate 设计提案 | [架构](docs/Mate架构.md) · [架构图](docs/Mate架构图.html) · [控制台原型](docs/Mate控制台.html) · [动作与玩法](docs/Mate动作与玩法.md) |
 | 复查角色制作 | [早期样件](docs/quest3/whale-maid-tripo/README.md) · [头身装配](studio/quest3/deepseek/assembly/README.md) · [发束测试](studio/quest3/deepseek/hair/README.md) |
 | 检查运行结果、在设备验收 | [设备与验收](docs/设备与验收.md) · [Quest 独立语音调研](docs/本地语音延迟调研.md) |
-| 微调 VR 玻璃、字幕和腕表 | 双击 [打开VR组件库.command](打开VR组件库.command)，在[本机编辑器](http://127.0.0.1:5192/)里预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
+| 微调 VR 玻璃、字幕和腕表 | 双击 [打开VR组件库.command](打开VR组件库.command)，在 Mate 控制台的[「VR 界面」](http://localhost:5190/#vr-ui)里预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
 | 迁移、打包和核对素材来源 | [资源与交付](docs/资源与交付.md) · [组件鸣谢](public/credits.txt) |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
 | 导入 Rexclaw | [DeepSeek.zip](output/rex/DeepSeek.zip) 包含 VRM、4 段 VRMA 和一座静态住宅。主游戏和 Rexclaw 之间不共享对话、逻辑、存档 |

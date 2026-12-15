@@ -193,9 +193,36 @@ footer code {margin-left:4px}
 }
 
 /* Live state shares the editor layout but is never part of a config draft. */
-nav {justify-content:space-between;gap:8px}
-@media(max-width:1170px) {nav small {display:none}}
-@media(max-width:660px) {nav {padding-inline:16px} nav button svg {display:none}}
+nav {justify-content:space-between;gap:6px}
+@media(max-width:1240px) {nav small {display:none}}
+@media(max-width:660px) {nav {padding-inline:10px;gap:2px} nav button {font-size:13px;padding:14px 2px} nav button svg {display:none}}
+/* VR UI glass workspace */
+#vrForm {display:flex;flex-direction:column;gap:18px}
+.vr-section {display:grid;gap:12px}
+.vr-section + .vr-section {border-top:1px solid var(--line);padding-top:16px}
+.vr-details .vr-section {margin-top:14px}
+.vr-details .vr-section:first-of-type {margin-top:12px}
+.adjust {display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:6px}
+.adjust label {font-size:14px;font-weight:550;color:var(--ink)}
+.adjust input[type=range] {grid-column:1/-1;width:100%;height:20px;margin:0}
+.number {display:flex;align-items:center;gap:3px;padding:3px 8px;border:1px solid #cedbd8;border-radius:8px;background:#fff;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.number:focus-within {border-color:var(--teal)}
+.number input {width:3.2ch;border:0;padding:0;text-align:right;background:none;color:var(--ink);outline:none;appearance:textfield}
+.number input::-webkit-inner-spin-button,.number input::-webkit-outer-spin-button {appearance:none;margin:0}
+.vr-actions {display:flex;gap:10px;margin-top:4px}
+.vr-actions button.primary {flex:1}
+.vr-notice {font-size:12px;color:var(--muted);min-height:18px;text-wrap:pretty}
+.vr-notice[data-state=ok] {color:var(--teal);font-weight:550}
+.vr-notice[data-state=draft],.vr-notice[data-state=error] {color:#9b5b14;font-weight:550}
+.vr-segment {display:flex;min-width:0;margin:0;padding:3px;background:#edf2f1;border:1px solid var(--line);border-radius:10px;gap:2px}
+.vr-segment label {flex:1;position:relative;text-align:center;padding:6px 4px;border-radius:7px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer}
+.vr-segment input {position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.vr-segment label:has(:checked) {background:#fff;color:var(--teal);font-weight:600;box-shadow:0 1px 4px #22433e1c}
+.vr-segment label:has(:focus-visible) {outline:2px solid #75bdaf;outline-offset:2px}
+#vrForm .examples {display:flex;flex-wrap:wrap;gap:8px}
+.vr-viewport {background:#111821;aspect-ratio:4/3;min-height:360px;max-height:calc(100dvh - 220px);position:relative;overflow:hidden}
+#vrCanvas {display:block;width:100%;height:100%;touch-action:none}
+@media(max-width:900px) {.vr-viewport {min-height:280px;max-height:56dvh}}
 #liveStatus,#forecastLabel {font-size:13px;color:var(--muted)}
 #liveStatus.route,#forecastLabel {color:var(--teal)}
 #liveDevice {margin-top:14px}

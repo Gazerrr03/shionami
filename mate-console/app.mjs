@@ -13,6 +13,10 @@ let byokState,
   byokDraft,
   byokSaving = false,
   byokDirty = false
+let vrPreview,
+  vrLoading,
+  vrDirty = false,
+  vrInitialQuery = ''
 let timer,
   toastTimer,
   sequence = 0
@@ -60,22 +64,81 @@ group('tab')
 group('view')
 const intro = $('.profile p').textContent
 let live
+function loadVrScript() {
+  if (window.ShionamiVrPreview) return Promise.resolve(window.ShionamiVrPreview)
+  vrLoading ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src = '/vr-ui/preview.js'
+    script.onload = () =>
+      window.ShionamiVrPreview ? resolve(window.ShionamiVrPreview) : reject(new Error('预览脚本无效'))
+    script.onerror = () => {
+      vrLoading = undefined
+      reject(new Error('无法载入 VR 预览资源，请检查控制台日志后重试。'))
+    }
+    document.head.append(script)
+  })
+  return vrLoading
+}
+async function openVrTab() {
+  if (vrPreview) {
+    vrPreview.syncMateLabel()
+    vrPreview.resume()
+    return
+  }
+  const noticeEl = $('#vr-ui [data-vr="notice"]')
+  if (noticeEl) noticeEl.textContent = '正在准备 VR 预览资源…'
+  try {
+    const mod = await loadVrScript()
+    if (!vrPreview) {
+      vrPreview = mod.mountVrPreview({
+        canvas: $('#vrCanvas'),
+        form: $('#vrForm'),
+        headers: { 'X-Mate-Console': '1' },
+        getMateName: () => snapshot?.mateName || 'mate',
+        initialQuery: vrInitialQuery,
+        onDirty: (dirtyState) => {
+          vrDirty = dirtyState
+        },
+      })
+      vrInitialQuery = ''
+    } else if (!$('#vr-ui').hidden) {
+      vrPreview.resume()
+    }
+  } catch (err) {
+    if (noticeEl) {
+      noticeEl.textContent = err.message || '无法载入 VR 预览。'
+      noticeEl.dataset.state = 'error'
+    }
+  }
+}
 for (const button of document.querySelectorAll('[data-tab]')) {
   button.addEventListener('click', async () => {
-    const open = button.dataset.tab === 'desire'
-    history.replaceState(null, '', open ? '#desire' : location.pathname)
-    $('#configPreview').hidden = $('.bottom').hidden = open
-    $('#effects').hidden = !open
-    $('.profile p').textContent = open ? '观察她何时想靠近，以及她如何表达。' : intro
-    if (!open) return live?.stop()
-    try {
-      const module = await import('./live.mjs')
-      live ??= module.liveEditor(api, notice)
-      if (!$('#desire').hidden) live.start()
-    } catch {
-      $('#liveStatus').textContent = '需要新版控制台'
-      $('#liveHelp').textContent = '请从新版游戏的设置中打开 Mate 控制台。'
+    const tab = button.dataset.tab
+    const isDesire = tab === 'desire'
+    const isVr = tab === 'vr-ui'
+    const standalone = isDesire || isVr
+    history.replaceState(null, '', isDesire ? '#desire' : isVr ? '#vr-ui' : location.pathname)
+    $('#configPreview').hidden = $('.bottom').hidden = standalone
+    $('#effects').hidden = !isDesire
+    $('#vrStage').hidden = !isVr
+    $('.profile p').textContent = isDesire
+      ? '观察她何时想靠近，以及她如何表达。'
+      : isVr
+        ? '在模拟房间里微调液态玻璃参数，应用后 VR 腕表与字幕自动同步。'
+        : intro
+    if (!isDesire) live?.stop()
+    if (!isVr) vrPreview?.pause()
+    if (isDesire) {
+      try {
+        const module = await import('./live.mjs')
+        live ??= module.liveEditor(api, notice)
+        if (!$('#desire').hidden) live.start()
+      } catch {
+        $('#liveStatus').textContent = '需要新版控制台'
+        $('#liveHelp').textContent = '请从新版游戏的设置中打开 Mate 控制台。'
+      }
     }
+    if (isVr) void openVrTab()
   })
 }
 
@@ -122,6 +185,7 @@ function renderPreview(result) {
     snapshot.mateName = result.mateName
     $('#mate').textContent = result.mateName
     $('#name').placeholder = result.mateName
+    vrPreview?.syncMateLabel()
     conditionsLabel()
   }
   const root = $('#result')
@@ -529,6 +593,11 @@ async function load() {
     edit(data.config)
     loadByok(byok)
     if (location.hash === '#desire' && $('#desire').hidden) $('[data-tab="desire"]').click()
+    else if (location.hash.startsWith('#vr-ui')) {
+      const qIndex = location.hash.indexOf('?')
+      vrInitialQuery = qIndex >= 0 ? location.hash.slice(qIndex + 1) : ''
+      if ($('#vr-ui').hidden) $('[data-tab="vr-ui"]').click()
+    }
     error()
   } catch (err) {
     if (!snapshot) $('#status').textContent = '载入失败'
@@ -623,12 +692,13 @@ $('#saveByok').onclick = saveByok
 window.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
     event.preventDefault()
-    if ($('#byok').hidden) save()
+    if (!$('#vr-ui').hidden) void vrPreview?.save()
+    else if ($('#byok').hidden) save()
     else saveByok()
   }
 })
 window.addEventListener('beforeunload', (event) => {
-  if (dirty || byokDirty) {
+  if (dirty || byokDirty || vrDirty) {
     event.preventDefault()
     event.returnValue = true
   }

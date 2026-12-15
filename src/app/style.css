@@ -983,3 +983,17 @@ body:not(.phone) #peek,
   font-size: 13px;
   color: var(--gold);
 }
+
+#contact-reading {
+  position: fixed;
+  top: 21%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  background: #132935e8;
+  border-radius: 12px;
+  color: #fff;
+  pointer-events: none;
+  font: 14px system-ui;
+  z-index: 6;
+}

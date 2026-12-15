@@ -71,16 +71,10 @@ function markers(scene: Scene) {
   const torso = mark('VisitorTorso', 0x7af2de, 0.12)
   const aims = [mark('TargetA', 0x82ffd2, 0.021), mark('TargetB', 0x82ffd2, 0.021)]
   const actual = [mark('ActualA', 0xff8090, 0.015), mark('ActualB', 0xff8090, 0.015)]
-  const ui = document.createElement('output')
-  ui.id = 'contact-reading'
-  ui.style.cssText =
-    'position:fixed;top:21%;left:50%;transform:translateX(-50%);padding:7px 14px;background:#132935e8;border-radius:12px;color:#fff;pointer-events:none;font:14px system-ui;z-index:6'
-  document.body.appendChild(ui)
   const v = new Vector3()
   return {
     group,
-    ui,
-    draw(body: Body, xr: boolean) {
+    draw(body: Body) {
       const s = body.senses,
         p = s.player,
         f = body.motion.fit
@@ -108,21 +102,21 @@ function markers(scene: Scene) {
       const text = contactLabel(body)
       group.userData.readout = text
       group.userData.ready = body.motion.free && !body.touches?.active && !s.embracing
-      if (!xr && ui.textContent !== text) ui.textContent = text
-      ui.hidden = xr
+      return text
     },
   }
 }
-export function contactView(scene: Scene, body: Body) {
+export function contactView(scene: Scene, body: Body, onReadout?: (text: string) => void) {
   let view: ReturnType<typeof markers> | undefined
   return (xr: boolean) => {
     if (body.senses.debug) {
       view ??= markers(scene)
       view.group.visible = true
-      view.draw(body, xr)
+      const text = view.draw(body)
+      onReadout?.(xr ? '' : text)
     } else if (view?.group.visible) {
       view.group.visible = false
-      view.ui.hidden = true
+      onReadout?.('')
     }
   }
 }
