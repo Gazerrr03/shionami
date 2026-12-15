@@ -6,6 +6,8 @@
 
 先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和静帧，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
 
+团队开发见[项目架构与三张设计图](docs/architecture/README.md)和[分阶段实施计划](docs/architecture/plan.md)。
+
 ## 第一次打开
 
 在这台 Mac 上双击 [启动潮间.command](./启动潮间.command)，保持终端窗口打开。也可在此目录执行 `./启动潮间.command`。打开 [本机小屋](http://127.0.0.1:5173/)，建议用 Chrome。停止时在启动窗口按 Control + C。关掉网页不会关闭 Mac 服务。

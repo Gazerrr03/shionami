@@ -1,0 +1,162 @@
+<svg viewBox="0 0 1160 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="请求摇风铃时，场景与角色能力怎样约束本轮对话" font-family="JetBrains Mono, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>请求摇风铃时，场景与角色能力怎样约束本轮对话</title>
+<defs>
+<pattern id="grid-run" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#e3ebf5" stroke-width="0.7"/>
+</pattern>
+<marker id="run-normal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#8193ac"/>
+</marker>
+<marker id="run-normal-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#8193ac"/>
+</marker>
+<marker id="run-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#e11d48"/>
+</marker>
+<marker id="run-ok-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#e11d48"/>
+</marker>
+<marker id="run-data" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#9177c7"/>
+</marker>
+<marker id="run-data-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#9177c7"/>
+</marker>
+<marker id="run-ev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#ea580c"/>
+</marker>
+<marker id="run-ev-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#ea580c"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1160" height="598" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1160" height="598" rx="0" fill="url(#grid-run)" stroke="none" stroke-width="1" />
+<rect x="16" y="28" width="1128" height="158" rx="9" fill="#fbfdff" stroke="#d3deec" stroke-width="1" />
+<text x="34" y="58" fill="#182b49" font-size="15.7" font-weight="650" text-anchor="start">A    玩家说「帮我摇一下风铃」</text>
+<text x="1126" y="58" fill="#52657d" font-size="12.1" font-weight="500" text-anchor="end">从当前存档读出住户和场景，昵称可以随时改变</text>
+<rect x="16" y="198" width="1128" height="158" rx="9" fill="#fbfdff" stroke="#d3deec" stroke-width="1" />
+<text x="34" y="228" fill="#182b49" font-size="15.7" font-weight="650" text-anchor="start">B    决定可做的动作</text>
+<text x="1126" y="228" fill="#52657d" font-size="12.1" font-weight="500" text-anchor="end">沿箭头向左读  ·  只给本轮获准的工具</text>
+<rect x="16" y="368" width="1128" height="158" rx="9" fill="#fbfdff" stroke="#d3deec" stroke-width="1" />
+<text x="34" y="398" fill="#182b49" font-size="15.7" font-weight="650" text-anchor="start">C    让动作、声音与记忆对得上</text>
+<text x="1126" y="398" fill="#52657d" font-size="12.1" font-weight="500" text-anchor="end">换人或打断时，丢弃旧轮次的迟到数据</text>
+<path d="M348 124h72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#run-normal)"/>
+<path d="M738 124h72" fill="none" stroke="#e11d48" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#run-ok)"/>
+<path d="M865 172v72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#run-normal)"/>
+<path d="M812 294h-72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#run-normal)"/>
+<path d="M422 294h-72" fill="none" stroke="#ea580c" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#run-ev)"/>
+<path d="M337 342v72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#run-normal)"/>
+<path d="M348 464h72" fill="none" stroke="#e11d48" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#run-ok)"/>
+<path d="M738 464h72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#run-normal)"/>
+<g>
+<title>01  选定交谈对象 · 输入包含住户、场景与本轮编号</title>
+<rect x="32" y="76" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="32" y="76" width="316" height="96" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<rect x="45" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(52 99) scale(0.9)" d="M5 4h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-2 0-2-2V7q0-3 3-3Z M7 9h10 M7 13h6" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">01  选定交谈对象</text>
+<text x="93" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">输入包含住户、场景与本轮编号</text>
+<rect x="46" y="140" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="48" y="161" fill="#0369a1" font-size="12.2" font-weight="550" text-anchor="start">换装保留住户身份和历史</text>
+</g>
+<g>
+<title>02  读取生效版本 · 角色人设、世界状态、记忆范围</title>
+<rect x="422" y="76" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="422" y="76" width="316" height="96" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="435" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(442 99) scale(0.9)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">02  读取生效版本</text>
+<text x="483" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">角色人设、世界状态、记忆范围</text>
+<rect x="436" y="140" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="438" y="161" fill="#6d28d9" font-size="12.2" font-weight="550" text-anchor="start">将这次使用的配置版本固定到本轮</text>
+</g>
+<g>
+<title>03  核对可用能力 · 有风铃、角色能操作、规则允许</title>
+<rect x="812" y="76" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="812" y="76" width="316" height="96" rx="6" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.45" />
+<rect x="825" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(832 99) scale(0.9)" d="M5 10h14v11H5Z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">03  核对可用能力</text>
+<text x="873" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">有风铃、角色能操作、规则允许</text>
+<rect x="826" y="140" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="828" y="161" fill="#be123c" font-size="12.2" font-weight="550" text-anchor="start">缺条件时说明原因，不能凭空成功</text>
+</g>
+<g>
+<title>04  组装本轮上下文 · 只提供允许的记忆、信息和工具</title>
+<rect x="812" y="246" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="812" y="246" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="825" y="262" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(832 269) scale(0.9)" d="M3 6h6m3 0h9 M3 18h9m3 0h6 M9 3v6m6 6v6 M3 12h12m3 0h3 M18 9v6" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="275" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">04  组装本轮上下文</text>
+<text x="873" y="296" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">只提供允许的记忆、信息和工具</text>
+<rect x="826" y="310" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="828" y="331" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">模型供应商由本机配置选择</text>
+</g>
+<g>
+<title>05  Pi 执行对话 · 识别意图，选择 ring_chime 工具</title>
+<rect x="422" y="246" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="422" y="246" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="435" y="262" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(442 269) scale(0.9)" d="M5 4h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-2 0-2-2V7q0-3 3-3Z M7 9h10 M7 13h6" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="275" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">05  Pi 执行对话</text>
+<text x="483" y="296" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">识别意图，选择 ring_chime 工具</text>
+<rect x="436" y="310" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="438" y="331" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">不允许调用工程 CLI 或读取素材目录</text>
+</g>
+<g>
+<title>06  游戏确认效果 · 运行时核对目标与权限，执行并回执</title>
+<rect x="32" y="246" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="32" y="246" width="316" height="96" rx="6" fill="rgba(234,88,12,0.08)" stroke="#ea580c" stroke-width="1.45" />
+<rect x="45" y="262" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(52 269) scale(0.9)" d="M20 11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10 M8 11l4 4 9-11" fill="none" stroke="#c2410c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="275" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">06  游戏确认效果</text>
+<text x="93" y="296" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">运行时核对目标与权限，执行并回执</text>
+<rect x="46" y="310" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="48" y="331" fill="#c2410c" font-size="12.2" font-weight="550" text-anchor="start">记录成功、失败或未知，避免重复执行</text>
+</g>
+<g>
+<title>07  生成与播放声音 · 按住户选择音色，按本机选择合成器</title>
+<rect x="32" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="32" y="416" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="45" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(52 439) scale(0.9)" d="M2 11v3 M6 8v8 M10 2v20 M14 6v12 M18 8v8 M22 10v4" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">07  生成与播放声音</text>
+<text x="93" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">按住户选择音色，按本机选择合成器</text>
+<rect x="46" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="48" y="501" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">字幕、口型和语音共用播放进度</text>
+</g>
+<g>
+<title>08  处理切换与打断 · 停止旧请求和排队音频，忽略迟到包</title>
+<rect x="422" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="422" y="416" width="316" height="96" rx="6" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.45" />
+<rect x="435" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(442 439) scale(0.9)" d="M4 9a8 8 0 1 1 0 7 M4 3v6h6" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">08  处理切换与打断</text>
+<text x="483" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">停止旧请求和排队音频，忽略迟到包</text>
+<rect x="436" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="438" y="501" fill="#be123c" font-size="12.2" font-weight="550" text-anchor="start">旧角色的声音不能从新角色嘴里出来</text>
+</g>
+<g>
+<title>09  按归属更新存档 · 风铃状态属于场景，个人记忆归住户</title>
+<rect x="812" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="812" y="416" width="316" height="96" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="825" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(832 439) scale(0.9)" d="M12 2l9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">09  按归属更新存档</text>
+<text x="873" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">风铃状态属于场景，个人记忆归住户</text>
+<rect x="826" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="828" y="501" fill="#6d28d9" font-size="12.2" font-weight="550" text-anchor="start">区分文字已生成和声音已播完</text>
+</g>
+<rect x="20" y="548" width="1120" height="1" rx="0" fill="#dbe4f0" stroke="none" stroke-width="1" />
+<rect x="26" y="568" width="10" height="10" rx="2" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.25" />
+<text x="44" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">人机入口</text>
+<rect x="133" y="568" width="10" height="10" rx="2" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.25" />
+<text x="151" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">执行逻辑</text>
+<rect x="238" y="568" width="10" height="10" rx="2" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.25" />
+<text x="256" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">版本与数据</text>
+<rect x="360" y="568" width="10" height="10" rx="2" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.25" />
+<text x="378" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">人工确认与权限</text>
+<rect x="514" y="568" width="10" height="10" rx="2" fill="rgba(234,88,12,0.08)" stroke="#ea580c" stroke-width="1.25" />
+<text x="532" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">动作与证据</text>
+<text x="1134" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="end">图中是目标处理顺序，游戏回执与多住户隔离仍待实现</text>
+</svg>
