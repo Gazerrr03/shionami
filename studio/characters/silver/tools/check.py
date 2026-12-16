@@ -4,11 +4,13 @@ Usage: Python with bpy 4.5, or blender -b -P check.py. Set QUALITY=proof for fas
 import bpy,os,math
 from mathutils import Matrix,Vector
 from pathlib import Path
-P=Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT.parents[2] / '.work' / 'silver-rebuild'
+P.mkdir(parents=True, exist_ok=True)
 quick=os.getenv('QUALITY')=='proof'
 tests=os.getenv('VIEWS','hero,face,detail,turn,blink,eyes,outfit').split(',')
 def load(which):
-    bpy.ops.wm.open_mainfile(filepath=str(P/(which+'.blend')))
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'source'/(which+'.blend')), load_ui=False, use_scripts=False)
     sc=bpy.context.scene
     meshes=[o for o in sc.objects if o.type=='MESH']
     assert len(meshes)>18 and all(len(o.data.vertices)>0 and len(o.data.materials)>0 for o in meshes)

@@ -7,7 +7,7 @@ import sys
 
 import bpy
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]
 RENDERER = HERE.parents[2] / '.agents/skills/character-workshop/scripts/face_views.py'
 LOCK = '刘海 · 右'
 
@@ -18,7 +18,7 @@ def digest(path):
 
 def build_variant(path, factor):
     # A, B, C are three positions on a single key. Retain Basis for rollback.
-    bpy.ops.wm.open_mainfile(filepath=str(HERE/'YeXuan.blend'), load_ui=False, use_scripts=False)
+    bpy.ops.wm.open_mainfile(filepath=str(HERE/'source/YeXuan.blend'), load_ui=False, use_scripts=False)
     strand = bpy.context.scene.objects[LOCK]
     if strand.data.shape_keys or len(strand.data.vertices) != 1080:
         raise ValueError('Review fringe topology before continuing')
@@ -45,10 +45,10 @@ def trial(root):
     root = root.resolve()
     root.mkdir(parents=True, exist_ok=False)
     render = runpy.run_path(str(RENDERER))['render']
-    measure = runpy.run_path(str(HERE/'eye_visibility.py'))['measure']
-    original = json.loads((HERE/'face-views.json').read_text(encoding='utf-8'))
-    before = json.loads((HERE/'views/report.json').read_text(encoding='utf-8'))
-    if before['recipe'] != original or digest(HERE/'YeXuan.blend') != original['sha256']:
+    measure = runpy.run_path(str(HERE/'tools/eye_visibility.py'))['measure']
+    original = json.loads((HERE/'source/face-views.json').read_text(encoding='utf-8'))
+    before = json.loads((HERE/'reviews/views/report.json').read_text(encoding='utf-8'))
+    if before['recipe'] != original or digest(HERE/'source/YeXuan.blend') != original['sha256']:
         raise ValueError('Baseline or cameras have changed')
     for label, factor in [('B', .5), ('C', 1.0)]:
         model = root / (label + '.blend')
@@ -68,7 +68,7 @@ def trial(root):
                 print('Compare decoded no-hair pixels for', a['image'], flush=True)
         measure(dest, source=model)
         print('Finished', label, flush=True)
-    if digest(HERE/'YeXuan.blend') != original['sha256']:
+    if digest(HERE/'source/YeXuan.blend') != original['sha256']:
         raise ValueError('Source changed during trial')
 
 

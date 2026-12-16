@@ -65,7 +65,7 @@ function set(i){
  $('title').textContent=label+'　·　'+title
  $('hint').textContent=hint
  cards.forEach((f,j)=>{
- const id='ABC'[j], src=(j===0?'../views':id)+'/'+k+'-full.jpg'
+ const id='ABC'[j], src=(j===0?'../../reviews/views':id)+'/'+k+'-full.jpg'
  const img=f.querySelector('img')
  img.src=images[src]||src
  img.alt=id+' · '+label

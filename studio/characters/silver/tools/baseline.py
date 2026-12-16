@@ -6,7 +6,7 @@ from pathlib import Path
 
 import bpy
 
-source = Path(__file__).resolve().with_name("YeXuan.blend")
+source = Path(__file__).resolve().parents[1] / "source/YeXuan.blend"
 bpy.ops.wm.open_mainfile(filepath=str(source), load_ui=False, use_scripts=False)
 scene = bpy.context.scene
 rig, = [obj for obj in scene.objects if obj.type == "ARMATURE"]

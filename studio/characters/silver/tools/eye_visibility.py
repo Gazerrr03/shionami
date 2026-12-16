@@ -29,7 +29,7 @@ def surfaces(objects, graph):
 def measure(path, source=None):
     report = json.loads((path/'report.json').read_text(encoding='utf-8'))
     spec = report['recipe']
-    source = source or Path(__file__).with_name('YeXuan.blend')
+    source = source or Path(__file__).resolve().parents[1] / 'source/YeXuan.blend'
     if hashlib.sha256(source.read_bytes()).hexdigest() != report['source_sha256']:
         raise ValueError('Model changed since rendering')
     bpy.ops.wm.open_mainfile(filepath=str(source.resolve()), load_ui=False, use_scripts=False)

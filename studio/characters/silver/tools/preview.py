@@ -1,14 +1,16 @@
 """Pack evaluated Blender meshes into a standalone viewer. No remote scripts, no network access."""
 import bpy, numpy as np, base64, zlib, json
 from pathlib import Path
-P=Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT.parents[2] / '.work' / 'silver-rebuild'
+P.mkdir(parents=True, exist_ok=True)
 def pack(x):return base64.b64encode(zlib.compress(x.tobytes(),6)).decode()
 def read(seq,att,k,dtype=np.float32):
     a=np.empty(k*len(seq),dtype=dtype)
     seq.foreach_get(att,a)
     return a.reshape(-1,k)
 def collect(name):
-    bpy.ops.wm.open_mainfile(filepath=str(P/(name+'.blend')))
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'source'/(name+'.blend')), load_ui=False, use_scripts=False)
     sc=bpy.context.scene
     rig=next((o for o in sc.objects if o.type=='ARMATURE'),None)
     out=[]
@@ -45,4 +47,4 @@ def collect(name):
             rig[flag]=0.;rig.update_tag();sc.frame_set(1)
     return out
 data=[collect('YeXuan')]
-(P/'Preview.html').write_text((P/'viewer.html.in').read_text().replace('/*GEOMETRY*/',json.dumps(data,separators=(',',':'))))
+(P/'Preview.html').write_text((ROOT/'tools/viewer.html.in').read_text().replace('/*GEOMETRY*/',json.dumps(data,separators=(',',':'))))

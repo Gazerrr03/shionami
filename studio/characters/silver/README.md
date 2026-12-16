@@ -1,16 +1,34 @@
 # 白银 · 叶瑄的角色制作练习
 
-以《时空中的绘旅人》叶瑄的白银骑士造型为对象，记录一个展示模型向实时角色迭代的过程。非官方同人学习作品。代号为「白银」，目录名为 `silver`。当前只存放制作素材，游戏仍使用澪。
+## 接手制作
 
-[Blender 母版](YeXuan.blend) · [四视图](reference/Turnaround.png) · [眉眼近景](reference/Eyes.png) · [基线测量脚本](baseline.py)
+Villalla 的[原始快照](https://github.com/Gazerrr03/shionami/tree/1accba38bebf05c09359dde1953ebb8628d82b3f/studio/characters/silver)包含服装母版和第 15 版体型研究。制作阶段与交付清单见 [character.json](character.json)。白银目前只进入团队制作包。角色未注册到游戏，未绑定音色，也没有完成动画或头显验收。
+
+在本目录执行以下命令。两个副本都只在本地创建，已有文件会原样保留。
+
+```sh
+python3 tools/prepare.py
+python3 tools/prepare.py --costume
+```
+
+- 改体型时打开 `working/Silver.blend`。它来自 [第 15 版](studies/figure-15/Silver-15.blend)。
+- 改服装、发型和原版表情时打开 `working/Silver-Costume.blend`。它来自 [服装母版](source/YeXuan.blend)。
+- 切勿直接覆盖基准。保留下一版时另存到 `studies/` 的新版本目录，附对照、目标和未测项，审核后再更新清单。编辑副本属于未提交工作，删除工作树前要先备份。
+- 两份原工程由 Blender 4.5 保存，已在 5.2.1 禁用自动脚本后分别打开。服装母版 530 个网格、19 根骨骼，第 15 版 134 个网格、19 根骨骼，两者均未检测到缺失的外链。保留原版面部特征，造型取舍由作者复看。
+
+## 原作者的研究记录
+
+以《时空中的绘旅人》叶瑄的白银骑士造型为对象，记录一个展示模型向实时角色迭代的过程。非官方同人学习作品。代号为「白银」，目录名为 `silver`。当前只存放制作素材，游戏角色由项目清单决定。
+
+[Blender 母版](source/YeXuan.blend) · [四视图](reference/Turnaround.png) · [眉眼近景](reference/Eyes.png) · [基线测量脚本](tools/baseline.py)
 
 ## 白银 15 · 体型基准
 
-[Blender 工程](figure-15/Silver-15.blend) · [13 与 15 的八组同机位对照](figure-15/index.html)（下载后在浏览器打开）
+[Blender 工程](studies/figure-15/Silver-15.blend) · [13 与 15 的八组同机位对照](studies/figure-15/index.html)（下载后在浏览器打开）
 
 | 正面 · 长发 | 侧面 · 收起长发 |
 | --- | --- |
-| ![白银 15 全身](figure-15/front.jpg) | ![白银 15 腰背和臀线](figure-15/side.jpg) |
+| ![白银 15 全身](studies/figure-15/front.jpg) | ![白银 15 腰背和臀线](studies/figure-15/side.jpg) |
 
 沿用 13 版的脸、银发和臀线，保留 14 版的手指、腹部、银衣 V 线与薄背。此工程是用于检查比例的高模，手指保持放松姿势，没有独立指骨。原始服装母版和下方练习仍使用 `YeXuan.blend`。
 
@@ -70,13 +88,13 @@ Blender 4.5.3 LTS，第 1 帧，Blink 和 Smile 都为 0。取求值后的眼白
 在这个目录启动独立 Blender 进程，或在安装了同版 bpy 的 Python 中执行下列命令之一。
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python baseline.py
-python3 baseline.py
+blender --background --factory-startup --python-exit-code 1 --python tools/baseline.py
+python3 tools/baseline.py
 ```
 
-脚本打开同目录母版，只打印报告，不保存场景。原版上传副本的 SHA-256 为 `2d3e7ac7a3b88010721ed34a7e7004463ce00bb4844bc4b6ffacf65fb1b8c073`。测量依赖这版眼白网格中线和命名。换角色时保留量法，重新选取眼角与中线，不沿用白银的比例目标。
+脚本打开 `source/` 母版，只打印报告，不保存场景。原版上传副本的 SHA-256 为 `2d3e7ac7a3b88010721ed34a7e7004463ce00bb4844bc4b6ffacf65fb1b8c073`。测量依赖这版眼白网格中线和命名。换角色时保留量法，重新选取眼角与中线，不沿用白银的比例目标。
 
-- `build.py` 从头构建并重写同目录母版。请把目录复制到空白工作位置后再重建，避免覆盖基准。
+- `build.py` 输出到仓库的 `.work/silver-rebuild/`，保留原母版。`check.py` 和 `preview.py` 从 `source/` 读取原版，结果也放在该临时目录。
 - `check.py` 复开工程，检查权重与驱动，输出静帧。需要 Blender 4.5 系列与 Cycles。
 - `preview.py` 使用 NumPy 与 `viewer.html.in` 生成离线网页。网页切换的是预计算形态，不能代替实时骨骼和表情验证。
 
@@ -88,14 +106,14 @@ python3 baseline.py
 
 ## 02 · 多机位诊断，眼尾红去了哪里？
 
-对应通用工坊的任务 04。下载此分支后，在浏览器打开同目录的 [review.html](review.html)，点「放大眼部」，先看 −35°，再切到 +35°。GitHub 网页直接看下面的对照也可以。
+对应通用工坊的任务 04。下载此分支后，在浏览器打开同目录的 [review.html](reviews/review.html)，点「放大眼部」，先看 −35°，再切到 +35°。GitHub 网页直接看下面的对照也可以。
 
 **先预测**　如果一侧眼尾红主要被发束遮住，保持相机不动、仅隐藏头发时，红色应重新出现。如果依然看不见，就继续检查投影角度和面部几何。
 
 | 相机方位 | 保留头发 | 隐藏头发 |
 | --- | --- | --- |
-| −35°，看画面左侧的近眼 | ![原发型](views/n35-full.jpg) | ![隐藏发型](views/n35-clear.jpg) |
-| +35°，看画面右侧的近眼 | ![原发型](views/p35-full.jpg) | ![隐藏发型](views/p35-clear.jpg) |
+| −35°，看画面左侧的近眼 | ![原发型](reviews/views/n35-full.jpg) | ![隐藏发型](reviews/views/n35-clear.jpg) |
+| +35°，看画面右侧的近眼 | ![原发型](reviews/views/p35-full.jpg) | ![隐藏发型](reviews/views/p35-clear.jpg) |
 
 **实测**　同一个中性表情，两边无发时近眼的眼尾红都覆盖 89 个采样点。−35° 时，有发只剩 4 个点，另外 85 个点先遇到「刘海 · 右」。+35° 时，另一侧有发保留 52 个点。−35° 的近眼虹膜仍保留 724 / 724 个采样点。单看瞳孔很容易漏掉眼尾的变化。
 
@@ -108,19 +126,19 @@ python3 baseline.py
 在项目根目录使用 Blender 4.5.3，第二条命令读取第一条生成的机位。输出目录需要为空或尚不存在。
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P .agents/skills/character-workshop/scripts/face_views.py -- studio/characters/silver/face-views.json .work/silver-round2
-blender -b --factory-startup --python-exit-code 1 -P studio/characters/silver/eye_visibility.py -- .work/silver-round2
+blender -b --factory-startup --python-exit-code 1 -P .agents/skills/character-workshop/scripts/face_views.py -- studio/characters/silver/source/face-views.json .work/silver-round2
+blender -b --factory-startup --python-exit-code 1 -P studio/characters/silver/tools/eye_visibility.py -- .work/silver-round2
 ```
 
-[相机配方](face-views.json) · [静帧、矩阵与校验值](views/report.json) · [遮挡采样明细](views/visibility.json)。交互页的数值是本轮快照。更换模型后应另存配方、复测并重新核对画面与数据。
+[相机配方](source/face-views.json) · [静帧、矩阵与校验值](reviews/views/report.json) · [遮挡采样明细](reviews/views/visibility.json)。交互页的数值是本轮快照。更换模型后应另存配方、复测并重新核对画面与数据。
 
 ## 03 · 一束刘海，三种取舍
 
-对应工坊任务 06。上次隐藏头发后眼尾红恢复，这次保留眼睛、脸型和发根，只调整「刘海 · 右」下段。在浏览器打开本地的 [三版对照页](fringe/index.html)，先看 −35° 的外眼角，再切换正面全脸。先选喜欢的神态，再点「看测量值」验证判断。
+对应工坊任务 06。上次隐藏头发后眼尾红恢复，这次保留眼睛、脸型和发根，只调整「刘海 · 右」下段。在浏览器打开本地的 [三版对照页](studies/fringe/index.html)，先看 −35° 的外眼角，再切换正面全脸。先选喜欢的神态，再点「看测量值」验证判断。
 
 | A · 原版 | B · 发梢外移 4 mm | C · 发梢外移 8 mm |
 | --- | --- | --- |
-| ![原版斜侧](views/n35-full.jpg) | ![轻移斜侧](fringe/B/n35-full.jpg) | ![外移斜侧](fringe/C/n35-full.jpg) |
+| ![原版斜侧](reviews/views/n35-full.jpg) | ![轻移斜侧](studies/fringe/B/n35-full.jpg) | ![外移斜侧](studies/fringe/C/n35-full.jpg) |
 | −35° 可见 4 / 89 | 24 / 89 | 52 / 89 |
 | 正面可见 54 / 64 | 64 / 64 | 64 / 64 |
 
@@ -131,7 +149,7 @@ blender -b --factory-startup --python-exit-code 1 -P studio/characters/silver/ey
 从项目根目录运行下列命令，输出路径需尚不存在。脚本保留母版，分别生成停在 B 和 C 的两个可调副本、同机位静帧和遮挡记录。
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 -P studio/characters/silver/fringe_trial.py -- .work/silver-fringe
+blender -b --factory-startup --python-exit-code 1 -P studio/characters/silver/tools/fringe_trial.py -- .work/silver-fringe
 ```
 
 打开生成的 `B.blend`，选中「刘海 · 右」，进入数据属性（绿色三角形）下的「形态键」。调节 `Silver fringe` 的值，0、0.5、1 分别对应 A、B、C。也可以停在中间。记录第一次看见红线时的数值，切回正面确认是否还看得清独立的发尖。

@@ -5,7 +5,9 @@ import bpy, math, os, sys, time
 from math import cos,sin,sqrt,exp,pi,radians,atan2
 from mathutils import Vector,Matrix
 from pathlib import Path
-P=Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT.parents[2] / '.work' / 'silver-rebuild'
+P.mkdir(parents=True, exist_ok=True)
 S=1.82/880
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
