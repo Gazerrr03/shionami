@@ -1,24 +1,25 @@
 // Face model for the deepseek娘 GLB.
 //
-// The head mesh ships 21 morph targets (see `targetNames` in the GLB). The
-// project's game code mixes left/right lids, brows and lips so that authored
-// faces never overdrive a region. The same rules are reused here, with a
-// smaller preset vocabulary suited to a desk pet.
-export const TARGETS = [
-  'Blink.L', 'Blink.R', 'LookSide', 'LookDown', 'Blush',
-  'Lid.Soft.L', 'Lid.Soft.R', 'Lid.Wide.L', 'Lid.Wide.R',
-  'Brow.Warm.L', 'Brow.Warm.R', 'Brow.Inner.L', 'Brow.Inner.R',
-  'Brow.Lift.L', 'Brow.Lift.R', 'Iris.Soft',
-  'Lip.Smile.L', 'Lip.Smile.R', 'Lip.Tense', 'Lip.Open', 'Lip.Round',
-]
+// The head mesh ships 21 morph targets. The mixing rules (lid budget behind a
+// blink, brow normalization, one aperture budget, the pressed-lip release) live
+// in src/game and are served to both clients by the same static server, so this
+// module only keeps what is genuinely the pet's own: its emotional vocabulary
+// and the overlay signature the rig calls.
+//
+// This used to be a hand copy of src/game/deepseek-face.ts. The copy had already
+// drifted (corner release 0.7 against the game's 1.8485/2.6108, and a different
+// speaking mouth), which means the same face could animate differently in the
+// room and on the desktop.
+import { composeDeepSeekFace, faceTargets } from '/game/deepseek-face.js'
 
-const LIMITS = Object.fromEntries(TARGETS.map((name) => [name, 0]))
-LIMITS.LookSide = -1
+export const TARGETS = Object.keys(faceTargets)
 
-export const zeroFace = () => ({ ...LIMITS })
+// Rest face: every target zero, LookSide at its -1 minimum, exactly what
+// composing an empty pose returns.
+export const zeroFace = () => composeDeepSeekFace()
 
-// Presets are the pet's emotional vocabulary. Values are the same 0..1 domain
-// the game uses, so they can be swapped with the stage library later.
+// Presets are the pet's emotional vocabulary. Values use the same 0..1 domain
+// the game does, so they can be handed to composeDeepSeekFace unchanged.
 export const PRESETS = {
   neutral: {},
   smile: {
@@ -65,75 +66,26 @@ export const PRESETS = {
   },
 }
 
-const lidGroups = [
-  { members: ['Lid.Soft.L', 'Lid.Wide.L'], priority: 'Blink.L' },
-  { members: ['Lid.Soft.R', 'Lid.Wide.R'], priority: 'Blink.R' },
-]
-const browGroups = [
-  ['Brow.Warm.L', 'Brow.Inner.L', 'Brow.Lift.L'],
-  ['Brow.Warm.R', 'Brow.Inner.R', 'Brow.Lift.R'],
-]
-const aperture = ['Lip.Open', 'Lip.Round']
-// Corners and the tense lip share one budget so a pressed mouth does not
-// double up into a pout.
-const corners = ['Lip.Smile.L', 'Lip.Smile.R', 'Lip.Tense']
-
 const clamp01 = (value) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0)
 
 // Blend a base face with transient overlays: a blink, cursor gaze and a
-// speaking mouth. Returns the exact morph influences to write.
+// speaking mouth. The overlays are folded into the pose and the game's own
+// composer does the region maths.
 export function composeFace(base, { blink, look, speech } = {}) {
-  const out = {}
-  for (const name of TARGETS) out[name] = Number.isFinite(base?.[name]) ? base[name] : 0
-  out.LookSide = Math.min(1, Math.max(-1, out.LookSide))
-  out.LookDown = clamp01(out.LookDown)
-
+  const pose = { ...base }
   if (Number.isFinite(blink)) {
-    out['Blink.L'] = clamp01(blink)
-    out['Blink.R'] = clamp01(blink)
+    pose['Blink.L'] = clamp01(blink)
+    pose['Blink.R'] = clamp01(blink)
   }
   if (look) {
-    out.LookSide = Math.min(1, Math.max(-1, out.LookSide + (look.x || 0)))
-    out.LookDown = clamp01(out.LookDown + (look.y || 0))
+    const side = Number.isFinite(pose.LookSide) ? pose.LookSide : 0
+    const down = Number.isFinite(pose.LookDown) ? pose.LookDown : 0
+    // composeDeepSeekFace clamps to each target's range, LookSide included.
+    pose.LookSide = side + (look.x || 0)
+    pose.LookDown = down + (look.y || 0)
   }
-  if (speech && speech.active) {
-    const open = clamp01(speech.open)
-    const round = clamp01(speech.round ?? 0)
-    // Rounded vowels trade aperture for `Lip.Round`; the preset mouth keeps a
-    // little of its own shape so the muzzle does not snap to a hole.
-    out['Lip.Open'] = Math.max(out['Lip.Open'] * 0.2, open * (1 - round * 0.75))
-    out['Lip.Round'] = Math.max(out['Lip.Round'] * 0.2, open * round)
-  }
-
-  for (const { members, priority } of lidGroups) {
-    const room = 1 - out[priority]
-    const sum = members.reduce((total, name) => total + out[name], 0)
-    const scale = room / Math.max(1, sum)
-    for (const name of members) out[name] *= scale
-  }
-  for (const group of browGroups) {
-    const sum = group.reduce((total, name) => total + out[name], 0)
-    const scale = 1 / Math.max(1, sum)
-    for (const name of group) out[name] *= scale
-  }
-
-  const apertureSum = out['Lip.Open'] + out['Lip.Round']
-  const apertureScale = 1 / Math.max(1, apertureSum)
-  for (const name of aperture) out[name] *= apertureScale
-
-  const cornerSum = out['Lip.Tense'] + Math.max(out['Lip.Smile.L'], out['Lip.Smile.R'])
-  if (cornerSum > 1) for (const name of corners) out[name] /= cornerSum
-
-  // Pressed lips should part rather than quiver once the mouth opens.
-  const gap = Math.min(1, out['Lip.Open'] + out['Lip.Round'])
-  const release = out['Lip.Tense'] * gap * (2 - gap)
-  out['Lip.Tense'] -= release
-  out['Lip.Smile.L'] += release * 0.7
-  out['Lip.Smile.R'] += release * 0.7
-
-  for (const name of TARGETS) {
-    const min = LIMITS[name]
-    out[name] = Math.min(1, Math.max(min, out[name]))
-  }
-  return out
+  const talking = speech?.active
+    ? { open: clamp01(speech.open), round: clamp01(speech.round ?? 0), weight: 1 }
+    : undefined
+  return composeDeepSeekFace(pose, talking)
 }

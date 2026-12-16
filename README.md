@@ -145,7 +145,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。桌面和腕表共用的菜单定义放在 `src/app/menu.ts` |
 | 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
 | 其他客户端 | `pet/`、`mobile/`（待接入） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色、音色与场景配置，禁止从另一个客户端的私有目录取依赖。各端是否共享记忆另行决定 |
-| 客户端共享模块 | `shared/` | 桌宠与手机端共用的渲染绑定，以及 [`server/static.mjs`](server/static.mjs) 提供的静态服务。只放真正跨端复用的代码；两端都从这里 import，不互相引用 |
+| 客户端共享模块 | `shared/` | 桌宠与手机端共用的渲染绑定。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；两端都从这里 import，不互相引用 |
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
 | 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |

@@ -474,7 +474,7 @@ async function runSnapshot() {
   await win.webContents.executeJavaScript("window.pet?.do('pat')")
   await new Promise((done) => setTimeout(done, 700))
   const image = await win.webContents.capturePage()
-  const target = join(here, 'assets', 'snapshot.png')
+  const target = join(here, 'docs', 'snapshot.png')
   await writeFile(target, image.toPNG())
   const info = await win.webContents.executeJavaScript('window.pet?.state()')
   const hover = await win.webContents.executeJavaScript(

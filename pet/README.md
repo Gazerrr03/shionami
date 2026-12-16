@@ -1,6 +1,6 @@
 # 澪 · 桌宠
 
-项目里的 **deepseek娘** 模型（`public/models/quest3/deepseek.glb`）做成的 Live2D 风格桌面宠物。透明置顶窗口，会看向鼠标、眨眼、呼吸、说话，身上有 10 个可摸的部位，点、按住、拖动是三种不同的反应。
+项目里的 **deepseek娘** 模型（`public/models/quest3/deepseek.glb`）做成的 Live2D 风格桌面宠物。透明置顶窗口，会看向鼠标、眨眼、呼吸、说话，身上有 11 个可摸的部位，点、按住、拖动是三种不同的反应。
 
 ```
 pet/
@@ -21,8 +21,7 @@ pet/
 │  ├─ index.html
 │  └─ style.css
 ├─ test/
-│  ├─ run.mjs          端到端自检（真实鼠标点击与拖动，写截图和 report.json）
-│  └─ shoot.mjs        只出静态截图，用于肉眼调外观
+│  └─ run.mjs          端到端自检（真实鼠标点击与拖动，写截图和 report.json）
 ├─ assets/tray.png     菜单栏图标（从模型头像裁出来的）
 ├─（共享）             ../shared/rig.js 绑定、../shared/expressions.js 表情混合：
 │                      与手机端共用，两端都不从对方目录取依赖

@@ -13,14 +13,16 @@
 // audio are all present; otherwise it falls back to `say` instead of failing.
 // Lines are cached by text *and* voice, so changing the voice never replays the
 // previous timbre. Nothing leaves the machine.
-import { execFile, spawn } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
-  closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, readSync,
+  existsSync, mkdirSync, readFileSync, readdirSync,
   renameSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { pcmToWav, wavDuration } from '../server/wav.mjs'
+import { openWorker } from '../server/tts-worker-client.mjs'
 
 const SAY_RATE = 195
 const SAY_VOICE = { zh: process.env.PET_VOICE || 'Tingting', ja: process.env.PET_VOICE_JA || 'Kyoko' }
@@ -93,69 +95,9 @@ function voiceName(meta, language) {
   }
 }
 
-function wavFromFloat32(parts, sampleRate) {
-  let total = 0
-  for (const part of parts) total += part.length
-  const buffer = Buffer.alloc(44 + total * 2)
-  buffer.write('RIFF', 0)
-  buffer.writeUInt32LE(36 + total * 2, 4)
-  buffer.write('WAVE', 8)
-  buffer.write('fmt ', 12)
-  buffer.writeUInt32LE(16, 16)
-  buffer.writeUInt16LE(1, 20)
-  buffer.writeUInt16LE(1, 22)
-  buffer.writeUInt32LE(sampleRate, 24)
-  buffer.writeUInt32LE(sampleRate * 2, 28)
-  buffer.writeUInt16LE(2, 32)
-  buffer.writeUInt16LE(16, 34)
-  buffer.write('data', 36)
-  buffer.writeUInt32LE(total * 2, 40)
-  let offset = 44
-  for (const part of parts) {
-    for (let i = 0; i < part.length; i++) {
-      const value = Math.max(-1, Math.min(1, part[i]))
-      buffer.writeInt16LE(Math.round(value * 32767), offset)
-      offset += 2
-    }
-  }
-  return buffer
-}
-
-// Read just the header of a WAV to get its exact play time.
-export function wavDuration(file) {
-  let fd
-  try {
-    fd = openSync(file, 'r')
-    const head = Buffer.alloc(4096)
-    const read = readSync(fd, head, 0, head.length, 0)
-    const buffer = head.subarray(0, read)
-    let offset = 12
-    let rate = 22050
-    let bits = 16
-    let channels = 1
-    while (offset + 8 <= buffer.length) {
-      const id = buffer.toString('ascii', offset, offset + 4)
-      const size = buffer.readUInt32LE(offset + 4)
-      if (id === 'fmt ') {
-        channels = buffer.readUInt16LE(offset + 10)
-        rate = buffer.readUInt32LE(offset + 12)
-        bits = buffer.readUInt16LE(offset + 22)
-      } else if (id === 'data') {
-        const bytesPerFrame = (bits / 8) * channels
-        return bytesPerFrame ? size / bytesPerFrame / rate : 0
-      }
-      offset += 8 + size + (size % 2)
-    }
-    return 0
-  } catch {
-    return 0
-  } finally {
-    if (fd !== undefined) closeSync(fd)
-  }
-}
-
-// A resident python worker. Loading the weights costs 8-40 seconds, so the app
-// starts it once and keeps it; every line after that is ~1 second.
+// A resident python worker. The handshake, the base64 PCM decode and the
+// cancellation rules live in server/tts-worker-client.mjs, because the room's
+// speech service needs exactly the same protocol.
 class Worker {
   constructor({ python, script, args, cwd, label, log }) {
     this.python = python
@@ -164,117 +106,40 @@ class Worker {
     this.cwd = cwd
     this.label = label
     this.log = log
-    this.child = null
-    this.pending = new Map()
-    this.counter = 0
-    this.readyPromise = null
+    this.handle = null
     this.warmed = false
   }
 
   ready() {
-    if (this.readyPromise) return this.readyPromise
-    this.readyPromise = new Promise((resolve, reject) => {
-      const child = spawn(this.python, [this.script, ...this.args], {
-        cwd: this.cwd,
-        stdio: ['pipe', 'pipe', 'pipe'],
-      })
-      this.child = child
-      let buffer = ''
-      child.stdout.on('data', (chunk) => {
-        buffer += chunk.toString('utf8')
-        let index
-        while ((index = buffer.indexOf('\n')) >= 0) {
-          const line = buffer.slice(0, index).trim()
-          buffer = buffer.slice(index + 1)
-          if (!line) continue
-          let message
-          try {
-            message = JSON.parse(line)
-          } catch {
-            continue
-          }
-          if (message.ready) {
-            this.warmed = true
-            resolve(true)
-            continue
-          }
-          const item = this.pending.get(message.id)
-          if (!item) continue
-          if (message.error) {
-            this.pending.delete(message.id)
-            item.fail(new Error(message.error))
-            continue
-          }
-          if (message.pcm) {
-            const raw = Buffer.from(message.pcm, 'base64')
-            item.parts.push(new Float32Array(raw.buffer, raw.byteOffset, raw.length >> 2))
-            if (message.sampleRate) item.rate = message.sampleRate
-          }
-          if (message.done) {
-            this.pending.delete(message.id)
-            item.done()
-          }
-        }
-      })
-      child.stderr.on('data', (chunk) => this.log(`[voice:${this.label}] ` + chunk.toString().trim().slice(0, 200)))
-      child.on('error', (error) => {
-        this.child = null
-        this.readyPromise = null
-        reject(error)
-      })
-      child.on('exit', () => {
-        this.child = null
-        this.readyPromise = null
-        for (const item of this.pending.values()) item.fail(new Error(`${this.label} worker exited`))
-        this.pending.clear()
-      })
+    if (this.handle) return this.handle
+    this.handle = openWorker({
+      python: this.python,
+      script: this.script,
+      args: this.args,
+      cwd: this.cwd,
+      onStderr: (text) => this.log(`[voice:${this.label}] ` + text.slice(0, 200)),
+    }).then((worker) => {
+      this.warmed = true
+      return worker
     })
-    this.readyPromise.catch(() => {})
-    return this.readyPromise
+    this.handle.catch(() => {
+      this.handle = null
+      this.warmed = false
+    })
+    return this.handle
   }
 
   synth(text, timeoutMs) {
-    return this.ready().then(
-      () =>
-        new Promise((resolve, reject) => {
-          const id = ++this.counter
-          const item = {
-            rate: 24000,
-            parts: [],
-            done: () => {
-              clearTimeout(timer)
-              try {
-                resolve({ wav: wavFromFloat32(item.parts, item.rate), rate: item.rate, parts: item.parts.length })
-              } catch (error) {
-                reject(error)
-              }
-            },
-            fail: (error) => {
-              clearTimeout(timer)
-              reject(error)
-            },
-          }
-          const timer = setTimeout(() => {
-            if (this.pending.delete(id)) reject(new Error(`${this.label} 合成超时`))
-          }, timeoutMs)
-          this.pending.set(id, item)
-          // The room always streams: a whole-sentence request never returns on
-          // this worker. Packets arrive every ~120 ms, so playback can start
-          // while the rest of the line is still being generated.
-          this.child.stdin.write(JSON.stringify({ id, text, stream: true }) + '\n')
-        }),
-    )
+    return this.ready().then(async (worker) => {
+      const { sampleRate, samples } = await worker.synthesize(text, { timeout: timeoutMs })
+      return { wav: pcmToWav({ sampleRate, samples }), rate: sampleRate, parts: 1 }
+    })
   }
 
   close() {
-    if (this.child) {
-      try {
-        this.child.stdin.end()
-        this.child.kill()
-      } catch {}
-    }
-    this.child = null
-    this.readyPromise = null
+    this.handle?.then((worker) => worker.close()).catch(() => {})
+    this.handle = null
+    this.warmed = false
   }
 }
 
