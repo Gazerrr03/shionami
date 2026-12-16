@@ -43,7 +43,7 @@ output/showcase/Stereo.mp4 output/showcase/Call.mp4 output/showcase/Recital.mp4 
 # Source files may grow with the project. Never recursively collect recordings,
 # generated previews, hidden folders, weights or arbitrary files from public/.
 CODE = {".mjs", ".ts", ".css", ".glsl", ".vert", ".frag", ".py", ".html", ".sh", ".md", ".cmd"}
-APP = ("src/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/architecture/")
+APP = ("src/", "agent/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/architecture/")
 TOOLS = ("scripts/", "tests/", "studio/", "docs/", ".agents/skills/character-workshop/")
 
 

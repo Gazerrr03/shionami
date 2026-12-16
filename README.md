@@ -141,6 +141,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 项目入口 | 根目录的 [project.json](project.json) | `residents` 关联住户与角色，`activeResident` 选出场住户，`scene` 选场景。根目录还保留启动器、构建配置、依赖清单和仓库说明 |
 | 角色 | `assets/mates/<角色 ID>/` | [mate.json](assets/mates/whale-01/mate.json) 绑定模型、默认人设、声音版本和 Agent 策略。默认台词风格写在角色自己的 `persona/` 下 |
 | 场景 | `assets/scenes/<场景 ID>/` | [scene.json](assets/scenes/seaside-home/scene.json) 维护住宅模型和贴图引用、站位、地点描述及交互节点 |
+| 伙伴智能与上下文 | `agent/` | [Agent Harness](docs/architecture/agent.md) 通过 [统一入口](agent/index.mjs) 供宿主使用。角色事实、场景能力、模型连接与存档由宿主提供，智能模块不导入游戏和服务代码 |
 | Agent 运行策略 | `config/agent-runtime/` | [companion.json](config/agent-runtime/companion.json) 定义可用工具和记忆上限。个人设置可以缩小权限范围 |
 | 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。桌面和腕表共用的菜单定义放在 `src/app/menu.ts` |
 | 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
