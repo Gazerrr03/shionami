@@ -1,6 +1,19 @@
+import { relative, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
+const projectRoot = fileURLToPath(new URL('.', import.meta.url))
+
 export default defineConfig({
+  plugins: [{
+    name: 'exclude-experiments',
+    enforce: 'pre',
+    load(id) {
+      if (id.startsWith('\0')) return
+      const path = relative(projectRoot, id.split('?')[0])
+      if (path.split(sep)[0] === 'experiments') this.error('Production cannot import ' + path)
+    },
+  }],
   resolve: { dedupe: ['three'] },
   // Cache the renderer separately. A script or costume change need not
   // invalidate the large, infrequently changing Three.js implementation.
@@ -28,6 +41,6 @@ export default defineConfig({
     ],
   },
   server: {
-    fs: { deny: ['**/.local/**', '**/.work/**', '**/.env*', '**/.git/**', '**/*.{pem,crt,key}'] },
+    fs: { deny: ['**/server/*.wav', '**/assets/mates/**/persona/**', '**/.local/**', '**/.work/**', '**/.env*', '**/.git/**', '**/*.{pem,crt,key}'] },
   },
 })

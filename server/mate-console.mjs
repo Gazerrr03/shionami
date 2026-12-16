@@ -6,6 +6,8 @@ import { once } from 'node:events'
 import { basename, dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { mateNameHint, validMateName } from '../src/game/mate.mjs'
+import { localFiles } from './project.mjs'
+import { scene } from '../src/game/scene.mjs'
 import { createJournal } from './agent.mjs'
 import { prepareTurn, scriptedReply } from './mate-context.mjs'
 import { ordinaryConfig } from './desire.mjs'
@@ -70,7 +72,7 @@ function preview(data, state) {
   if (typeof text !== 'string' || !text.trim() || text.length > 400)
     throw new ConfigError('请输入 1 至 400 个字的测试对话。')
   if (
-    !['room', 'deck', 'coast', 'garden', 'studio', 'atelier', 'laundry'].includes(place) ||
+    typeof place !== 'string' || !Object.hasOwn(scene.locations, place) ||
     !['zh', 'ja'].includes(language)
   )
     throw new ConfigError('地点或语言无效。')
@@ -128,7 +130,7 @@ async function localGame(configPath, update) {
 export function createConsoleServer({
   configPath = mateConfigPath,
   inspect = (update) => localGame(configPath, update),
-  statePath = '.local/keepsakes.json',
+  statePath = localFiles.journal,
   byokPath = configPath === mateConfigPath ? byokConfigPath : dirname(configPath) + '/byok.json',
   root = process.cwd(),
   vrAssets,

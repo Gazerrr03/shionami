@@ -12,6 +12,8 @@ output/playwright/
 __pycache__/
 
 output/Shionami.zip*
+output/Shionami-Studio.zip*
+output/Shionami-Showcase.zip*
 Kagurazaka_完整项目.zip
 output/quest3/
 output/renders/
@@ -20,6 +22,25 @@ output/qa/quest-dialogue-review/
 
 .ruff_cache/
 
+# Temporary experiment outputs and local media
+/experiments/**/artifacts/
+/experiments/**/*.wav
+/experiments/**/*.m4a
+/experiments/**/*.mp3
+/experiments/**/*.mp4
+/experiments/**/*.blend
+/experiments/**/*.gguf
+/experiments/**/*.safetensors
+/output/qa/quest3-cosyvoice-20261214/*.wav
+/output/qa/quest3-cosyvoice-20261214/measurements.json
+/output/qa/quest3-qwen-stream-20261214/*.wav
+/output/qa/quest3-qwen-stream-20261214/measurements.json
+/output/qa/quest3-qwen-rtf-20261214/*.wav
+/output/qa/quest3-qwen-rtf-20261214/measurements.json
+
 # Local reference material and voice auditions
 /docs/quest3/whale-maid-tripo/reference/turnaround.jpg
 /output/qa/quest3-tts-20261214/*.wav
+
+# Artist working copies stay local until a named study is reviewed.
+/studio/characters/*/working/

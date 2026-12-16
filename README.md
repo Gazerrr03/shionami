@@ -4,13 +4,17 @@
 
 这是一套 **Mac 在家运行、浏览器负责画面和输入** 的单人游戏。头显用 WebXR，手机默认是竖屏通话，电脑能用键鼠自由走动。三端用同一个对话和故事存档。当前没有独立 APK、商店版、多人账户或远程中继。
 
-先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和静帧，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
+先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和住宅参考图，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
+
+**参与开发**　[项目结构与文件管理规范](#项目结构与文件管理规范) · [项目架构](docs/architecture/README.md) · [从实验到交付](docs/architecture/delivery.html) · [实施计划](docs/architecture/plan.md) · [角色、声音与存档接入](docs/architecture/content.md)
 
 ## 第一次打开
 
 在这台 Mac 上双击 [启动潮间.command](./启动潮间.command)，保持终端窗口打开。也可在此目录执行 `./启动潮间.command`。打开 [本机小屋](http://127.0.0.1:5173/)，建议用 Chrome。停止时在启动窗口按 Control + C。关掉网页不会关闭 Mac 服务。
 
-在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖和三个默认模型。中文朗读还需自备[本机参考声和原文](docs/对话与行为.md#语音和打断)。没有参考声时可以读字幕。模型在 Mac 上运行，头显和手机无需安装。
+在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖、语音模型和本地对话程序。要在本机生成回答，可用 `npm run models:small` 安装 2B 对话模型后重启，或按[本机模型清单](#本机模型清单)放好已有的 4B 权重。
+
+初始角色随项目提供[中日两版少女音色](docs/architecture/content.md#为团队准备声音)。Mac 安装对应推理模型后即可使用。`npm run voice:status` 显示当前来源和就绪状态，缺少语音依赖时仍可读字幕。头显和手机使用 Mac 服务。
 
 想了解开发机上各模型占用的磁盘和内存，可查看[本机模型清单](#本机模型清单)。
 
@@ -66,11 +70,11 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 **看字幕和等待提示**　在腕表「设置 → 打开字幕」后，对话会跟着视线停在右上方。字幕和腕表共用液态玻璃，短句只占一小块，长句向左、向下展开。青色是伴侣，暖黄色是你。等待回复时，她头顶会出现带三个光点的小气泡。转头看别处时，气泡会缩到右上方。关闭字幕仍能看到气泡。
 
-| [移动方式](output/playwright/xr-move-menu.png) | 使用感受 |
+| 移动方式 | 使用感受 |
 | --- | --- |
 | 定点聊天 | 摇杆、右握把都停用。适合坐着听故事 |
 | 只用瞬移 | 右摇杆转身或选落点。没有连续步行。系统要求减少动态时默认用这一档 |
-| 步行带暗角 | 左摇杆走动时[视野边缘变暗](output/playwright/xr-move-moving.png)，放开恢复 |
+| 步行带暗角 | 左摇杆走动时视野边缘变暗，放开恢复 |
 | 自由步行 | 可以走、转身、瞬移和用右握把换地点。一般情况下默认用这一档 |
 
 切换后先松开摇杆，再推一下。偏好只存在这个浏览器里。头显中不会自动跟着deepseek移动，散步时可以自己走，或等她停下，再选「跟上mate」。
@@ -79,7 +83,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 ## 本机模型清单
 
-[安装脚本](scripts/setup-models.sh)默认安装三个模型。Zipformer 把普通话转成文字，Qwen3.5 生成回答，Qwen3-TTS 分段朗读中文。如要听日语回复，请单独运行 `npm run models:ja`，准备好[日语参考声](docs/对话与行为.md#语音和打断)并重启。在「控制与设置 → 对话语言」里选择日语。麦克风仍识别普通话。
+[安装脚本](scripts/setup-models.sh)默认安装 Zipformer 普通话识别、Qwen3-TTS 中文朗读和 llama.cpp 对话程序。Qwen3.5 对话权重单独准备，脚本不会自动下载 4B。如要听日语回复，请单独运行 `npm run models:ja`，安装完成后重启。在「控制与设置 → 对话语言」里选择日语。麦克风仍识别普通话。
 
 截至 2026-12-14，开发用 Mac 已安装 **5 组模型，权重合计约 5.24 GiB**，其中开发版的默认中文对话用到前三组。大小按权重文件统计，包含共享缓存中的权重，不含运行环境和参考录音。准备并行测试时，另看[运行内存实测](#运行内存实测)。
 
@@ -92,8 +96,8 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 备用普通话识别 | Paraformer 中文小模型 INT8 | 78 MiB | `.local/speech/sherpa-onnx-paraformer-zh-small-2024-03-09/` |
 
 - **语音识别**　[识别服务](server/speech.mjs)优先使用 Zipformer。仅当它的模型文件缺失时才会尝试已有的 Paraformer，安装脚本不会下载这个备用模型。
-- **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。这台 Mac 未安装较小的 Qwen3.5-2B。`npm run models:small` 会把它下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
-- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。换机还要单独备份 `.local/speech/voice-ref.wav` 和 `.local/speech/voice-ref.json`。日语参考声为 `.local/speech/voice-D.wav`，首次使用日语时载入模型。外部对话接口与 Quest 独立语音实验未计入上表。
+- **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。`npm run models:small` 会把 Qwen3.5-2B 下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
+- **角色音色**　`whale-01` 的中文和日语定稿、配套文字与校验值随源码、玩家包和制作包提供。`npm run models` 和 `npm run models:ja` 分别安装中文和日语模型，并各自合成一句话检查输出。语音权重留在设备上。个人覆盖的备份与团队共享方式见[声音管理](docs/architecture/content.md#为团队准备声音)。
 
 ### 运行内存实测
 
@@ -121,10 +125,71 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 - 本机默认用 [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) 的 [Q4 量化版](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)，由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。录音片段只传给 Mac 识别，应用不保存用户录音。合成的固定台词可以缓存。内存紧张时可以换较小的 2B 模型。详见[本机模型选择](docs/对话与行为.md#选择本机或云端)。
 - 语音用 [sherpa-onnx Zipformer CTC](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html) 和 [Qwen3-TTS](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit)。外放时默认轮流说话，戴耳机可开启语音打断。设备或环境噪声可能造成误识别。
-- 伴侣名字保存在同一份存档。最近 12 轮只存在 Mac 服务的内存里。模型每次最多看到最近 6 轮和 3 条相关收藏摘录。收藏和进度变化会同步到已连接的页面。手动收藏的问答和故事进度存在 `.local/keepsakes.json`。挂断不删除收藏。取消收藏后，原话可能还留在最近对话里。
+- 伴侣名字保存在同一份存档。最近 12 轮只存在 Mac 服务的内存里。模型每次最多看到最近 6 轮和 3 条相关收藏摘录。收藏和进度变化会同步到已连接的页面。原伙伴的收藏和故事进度存在 `.local/keepsakes.json`，其他住户使用[各自的存档](docs/architecture/content.md#旧存档与恢复)。挂断不删除收藏。取消收藏后，原话可能还留在最近对话里。
 - **只想删一轮**，在「聊天与收藏」点该轮旁的垃圾桶，核对后确认。它会同时从最近对话和收藏里移除，其他轮次和海玻璃进度保留。删除和清空都会让已连接的页面关麦并丢弃未发出的语音草稿。其他轮次复述过的内容需要单独删除。
 - 想改用 DeepSeek，可以在 Mac 上将 `.env.example` 复制为 `.env`，只在这个文件中填写 `DEEPSEEK_API_KEY`，重启后在设置查看模型名。请使用有效的 [DeepSeek API](https://api-docs.deepseek.com/zh-cn/) 密钥。接口计费由你的服务商决定。自由对话的文字、对话上下文、相关收藏摘录和必要的场景描述和本轮工具结果会提交给 DeepSeek。密钥、麦克风原始录音、手和头的位置不会发送给该模型。删掉密钥或设 `COMPANION_LOCAL=1` 后重启即可回到本机。密钥失效会提示，应用不会偷偷重发到别的服务。
-- 不要把密钥写到 `public/`、以 `VITE_` 开头的变量、前端代码或源代码压缩包中。打包脚本只收录明确列出的源文件。
+- 不要把密钥写到 `public/`、以 `VITE_` 开头的变量、前端代码或源代码压缩包中。源码包会收录指定目录下已纳入 Git 的多类文件，提交前请逐项检查。
+
+## 项目结构与文件管理规范
+
+**本节适用于整个仓库。** 团队成员、开发 Agent 和自动化脚本遵循同一套规则。根目录的 `AGENTS.md` 引导开发 Agent 查阅本节。新增顶层目录或改变目录职责时，在同一次变更中更新本节。各模块的说明补充具体操作。
+
+### 文件放在哪里
+
+| 要维护的内容 | 位置 | 管理规则 |
+| --- | --- | --- |
+| 项目入口 | 根目录的 [project.json](project.json) | `residents` 关联住户与角色，`activeResident` 选出场住户，`scene` 选场景。根目录还保留启动器、构建配置、依赖清单和仓库说明 |
+| 角色 | `assets/mates/<角色 ID>/` | [mate.json](assets/mates/whale-01/mate.json) 绑定模型、默认人设、声音版本和 Agent 策略。默认台词风格写在角色自己的 `persona/` 下 |
+| 场景 | `assets/scenes/<场景 ID>/` | [scene.json](assets/scenes/seaside-home/scene.json) 维护住宅模型和贴图引用、站位、地点描述及交互节点 |
+| Agent 运行策略 | `config/agent-runtime/` | [companion.json](config/agent-runtime/companion.json) 定义可用工具和记忆上限。个人设置可以缩小权限范围 |
+| 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。桌面和腕表共用的菜单定义放在 `src/app/menu.ts` |
+| 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
+| 其他客户端 | `pet/`、`mobile/`（待接入） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色、音色与场景配置，禁止从另一个客户端的私有目录取依赖。各端是否共享记忆另行决定 |
+| 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
+| 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
+| 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |
+| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`，重复操作写成脚本，可复用的制作判断整理成 Skill |
+| 浏览器运行资产 | `public/` | 放可公开的模型、贴图、音频、界面配置和许可。浏览器可直接访问这里的文件。同一成品只存一份，各清单引用其公开路径 |
+| 测试与文档 | `tests/`、`docs/` | 可重复的测试与测试样本放在 `tests/`。设计决策、操作说明和可分享的研究记录放在 `docs/` |
+| 展示与验收 | `output/` | 导览、`output/showcase/` 成片和选定的 `output/qa/` 证据逐项审核后提交。其余截图、录音、日志和 ZIP 留在本机 |
+| 私人资料与运行环境 | `.local/`、`.env`、仓库外的受控目录 | 存档、密钥、私人原图、私人参考声与原文、制作试听、推理权重不提交、不打包。环境变量只提交无密钥的 `.env.example` |
+| 临时工作与构建 | `.work/`、`dist/`、`node_modules/` | 分别放制作中间文件与本机调试数据、构建结果、安装依赖。都不提交。清理前先确认没有进程在用，且已保留需要的原件 |
+
+### 新增或变更资产
+
+角色、住户、音色和策略使用稳定的 ID。以小写英文字母开头，只使用小写字母、数字和连字符，最长 63 个字符。角色和场景的目录名与清单内的 `id` 保持一致。
+
+1. **先分清身份。** 以原伙伴为例，`resident-01` 是玩家与她的关系，`whale-01` 是角色，`deepseek.glb` 是外观。改名、换装或升级模型保留住户 ID。新增独立伙伴分配新的住户 ID，新角色使用独立的角色目录。音色跟角色走，称呼、收藏和当前故事进度按住户保存。
+2. **分开母版、成品和引用。** 例如住宅母版在 `studio/quest3/home/`，导出成品在 `public/models/quest3/kagurazaka.glb`，场景清单引用 `/models/quest3/kagurazaka.glb`。移动、替换或删除文件时同步检查清单、代码、许可、打包规则、测试和文档中的旧引用。
+3. **区分定稿和试听。** 只有可公开分发、经作者选定且运行所需的音色进入 `assets/mates/<角色 ID>/voices/<声音 ID>/`，在角色清单中明确标记 `bundled`。原始录音、候选、试听和个人覆盖留在本机或受控目录。用 `npm run voice:status` 核对来源，`npm run voice:verify -- zh` 或 `npm run voice:verify -- ja` 验证合成，换机后再试听。详见[角色、场景、声音与旧档恢复](docs/architecture/content.md)。
+
+### 在制角色怎样交接
+
+收到角色先放 `studio/characters/<角色 ID>/`，在 `character.json` 记录版本、作者、来源提交和当前阶段。`source/` 保护原母版，`working/` 存本机编辑副本，`studies/` 存值得保留的研究版本。参考图、专项脚本和评审对照分别进 `reference/`、`tools/`、`reviews/`。开始新版本时从已核对的母版或研究版复制。删除工作树前先保全编辑副本。
+
+在制角色通过制作包共享。[交付规范](docs/资源与交付.md#交接在制角色)规定逐项列出文件。作者验收后再将可运行模型导出到 `public/models/`，在 `assets/mates/` 绑定人设和音色。进游戏前复测骨架、表情、声音与设备表现，将正式游戏角色登记到 `project.json`。制作记录不会自动创建住户，也不会替换现有伙伴。
+
+### 实验与正式代码的边界
+
+一次性尝试放 `.work/`。需要团队复现的研究放 `experiments/<领域>/<实验 ID>/`，按 Git 工作区的 `experiments/README.md` 记录假设、环境、结果与进入产品的条件。资产制作定稿归 `studio/`，获批的运行内容归 `assets/` 与 `public/`。
+
+- 实验可以调用正式模块。正式运行代码、默认构建与启动命令不得导入实验目录。需要改动游戏内部的研究放在独立实验分支和工作树中，使用独立存档与端口。不要移动其他会话正在运行的实验。
+- 通过产品验收后，按功能提取实现、资源和回归测试，保留可追溯的实验记录。不要把实验分支整体并入主线。
+- `npm run test:release` 检查直接引用与交付范围。CI 同步执行单测、构建、三类交付检查及解压后的音色检查。对动态加载、客户端实机和音色听感仍需逐项验收。
+
+### 提交和交付前
+
+在 Git 工作区安装依赖后，逐项核对要提交的路径与内容。[.gitignore](.gitignore) 只忽略 `output/` 的部分路径。[打包脚本](scripts/release.py) 按 Git 索引选文件名，读取工作区里的实际内容，未暂存的改动也可能进入包。请从已核对的工作区交付。
+
+| 交付对象 | 只检查，不写包 | 生成 ZIP |
+| --- | --- | --- |
+| 玩家，运行游戏 | `npm run project:check` | `npm run release` |
+| 团队，继续制作 | `npm run project:check -- --target studio` | `npm run release -- --target studio` |
+| 观众，离线观看 | `npm run project:check -- --target showcase` | `npm run release -- --target showcase` |
+
+用 `npm run test:release` 复查目录覆盖、文档链接和交付范围。项目检查默认允许字幕模式，要求中文声音就绪时用 `npm run project:check -- --require-voice zh`。交付清单和校验方法见[资源与交付](docs/资源与交付.md)。
+
+当前版本启动时选择一位住户，支持现有骨架和住宅。第二位真实角色、工作台插件和多角色同场仍在 [M3–M5 规划](https://github.com/Gazerrr03/shionami/issues/40)中，暂未排期。
 
 ## 编辑和维护
 
@@ -135,28 +200,27 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 调整模型、语音和记忆 | [对话与行为](docs/对话与行为.md) |
 | 试用手势、环抱和会话开关 | [身体互动与撤回](docs/Mate身体动作.md) |
 | 查看 Mate 设计提案 | [架构](docs/Mate架构.md) · [架构图](docs/Mate架构图.html) · [控制台原型](docs/Mate控制台.html) · [动作与玩法](docs/Mate动作与玩法.md) |
-| 复查角色制作 | [早期样件](docs/quest3/whale-maid-tripo/README.md) · [头身装配](studio/quest3/deepseek/assembly/README.md) · [发束测试](studio/quest3/deepseek/hair/README.md) |
+| 复查角色制作 | [人物工坊](.agents/skills/character-workshop/SKILL.md) · [头身装配](studio/quest3/deepseek/assembly/README.md) · [发束测试](studio/quest3/deepseek/hair/README.md) |
 | 检查运行结果、在设备验收 | [设备与验收](docs/设备与验收.md) · [Quest 独立语音调研](docs/本地语音延迟调研.md) |
 | 微调 VR 玻璃、字幕和腕表 | 双击 [打开VR组件库.command](打开VR组件库.command)，在 Mate 控制台的[「VR 界面」](http://localhost:5190/#vr-ui)里预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
 | 迁移、打包和核对素材来源 | [资源与交付](docs/资源与交付.md) · [组件鸣谢](public/credits.txt) |
 | 试用桌面宠物 | 双击 [启动桌宠.command](./启动桌宠.command)，说明见 [桌宠](pet/README.md) · [Live2D 对照](pet/docs/live2d.md) |
 | 试用手机端界面 | 双击 [启动手机界面.command](./启动手机界面.command)，说明见 [手机端界面](mobile/README.md) |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
-| 导入 Rexclaw | [DeepSeek.zip](output/rex/DeepSeek.zip) 包含 VRM、4 段 VRMA 和一座静态住宅。主游戏和 Rexclaw 之间不共享对话、逻辑、存档 |
-| 编辑原始工程 | [住宅](studio/Shionami.blend) · [角色](studio/DeepSeek.blend) · [标准骨架](studio/DeepSeek-Rig.blend) · [回家](studio/Evening.blend) · [弹琴](studio/Window.blend) |
+| 编辑住宅 | [神乐坂住宅](studio/quest3/home/Kagurazaka.blend) · [制作脚本](studio/quest3/home/) |
 
-开发时在项目根目录执行下列命令。运行应用不需要装 Blender。
+在新的 Apple Silicon Mac 上，可从项目根目录执行下列命令，使用本机 2B 模型进行对话。已有 4B 权重或使用外部对话服务时，把第二行换成 `npm run models`。运行应用不需要安装 Blender。
 
 ```sh
 npm ci
-npm run models
+npm run models:small
 npm run build
 npm start
 ```
 
 改程序可用 `npm run dev`，改完刷新页面。局域网设备读取 `dist/`，需要先跑 `npm run build`。常用检查是 `npm test`、`npm run playtest`、`npm run test:quality` 和 `npm run test:usb`。完整的检查方法与判读见 [设备与验收](docs/设备与验收.md)。开发机需要 Chrome，浏览器自动化使用独立的测试存档、合成的输入语音和本地模型。
 
-内置角色「deepseek」是原创成年蓝鲸主题伙伴。项目未收录你提到的现有角色、动画镜头或网络上的角色模型。公开发行前，还需要结合目标平台检查模型权重、语音、第三方依赖和自备素材的使用条件。
+内置角色是原创成年蓝鲸主题伙伴，当前使用 `deepseek.glb`。公开发行前，还需要结合目标平台检查模型权重、语音、第三方依赖和自备素材的使用条件。
 
 ## 桌宠
 
@@ -183,8 +247,8 @@ npm start
 也可以双击 [启动Mate控制台.command](启动Mate控制台.command) 或运行 `npm run console` 单独编辑，无需启动游戏或模型。游戏会复用同一项目已单独启动的控制台，并在退出时保留它。
 
 1. 编辑人设 SP、记忆和技能。在「玩家说」里填一句话，看当前草稿会让游戏选中哪些内容。切换到「配置 JSON」可以查看或复制完整草稿。
-2. 点击「保存配置」或按 ⌘S。首次保存创建 `.local/mate-config.json`，没有文件时使用内置默认值。正常游戏启动和每轮自由对话开始时都会读取它，关闭控制台后依然有效。正在进行的对话沿用该轮开始时的配置。
-3. 用「恢复默认配置」检查默认值，保存后才替换磁盘上的版本。玩家名字和收藏仍在 `.local/keepsakes.json`。控制台不会改写玩家存档。
+2. 点击「保存配置」或按 ⌘S。原伙伴首次保存创建 `.local/mate-config.json`，没有文件时使用内置默认值。正常游戏启动和每轮自由对话开始时都会读取它，关闭控制台后依然有效。正在进行的对话沿用该轮开始时的配置。
+3. 用「恢复默认配置」检查默认值，保存后才替换磁盘上的版本。伴侣的昵称和收藏仍保留在该住户的存档中。控制台不会改写玩家存档。
 
 预览只做本机规则判断与上下文组装。云端对话会发送人设、选中的记忆和技能指引，切勿把密钥或私人资料填入人设。用 `npm run test:console` 测试编辑器，构建游戏后用 `npm run test:settings` 测试启动、跳转、端口冲突和设备隔离。测试配置和存档都在临时目录中。
 

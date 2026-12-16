@@ -134,7 +134,7 @@
       .screen.tall {
         background:
           linear-gradient(90deg, #132134ee, #1321347d, #132134ee),
-          url('renders/porch.png') center/cover;
+          url('../docs/quest3/references/kagurazaka-overview.jpg') center/cover;
       }
       .screen.tall video {
         width: 46%;
@@ -441,7 +441,7 @@
         <div class="screen">
           <video
             id="film"
-            poster="playwright/desktop-wave.png"
+            poster="../docs/quest3/references/kagurazaka-living.png"
             playsinline
             controls
             preload="metadata"
@@ -467,7 +467,7 @@
       <section id="frames">
         <div class="row">
           <h2>沿海的二层小屋</h2>
-          <p>在 Blender 里拍下的十八个瞬间。点开可以看大图。</p>
+          <p>神乐坂住宅的三张参考图。点开可以看大图。</p>
         </div>
         <div class="gallery"></div>
       </section>
@@ -482,9 +482,10 @@
     </main>
     <footer>
       <div class="instructions">想亲自进去，先在 Mac 上双击「启动潮间.command」。</div>
-      <a href="../README.md">使用说明</a>
-      <a href="../studio/Evening.blend">动画工程</a>
-      <a href="rex/DeepSeek.zip">Rexclaw 角色包</a>
+      <a href="showcase/Recital.mp4">吉他独奏</a>
+      <a href="showcase/Walk.mp4">海边散步</a>
+      <a href="../public/audio/guitar.mp3">听吉他</a>
+      <a href="../public/credits.txt">制作鸣谢</a>
     </footer>
     <dialog aria-label="查看大图">
       <img id="enlarged" alt="" />
@@ -532,7 +533,10 @@
           '今天只想听她说说自己的事。把声音打开，听听谁来接最后一拍。配音、吉他和风铃都来自游戏里的这一小段演出。',
         ],
       ]
-      const stills = [
+      // Authors with the original 18 local stills can open 导览.html?renders.
+      const full = new URLSearchParams(location.search).has('renders')
+      const refs = '../docs/quest3/references/kagurazaka-'
+      const stills = full ? [
         ['street', '街角', '信箱和开花的篱笆'],
         ['loaf', '刚买的面包', '车篮里还留着香味'],
         ['room', '二楼', '海风穿过窗帘'],
@@ -551,20 +555,25 @@
         ['furin', '叮', '风铃接上了最后一拍'],
         ['balcony', '等到日落', '并肩看一会儿海'],
         ['tide', '对岸', '渔港和灯塔'],
+      ].map(([file, ...rest]) => ['renders/' + file + '.png', ...rest]) : [
+        [refs + 'overview.jpg', '住宅全貌', '建筑与楼层'],
+        [refs + 'living.png', '客厅', '相处的空间'],
+        [refs + 'kitchen.png', '厨房', '厨房与餐桌'],
       ]
       const q = (s) => document.querySelector(s)
+      if (full) q('#frames p').textContent = '在 Blender 里拍下的十八个瞬间。点开可以看大图。'
       const film = q('video'),
         song = q('audio')
       film.onplay = () => song.pause()
       song.onplay = () => film.pause()
       function choose(id) {
         const [name, poster, tag, title, description] = films[id]
+        film.poster = full ? poster + '.png' : stills[id % stills.length][0]
         q('#title').textContent = title
         q('#tag').textContent = tag
         q('#description').textContent = description
         if (film.getAttribute('src') !== 'showcase/' + name + '.mp4') {
           film.pause()
-          film.poster = poster + '.png'
           film.src = 'showcase/' + name + '.mp4'
           film.setAttribute('aria-label', title)
           q('.screen').classList.toggle('tall', name === 'Call')
@@ -583,7 +592,7 @@
       function show(i) {
         current = (i + stills.length) % stills.length
         const [file, name, description] = stills[current]
-        const url = 'renders/' + file + '.png'
+        const url = file
         q('#enlarged').src = q('#raw').href = url
         q('#enlarged').alt = description
         q('#label').textContent = current + 1 + ' / ' + stills.length + '　' + name
@@ -595,9 +604,9 @@
       for (const [i, [file, name, description]] of stills.entries()) {
         const b = document.createElement('button')
         b.innerHTML =
-          '<figure><img loading="lazy" src="renders/' +
+          '<figure><img loading="lazy" src="' +
           file +
-          '.png" alt="' +
+          '" alt="' +
           description +
           '"><figcaption>' +
           name +

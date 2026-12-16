@@ -1,3 +1,5 @@
+import { scene } from './scene.mjs'
+
 // Coordinates are in metres, +Z faces the sea. All devices use the same locations.
 export type Place = 'room' | 'deck' | 'studio' | 'atelier' | 'laundry' | 'garden' | 'coast'
 export type EventName =
@@ -21,45 +23,7 @@ export type EventName =
   | 'stroll'
 export type Mood = 'soft' | 'think' | 'smile' | 'bright' | 'care'
 export type Spot = [number, number, number]
-export const locations: Record<Place, { label: string; feet: Spot; partner: Spot; line: string }> = {
-  room: {
-    label: '客厅',
-    feet: [0.358, 2.94, 0.579],
-    partner: [1.038, 2.94, 1.634],
-    line: '回来啦。今天过得怎么样？',
-  },
-  deck: {
-    label: '阳台',
-    feet: [-1.895, 2.94, 4.245],
-    partner: [-3.13, 2.94, 4.49],
-    line: '听，风铃又响了。',
-  },
-  studio: {
-    label: '卧室',
-    feet: [3.156, 5.14, -0.797],
-    partner: [2.478, 5.14, -2.081],
-    line: '坐一会儿吧。这里安静些。',
-  },
-  atelier: { label: '工作室', feet: [3.062, 0, 0.927], partner: [2.23, 0, 2.171], line: '进来吧。' },
-  laundry: {
-    label: '家务间',
-    feet: [3.132, 7.34, -1.207],
-    partner: [3.056, 7.34, 0.177],
-    line: '楼上很安静。',
-  },
-  garden: {
-    label: '庭院',
-    feet: [0.37, -0.458, 10.53],
-    partner: [1.45, -0.33, 8.38],
-    line: '从这里看，我们家好像一只小灯笼。',
-  },
-  coast: {
-    label: '海边',
-    feet: [2.83, -2.05, 15.08],
-    partner: [1.824, -2.135, 16.12],
-    line: '你看，浪快要碰到脚尖了。',
-  },
-}
+export const locations = scene.locations as Record<Place, { label: string; feet: Spot; partner: Spot; line: string }>
 export const reactions: Record<EventName, { text: string; mood: Mood }> = {
   depart: { text: '我在前面等你。不着急，慢慢走。', mood: 'smile' },
   stroll: { text: '刚才在楼上，海浪听起来还那么远。', mood: 'soft' },

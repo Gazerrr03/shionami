@@ -1,3 +1,4 @@
+import { scene as homeScene } from './scene.mjs'
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from 'three'
 import { reachWrist } from './arms.ts'
 import { score, eighth, length, opening } from './recital.ts'
@@ -141,7 +142,7 @@ export class Guitar {
 }
 
 export function instrument(house: Object3D, actor: Object3D) {
-  const object = house.getObjectByName('Guitar')!
+  const object = house.getObjectByName(homeScene.nodes.guitar)!
   const rest = object.position.clone(),
     tilt = object.quaternion.clone()
   const chest = actor.getObjectByName('Chest')!

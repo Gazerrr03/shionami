@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白银 · 眼尾红去了哪里？</title>
+<style>
+*{box-sizing:border-box}body{background:#f8f7f4;color:#282638;font:15px/1.65 system-ui,"PingFang SC",sans-serif;margin:0}main{width:min(1120px,94vw);margin:24px auto 52px}
+header,nav,.controls,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.legend{justify-content:space-between}
+header{border-bottom:1px solid #d4d2db;padding-bottom:10px;color:#655574;font-size:12px;letter-spacing:.13em}
+h1{font:600 clamp(24px,4vw,36px)/1.25 "Songti SC",serif;margin:24px 0 9px}p{margin:6px 0 15px}button{cursor:pointer;border:1px solid #d9d7de;background:#fff;border-radius:8px;font:inherit;color:inherit;padding:6px 13px}
+button[aria-pressed=true]{background:#52456b;border-color:#52456b;color:white}button:hover{border-color:#776596}
+nav{margin:16px 0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0;position:relative;border:1px solid #dedfe8;border-radius:14px;overflow:hidden;background:#eff1f8}
+img{display:block;width:100%;aspect-ratio:1}figcaption{position:absolute;top:9px;left:10px;padding:2px 10px;border-radius:6px;font-size:13px;background:#ffffffe8}
+.zoom img{transform:scale(1.94)}.zoom figure{aspect-ratio:1.7}.zoom img{position:absolute;top:50%;translate:0 -50%}
+.controls{margin-top:15px;justify-content:space-between}.legend{margin:13px 0;font-size:13px;color:#59526d}
+section{margin-top:16px;border-top:1px solid #ccc9d5;padding:15px 0}strong{color:#653b61}small{color:#615d6a}details{padding:12px 0;border-bottom:1px solid #d9d6de}summary{cursor:pointer;font-weight:600}
+@media(max-width:640px){main{margin-top:14px}nav{gap:5px}button{padding:5px 9px;font-size:14px}.pair{gap:5px}figcaption{font-size:11px;top:4px;left:4px;padding:1px 5px}.zoom .pair{grid-template-columns:1fr}.zoom figure{aspect-ratio:2}header{font-size:10px}.controls span{font-size:13px}}
+</style>
+<main>
+<header><b>白银　/　造型观察</b><span>第 02 课　·　多机位诊断</span></header>
+<h1>眼尾红去了哪里？</h1>
+<p>先看靠近镜头的眼睛。保持角度不动，比较有发和无发两张图。再选另一侧的 35°，看看同一处细节有什么变化。</p>
+<nav aria-label="选择观察方向"></nav>
+<div class="controls"><span id="which"></span><button id="zoom" aria-pressed="false">放大眼部</button></div>
+<div class="legend"><span>对照组仅隐藏头发</span><span>键盘 ← → 切换机位</span></div>
+<div class="pair">
+<figure><img id="full" alt="保留发型"><figcaption>原造型</figcaption></figure>
+<figure><img id="clear" alt="隐藏头发"><figcaption>隐藏头发</figcaption></figure>
+</div>
+<section aria-live="polite"><strong id="hint"></strong><p id="observation"></p>
+<details><summary>怎样读这组数字？</summary><p>先用射线统计镜头中能看到眼尾红的点数，再数其中有多少没有被头发挡住。分母随视角变化。采样网格为 800 × 800，细线边缘的数值会随分辨率略有变化。数字用来定位遮挡，无法判断哪种发型更美。</p></details>
+<details><summary>下一步可以怎样验证？</summary><p>保留眼型、眼尾色、镜头与光线，只对右侧刘海末端做微调试验。先看 −35° 的红色是否恢复，再看正面轮廓和两侧斜视，避免为了露出眼尾而损失银发的层次。当前画面全部来自原版母版。</p></details>
+</section>
+<small>Blender 4.5.3 · Cycles · 中性表情 · 正交视幅 30 cm · 近距透视相机距目标平面 62 cm</small>
+</main>
+<script>
+const views = [
+ ['n90','−90°','纯侧观察，近眼几乎藏在侧发后。先确认你是否喜欢这种遮挡。'],
+ ['n60','−60°','右刘海和颊侧发束共同挡住了靠近镜头的眼尾。远眼只剩很窄的轮廓。'],
+ ['n35','−35°','右眼的紫瞳仍然清楚，外眼角的红色却几乎消失。隐藏头发后红色重新出现。挡住它的是「刘海 · 右」。'],
+ ['front','正面','两边眼尾都能看见。观察掠过鼻梁的发束，记住原本的轮廓。'],
+ ['p35','+35°','对照 −35°。两侧无发时近眼的红色覆盖相近，保留头发后遮挡量明显不同。'],
+ ['p60','+60°','远眼被前发挡住，近眼仍保留一小段红。先分清看的是哪只眼睛。'],
+ ['p90','+90°','纯侧看鼻尖、唇线、下巴的前后位置。再与 −90° 比较近眼露出的范围。'],
+ ['above','俯视 18°','观察眉毛和上眼睑。机位升高会改变眼睑与刘海在画面中的重叠。'],
+ ['below','仰视 18°','观察从下颌到颈部的连接。与俯视对照，嘴角的投影也会变化。'],
+ ['near','近距 62 cm','与正面正交图比较。目标平面的宽度保持相同，鼻尖和后脑的相对大小会随透视改变。']
+]
+const assets = {}
+const counts = {"front":{"L":[64,64],"R":[54,64]},"p35":{"L":[52,89],"R":[33,33]},"n35":{"L":[32,32],"R":[4,89]},"p60":{"L":[17,89],"R":[0,0]},"n60":{"L":[0,0],"R":[0,90]},"p90":{"L":[0,73],"R":[0,0]},"n90":{"L":[0,0],"R":[0,74]},"above":{"L":[47,69],"R":[49,71]},"below":{"L":[59,59],"R":[56,59]},"near":{"L":[66,66],"R":[66,66]}}
+const el = id=>document.getElementById(id)
+const buttons = views.map(([,name],i)=>{
+ const b=document.createElement('button')
+ b.textContent=name
+ b.onclick=()=>show(i)
+ document.querySelector('nav').append(b)
+ return b
+})
+let current=2
+function show(i){
+ current=(i+views.length)%views.length
+ const [id,label,text]=views[current]
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===current)))
+ for(const mode of ['full','clear']){
+  const file=id+'-'+mode+'.jpg'
+  el(mode).src=assets[file] || 'views/'+file
+  el(mode).alt=label+' · '+(mode==='full'?'保留发型':'隐藏头发')
+ }
+ el('which').textContent=label+'　/　'+(id==='near'?'透视':'正交')
+ const sides=/^[np]/.test(id) && id!=='near' ? [id[0]==='n'?'R':'L'] : ['R','L']
+ el('hint').textContent=sides.map(s=>{
+  const [v,n]=counts[id][s]
+  return '角色'+(s==='R'?'右':'左')+'眼尾红　'+v+' / '+n+' 点可见'
+ }).join('　·　')
+ el('observation').textContent=text
+}
+el('zoom').onclick=()=>{
+ const zoom=document.querySelector('main').classList.toggle('zoom')
+ el('zoom').setAttribute('aria-pressed',String(zoom))
+ el('zoom').textContent=zoom?'查看全脸':'放大眼部'
+}
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  show(current+(e.key==='ArrowRight'?1:-1))
+ }
+})
+show(2)
+</script>
+</html>

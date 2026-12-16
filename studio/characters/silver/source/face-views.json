@@ -1,0 +1,19 @@
+{
+  "source": "YeXuan.blend",
+  "sha256": "2d3e7ac7a3b88010721ed34a7e7004463ce00bb4844bc4b6ffacf65fb1b8c073",
+  "frame": 1,
+  "controls": {"叶瑄  /  Controls": {"Blink": 0.0, "Smile": 0.0}},
+  "hide_collections": ["02  银发  /  Crown", "03  流银  /  Long hair"],
+  "target": [0, -0.026, 1.692],
+  "span": 0.30,
+  "samples": 8,
+  "size": 800,
+  "views": [
+    ["front", 0, 0, 0],
+    ["p35", 35, 0, 0], ["n35", -35, 0, 0],
+    ["p60", 60, 0, 0], ["n60", -60, 0, 0],
+    ["p90", 90, 0, 0], ["n90", -90, 0, 0],
+    ["above", 0, 18, 0], ["below", 0, -18, 0],
+    ["near", 0, 0, 0.62]
+  ]
+}

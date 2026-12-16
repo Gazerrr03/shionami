@@ -3,12 +3,21 @@
 // fixed so that neither input language nor a random model response can mask a
 // routing bug. By default /api/say uses the installed local voices.
 import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import { chromium } from 'playwright-core'
 import { preview } from './server.mjs'
 import { measureCall } from './timing.mjs'
 import { emulate } from './xr.mjs'
 
 const fixtures = process.argv.includes('--fixtures')
+// Only forward the voice locations to the isolated test server.
+if (!fixtures && existsSync('.env')) {
+  const local = parseEnv(readFileSync('.env', 'utf8'))
+  for (const key of ['SHIONAMI_VOICE_DIR', 'HF_HOME', 'HF_HUB_CACHE']) {
+    if (local[key]) process.env[key] ??= local[key]
+  }
+}
 const home = await preview({ secure: false, graphics: true })
 let browser
 try {

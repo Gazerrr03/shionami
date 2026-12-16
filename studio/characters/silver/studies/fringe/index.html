@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白银 · 一束刘海的三种取舍</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7fa;color:#282538;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(1220px,94%);margin:22px auto 44px}header,.line,nav,.pick,figcaption,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.line,figcaption,.toolbar{justify-content:space-between}header{color:#675878;letter-spacing:.14em;border-bottom:1px solid #d5d4de;font-size:12px;padding-bottom:12px}
+h1{font:600 clamp(24px,3vw,36px)/1.25 "Songti SC",serif;margin:20px 0 8px}p{margin:6px 0 12px;color:#554e66}button,select{color:inherit;background:#fff;border:1px solid #d7d5e2;font:inherit;font-size:14px;padding:6px 12px;border-radius:9px;cursor:pointer}button[aria-pressed=true]{background:#4c405f;border-color:#4c405f;color:white}button:hover,select:hover{border-color:#837598}
+.toolbar{margin:16px 0}figure{margin:0;overflow:hidden;border:1px solid #e1deea;background:white;border-radius:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.image{overflow:hidden;background:#eff1fa;aspect-ratio:1;position:relative}img{display:block;width:100%}
+.zoom .image{aspect-ratio:1.68}.zoom img{position:absolute;top:50%;left:50%;translate:-50% -50%;transform:scale(2.45);transform-origin:var(--focus) 51%}
+figcaption{padding:10px 14px;font-size:14px}figcaption b{font-weight:500}em{font:italic 22px Georgia;color:#65528a;padding-right:8px}small{color:#726988;font-size:13px}
+meter{display:none}.data{padding:0 14px 13px;color:#664252;font-size:13px}.bar{margin:7px 0 1px;background:#efedf4;border-radius:6px;height:4px}.bar div{background:#ab526a;height:100%;border-radius:6px}
+section{margin-top:16px;padding:14px 18px;background:#eeedf5;border-radius:12px}section p{margin-bottom:0}details{margin:16px 0;padding-top:10px;border-top:1px solid #dddce7}summary{cursor:pointer}footer{font-size:13px;color:#666079}main[hidden],.data[hidden]{display:none}
+@media(max-width:820px){.grid{grid-template-columns:1fr;gap:10px}main{max-width:530px}figcaption{padding:4px 10px}.data{padding:0 10px 9px}.toolbar{gap:8px}h1{margin-top:14px}.zoom .image{aspect-ratio:2.65}header{letter-spacing:.06em}button,select{padding:5px 9px}}
+</style>
+<main class="zoom">
+<header><b>白银　/　造型实验</b><span>第 03 课　·　单变量对照</span></header>
+<h1>一束刘海，三种取舍</h1>
+<p>只动角色右侧的刘海末端。先看眼尾，再切回全脸，选出你最喜欢的神态。</p>
+<div class="toolbar">
+<nav aria-label="相机"><button id="prev" aria-label="上一个角度">←</button><select aria-label="相机角度" id="angle"></select><button id="next" aria-label="下一个角度">→</button><button id="front">正面</button><button id="test">−35°</button></nav>
+<div class="pick"><button id="zoom" aria-pressed="true">眼部特写</button><button id="whole" aria-pressed="false">全脸</button><button id="numbers" aria-pressed="false">看测量值</button></div>
+</div>
+<div class="grid"></div>
+<section aria-live="polite"><b id="title"></b><p id="hint"></p></section>
+<details><summary>怎么判断变化来自哪里？</summary>
+<p>拍摄时固定光照、表情与相机。A 是原版，B 和 C 仅移动「刘海 · 右」下段，发根不动。每张图均由 Blender 重新渲染，隐藏头发后，三个版本在所有机位的画面逐像素相同。</p>
+<p>数字代表从同一相机发出的射线中，能看到角色右眼尾红的点数，分母是隐藏发型时的点数。无发时也没有命中的角度不计比例。细线只有几个像素宽，结果随采样精度变化。露得多不一定更好看。</p></details>
+<details><summary>在 Blender 里自己调一遍</summary>
+<p>打开可调副本，选中「刘海 · 右」。在属性编辑器点绿色三角形，展开「形态键」，选中 Silver fringe 这一行。将「值」从 0 拖到 0.5，再到 1，对应 A、B、C。发根不动，发梢最多外移 8 mm。</p>
+<p>先在斜侧找到刚能看见一点红的位置，再转回正面。看发尖是否还与旁边的长发分得开。你也可以保留三档之间的任意值。</p></details>
+<footer>Blender 4.5.3　/　800 × 800　/　中性表情　/　10 个机位　·　可使用键盘 ← → 切换</footer>
+</main>
+<script>
+const data={"front": [[54, 64], [64, 64], [64, 64]], "p35": [[33, 33], [33, 33], [33, 33]], "n35": [[4, 89], [24, 89], [52, 89]], "p60": [[0, 0], [0, 0], [0, 0]], "n60": [[0, 90], [0, 90], [0, 90]], "p90": [[0, 0], [0, 0], [0, 0]], "n90": [[0, 74], [0, 74], [0, 74]], "above": [[49, 71], [71, 71], [71, 71]], "below": [[56, 59], [59, 59], [59, 59]], "near": [[66, 66], [66, 66], [66, 66]]}
+const images={}
+const views=[
+ ['n90','−90°','纯侧面','看颊侧发束的轮廓。只改右刘海仍然无法完整露出眼睛。',67],
+ ['n60','−60°','观察极限','这时还有颊侧发束遮挡。三版都看不见右眼尾红，无需为这个角度一味加大位移。',64],
+ ['n35','−35°','先看靠近镜头的眼睛','注意画面左侧的外眼角。哪一版既留住细细的红色，又保留了银发贴近脸颊的感觉？',51],
+ ['front','正面','检查轮廓','B 和 C 都露出了眼尾。切到全脸，比较画面左侧的发尖与眉尾之间的留白。',33],
+ ['p35','+35°','回看另一侧','画面右侧的近眼保持原样。这里的数字仍跟踪角色右眼，也就是画面左侧的远眼。',21],
+ ['p60','+60°','远眼的投影','角色右眼在远端。眼尾随观察方向隐去，不能用这个角度决定正面的眼型。',21],
+ ['p90','+90°','对侧轮廓','从另一侧看，右眼已经转到头部后方。重点看整个发型的轮廓。',20],
+ ['above','俯视 18°','向下看','比较上眼睑和发梢之间的负空间，尤其是角色右侧眉尾。',33],
+ ['below','仰视 18°','向上看','对照眼尾和面颊旁的发尖。此时重点是发束之间的疏密。',33],
+ ['near','近距 62 cm','回到交谈距离','三版在这个角度都露出了右眼尾。切到全脸，凭第一印象判断角色气质。',33]
+]
+const $=id=>document.getElementById(id)
+const main=document.querySelector('main')
+const cards=['A','B','C'].map((l,i)=>{
+ const f=document.createElement('figure')
+ f.innerHTML='<figcaption><b><em>'+l+'</em>'+['原版','轻微外移','增加留白'][i]+'</b><small>'+['保持原样','末端 4 mm','末端 8 mm'][i]+'</small></figcaption><div class="image"><img></div><div class="data" hidden><span></span><div class="bar"><div></div></div></div>'
+ document.querySelector('.grid').append(f)
+ return f
+})
+for(const [i,v] of views.entries()) $('angle').add(new Option(v[1],i))
+function set(i){
+ i=(i+views.length)%views.length
+ $('angle').selectedIndex=i
+ const [k,label,title,hint,focus]=views[i]
+ main.style.setProperty('--focus',focus+'%')
+ $('title').textContent=label+'　·　'+title
+ $('hint').textContent=hint
+ cards.forEach((f,j)=>{
+ const id='ABC'[j], src=(j===0?'../../reviews/views':id)+'/'+k+'-full.jpg'
+ const img=f.querySelector('img')
+ img.src=images[src]||src
+ img.alt=id+' · '+label
+ const [seen,total]=data[k][j]
+ f.querySelector('span').textContent=total?'右眼尾红　'+seen+' / '+total+' 点可见':'该机位没有可测的右眼尾红'
+ f.querySelector('.bar div').style.width=(total?100*seen/total:0)+'%'
+ })
+}
+function zoom(on){
+ main.classList.toggle('zoom',on)
+ $('zoom').setAttribute('aria-pressed',String(on))
+ $('whole').setAttribute('aria-pressed',String(!on))
+}
+$('zoom').onclick=()=>zoom(true)
+$('whole').onclick=()=>zoom(false)
+$('numbers').onclick=()=>{
+ const show=$('numbers').getAttribute('aria-pressed')==='false'
+ $('numbers').setAttribute('aria-pressed',String(show))
+ $('numbers').textContent=show?'隐藏数值':'看测量值'
+ for(const el of document.querySelectorAll('.data'))el.hidden=!show
+}
+$('angle').onchange=()=>set($('angle').selectedIndex)
+$('front').onclick=()=>set(3)
+$('test').onclick=()=>set(2)
+$('prev').onclick=()=>set($('angle').selectedIndex-1)
+$('next').onclick=()=>set($('angle').selectedIndex+1)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.tagName==='SELECT')return
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){
+ e.preventDefault()
+ set($('angle').selectedIndex+(e.key==='ArrowLeft'?-1:1))
+ }
+})
+set(2)
+</script>
+</html>
