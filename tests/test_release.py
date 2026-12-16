@@ -17,7 +17,35 @@ def tracked_files():
     return set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")) - {""}
 
 
+def experimental_reference(text):
+    # Match literal paths in side-effect imports, export/from, require(), URLs,
+    # CSS, script tags, Python imports and the default npm/launcher commands.
+    return re.search(r"""(?:^|[\s"'`(/\\])experiments(?:[/\\]|(?=\s+import\b))"""
+                     r"""|^\s*(?:from|import)\s+experiments(?:\.|\s|$)""", text, re.M)
+
+
 class Delivery(unittest.TestCase):
+    def test_experiments_are_outside_production(self):
+        for example in ("import '../experiments/feature.ts'", "require('experiments/feature')",
+                        'import("./experiments/test.mjs")', 'from experiments.probe import example',
+                        '<script src="/experiments/app.js">', 'node experiments/preview.mjs'):
+            self.assertTrue(experimental_reference(example), example)
+        targets = ("src/", "server/", "native/", "mate-console/", "windows/", "studio/ui/",
+                   "pet/", "mobile/", "public/", "assets/", "config/")
+        files = tracked_files()
+        for name in sorted(files):
+            if name and (name.startswith(targets) or name.endswith(".command") or
+                         name in ("project.json", "vite.config.mjs", "index.html", "scripts/setup-models.sh")):
+                if Path(name).suffix in {".js", ".ts", ".tsx", ".mjs", ".cjs", ".json", ".css", ".py",
+                                         ".cpp", ".h", ".sh", ".html", ".command", ".cmd"}:
+                    self.assertFalse(experimental_reference((ROOT / name).read_text(encoding="utf-8")), name)
+        scripts = json.loads((ROOT / "package.json").read_text())["scripts"]
+        for name in ("dev", "build", "start", "lan", "console", "models"):
+            self.assertFalse(experimental_reference(scripts[name]), name)
+        for target in ("player", "studio", "showcase"):
+            paths = source_files(target, files | {"experiments/demo/app.ts", "experiments/demo/README.md"})
+            self.assertFalse(any(p.startswith("experiments/") for p in paths))
+
     def test_repository_guide(self):
         heading = "项目结构与文件管理规范"
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
