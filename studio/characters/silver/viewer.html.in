@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>叶瑄 · 白银骑士 | 3D 预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;color:#352e51;background:#f5f4fa;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:4vw;right:4vw;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:4.2vh}footer{bottom:4.2vh}h1 span{color:#b98767}h1{font-family:"Songti SC","Noto Serif SC",serif;font-size:clamp(22px,2.15vw,33px);font-weight:600;margin:4px 0;letter-spacing:.06em}
+small{font-size:10px;font-weight:600;letter-spacing:.17em;color:#746a8d}
+nav,aside{display:flex;padding:4px;gap:3px;border-radius:13px;pointer-events:auto;box-shadow:0 5px 20px #2b235610;background:#ffffffde;border:1px solid #e3dfef}
+aside{position:fixed;right:4vw;top:50%;transform:translateY(-50%);flex-direction:column}
+button{background:none;border:none;color:inherit;border-radius:10px;font:inherit;font-weight:500;padding:10px 14px;cursor:pointer}button:hover{background:#efebfa}button.on{background:#504674;color:white}button:focus-visible{outline:2px solid #8d7abb}
+#tip{font-size:12px;color:#746a8d;letter-spacing:.03em}#loading{position:fixed;top:46%;width:100%;text-align:center;color:#77679f;font-size:15px}
+[hidden]{display:none}#fallback{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}
+@media(max-width:770px){header{top:15px}footer{bottom:12px;justify-content:center}small{font-size:8px}button{font-size:12px;padding:9px}aside{top:auto;bottom:66px;right:50%;transform:translateX(50%);flex-direction:row;white-space:nowrap}#tip{display:none}h1{font-size:20px}nav{white-space:nowrap}}
+@media(max-width:460px){h1{font-size:16px}small{font-size:7px}button{padding:8px}aside{bottom:64px}}
+</style>
+<canvas id="view" aria-label="可旋转的三维模型"></canvas><img hidden id="fallback" alt="Blender 渲染预览">
+<header><div><small>CAEL &nbsp; / &nbsp; SILVER KNIGHT</small><h1>叶瑄 <span>·</span> 白银骑士</h1></div>
+<nav id="models"><button class="on">全身</button><button>面部</button><button>衣饰</button></nav></header>
+<aside id="pose"><button data-id="Smile">微笑</button><button data-id="Blink">闭眼</button><button data-id="HideHair">隐藏长发</button><button data-id="HideCape">隐藏披风</button></aside>
+<footer><div id="tip">拖动旋转　滚轮缩放　右键平移</div><nav id="angles"><button>正面</button><button>侧面</button><button>背面</button><button>特写</button><button>复位</button></nav></footer>
+<div id="loading">正在载入模型…</div>
+<script>
+'use strict';
+const $=s=>document.getElementById(s), cv=$('view'),gl=cv.getContext('webgl2',{antialias:true,alpha:false});
+const data=/*GEOMETRY*/;
+let models=[],ix=0,mode=0,az,el,viewH,cx,cy,cz,mx,my,ready=false;
+const state={Smile:false,Blink:false,HideHair:false,HideCape:false};
+async function decode(s){
+ const b=Uint8Array.from(atob(s),t=>t.charCodeAt(0));
+ return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+}
+let prog;
+function program(){
+ const p=gl.createProgram();
+ function add(t,src){
+ const sh=gl.createShader(t);gl.shaderSource(sh,src);gl.compileShader(sh);
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}
+ add(gl.VERTEX_SHADER,`#version 300 es
+ layout(location=0) in vec3 pos;layout(location=1) in vec3 nor;layout(location=2) in vec3 col;
+ out vec3 N;out vec3 C;out vec3 D;
+ uniform vec4 rot;uniform vec3 center;uniform vec4 zoom;
+ void main(){
+ vec3 P=pos/14000.-center;
+ vec3 H=vec3(rot.x,rot.y,0.), G=vec3(rot.y,-rot.x,0.),V=vec3(0.,0.,rot.z)-G*rot.w;
+ D=G*rot.z+vec3(0.,0.,rot.w);N=nor;C=col;
+ gl_Position=vec4(vec2(dot(H,P),dot(V,P))*zoom.xy+zoom.zw,-dot(D,P)*.31,1.);
+ }`);
+ add(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;
+ in vec3 N;in vec3 C;in vec3 D;out vec4 pixel;
+ void main(){
+ vec3 n=normalize(N);if(dot(n,D)<0.)n=-n;
+ float f=abs(dot(n,D)),d=dot(n,vec3(-.44,-.58,.685));
+ vec3 c=C*mix(vec3(.69,.7,.82),vec3(.98,.99,1.),.5*smoothstep(-.8,.83,d)+.5*smoothstep(-.16,.27,d));
+ c*=mix(vec3(.62,.62,.74),vec3(1.),smoothstep(.01,.28,f));
+ float skin=smoothstep(.8,.96,C.r)*smoothstep(.028,.062,C.r-C.b)*smoothstep(.33,.7,C.g);
+ vec3 porcelain=C*mix(vec3(.95,.77,.76),vec3(1.,1.,.99),smoothstep(-.49,.45,d));
+ c=mix(c,porcelain*mix(.62,1.,smoothstep(.02,.24,f)),skin);
+ pixel=vec4(c,1.);
+ }`);
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;
+}
+async function buffer(a){
+ const [name,s,t]=a,[v,i]=await Promise.all([decode(s),decode(t)]);
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ function send(target,bytes){let b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,bytes,gl.STATIC_DRAW)}
+ send(gl.ARRAY_BUFFER,v);send(gl.ELEMENT_ARRAY_BUFFER,i);
+ [gl.SHORT,gl.BYTE,gl.UNSIGNED_BYTE].forEach((type,j)=>{gl.enableVertexAttribArray(j);gl.vertexAttribPointer(j,3,type,j!==0,12,[0,6,9][j])});
+ return {vao,name,count:i.byteLength/4};
+}
+function selectMode(i){
+ mode=i;[...$('models').children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',j===i)});
+ cx=0;cy=[0,-.018,0][mode];cz=[.903,1.63,1.108][mode];viewH=[2.13,.418,.89][mode];mx=my=0;
+}
+function reset(i=4){
+ if(i===4)selectMode(0);
+ else if(i===3)selectMode(1);
+ else selectMode(mode);
+ az=[0,Math.PI*.5,Math.PI,.085,.33][i];el=i===4?.068:0;
+ [...$('angles').children].forEach((b,j)=>b.classList.toggle('on',i===j && i<3));draw();
+}
+function draw(){
+ if(!ready)return;
+ const r=Math.min(devicePixelRatio||1,2),w=Math.round(innerWidth*r),h=Math.round(innerHeight*r);
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ gl.viewport(0,0,w,h);gl.clearColor(.96,.957,.98,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const a=w/h,q=2/viewH*(innerWidth<=770?.69:1)*Math.min(1,a/[.54,.85,.9][mode]);
+ function loc(s){return gl.getUniformLocation(prog,s)}
+ gl.uniform4f(loc('rot'),Math.cos(az),Math.sin(az),Math.cos(el),Math.sin(el));
+ gl.uniform3f(loc('center'),cx,cy,cz);gl.uniform4f(loc('zoom'),q/a,q,mx,my+(innerWidth<=770?.058:.01));
+ for(let b of models[ix]){if(b.name&&state[b.name]!==b.active)continue;
+ gl.bindVertexArray(b.vao);gl.drawElements(gl.TRIANGLES,b.count,gl.UNSIGNED_INT,0)}
+}
+function zoom(f){viewH=Math.min(4,Math.max(.16,viewH*f));draw()}
+const pointers=new Map();
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+cv.onpointermove=e=>{let old=pointers.get(e.pointerId);if(!old)return;
+ let dx=e.clientX-old.clientX,dy=e.clientY-old.clientY;
+ if(pointers.size===2){let p=[...pointers.values()].find(x=>x.pointerId!==e.pointerId);
+ const dist=t=>Math.max(3,Math.hypot(t.clientX-p.clientX,t.clientY-p.clientY));zoom(dist(old)/dist(e));mx+=dx/innerWidth;my-=dy/innerHeight}
+ else if(e.buttons===2||e.shiftKey){mx+=2*dx/innerWidth;my-=2*dy/innerHeight}
+ else{for(const b of $('angles').children)b.classList.remove('on');az-=.008*dx;el=Math.max(-1.48,Math.min(1.48,el+dy*.008))}
+ pointers.set(e.pointerId,e);draw()};
+cv.onpointerup=cv.onlostpointercapture=cv.onpointercancel=e=>pointers.delete(e.pointerId);
+cv.oncontextmenu=e=>e.preventDefault();cv.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0013))};cv.ondblclick=()=>reset();
+window.onresize=draw;
+[...$('models').children].forEach((b,i)=>b.onclick=()=>{selectMode(i);az=[.33,.085,.26][i];el=i===0?.068:.017;for(const c of $('angles').children)c.classList.remove('on');draw()});
+[...$('angles').children].forEach((b,i)=>b.onclick=()=>reset(i));
+[...$('pose').children].forEach(b=>b.onclick=()=>{const k=b.dataset.id;state[k]=!state[k];b.classList.toggle('on',state[k]);b.setAttribute('aria-pressed',String(state[k]));draw()});
+(async()=>{
+ prog=program();gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ for(const dataset of data){let list=[];for(const a of dataset){let b=await buffer(a);b.active=a[3]||false;list.push(b)}models.push(list)}
+ ready=true;$('loading').hidden=true;reset()
+})().catch(e=>{console.error(e);$('fallback').src='reference/Turnaround.png';$('fallback').hidden=false;$('loading').hidden=true;$('models').hidden=true;$('angles').hidden=true;$('pose').hidden=true;$('tip').textContent='当前浏览器不支持三维预览，已显示渲染图'});
+</script></html>
