@@ -160,6 +160,12 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 2. **分开母版、成品和引用。** 例如住宅母版在 `studio/quest3/home/`，导出成品在 `public/models/quest3/kagurazaka.glb`，场景清单引用 `/models/quest3/kagurazaka.glb`。移动、替换或删除文件时同步检查清单、代码、许可、打包规则、测试和文档中的旧引用。
 3. **区分定稿和试听。** 只有可公开分发、经作者选定且运行所需的音色进入 `assets/mates/<角色 ID>/voices/<声音 ID>/`，在角色清单中明确标记 `bundled`。原始录音、候选、试听和个人覆盖留在本机或受控目录。用 `npm run voice:status` 核对来源，`npm run voice:verify -- zh` 或 `npm run voice:verify -- ja` 验证合成，换机后再试听。详见[角色、场景、声音与旧档恢复](docs/architecture/content.md)。
 
+### 在制角色怎样交接
+
+收到角色先放 `studio/characters/<角色 ID>/`，在 `character.json` 记录版本、作者、来源提交和当前阶段。`source/` 保护原母版，`working/` 存本机编辑副本，`studies/` 存值得保留的研究版本。参考图、专项脚本和评审对照分别进 `reference/`、`tools/`、`reviews/`。开始新版本时从已核对的母版或研究版复制。删除工作树前先保全编辑副本。
+
+在制角色通过制作包共享。[交付规范](docs/资源与交付.md#交接在制角色)规定逐项列出文件。作者验收后再将可运行模型导出到 `public/models/`，在 `assets/mates/` 绑定人设和音色。进游戏前复测骨架、表情、声音与设备表现，将正式游戏角色登记到 `project.json`。制作记录不会自动创建住户，也不会替换现有伙伴。
+
 ### 提交和交付前
 
 在 Git 工作区安装依赖后，逐项核对要提交的路径与内容。[.gitignore](.gitignore) 只忽略 `output/` 的部分路径。[打包脚本](scripts/release.py) 按 Git 索引选文件名，读取工作区里的实际内容，未暂存的改动也可能进入包。请从已核对的工作区交付。

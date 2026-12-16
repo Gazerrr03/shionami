@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 from hashlib import sha256
 from pathlib import Path
@@ -46,14 +47,61 @@ APP = ("src/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/archi
 TOOLS = ("scripts/", "tests/", "studio/", "docs/", ".agents/skills/character-workshop/")
 
 
-def source_files(target, tracked):
+def character_files(root, tracked):
+    """In-progress characters enter the studio ZIP only as complete, reviewed sets."""
+    paths = set()
+    for manifest in sorted(tracked):
+        match = re.fullmatch(r"studio/characters/([a-z][a-z0-9-]{0,62})/character\.json", manifest)
+        if not match:
+            continue
+        if problems(root, [manifest], tracked):
+            raise ValueError("Invalid character manifest: " + manifest)
+        data = json.loads((root / manifest).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid character manifest: " + manifest)
+        files = data.get("studioFiles")
+        if (data.get("id") != match[1] or data.get("version") != 1 or
+                not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files)
+                or len(set(files)) != len(files)):
+            raise ValueError("Invalid studio file list: " + manifest)
+        folder = Path(manifest).parent
+        paths.add(manifest)
+        for name in files:
+            item = Path(name)
+            if ("\\" in name or ":" in name or item.is_absolute() or item.as_posix() != name or
+                    any(part.startswith(".") or part == "working" for part in item.parts) or
+                    item.suffix not in {".blend", ".png", ".jpg", ".json", ".md", ".html", ".py", ".in"}):
+                raise ValueError("Invalid studio path: " + name)
+            paths.add((folder / item).as_posix())
+        for key in ("master", "study"):
+            entry = data.get(key)
+            if entry is None:
+                continue
+            if not isinstance(entry, dict) or entry.get("path") not in files:
+                raise ValueError("Missing character baseline: " + manifest)
+            source = (folder / entry["path"]).as_posix()
+            if problems(root, [source], tracked):
+                raise ValueError("Unavailable character baseline: " + source)
+            digest = sha256()
+            with (root / source).open("rb") as f:
+                for block in iter(lambda: f.read(1024 * 1024), b""):
+                    digest.update(block)
+            if digest.hexdigest() != entry.get("sha256"):
+                raise ValueError("Changed character baseline: " + source)
+    return paths
+
+
+def source_files(target, tracked, root=ROOT):
     if target == "showcase":
         return set(SHOWCASE.split())
     paths = set(PLAYER.split())
     if target == "studio":
         paths.update(STUDIO.split())
+        paths.update(character_files(root, tracked))
     for name in tracked:
         path = Path(name)
+        if name.startswith("studio/characters/"):
+            continue
         if any(part.startswith(".") for part in path.parts if part != ".agents"):
             continue
         if name.startswith(APP) and (path.suffix in CODE | {".svg"} or name.startswith("src/") and path.suffix == ".json"):
@@ -121,7 +169,11 @@ def main():
     if args.require_voice and (not args.check or args.target == "showcase"):
         parser.error("--require-voice 仅用于游戏或制作环境的本机检查")
     tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
-    paths = source_files(args.target, tracked)
+    try:
+        paths = source_files(args.target, tracked)
+    except (OSError, ValueError) as error:
+        print(json.dumps({"target": args.target, "errors": [{"reason": str(error)}]}, ensure_ascii=False))
+        return 1
     report = {"target": args.target, "files": len(paths), "errors": problems(ROOT, paths, tracked)}
     if not report["errors"] and args.target != "showcase":
         check = subprocess.run(["node", "--env-file-if-exists=.env", "scripts/check-content.mjs"], cwd=ROOT, capture_output=True, text=True)

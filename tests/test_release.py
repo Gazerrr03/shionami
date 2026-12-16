@@ -1,6 +1,8 @@
 """No real user directory, model download or game process is used."""
 
+import json
 import re
+from hashlib import sha256
 import subprocess
 import unittest
 from pathlib import Path
@@ -63,6 +65,34 @@ class Delivery(unittest.TestCase):
             with ZipFile(target) as package:
                 self.assertEqual(package.namelist(), ["Shionami/ok.sh"])
                 self.assertTrue(package.getinfo("Shionami/ok.sh").external_attr >> 16 & 0o111)
+
+    def test_studio_requires_complete_character_inventory_and_immutable_sources(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            folder = "studio/characters/test/"
+            base = root / folder
+            base.mkdir(parents=True)
+            approved = ["master.blend", "turn.jpg", "tools/check.py"]
+            manifest = base / "character.json"
+            info = {"id": "test", "version": 1, "studioFiles": approved,
+                    "master": {"path": "master.blend", "sha256": sha256(b"original").hexdigest()}}
+            (base / "master.blend").write_bytes(b"original")
+            manifest.write_text(json.dumps(info))
+            tracked = {folder + f for f in ["character.json", *approved, "extra.html", "working/notes.md"]}
+            names = source_files("studio", tracked, root)
+            self.assertEqual({n for n in names if n.startswith(folder)},
+                             {folder + f for f in ["character.json", *approved]})
+            self.assertFalse(source_files("player", tracked, root) & tracked)
+            self.assertEqual({e["file"] for e in problems(root, names & tracked, tracked)},
+                             {folder + "turn.jpg", folder + "tools/check.py"})
+            for bad in ("../other.md", "working/current.blend", "demo.wav", "/tmp/file.png", ".work/a.py"):
+                manifest.write_text(json.dumps({**info, "studioFiles": approved + [bad]}))
+                with self.assertRaises(ValueError):
+                    source_files("studio", tracked, root)
+            manifest.write_text(json.dumps(info))
+            (base / "master.blend").write_bytes(b"edited")
+            with self.assertRaisesRegex(ValueError, "Changed character baseline"):
+                source_files("studio", tracked, root)
 
     def test_guide_links_in_source(self):
         for name in ("README.md", "AGENTS.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",
