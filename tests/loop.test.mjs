@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { response, call } from './fixtures/pi-stream.mjs'
 import { expressionStudio } from '../server/expression-studio.mjs'
 import { mateLoop } from '../server/loop.mjs'
 import { mateTools, wantsChime } from '../server/mate-tools.mjs'
@@ -9,41 +10,6 @@ const model = provider({ DEEPSEEK_API_KEY: 'synthetic-test-key' })
 const state = { mate: { name: '晴子' }, recent: [], saved: [], story: 'chime' }
 const atHome = { text: '帮我摇一下风铃吧。', place: 'room' }
 
-// Real Pi and OpenAI-compatible transport. Only the provider's SSE is simulated.
-function response(deltas, finish = 'stop') {
-  const data =
-    [...deltas, {}]
-      .map(
-        (delta, i) =>
-          'data: ' +
-          JSON.stringify({
-            choices: [{ index: 0, delta, finish_reason: i === deltas.length ? finish : null }],
-          }) +
-          '\r\n\r\n',
-      )
-      .join('') + 'data: [DONE]\r\n\r\n'
-  return new Response(
-    new ReadableStream({
-      start(controller) {
-        const bytes = Buffer.from(data)
-        for (let i = 0; i < bytes.length; i += 7) controller.enqueue(bytes.subarray(i, i + 7))
-        controller.close()
-      },
-    }),
-    { headers: { 'content-type': 'text/event-stream' } },
-  )
-}
-
-function call(name, id, args = '{}', finish = 'tool_calls') {
-  return response(
-    [
-      { content: '中间的计划不能朗读。' },
-      { tool_calls: [{ index: 0, id, type: 'function', function: { name, arguments: args.slice(0, 1) } }] },
-      { tool_calls: [{ index: 0, function: { arguments: args.slice(1) } }] },
-    ],
-    finish,
-  )
-}
 function scenario(t, input, send, snapshot = () => state, studio) {
   const requests = []
   const stop = new AbortController()
@@ -221,3 +187,37 @@ test('a Pi expression request writes only a validated draft and needs an explici
   assert.equal(run.trace.expression.skill.status,'draft')
   assert.equal(studio.rehearse({text:'试演刚才的表情'}, '晴子').rehearsal.id,run.trace.expression.skill.id)
 })
+
+for (const [text, steps] of [
+  ['挥挥手', [{ part: 'right', to: 'high', path: 'across' }]],
+  ['我今天好累', []],
+]) {
+  test('local gesture planning preserves the spoken prompt and dispatches only proposed steps · ' + text, async (t) => {
+    const local = { ...model, local: true, model: 'local', name: 'test', url: 'http://127.0.0.1/test' }
+    const input = { text, language: 'zh', place: 'room', body: { version: 1, free: true, distance: 0.8 } }
+    const requests = []
+    const trace = { steps: 0, tools: [] }
+    const motions = []
+    t.mock.method(globalThis, 'fetch', async (url, options) => {
+      assert.equal(url, local.url)
+      requests.push(JSON.parse(options.body))
+      return requests.length === 1
+        ? call('compose_motion', 'plan', JSON.stringify({ steps }))
+        : response([{ content: '[soft][nod]我在这里。' }])
+    })
+    const out = mateLoop(local, input, () => state, new AbortController().signal, trace, undefined, undefined,
+      (proposal) => motions.push(proposal))
+    assert.deepEqual(await Array.fromAsync(out), ['[soft]我在这里。'])
+    assert.deepEqual(motions, steps.length ? [steps] : [])
+    assert.equal(requests.length, 2)
+    const [plan, reply] = requests
+    assert.equal(plan.tool_choice, 'required')
+    assert.equal(plan.max_tokens, 192)
+    assert.equal(plan.temperature, steps.length ? 0 : 0.25)
+    assert.equal(plan.messages.at(-1).content, text)
+    assert.match(reply.messages.find((m) => m.role === 'user').content, /请只用中文/)
+    assert.equal(reply.tool_choice, 'none')
+    assert.equal(reply.max_tokens, 80)
+    assert.equal(!!trace.tools[0].skipped, !steps.length)
+  })
+}
