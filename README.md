@@ -6,7 +6,7 @@
 
 先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和住宅参考图，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
 
-**参与开发**　[项目结构与文件管理规范](#项目结构与文件管理规范) · [项目架构与三张设计图](docs/architecture/README.md) · [实施计划](docs/architecture/plan.md) · [角色、声音与存档接入](docs/architecture/content.md)
+**参与开发**　[项目结构与文件管理规范](#项目结构与文件管理规范) · [项目架构](docs/architecture/README.md) · [从实验到交付](docs/architecture/delivery.html) · [实施计划](docs/architecture/plan.md) · [角色、声音与存档接入](docs/architecture/content.md)
 
 ## 第一次打开
 

@@ -115,13 +115,13 @@
 <text x="48" y="331" fill="#c2410c" font-size="12.2" font-weight="550" text-anchor="start">记录成功、失败或未知，避免重复执行</text>
 </g>
 <g>
-<title>07  生成与播放声音 · 按住户选择音色，按本机选择合成器</title>
+<title>07  生成与播放声音 · 按角色选择音色，按本机选择合成器</title>
 <rect x="32" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
 <rect x="32" y="416" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
 <rect x="45" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
 <path transform="translate(52 439) scale(0.9)" d="M2 11v3 M6 8v8 M10 2v20 M14 6v12 M18 8v8 M22 10v4" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="93" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">07  生成与播放声音</text>
-<text x="93" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">按住户选择音色，按本机选择合成器</text>
+<text x="93" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">按角色选择音色，按本机选择合成器</text>
 <rect x="46" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
 <text x="48" y="501" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">字幕、口型和语音共用播放进度</text>
 </g>

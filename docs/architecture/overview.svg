@@ -114,13 +114,13 @@
 <text x="97" y="474" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">差异与证据 · 保留上个可用版本</text>
 </g>
 <g>
-<title>Mate 角色包 · 形象 · 人设 · 音色 · 表演能力</title>
+<title>Mate 角色包 · 形象 · 人设 · 定稿音色 · 表演</title>
 <rect x="428" y="76" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
 <rect x="428" y="76" width="304" height="72" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
 <rect x="441" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
 <path transform="translate(448 99) scale(0.9)" d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2q0-5 8-5t8 5v2" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="489" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">Mate 角色包</text>
-<text x="489" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">形象 · 人设 · 音色 · 表演能力</text>
+<text x="489" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">形象 · 人设 · 定稿音色 · 表演</text>
 </g>
 <g>
 <title>Scene 场景包 · 模型 · 落点 · 可走区域 · 交互点</title>
@@ -177,13 +177,13 @@
 <text x="881" y="358" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">Pi 对话 · 工具调用 · 语音调度</text>
 </g>
 <g>
-<title>本机服务与私有数据 · 模型与密钥 · 个人记忆 · 私人音色</title>
+<title>本机服务与私有数据 · 推理权重 · 个人记忆 · 私人覆盖</title>
 <rect x="820" y="424" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
 <rect x="820" y="424" width="304" height="72" rx="6" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.45" />
 <rect x="833" y="440" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
 <path transform="translate(840 447) scale(0.9)" d="M5 10h14v11H5Z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="881" y="453" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">本机服务与私有数据</text>
-<text x="881" y="474" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">模型与密钥 · 个人记忆 · 私人音色</text>
+<text x="881" y="474" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">推理权重 · 个人记忆 · 私人覆盖</text>
 </g>
 <rect x="20" y="548" width="1120" height="1" rx="0" fill="#dbe4f0" stroke="none" stroke-width="1" />
 <rect x="26" y="568" width="10" height="10" rx="2" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.25" />
