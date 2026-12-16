@@ -146,6 +146,11 @@ body {
   position: fixed;
   z-index: 10;
   min-width: 172px;
+  /* A 420×620 window cannot hold every section at once; without this the rows
+     below the fold were clipped and unreachable by pointer. */
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border-radius: 14px;
   background: rgba(19, 28, 44, 0.92);

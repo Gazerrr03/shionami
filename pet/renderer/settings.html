@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>桌宠设置</title>
+    <link rel="stylesheet" href="/renderer/settings.css" />
+  </head>
+  <body>
+    <header>
+      <h1>桌宠设置</h1>
+      <p class="lead">声音、窗口与缓存。她说话用的是客厅里同一把参考声，全部在本机合成。</p>
+    </header>
+
+    <main>
+      <section class="card">
+        <div class="card-head">
+          <h2>声音</h2>
+          <label class="switch" aria-label="声音">
+            <input id="voice-enabled" type="checkbox" />
+            <i></i>
+          </label>
+        </div>
+
+        <div class="row">
+          <span class="label">说话语言</span>
+          <div class="segmented" id="language" role="group" aria-label="说话语言">
+            <button type="button" data-value="auto">自动</button>
+            <button type="button" data-value="zh">中文</button>
+            <button type="button" data-value="ja">日语</button>
+          </div>
+        </div>
+        <p class="note" id="language-note">自动：中文台词用中文音色，出现假名时自动换成日语。</p>
+
+        <div class="engines" id="engines"></div>
+
+        <div class="row actions">
+          <button type="button" class="ghost" id="preview-zh">试听中文</button>
+          <button type="button" class="ghost" id="preview-ja">试听日语</button>
+          <span class="muted" id="preview-note"></span>
+        </div>
+
+        <div class="row cache">
+          <span class="label">语音缓存</span>
+          <span class="muted" id="cache">—</span>
+          <button type="button" class="ghost small" id="clear-cache">清空</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>窗口</h2></div>
+        <div class="row">
+          <span class="label">大小</span>
+          <div class="segmented" id="scale" role="group" aria-label="大小">
+            <button type="button" data-value="0.85">小</button>
+            <button type="button" data-value="1">中</button>
+            <button type="button" data-value="1.25">大</button>
+          </div>
+        </div>
+        <label class="row toggle">
+          <span class="label">视线跟随</span>
+          <span class="switch"><input id="follow" type="checkbox" /><i></i></span>
+        </label>
+        <label class="row toggle">
+          <span class="label">鼠标穿透</span>
+          <span class="switch"><input id="pass-through" type="checkbox" /><i></i></span>
+        </label>
+        <label class="row toggle">
+          <span class="label">窗口置顶</span>
+          <span class="switch"><input id="always-on-top" type="checkbox" /><i></i></span>
+        </label>
+        <p class="note">只在她的轮廓上接收鼠标；穿透打开后整窗都不挡桌面。右键她还有动作菜单。</p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>关于</h2></div>
+        <p class="note">模型 <code>deepseek.glb</code>：111 根骨骼、21 个表情、4 段烘焙动画。窗口是透明置顶的 Electron 壳。</p>
+        <p class="note" id="about-voice">正在读取语音配置…</p>
+      </section>
+    </main>
+
+    <footer>
+      <span class="muted" id="footer-note">改动即时保存</span>
+      <span class="footer-actions">
+        <button type="button" class="ghost" id="open-preview">浏览器预览</button>
+        <button type="button" class="primary" id="done">完成</button>
+      </span>
+    </footer>
+
+    <script type="module" src="/renderer/settings.js"></script>
+  </body>
+</html>

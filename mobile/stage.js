@@ -50,7 +50,7 @@ export async function createStage({ canvas, url = '/model/deepseek.glb', onReady
   // conversation simply run without her.
   let PetRig = null
   try {
-    ;({ PetRig } = await import('../pet/renderer/rig.js'))
+    ;({ PetRig } = await import('/shared/rig.js'))
   } catch (error) {
     console.warn('[stage] rig unavailable, showing the room only:', error.message)
     onError?.(error)

@@ -9,29 +9,25 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createPetServer } from './server.mjs'
 import { createVoice } from './voice.mjs'
+import { DEFAULTS, SCALES, preferences, snapScale } from './renderer/config.js'
 
 const { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, shell, Tray } = electron
 
 const here = dirname(fileURLToPath(import.meta.url))
 const BASE = { width: 420, height: 620 }
-const SCALES = { small: 0.85, medium: 1, large: 1.25 }
 const snapshotMode = process.argv.includes('--snapshot')
 
-const defaults = {
-  voice: true,
-  scale: 1,
-  follow: true,
-  alwaysOnTop: true,
-  passThrough: false,
-  x: null,
-  y: null,
-}
+// Preferences come from the shared list; only the window position is the
+// shell's own business, so it stays here.
+const defaults = { ...DEFAULTS, x: null, y: null }
 
 let win = null
+let settingsWin = null
 let tray = null
 let server = null
 let config = { ...defaults }
 let voice = null
+let warmup = null
 let dragging = null
 let cursorTimer = null
 let ignore = null
@@ -50,14 +46,6 @@ async function saveConfig() {
   if (snapshotMode) return
   await mkdir(dirname(configPath), { recursive: true }).catch(() => {})
   await writeFile(configPath, JSON.stringify(config, null, 2)).catch(() => {})
-}
-
-// The page owns preferences, never the window position. Keeping the two apart
-// means a page setting cannot silently move the pet to a stale coordinate.
-const PREFERENCES = ['scale', 'follow', 'alwaysOnTop', 'passThrough', 'voice']
-
-function snapScale(scale) {
-  return Math.min(1.4, Math.max(0.7, Number(scale) || 1))
 }
 
 function applyIgnore(hover) {
@@ -225,6 +213,7 @@ function refreshTray() {
       ],
     },
     { type: 'separator' },
+    { label: '设置…', click: () => openSettings() },
     { label: '在浏览器里预览', click: () => server && shell.openExternal(server.url) },
     { label: '打开开发者工具', click: () => win?.webContents.openDevTools({ mode: 'detach' }) },
     { type: 'separator' },
@@ -258,59 +247,105 @@ function startCursorLoop() {
   }, 60)
 }
 
+// One place applies a preference: the page, the tray and the settings window
+// all take the same path, so window behaviour and the saved file never disagree.
+function applyPreference(patch) {
+  if (!patch || typeof patch !== 'object') return {}
+  const applied = preferences(patch)
+  if (!Object.keys(applied).length) return applied
+  Object.assign(config, applied)
+  if ('scale' in applied) applyScale(config.scale, { persist: false })
+  if ('alwaysOnTop' in applied) win?.setAlwaysOnTop(!!config.alwaysOnTop, 'floating')
+  if ('passThrough' in applied) {
+    ignore = null
+    applyIgnore(false)
+  }
+  if ('follow' in applied && !config.follow && win) {
+    win.webContents.send('pet:command', { type: 'follow', value: false })
+  }
+  if ('voice' in applied && config.voice) keepVoiceWarm()
+  saveConfig()
+  refreshTray()
+  if (win && !win.isDestroyed()) win.webContents.send('pet:command', { type: 'config', config: applied })
+  if (settingsWin && !settingsWin.isDestroyed()) settingsWin.webContents.send('pet:config', applied)
+  return applied
+}
+
+// The weights take seconds to load. Start that work when the pet starts rather
+// than on the first line, but never block the window on it.
+function keepVoiceWarm() {
+  if (warmup || !voice) return
+  warmup = voice.prewarm().catch(() => false)
+}
+
+function openSettings() {
+  if (!server) return
+  if (settingsWin && !settingsWin.isDestroyed()) {
+    settingsWin.show()
+    settingsWin.focus()
+    return
+  }
+  settingsWin = new BrowserWindow({
+    width: 520,
+    height: 680,
+    minWidth: 470,
+    minHeight: 540,
+    title: '桌宠设置',
+    show: false,
+    resizable: true,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    backgroundColor: '#eef1f8',
+    webPreferences: {
+      preload: join(here, 'preload.mjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      spellcheck: false,
+    },
+  })
+  settingsWin.loadURL(server.url + 'renderer/settings.html')
+  settingsWin.once('ready-to-show', () => settingsWin.show())
+  settingsWin.on('closed', () => {
+    settingsWin = null
+  })
+}
+
 function registerIpc() {
   ipcMain.on('pet:hover', (_event, hover) => applyIgnore(!!hover))
   ipcMain.on('pet:drag-start', () => beginDrag())
   ipcMain.on('pet:drag-end', () => endDrag())
   ipcMain.on('pet:quit', () => app.quit())
+  ipcMain.on('pet:open-settings', () => openSettings())
+  ipcMain.on('pet:settings-close', () => settingsWin?.close())
+  ipcMain.on('pet:open-preview', () => server && shell.openExternal(server.url))
   ipcMain.handle('pet:speak', async (_event, text) => {
     if (!config.voice) return null
-    const result = await voice.speak(text)
-    return result ? { ...result, duration: result.duration } : null
+    await warmup?.catch?.(() => false)
+    return voice.speak(text, { language: config.voiceLanguage })
   })
   ipcMain.handle('pet:voice-info', () => ({
     provider: voice?.provider ?? null,
     voice: voice?.voice ?? null,
     enabled: config.voice !== false,
+    status: voice?.status?.() ?? null,
   }))
+  ipcMain.handle('pet:voice-status', () => voice?.status?.() ?? null)
+  ipcMain.handle('pet:voice-preview', async (_event, payload = {}) => {
+    if (!voice) return null
+    const language = payload.language === 'ja' ? 'ja' : 'zh'
+    const status = voice.status()
+    const text =
+      typeof payload.text === 'string' && payload.text.trim() ? payload.text.trim() : status.sample[language]
+    await warmup?.catch?.(() => false)
+    return voice.speak(text, { language })
+  })
+  ipcMain.handle('pet:voice-clear-cache', () => voice?.clearCache?.() ?? null)
   ipcMain.handle('pet:config-get', () => ({ ...config }))
-  ipcMain.on('pet:config-save', (_event, patch) => {
-    if (patch && typeof patch === 'object') {
-      for (const key of PREFERENCES) {
-        if (key in patch) config[key] = patch[key]
-      }
-    }
-    saveConfig()
-    refreshTray()
-  })
-  ipcMain.on('pet:scale', (_event, scale) => {
-    applyScale(scale)
-    refreshTray()
-  })
-  ipcMain.on('pet:voice', (_event, value) => {
-    config.voice = !!value
-    saveConfig()
-    refreshTray()
-    win?.webContents.send('pet:command', { type: 'config', config: { voice: config.voice } })
-  })
-  ipcMain.on('pet:follow', (_event, value) => {
-    config.follow = !!value
-    saveConfig()
-    refreshTray()
-  })
-  ipcMain.on('pet:pass-through', (_event, value) => {
-    config.passThrough = !!value
-    ignore = null
-    applyIgnore(false)
-    saveConfig()
-    refreshTray()
-  })
-  ipcMain.on('pet:always-on-top', (_event, value) => {
-    config.alwaysOnTop = !!value
-    win?.setAlwaysOnTop(config.alwaysOnTop, 'floating')
-    saveConfig()
-    refreshTray()
-  })
+  // One channel: the page and the settings window both send a patch and get
+  // the applied values back through `pet:config`.
+  ipcMain.on('pet:config-save', (_event, patch) => applyPreference(patch))
 }
 
 async function boot() {
@@ -321,6 +356,9 @@ async function boot() {
   const voiceDir = join(app.getPath('userData'), 'voice-cache')
   voice = createVoice({ cacheDir: voiceDir, repo: join(here, '..'), log: console.log })
   server = await createPetServer({ voiceDir })
+  // Warm the voice while the window is still loading: by the time she greets
+  // the player, the first line costs about a second instead of a cold load.
+  if (config.voice !== false) keepVoiceWarm()
   const width = Math.round(BASE.width * config.scale)
   const height = Math.round(BASE.height * config.scale)
   const fallback = defaultPosition(width, height)
@@ -405,6 +443,10 @@ async function runSnapshot() {
     return false
   }
   const ready = await waitReady()
+  // The cloned voice needs its weights in memory before the first line. A cold
+  // worker would make this check flaky for reasons that have nothing to do with
+  // the renderer, so wait for the warm-up the app already started.
+  await warmup?.catch?.(() => false)
   await win.webContents.executeJavaScript(
     "window.pet?.idle(false); for (const id of ['hint','loading']) document.getElementById(id)?.style.setProperty('display','none')",
   )
@@ -441,10 +483,13 @@ async function runSnapshot() {
   const skirt = await win.webContents.executeJavaScript(
     '({ solver: !!window.pet.rig.skirtSolver, driven: window.pet.rig.legsDriven })',
   )
+  const voiceStatus = voice?.status?.() ?? null
   const report = {
     ready,
     provider: speak.before.provider,
     voice: speak.before.voice,
+    voiceEngines: voiceStatus?.engines ?? null,
+    voiceWarm: voiceStatus ? { zh: voiceStatus.languages.zh.warm, ja: voiceStatus.languages.ja.warm } : null,
     spokeAudio: speak.samples.some((item) => item.playing),
     mouthPeak: mouth.open,
     mouthInFace: lipTarget,

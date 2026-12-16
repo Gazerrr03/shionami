@@ -7,21 +7,25 @@ pet/
 ├─ main.mjs            Electron 主进程：透明置顶窗口、托盘、拖窗、命中穿透
 ├─ preload.mjs         渲染层与主进程之间唯一的 IPC 通道
 ├─ server.mjs          本地静态服务（渲染层、three.js、GLB、语音缓存，以及去掉类型后的 src/game 模块）
-├─ voice.mjs           本机语音合成：优先游戏自己的 Qwen3-TTS，回退 macOS say
+├─ voice.mjs           本机语音合成：房间同一把参考声（中文 Qwen3-TTS、日语 GPT-SoVITS），回退 macOS say
 ├─ preview.mjs         不开 Electron，直接在浏览器里预览/调参
 ├─ renderer/
 │  ├─ main.js          取景、指针交互、闲置行为、右键菜单、测试接口
-│  ├─ rig.js           GLB 绑定：骨骼、表情、动画混合、次级运动、裙摆接触、命中区
-│  ├─ expressions.js   21 个表情 morph 的分组混合与表情预设
 │  ├─ actions.js       每个反应的编排（摸头、击掌、抱抱、跳舞、睡觉…）
 │  ├─ voice.js         音频播放 + 用真实波形驱动口型
 │  ├─ ui.js            气泡、爱心、菜单、指针环与蓄力环
+│  ├─ settings.html    设置窗口：声音、说话语言、试听、窗口行为、语音缓存
+│  ├─ settings.js
+│  ├─ settings.css
+│  ├─ config.js        偏好项与白名单，与主进程共用同一份
 │  ├─ index.html
 │  └─ style.css
 ├─ test/
 │  ├─ run.mjs          端到端自检（真实鼠标点击与拖动，写截图和 report.json）
 │  └─ shoot.mjs        只出静态截图，用于肉眼调外观
 ├─ assets/tray.png     菜单栏图标（从模型头像裁出来的）
+├─（共享）             ../shared/rig.js 绑定、../shared/expressions.js 表情混合：
+│                      与手机端共用，两端都不从对方目录取依赖
 └─ docs/
    ├─ live2d.md        与真正 Live2D 的对应关系、替换成 .moc3 的接入点
    ├─ snapshot.png     Electron 透明窗口的一次实拍
@@ -81,7 +85,7 @@ npm run preview -- --open  # 顺便用 Chrome 打开
 | 她闲着 | 眨眼（2–6 秒随机）、呼吸、重心摆动、呆毛与鲸尾的弹簧次级运动；每 7–16 秒随机东张西望、伸懒腰、眨单眼、踢步，久了自己转身看窗外 |
 | 75 秒没人碰 | 睡着：闭眼、呼吸变慢，头顶冒 `Zzz`；点一下或拖动她就会醒 |
 | 右键 | 菜单：表情 5 个 / 动作 7 个 / 设置（声音、视线跟随、鼠标穿透、置顶、大小）/ 关于、退出 |
-| 菜单栏图标 | 显示隐藏、摸头、击掌、跳舞、跑两步、睡觉、叫醒、声音、视线跟随、穿透、置顶、大小、浏览器预览、退出 |
+| 菜单栏图标 | 显示隐藏、摸头、击掌、跳舞、跑两步、睡觉、叫醒、声音、视线跟随、穿透、置顶、大小、设置…、浏览器预览、退出 |
 
 窗口只在她的轮廓上接收鼠标，其余部分是真正的鼠标穿透，不会挡住桌面上的其他窗口。拖动她时是整个窗口跟着走，位置会记住。
 
@@ -89,19 +93,21 @@ npm run preview -- --open  # 顺便用 Chrome 打开
 
 ## 声音
 
-每句台词都会念出来，嘴巴跟着真实音频的波形动。
+每句台词都会念出来，嘴巴跟着真实音频的波形动。声音不是另配的：桌宠和客厅共用同一份音色绑定（[`assets/mates/whale-01/voices/`](../assets/mates/whale-01/voices)），由 [`server/voices.mjs`](../server/voices.mjs) 解析，合成走 [`server/tts-worker.py`](../server/tts-worker.py)。
 
-| 顺序 | 提供者 | 说明 |
+| 语言 | 引擎 | 说明 |
 | --- | --- | --- |
-| 1 | **Qwen3-TTS**（游戏自己的声音） | 需要 `.local/speech/voice-ref.wav` + `voice-ref.json` 和已安装的权重。和客厅里那把声音一致 |
-| 2 | **macOS `say`**（默认可用） | 中文女声「婷婷」，`-r 195`。开箱即用，不需要下载 |
-| 3 | 静音 | 两个都不可用时只显示气泡，用合成口型 |
+| 中文 | **Qwen3-TTS 0.6B**（本机） | 用发布音色 `whale-zh-v1` 的参考声；权重首次加载约 8 秒，之后一句约 1 秒 |
+| 日语 | **GPT-SoVITS v2**（本机） | 用 `whale-ja-v1`；本机没装日语权重时自动回退系统 Kyoko |
+| 兜底 | **macOS `say`** | 婷婷 / Kyoko，`-r 195`，开箱即用；克隆失败时也会回退到这里 |
 
-- 合成结果按台词内容缓存到 `~/Library/Application Support/deepseek-pet/voice-cache/`，同一句第二次是 0 延迟。
-- 首次合成一句约 1 秒（进程启动占大头），所以气泡会先出现，声音随后到；长句不会拖慢动作。
+- **设置窗口**：托盘或右键菜单里的「设置…」。可以开关声音、选说话语言（自动/中文/日语）、分别试听中日音色、看当前引擎与参考声来源、清空语音缓存；窗口大小、视线跟随、鼠标穿透、置顶也在同一处。
+- 说话语言选「自动」时，中文台词用中文音色，句子里出现假名才切到日语。
+- 启动时后台预热中文权重，第一句通常只等约 1 秒。预热失败不影响桌宠，只是回到系统音色。
+- 合成结果按「台词 + 音色」缓存到 `~/Library/Application Support/deepseek-pet/voice-cache/`，同一句第二次是 0 延迟，换音色也不会重放旧声音。
 - 口型：`Lip.Open` 由波形 RMS 驱动（快起慢落），`Lip.Round` 由频谱高低频比例估计圆唇程度。
-- 窗口右上角菜单、托盘、右键菜单里都能开关声音；`config.voice` 会保存。
-- 换音色：`PET_VOICE=Meijia npm start`，或 `PET_VOICE_RATE=220` 调语速。
+- 换系统音色：`PET_VOICE=Meijia npm start`；只想听系统音色做对比：`PET_TTS=system npm start`。
+- 换参考声不用改代码：把 3–10 秒干净人声和 `ref_text` 放到 `.local/voices/whale-01/whale-zh-v1/voice-ref.wav` 与 `voice-ref.json`，`voiceFiles` 会优先用这份本机覆盖。
 
 ## 素材与绑定
 

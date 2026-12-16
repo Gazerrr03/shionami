@@ -12,12 +12,18 @@ contextBridge.exposeInMainWorld('deepseekPet', {
   readConfig: () => ipcRenderer.invoke('pet:config-get'),
   speak: (text) => ipcRenderer.invoke('pet:speak', text),
   voiceInfo: () => ipcRenderer.invoke('pet:voice-info'),
-  setVoice: (value) => ipcRenderer.send('pet:voice', value),
+  voiceStatus: () => ipcRenderer.invoke('pet:voice-status'),
+  previewVoice: (payload) => ipcRenderer.invoke('pet:voice-preview', payload),
+  clearVoiceCache: () => ipcRenderer.invoke('pet:voice-clear-cache'),
+  openSettings: () => ipcRenderer.send('pet:open-settings'),
+  closeSettings: () => ipcRenderer.send('pet:settings-close'),
+  openPreview: () => ipcRenderer.send('pet:open-preview'),
   saveConfig: (patch) => ipcRenderer.send('pet:config-save', patch),
-  setScale: (scale) => ipcRenderer.send('pet:scale', scale),
-  setFollow: (value) => ipcRenderer.send('pet:follow', value),
-  setPassThrough: (value) => ipcRenderer.send('pet:pass-through', value),
-  setAlwaysOnTop: (value) => ipcRenderer.send('pet:always-on-top', value),
+  onConfig: (callback) => {
+    const listener = (_event, patch) => callback(patch)
+    ipcRenderer.on('pet:config', listener)
+    return () => ipcRenderer.removeListener('pet:config', listener)
+  },
   onCommand: (callback) => {
     const listener = (_event, command) => callback(command)
     ipcRenderer.on('pet:command', listener)

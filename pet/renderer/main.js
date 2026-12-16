@@ -1,6 +1,7 @@
 // Bootstrap: stage, framing, interactions, idle life and the small test API.
 import * as THREE from 'three'
-import { PetRig } from './rig.js'
+import { PetRig } from '/shared/rig.js'
+import { DEFAULTS, preferences } from './config.js'
 import { GESTURES, LINES as GESTURES_LINES, startGesture } from './actions.js'
 import { Voice } from './voice.js'
 import * as ui from './ui.js'
@@ -8,14 +9,9 @@ import * as ui from './ui.js'
 const bridge = window.deepseekPet ?? null
 const MODEL_URL = '/model/deepseek.glb'
 const { clamp } = THREE.MathUtils
+const STORE_KEY = 'deepseek-pet'
 
-const config = {
-  scale: 1,
-  follow: true,
-  alwaysOnTop: true,
-  passThrough: false,
-  autoIdle: true,
-}
+const config = { ...DEFAULTS, autoIdle: true }
 
 const canvas = document.getElementById('stage')
 const renderer = new THREE.WebGLRenderer({
@@ -188,14 +184,24 @@ function refreshHover() {
   }
 }
 
-function applyConfig(patch) {
-  Object.assign(config, patch)
-  if (patch.scale !== undefined) frameCharacter()
+// Two directions, kept apart so a broadcast cannot bounce back through the
+// shell: `adoptConfig` takes state from the shell, `applyConfig` asks for a
+// change. The shell owns the whitelist, the file and the broadcast; in the
+// browser preview there is no shell, so the same whitelist persists locally.
+function adoptConfig(patch) {
+  const applied = preferences(patch)
+  if (!Object.keys(applied).length) return
+  Object.assign(config, applied)
+  if ('scale' in applied) frameCharacter()
   if (config.passThrough) setHover(false)
-  const saved = {}
-  for (const key of OWNED) saved[key] = config[key]
-  if (bridge) bridge.saveConfig(saved)
-  else localStorage.setItem('deepseek-pet', JSON.stringify(saved))
+}
+
+function applyConfig(patch) {
+  const applied = preferences(patch)
+  if (!Object.keys(applied).length) return
+  adoptConfig(applied)
+  if (bridge) bridge.saveConfig(applied)
+  else localStorage.setItem(STORE_KEY, JSON.stringify(preferences(config)))
 }
 
 function say(line, seconds) {
@@ -486,7 +492,6 @@ function scaleLabel() {
 function cycleScale() {
   const next = config.scale <= 0.9 ? 1 : config.scale >= 1.2 ? 0.85 : 1.25
   applyConfig({ scale: next })
-  bridge?.setScale(next)
 }
 
 function openPetMenu(x, y) {
@@ -523,12 +528,15 @@ function openPetMenu(x, y) {
         title: '设置',
         items: [
           {
+            label: '设置…',
+            action: () => (bridge ? bridge.openSettings?.() : say('设置窗口只在桌宠窗口里可用；预览页改 localStorage。', 3200)),
+          },
+          {
             label: '声音',
             checked: config.voice !== false,
             action: () => {
               applyConfig({ voice: !config.voice })
               voice.setEnabled(config.voice)
-              bridge?.setVoice(config.voice)
               if (!config.voice) voice.stop()
             },
           },
@@ -537,7 +545,6 @@ function openPetMenu(x, y) {
             checked: config.follow,
             action: () => {
               applyConfig({ follow: !config.follow })
-              bridge?.setFollow(config.follow)
             },
           },
           {
@@ -545,7 +552,6 @@ function openPetMenu(x, y) {
             checked: config.passThrough,
             action: () => {
               applyConfig({ passThrough: !config.passThrough })
-              bridge?.setPassThrough(config.passThrough)
             },
           },
           {
@@ -553,7 +559,6 @@ function openPetMenu(x, y) {
             checked: config.alwaysOnTop,
             action: () => {
               applyConfig({ alwaysOnTop: !config.alwaysOnTop })
-              bridge?.setAlwaysOnTop(config.alwaysOnTop)
             },
           },
           { label: '大小', value: scaleLabel(), action: cycleScale },
@@ -592,8 +597,13 @@ bridge?.onCommand((command) => {
     lastInteraction = performance.now()
   } else if (command.type === 'cursor') updateCursor(command.x, command.y)
   else if (command.type === 'config') {
-    applyConfig(command.config || {})
+    adoptConfig(command.config || {})
     if ('voice' in (command.config || {})) voice.setEnabled(config.voice)
+    // The engine follows the language, so refresh the diagnostic info the menu
+    // and the self-check read.
+    if ('voiceLanguage' in (command.config || {})) {
+      bridge?.voiceInfo?.().then((info) => (voice.info = info)).catch(() => {})
+    }
   }
   else if (command.type === 'wake') {
     if (rig.sleeping) doGesture('wake')
@@ -605,7 +615,7 @@ async function boot() {
   resize()
   window.addEventListener('resize', resize)
   const saved = bridge ? await bridge.readConfig().catch(() => ({})) : readLocalConfig()
-  Object.assign(config, saved || {})
+  adoptConfig(saved || {})
   rig = new PetRig({ scene, camera })
   try {
     await rig.load(MODEL_URL)
@@ -628,7 +638,6 @@ async function boot() {
   ui.showHint(8000)
   // The shell already opened the window at the saved size and stacking mode.
   // Only re-assert the states that change OS behaviour for the page itself.
-  if (config.passThrough) bridge?.setPassThrough?.(true)
   if (!bridge) frameCharacter()
   voice.onEnd = () => rig?.stopSpeech()
   // The bubble stays up for as long as the line actually takes to say.
@@ -649,7 +658,7 @@ async function boot() {
 
 function readLocalConfig() {
   try {
-    return JSON.parse(localStorage.getItem('deepseek-pet') || '{}')
+    return JSON.parse(localStorage.getItem(STORE_KEY) || '{}')
   } catch {
     return {}
   }

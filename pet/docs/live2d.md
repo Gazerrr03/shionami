@@ -38,10 +38,10 @@
 窗口、托盘、穿透、拖窗、菜单这些桌面层不用动，替换渲染层即可：
 
 1. 保留 `main.mjs`、`preload.mjs`、`server.mjs`、`voice.mjs`：窗口尺寸 420×620（可缩放）、`setIgnoreMouseEvents` 的命中穿透、整窗拖动、配置存档、语音合成与缓存都通用。`server.mjs` 里 `/game/` 的 TS 去类型加载也可以继续用，只是换成 Live2D 后裙摆解算不再需要（2D 网格没有自碰撞）。
-2. 在 `renderer/` 里换掉 `rig.js`：
+2. 换掉 `../shared/rig.js`（桌宠与手机端共用）里的绑定层：
    - Cubism Web SDK（官方，需要 `live2dcubismcore.js` + `.moc3` + `model3.json`），或
    - `pixi-live2d-display`（社区，PIXI 应用 + Live2DModel）。
-3. 保留 `expressions.js` 的词汇表和 `actions.js` 的编排，把每个反应映射到 Live2D 参数：
+3. 保留 `../shared/expressions.js` 的词汇表和 `actions.js` 的编排，把每个反应映射到 Live2D 参数：
    - `Blink.L/R` → `ParamEyeLOpen` / `ParamEyeROpen`
    - `Blush` → `ParamCheek`
    - `Lip.Smile.*` → `ParamMouthForm`

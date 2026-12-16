@@ -118,6 +118,6 @@ node mobile/test/layout.mjs
 - 记忆与话题来源：卡片上的「来自位置 / 时间 / 上次聊到」是写死的示例，真实产品应由本机上下文生成。
 - 深色主题：这一版是亮房 + 深玻璃，只有一个主题。要做夜间，复制 `:root` 的变量即可，不必改版式。
 
-## 与其它会话的分工
+## 与桌宠共用的部分
 
-这一目录只新增文件，不改 `pet/`、`src/`、`package.json` 和根 `README.md`，以免和正在进行的改动冲突。角色绑定 `pet/renderer/rig.js` 是只读依赖：那边改了绑定的构造函数，只需要同步 [stage.js](stage.js) 里 `new PetRig({ scene, camera })` 和 `rig.load(url)` 两行。
+角色绑定不归任何一端：它在 [`shared/rig.js`](../shared/rig.js)，手机端和桌宠都从那里 import，两边都不去对方目录取文件。那边改了绑定的构造函数，只需要同步 [stage.js](stage.js) 里 `new PetRig({ scene, camera })` 和 `rig.load(url)` 两行。静态服务同理，两端都用 [`server/static.mjs`](../server/static.mjs)。
