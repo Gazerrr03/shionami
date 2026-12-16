@@ -3,6 +3,7 @@
 // in both. Three.js is served from the repository's node_modules so the pet
 // directory stays small and there is no build step.
 import { createServer } from 'node:http'
+import { stripTypeScriptTypes } from 'node:module'
 import { readFile, stat } from 'node:fs/promises'
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -37,6 +38,9 @@ const mounts = [
   // there keeps one copy of the 16 MB GLB in the repository.
   ['/model/', join(repo, 'public', 'models', 'quest3')],
   ['/vendor/three/', join(repo, 'node_modules', 'three')],
+  // The game's own skirt solver is served straight from src/ with its types
+  // stripped, so the pet and the room run literally the same code.
+  ['/game/', join(repo, 'src', 'game')],
 ]
 
 function inside(root, path) {
@@ -57,8 +61,13 @@ async function handle(req, res) {
     }
     for (const [prefix, root] of [...mounts, ...extraMounts]) {
       if (!path.startsWith(prefix)) continue
-      const full = inside(root, normalize(path.slice(prefix.length)))
+      // The game mount maps `.js` back to `.ts` so the page can import it like
+      // any other module.
+      let name = normalize(path.slice(prefix.length))
+      if (prefix === '/game/' && name.endsWith('.js')) name = name.slice(0, -3) + '.ts'
+      const full = inside(root, name)
       if (!full) break
+      if (prefix === '/game/') return sendGame(res, full)
       return send(res, full)
     }
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
@@ -67,6 +76,56 @@ async function handle(req, res) {
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
     res.end(String(error?.message || error))
   }
+}
+
+// stripTypeScriptTypes warns on every call. The warning is expected here, and
+// printing it once per file in the pet's terminal is noise.
+function stripQuietly(source) {
+  const emit = process.emitWarning
+  process.emitWarning = (warning, ...rest) => {
+    const text = typeof warning === 'string' ? warning : warning?.message
+    if (text?.includes('stripTypeScriptTypes is an experimental feature')) return
+    return emit.call(process, warning, ...rest)
+  }
+  try {
+    return stripTypeScriptTypes(source, { mode: 'strip' })
+  } finally {
+    process.emitWarning = emit
+  }
+}
+
+// TypeScript in the browser: strip the annotations and cache by mtime. Only the
+// game modules the pet actually needs are reachable, and only as .js.
+const stripped = new Map()
+
+async function sendGame(res, file) {
+  if (!file.endsWith('.ts')) return notFound(res)
+  const info = await stat(file).catch(() => null)
+  if (!info?.isFile()) return notFound(res)
+  const cached = stripped.get(file)
+  if (cached && cached.mtime === info.mtimeMs) return write(res, cached.body)
+  if (typeof stripTypeScriptTypes !== 'function') {
+    res.writeHead(501, { 'Content-Type': 'text/plain; charset=utf-8' })
+    return res.end('需要 Node 22.13 以上的 stripTypeScriptTypes')
+  }
+  const source = await readFile(file, 'utf8')
+  const body = stripQuietly(source)
+  stripped.set(file, { mtime: info.mtimeMs, body })
+  write(res, body)
+}
+
+function write(res, body) {
+  res.writeHead(200, {
+    'Content-Type': 'text/javascript; charset=utf-8',
+    'Content-Length': Buffer.byteLength(body),
+    'Cache-Control': 'no-store',
+  })
+  res.end(body)
+}
+
+function notFound(res) {
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
+  res.end('not found')
 }
 
 async function send(res, file) {

@@ -438,6 +438,9 @@ async function runSnapshot() {
   const hover = await win.webContents.executeJavaScript(
     '(() => { const p = window.pet.zoneProbe("head"); return p && window.pet.hitAt(p.x, p.y) })()',
   )
+  const skirt = await win.webContents.executeJavaScript(
+    '({ solver: !!window.pet.rig.skirtSolver, driven: window.pet.rig.legsDriven })',
+  )
   const report = {
     ready,
     provider: speak.before.provider,
@@ -446,6 +449,7 @@ async function runSnapshot() {
     mouthPeak: mouth.open,
     mouthInFace: lipTarget,
     hoverHead: hover,
+    skirtSolver: skirt,
     capture: { file: target, ...image.getSize(), empty: image.isEmpty() },
     window: {
       alwaysOnTop: win.isAlwaysOnTop(),
@@ -463,6 +467,7 @@ async function runSnapshot() {
   if (!(report.mouthPeak > 0.05)) failures.push('mouth never opened while speaking')
   if (!(lipTarget.open > 0.05)) failures.push('face morph Lip.Open stayed closed while speaking')
   if (hover !== 'head') failures.push('head zone not reachable: ' + hover)
+  if (!skirt.solver) failures.push('shared skirt solver did not load from src/game')
   if (image.isEmpty()) failures.push('capture was empty')
   report.failures = failures
   console.log(JSON.stringify(report, null, 2))

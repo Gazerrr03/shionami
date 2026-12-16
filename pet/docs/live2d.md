@@ -24,6 +24,7 @@
 | 表情 | 21 个 morph 合成 9 个预设：neutral / smile / happy / shy / surprise / sad / sleepy / pout / attention |
 | 视线跟随 | `LookSide`（±1）、`LookDown`（0–1）驱动瞳孔，再按 Head → Neck → Chest 分层旋转头部 |
 | 物理摆动 | 弹簧：`Curl`（呆毛）、`Fin.L/R`（耳鳍）、`Tail1–4 + Fluke`（鲸尾）、`Lock/HairTip`（前发），输入是头部朝向与拖拽速度 |
+| 裙摆×腿接触 | 直接用小屋的 `src/game/deepseek-skirt.ts`（服务端去类型后作为模块提供），不是重写的近似。每帧按膝/小腿/踝/脚跟/脚尖与裙锥的侵入量打开 `Skirt.*`、`Hem.*`，带上升硬接触与下落阻尼 |
 | 命中区 | 对蒙皮网格做射线检测，再按"最近骨骼 + 头部局部坐标 + 高度带"分成 11 个部位：head / face / cheek / curl / fin / hand / skirt / tailTurn / tail / leg / body。头部用骨骼自身坐标系，跟随模型内建的 3/4 侧身，否则鼻子会偏、两侧脸颊面积不等 |
 | 悬停提示 | 光标处画一个按部位变色的环，停留 0.3 秒显示部位名；按住时环变成顺时针蓄力条 |
 | 长按 | 0.62 秒内没有位移时，同部位换成"停留型"反应（长摸头 / 牵手 / 揉脸 / 抱抱） |
@@ -36,7 +37,7 @@
 
 窗口、托盘、穿透、拖窗、菜单这些桌面层不用动，替换渲染层即可：
 
-1. 保留 `main.mjs`、`preload.mjs`、`server.mjs`、`voice.mjs`：窗口尺寸 420×620（可缩放）、`setIgnoreMouseEvents` 的命中穿透、整窗拖动、配置存档、语音合成与缓存都通用。
+1. 保留 `main.mjs`、`preload.mjs`、`server.mjs`、`voice.mjs`：窗口尺寸 420×620（可缩放）、`setIgnoreMouseEvents` 的命中穿透、整窗拖动、配置存档、语音合成与缓存都通用。`server.mjs` 里 `/game/` 的 TS 去类型加载也可以继续用，只是换成 Live2D 后裙摆解算不再需要（2D 网格没有自碰撞）。
 2. 在 `renderer/` 里换掉 `rig.js`：
    - Cubism Web SDK（官方，需要 `live2dcubismcore.js` + `.moc3` + `model3.json`），或
    - `pixi-live2d-display`（社区，PIXI 应用 + Live2DModel）。

@@ -8,6 +8,17 @@ import { composeFace, PRESETS, TARGETS, zeroFace } from './expressions.js'
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils
 
+// The room's own skirt/leg contact solver, served straight from src/game with
+// its types stripped. One implementation for both, so a fix in the room reaches
+// the pet. It is optional: a copy of the pet without src/game still runs on the
+// baked animation, just without the cloth contact.
+let walkingSkirt = null
+try {
+  ;({ walkingSkirt } = await import('/game/deepseek-skirt.js'))
+} catch (error) {
+  console.warn('[pet] 裙摆接触解算未载入，退回烘焙动画：', error?.message ?? error)
+}
+
 const CLIPS = {
   idle: 'DeepSeek | Listening',
   dance: 'DeepSeek | Charleston Side',
@@ -103,6 +114,8 @@ export class PetRig {
     model.traverse((child) => {
       if (child.isBone) this.bones.set(child.name, child)
     })
+    this.boneMap = Object.fromEntries(this.bones)
+    this.skirtSolver = walkingSkirt ? walkingSkirt(this.boneMap) : null
     // Decorative outline meshes duplicate the primary ones; hover testing can
     // skip them without changing which body part is under the cursor.
     this.primaryMeshes = this.meshes.filter((mesh) => !/\|/.test(mesh.name))
@@ -250,6 +263,7 @@ export class PetRig {
     }
     this.updateSecondary(step)
     this.applyOffsets()
+    this.updateSkirt(step)
     this.updateFace(step)
   }
 
@@ -456,6 +470,17 @@ export class PetRig {
       this.face.morphTargetInfluences[this.faceSlots[i]] = values[TARGETS[i]]
     }
     this.faceValues = values
+  }
+
+  // The solver preserves the authored idle: it is only asked to work while the
+  // legs are being driven by the pet (a gesture, a clip, or being carried).
+  get legsDriven() {
+    return Boolean(this.gesture || this.carry.active || this.oneShot?.isRunning())
+  }
+
+  updateSkirt(dt) {
+    if (!this.skirtSolver) return
+    this.skirtSolver(dt, this.legsDriven ? 1 : 0, false)
   }
 
   // --- hit testing -------------------------------------------------------

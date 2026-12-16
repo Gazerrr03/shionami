@@ -366,6 +366,156 @@ try {
   await wait(600)
   assert(Math.abs((await state()).turn) < 0.25, 'she should turn back afterwards')
 
+  // 13. the skirt must stay clear of the boots, using the room's own solver
+  assert(await page.evaluate(() => !!window.pet.rig.skirtSolver), 'the shared skirt solver should load from src/game')
+  await page.evaluate(() => {
+    const rig = window.pet.rig
+    const mesh = rig.meshes.find((m) => m.name === 'Body')
+    const { position, skinIndex, skinWeight } = mesh.geometry.attributes
+    const index = mesh.geometry.index.array
+    const skeleton = mesh.skeleton.bones
+    const part = new Uint8Array(position.count)
+    for (let i = 0; i < position.count; i++) {
+      let best = -1
+      let weight = -1
+      for (let k = 0; k < 4; k++) {
+        const w = skinWeight.getComponent(i, k)
+        if (w > weight) {
+          weight = w
+          best = skinIndex.getComponent(i, k)
+        }
+      }
+      const bone = skeleton[best]?.name || ''
+      part[i] = /^(Skirt|Hem)/.test(bone) ? 1 : /^(Thigh|Shin|Foot|Toe)/.test(bone) ? 2 : 0
+    }
+    const skirt = []
+    const legs = []
+    for (let i = 0; i < index.length; i += 3) {
+      const a = part[index[i]]
+      if (a === 1 && part[index[i + 1]] === 1 && part[index[i + 2]] === 1) skirt.push(index[i], index[i + 1], index[i + 2])
+      else if (a === 2 && part[index[i + 1]] === 2 && part[index[i + 2]] === 2) legs.push(index[i], index[i + 1], index[i + 2])
+    }
+    const V = rig.bone('Hips').position.constructor
+    const CELL = 0.035
+    const world = (i, out) => {
+      mesh.getVertexPosition(i, out)
+      return out.applyMatrix4(mesh.matrixWorld)
+    }
+    const v0 = new V(), v1 = new V(), v2 = new V(), u0 = new V(), u1 = new V(), u2 = new V()
+    const e1 = new V(), e2 = new V(), n1 = new V(), n2 = new V(), dir = new V()
+    function triTri(a0, a1, a2, b0, b1, b2) {
+      e1.subVectors(a1, a0)
+      e2.subVectors(a2, a0)
+      n1.crossVectors(e1, e2)
+      const da0 = n1.dot(b0) - n1.dot(a0)
+      const da1 = n1.dot(b1) - n1.dot(a0)
+      const da2 = n1.dot(b2) - n1.dot(a0)
+      if ((da0 > 0 && da1 > 0 && da2 > 0) || (da0 < 0 && da1 < 0 && da2 < 0)) return false
+      e1.subVectors(b1, b0)
+      e2.subVectors(b2, b0)
+      n2.crossVectors(e1, e2)
+      const db0 = n2.dot(a0) - n2.dot(b0)
+      const db1 = n2.dot(a1) - n2.dot(b0)
+      const db2 = n2.dot(a2) - n2.dot(b0)
+      if ((db0 > 0 && db1 > 0 && db2 > 0) || (db0 < 0 && db1 < 0 && db2 < 0)) return false
+      dir.crossVectors(n1, n2)
+      const pa = [dir.dot(a0), dir.dot(a1), dir.dot(a2)]
+      const pb = [dir.dot(b0), dir.dot(b1), dir.dot(b2)]
+      return (
+        Math.max(Math.min(...pa), Math.min(...pb)) <= Math.min(Math.max(...pa), Math.max(...pb))
+      )
+    }
+    window.__skirtHits = () => {
+      mesh.updateMatrixWorld(true)
+      const grid = new Map()
+      const legTris = []
+      for (let i = 0; i < legs.length; i += 3) {
+        world(legs[i], v0)
+        world(legs[i + 1], v1)
+        world(legs[i + 2], v2)
+        const id = legTris.length
+        legTris.push([v0.clone(), v1.clone(), v2.clone()])
+        const lo = [
+          Math.floor(Math.min(v0.x, v1.x, v2.x) / CELL),
+          Math.floor(Math.min(v0.y, v1.y, v2.y) / CELL),
+          Math.floor(Math.min(v0.z, v1.z, v2.z) / CELL),
+        ]
+        const hi = [
+          Math.floor(Math.max(v0.x, v1.x, v2.x) / CELL),
+          Math.floor(Math.max(v0.y, v1.y, v2.y) / CELL),
+          Math.floor(Math.max(v0.z, v1.z, v2.z) / CELL),
+        ]
+        for (let x = lo[0]; x <= hi[0]; x++)
+          for (let y = lo[1]; y <= hi[1]; y++)
+            for (let z = lo[2]; z <= hi[2]; z++) {
+              const key = x + ',' + y + ',' + z
+              const list = grid.get(key)
+              if (list) list.push(id)
+              else grid.set(key, [id])
+            }
+      }
+      let hits = 0
+      for (let i = 0; i < skirt.length; i += 3) {
+        world(skirt[i], v0)
+        world(skirt[i + 1], v1)
+        world(skirt[i + 2], v2)
+        const lo = [
+          Math.floor(Math.min(v0.x, v1.x, v2.x) / CELL),
+          Math.floor(Math.min(v0.y, v1.y, v2.y) / CELL),
+          Math.floor(Math.min(v0.z, v1.z, v2.z) / CELL),
+        ]
+        const hi = [
+          Math.floor(Math.max(v0.x, v1.x, v2.x) / CELL),
+          Math.floor(Math.max(v0.y, v1.y, v2.y) / CELL),
+          Math.floor(Math.max(v0.z, v1.z, v2.z) / CELL),
+        ]
+        const tried = new Set()
+        let found = false
+        for (let x = lo[0]; x <= hi[0] && !found; x++)
+          for (let y = lo[1]; y <= hi[1] && !found; y++)
+            for (let z = lo[2]; z <= hi[2] && !found; z++) {
+              const list = grid.get(x + ',' + y + ',' + z)
+              if (!list) continue
+              for (const id of list) {
+                if (tried.has(id)) continue
+                tried.add(id)
+                const t = legTris[id]
+                if (triTri(v0, v1, v2, t[0], t[1], t[2])) {
+                  found = true
+                  hits++
+                  break
+                }
+              }
+            }
+      }
+      return hits
+    }
+  })
+
+  await page.evaluate(() => window.pet.stopVoice?.())
+  await waitForIdlePose()
+  const skirtIdle = await page.evaluate(() => window.__skirtHits())
+  assert.equal(skirtIdle, 0, 'idle should keep the boots clear of the skirt')
+
+  const legPoint = await centreOf('leg')
+  await page.mouse.click(legPoint.x, legPoint.y)
+  await wait(300)
+  const skirtLeg = await page.evaluate(() => window.__skirtHits())
+  assert.equal(skirtLeg, 0, 'raising a leg must not push the boot through the skirt')
+  // Prove the check is sensitive: without the solver the same pose clips. The
+  // stub needs a frame or two before the mixer rewrites the cloth.
+  await page.evaluate(() => {
+    window.__savedSolver = window.pet.rig.skirtSolver
+    window.pet.rig.skirtSolver = () => {}
+  })
+  await wait(200)
+  const skirtLegStub = await page.evaluate(() => window.__skirtHits())
+  await page.evaluate(() => {
+    window.pet.rig.skirtSolver = window.__savedSolver
+  })
+  assert(skirtLegStub > 0, 'the skirt check should fail without the solver (got ' + skirtLegStub + ')')
+  await waitForIdlePose()
+
   // 13. sleep and wake
   await page.evaluate(() => window.pet.do('sleep'))
   await wait(1600)
@@ -387,7 +537,7 @@ try {
     JSON.stringify({ info, framing: { idleBox: { ...idleBox, info: undefined } }, errors }, null, 2),
   )
   console.log(
-    '桌宠自检通过：模型、取景、11 个热区、单击/长按/拖拽、连点不锁帧、双击跳舞、指针环与蓄力环、转身露尾巴、表情、视线、菜单、睡眠',
+    '桌宠自检通过：模型、取景、11 个热区、单击/长按/拖拽、连点不锁帧、双击跳舞、指针环与蓄力环、转身露尾巴、裙摆不穿腿、表情、视线、菜单、睡眠',
   )
   console.log(JSON.stringify({ bones: info.bones, clips: info.clips.length, targets: info.targets.length, framing: [idleBox.minY, idleBox.maxY] }))
 } finally {
