@@ -1,6 +1,7 @@
 // Use two clients and an isolated household so a rename never touches a real save.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
+import { publicSelection } from '../../server/project.mjs'
 import { preview } from './server.mjs'
 
 const server = await preview({ graphics: true, secure: false })
@@ -14,6 +15,7 @@ try {
   })
   const link = await response.json()
   assert.equal((await state()).mate.name, 'mate')
+  assert.deepEqual((await state()).selection, publicSelection)
   for (const name of [null, '', 'a'.repeat(13), '<b>名字</b>']) {
     assert.equal((await server.call('mate', { name })).status, 400)
   }

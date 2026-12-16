@@ -83,7 +83,7 @@ function newest(dir) {
 function stale() {
   if (!existsSync('dist/index.html')) return true
   const stamp = statSync('dist/index.html').mtimeMs
-  if (['src', 'public'].some((dir) => newest(dir) > stamp)) return true
+  if (['src', 'public', 'assets/scenes', 'assets/mates'].some((dir) => newest(dir) > stamp)) return true
   return ['index.html', 'vite.config.mjs', 'package-lock.json'].some(
     (file) => statSync(file).mtimeMs > stamp,
   )

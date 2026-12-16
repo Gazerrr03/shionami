@@ -5,23 +5,13 @@ import { defaultMateConfig } from './mate-config.mjs'
 import { japaneseReply } from './language.mjs'
 import { relevant, wantsStar } from './recall.mjs'
 import { randomUUID } from 'node:crypto'
-import { existsSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, renameSync, rmSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { scene } from '../src/game/scene.mjs'
+import { active } from './project.mjs'
 
-const places = {
-  room: '起居层的餐桌边，窗外是海，旁边有旋梯、吉他、沙发和茶杯。',
-  deck: '二楼阳台。风铃、花盆和栏杆在身边，远处有海岛和浪。',
-  garden: '屋外的小路，回头能看到海边小屋和庭院。',
-  studio: '起居层上方的卧室，床上有一只蓝鲸玩偶。',
-  atelier: '底层工作室，书桌上有耳机、小键盘和乐谱。',
-  laundry: '上层家务间，有洗衣机和木格栅。',
-  coast: '海岸边，可以看海浪和远处的灯火。',
-}
-const passage = {
-  楼梯: '挑空中央的旋梯，木踏步，黑扶手。',
-  走廊: '底层走廊，旁边是工作室的推拉门。',
-  玄关: '底层玄关，靠墙有两双拖鞋，门外是小院。',
-  厨房: '起居层后方的厨房，木橱柜和水槽。',
-}
+const places = Object.fromEntries(Object.entries(scene.locations).map(([id, point]) => [id, point.description]))
+const passage = scene.passages
 const events = {
   stroll: '你们从二楼客厅散步到了海边。',
   record: '你和对方在客厅一起听过一首叫《风停以前》的曲子。',
@@ -365,17 +355,40 @@ export async function* clauses(stream, wholeSentence = false, name = defaultMate
   if (text && /[\p{L}\d]/u.test(text)) yield { mood, text }
 }
 
-export function createJournal(path) {
-  const file = existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {}
+export function createJournal(path, { residentId, mateId } = active) {
+  const original = existsSync(path) ? readFileSync(path, 'utf8') : null
+  const file = original === null ? {} : JSON.parse(original)
+  if (!file || typeof file !== 'object') throw Error('无法识别存档，请先恢复原文件。')
+  const legacy = original !== null && !Object.hasOwn(file, 'format')
+  if (legacy && (residentId !== 'resident-01' || mateId !== 'whale-01' || 'residentId' in file || 'mateId' in file))
+    throw Error('旧存档只能由原住户接收。')
+  if (original !== null && !legacy &&
+      (file.format !== 2 || file.residentId !== residentId || file.mateId !== mateId || file.sceneId !== scene.id))
+    throw Error('存档版本、住户或场景不匹配。')
+  if (original !== null && !Array.isArray(file) && !Array.isArray(file.saved) &&
+      !(legacy && !Object.hasOwn(file, 'saved') && (file.mate || file.story)))
+    throw Error('存档缺少有效收藏，请先恢复原文件。')
+  const backup = path + '.before-residents'
+  let migrate = legacy
   let saved = Array.isArray(file) ? file : (file.saved ?? [])
   let story = ['bag', 'chime'].includes(file.story) ? file.story : 'beach'
   let mate = { name: validMateName(file.mate?.name) ?? defaultMateName }
   const recent = []
   const moments = []
-  const persist = (items, next = story, profile = mate) => {
-    const data = JSON.stringify({ saved: items, story: next, mate: profile })
-    writeFileSync(path + '.tmp', data, { mode: 0o600 })
-    renameSync(path + '.tmp', path)
+  const persist = (items, next = story, profile = mate, erase = false) => {
+    const data = JSON.stringify({ format: 2, residentId, mateId, sceneId: scene.id, saved: items, story: next, mate: profile })
+    mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
+    // Reading old saves never rewrites them. Respect explicit deletion in the backup too.
+    if (erase || items.length < saved.length) rmSync(backup, { force: true })
+    else if (migrate && !existsSync(backup)) writeFileSync(backup, original, { flag: 'wx', mode: 0o600 })
+    const tmp = path + '.' + randomUUID() + '.tmp'
+    try {
+      writeFileSync(tmp, data, { mode: 0o600, flag: 'wx' })
+      renameSync(tmp, path)
+    } finally {
+      rmSync(tmp, { force: true })
+    }
+    migrate = false
     saved = items
     story = next
     mate = profile
@@ -423,7 +436,7 @@ export function createJournal(path) {
       return true
     },
     forget() {
-      persist([], 'beach')
+      persist([], 'beach', mate, true)
       recent.length = moments.length = 0
     },
   }

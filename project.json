@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "scene": "seaside-home",
+  "activeResident": "resident-01",
+  "residents": {
+    "resident-01": {
+      "mate": "whale-01"
+    }
+  }
+}

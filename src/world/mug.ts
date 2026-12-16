@@ -1,9 +1,10 @@
+import { scene as homeScene } from '../game/scene.mjs'
 import { Euler, Quaternion, Vector3, type Object3D } from 'three'
 import type { Body } from '../game/body'
 
 // One mug, one coaster. The animation moves the original Blender prop.
 export function followHands(house: Object3D, actor: Object3D) {
-  const mug = house.getObjectByName('BlueMug')!
+  const mug = house.getObjectByName(homeScene.nodes.cup)!
   const table = mug.position.clone(),
     chest = actor.getObjectByName('Chest')!
   const off = new Vector3(),
