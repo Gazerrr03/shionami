@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { publishedVoice } from './voice-package.mjs'
 import { active } from './project.mjs'
 
 export const chineseModel = 'mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit'
@@ -32,6 +33,15 @@ export function voiceFiles(mate, lang, root = '.', team = process.env.SHIONAMI_V
     const folder = join(team, mate.id, binding.id)
     if (existsSync(folder)) return reference(folder, 'team')
   }
+  if (binding.bundled) {
+    try {
+      const { audio, meta } = publishedVoice(mate, lang, root)
+      return { source: 'bundled', audio: join(root, audio), meta: join(root, meta) }
+    } catch (error) {
+      // A missing install can still use subtitles. Release checks report the precise cause.
+      if (error.code !== 'ENOENT') return { source: 'invalid' }
+    }
+  }
   return reference(local, 'missing')
 }
 
@@ -45,6 +55,7 @@ const hub = process.env.HF_HUB_CACHE || join(process.env.HF_HOME || join(homedir
 export const chineseCache = join(hub, 'models--' + chineseModel.replace('/', '--'))
 
 export function installed(path) {
+  if (!path) return false
   const file = statSync(path, { throwIfNoEntry: false })
   return Boolean(file?.isFile() && file.size > 0)
 }
@@ -80,7 +91,7 @@ export function referenceId(audio = chineseRefAudio, metadata = chineseRefMeta) 
 
 export const chinesePath = chineseSnapshot()
 export const hasChineseModel = installed(chinesePython) && Boolean(chinesePath)
-export const chineseAnchor = referenceId()
+export const chineseAnchor = zh.audio && referenceId()
 export const hasChineseVoice = hasChineseModel && Boolean(chineseAnchor)
 
 // Japanese is installed separately and first loaded when used. The absence
@@ -100,7 +111,7 @@ export function japaneseModelInstalled(folder = japanesePath) {
 }
 export const hasJapaneseModel = japaneseModelInstalled()
 function referenceReady(files) {
-  return Boolean(files && (files.meta ? referenceId(files.audio, files.meta) : installed(files.audio)))
+  return Boolean(files?.audio && (files.meta ? referenceId(files.audio, files.meta) : installed(files.audio)))
 }
 
 export const hasJapaneseVoice = hasJapaneseModel && referenceReady(ja)

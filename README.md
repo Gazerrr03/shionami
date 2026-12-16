@@ -14,7 +14,7 @@
 
 在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖、语音模型和本地对话程序。要在本机生成回答，可用 `npm run models:small` 安装 2B 对话模型后重启，或按[本机模型清单](#本机模型清单)放好已有的 4B 权重。
 
-中文朗读还需[本机或团队目录中的角色声音](docs/architecture/content.md#为团队准备声音)。运行 `npm run voice:status` 检查。没有参考声时可以读字幕。模型在 Mac 上运行，头显和手机无需安装。
+初始角色随项目提供[中日两版少女音色](docs/architecture/content.md#为团队准备声音)。Mac 安装对应推理模型后即可使用。`npm run voice:status` 显示当前来源和就绪状态，缺少语音依赖时仍可读字幕。头显和手机使用 Mac 服务。
 
 想了解开发机上各模型占用的磁盘和内存，可查看[本机模型清单](#本机模型清单)。
 
@@ -83,7 +83,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 ## 本机模型清单
 
-[安装脚本](scripts/setup-models.sh)默认安装 Zipformer 普通话识别、Qwen3-TTS 中文朗读和 llama.cpp 对话程序。Qwen3.5 对话权重单独准备，脚本不会自动下载 4B。如要听日语回复，请单独运行 `npm run models:ja`，准备好[日语参考声](docs/对话与行为.md#语音和打断)并重启。在「控制与设置 → 对话语言」里选择日语。麦克风仍识别普通话。
+[安装脚本](scripts/setup-models.sh)默认安装 Zipformer 普通话识别、Qwen3-TTS 中文朗读和 llama.cpp 对话程序。Qwen3.5 对话权重单独准备，脚本不会自动下载 4B。如要听日语回复，请单独运行 `npm run models:ja`，安装完成后重启。在「控制与设置 → 对话语言」里选择日语。麦克风仍识别普通话。
 
 截至 2026-12-14，开发用 Mac 已安装 **5 组模型，权重合计约 5.24 GiB**，其中开发版的默认中文对话用到前三组。大小按权重文件统计，包含共享缓存中的权重，不含运行环境和参考录音。准备并行测试时，另看[运行内存实测](#运行内存实测)。
 
@@ -97,7 +97,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 - **语音识别**　[识别服务](server/speech.mjs)优先使用 Zipformer。仅当它的模型文件缺失时才会尝试已有的 Paraformer，安装脚本不会下载这个备用模型。
 - **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。`npm run models:small` 会把 Qwen3.5-2B 下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
-- **开发版音色**　中文权重默认缓存在 `~/.cache/huggingface/hub/` 下的 `models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit` 目录。每个角色按[声音绑定与团队目录](docs/architecture/content.md#为团队准备声音)选择参考声。换机需要另行备份本机声音或挂载团队目录，原伙伴兼容 `.local/speech/` 下已有的中日语参考声。日语模型在首次使用时载入。外部对话接口与 Quest 独立语音实验未计入上表。
+- **角色音色**　`whale-01` 的中文和日语定稿、配套文字与校验值随源码、玩家包和制作包提供。`npm run models` 和 `npm run models:ja` 分别安装中文和日语模型，并各自合成一句话检查输出。语音权重留在设备上。个人覆盖的备份与团队共享方式见[声音管理](docs/architecture/content.md#为团队准备声音)。
 
 ### 运行内存实测
 
@@ -149,7 +149,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 浏览器运行资产 | `public/` | 放可公开的模型、贴图、音频、界面配置和许可。浏览器可直接访问这里的文件。同一成品只存一份，各清单引用其公开路径 |
 | 测试与文档 | `tests/`、`docs/` | 可重复的测试与测试样本放在 `tests/`。设计决策、操作说明和可分享的研究记录放在 `docs/` |
 | 展示与验收 | `output/` | 导览、`output/showcase/` 成片和选定的 `output/qa/` 证据逐项审核后提交。其余截图、录音、日志和 ZIP 留在本机 |
-| 私人资料与运行环境 | `.local/`、`.env`、仓库外的受控目录 | 存档、密钥、私人原图、参考声与原文、推理权重不提交、不打包。环境变量只提交无密钥的 `.env.example` |
+| 私人资料与运行环境 | `.local/`、`.env`、仓库外的受控目录 | 存档、密钥、私人原图、私人参考声与原文、制作试听、推理权重不提交、不打包。环境变量只提交无密钥的 `.env.example` |
 | 临时工作与构建 | `.work/`、`dist/`、`node_modules/` | 分别放制作中间文件与本机调试数据、构建结果、安装依赖。都不提交。清理前先确认没有进程在用，且已保留需要的原件 |
 
 ### 新增或变更资产
@@ -158,7 +158,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 1. **先分清身份。** 以原伙伴为例，`resident-01` 是玩家与她的关系，`whale-01` 是角色，`deepseek.glb` 是外观。改名、换装或升级模型保留住户 ID。新增独立伙伴分配新的住户 ID，新角色使用独立的角色目录。音色跟角色走，称呼、收藏和当前故事进度按住户保存。
 2. **分开母版、成品和引用。** 例如住宅母版在 `studio/quest3/home/`，导出成品在 `public/models/quest3/kagurazaka.glb`，场景清单引用 `/models/quest3/kagurazaka.glb`。移动、替换或删除文件时同步检查清单、代码、许可、打包规则、测试和文档中的旧引用。
-3. **先确认能否公开。** 本仓库公开。音色绑定只提交声音 ID 和引擎名。参考声放在 `.local/voices/<角色 ID>/<声音 ID>/` 或 `SHIONAMI_VOICE_DIR` 指向的团队目录。用 `npm run voice:status` 检查本机依赖，实际音色另行试听。详见[角色、场景、声音与旧档恢复](docs/architecture/content.md)。
+3. **区分定稿和试听。** 只有可公开分发、经作者选定且运行所需的音色进入 `assets/mates/<角色 ID>/voices/<声音 ID>/`，在角色清单中明确标记 `bundled`。原始录音、候选、试听和个人覆盖留在本机或受控目录。用 `npm run voice:status` 核对来源，`npm run voice:verify -- zh` 或 `npm run voice:verify -- ja` 验证合成，换机后再试听。详见[角色、场景、声音与旧档恢复](docs/architecture/content.md)。
 
 ### 提交和交付前
 

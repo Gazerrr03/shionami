@@ -20,7 +20,23 @@
 
 ## 为团队准备声音
 
-每个声音版本一个目录。拓展示例使用 `whale-01`。请只在非公开路径维护有权使用的参考声与原文。
+### 随安装提供的公开定稿
+
+初始角色 [whale-01](../../assets/mates/whale-01/mate.json) 的两份合成定稿均经项目方确认可公开下载和复用。每个声音 ID 对应一个目录。游戏和制作包根据角色绑定只取以下四个文件。
+
+| 定稿 | 运行方式 | 文件 |
+| --- | --- | --- |
+| 少女音色 · 中文 | Qwen3-TTS，24 kHz，9.60 秒，沿用 anchor_2 | [声音](../../assets/mates/whale-01/voices/whale-zh-v1/少女音色-中文.wav) · [清单与原文](../../assets/mates/whale-01/voices/whale-zh-v1/voice.json) |
+| 少女音色 · 日语 | GPT-SoVITS v2，32 kHz，5.88 秒，沿用 D | [声音](../../assets/mates/whale-01/voices/whale-ja-v1/少女音色-日语.wav) · [清单与原文](../../assets/mates/whale-01/voices/whale-ja-v1/voice.json) |
+
+1. 选定可公开的最终样本，使用 16 位单声道 PCM WAV，标准 44 字节头，去除个人信息和额外元数据。中文用 24 kHz，日语 3 至 10 秒。核对原文和识别度。
+2. 在 `assets/mates/<角色 ID>/voices/<声音 ID>/` 放入音频和 `voice.json`。后者记录声音 ID、语言、引擎、文件名、采样率、配套文字、SHA-256 及 `distribution: public`。文件名仅使用字母、汉字、数字、连字符与下划线，扩展名为 `.wav`。更换定稿分配新的声音 ID。
+3. 对应角色的 `mate.json` 声音绑定设 `bundled` 为 `true`。`npm run project:check` 独立验证定稿，即使本机存在覆盖也会发现随包文件的损坏。缺少定稿或校验失败时阻止打包。
+4. 在不带私人覆盖的环境运行 `npm run voice:status`，预期 `source` 为 `bundled`。`reference` 代表定稿可读，`model` 代表引擎文件齐备。Mac 上分别执行 `npm run models`、`npm run models:ja` 安装并验证。`npm run voice:verify -- zh` 和 `npm run voice:verify -- ja` 可单独复验，无需保存试听录音。
+
+### 个人覆盖与受控声音
+
+未公开的音色不设置 `bundled`。个人版本与团队目录保留旧的文件名，使用与录音配套的文字。
 
 ```text
 .local/voices/
@@ -36,7 +52,7 @@
 也可在 `.env` 中把 `SHIONAMI_VOICE_DIR` 指向团队已有的只读声音目录，目录下直接放 `<角色 ID>/<声音 ID>/`。本机只读取已经挂载的文件，不自动上传、复制或下载录音。参考声不是推理模型，中文模型用 `npm run models`，日语另用 `npm run models:ja` 安装。
 
 - 原文文件含 `ref_text` 和可选的整数 `seed`。例如录音说的是「你好，欢迎回家。」时，可用 `{"ref_text":"你好，欢迎回家。","seed":27}`。日语新绑定也填写实际原文。用单声道 WAV，中文推荐 24 kHz，日语要求 3 至 10 秒。
-- 查找顺序为本机角色目录、原伙伴的旧路径、团队目录。仅原伙伴原声音兼容 `.local/speech/voice-ref.wav` 与配套 JSON、`.local/speech/voice-D.wav` 或 `server/voice-D.wav`。旧日语录音沿用既有固定原文。若已创建的本机覆盖不完整，先报告缺项，避免悄悄换声。
+- 查找顺序为本机角色目录、原伙伴的旧路径、团队目录、随包定稿。仅原伙伴原声音兼容 `.local/speech/voice-ref.wav` 与配套 JSON、`.local/speech/voice-D.wav` 或 `server/voice-D.wav`。旧日语录音沿用既有固定原文。若已创建的本机覆盖不完整，先报告缺项，避免悄悄换声。
 - 变更绑定、录音或原文后重启服务。中文固定台词缓存按角色、声音版本、参考内容与文本区分。需要时重新运行 `npm run voice:lines`。同一角色的不同住户使用同一套角色声音。
 
 ## 检查与交付

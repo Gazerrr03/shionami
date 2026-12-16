@@ -1,6 +1,7 @@
 // Validate the actual shipped models, then decode them (including Meshopt).
 import { readFile, realpath } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { publishedVoice } from '../server/voice-package.mjs'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
@@ -18,6 +19,17 @@ const mates = new Map(residents.map(({ mate }) => [mate.id, mate]))
 const report = {
   errors: [], models: [], projectFiles, activeResident: active.residentId, scene: scene.id,
   localVoices: [...mates.values()].flatMap(voiceStatus),
+}
+// Validate shipped voices even when a developer has a working private override.
+for (const mate of mates.values()) {
+  for (const language of Object.keys(mate.voices)) {
+    try {
+      const voice = publishedVoice(mate, language)
+      if (voice) projectFiles.push(voice.meta, voice.audio)
+    } catch (error) {
+      report.errors.push({ mate: mate.id, language, reason: error.message })
+    }
+  }
 }
 const models = new Map([...mates.values()].map(mate => ['public' + mate.avatar.url, []]))
 models.set('public' + scene.model, [scene.nodes.cup, scene.nodes.guitar, scene.nodes.chime])

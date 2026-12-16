@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "id": "whale-ja-v1",
+  "name": "少女音色 · 日语",
+  "language": "ja",
+  "engine": "gpt-sovits-v2",
+  "distribution": "public",
+  "audio": "少女音色-日语.wav",
+  "sampleRate": 32000,
+  "sha256": "69ed7799e254ad133fbf905534c94e91d63450e1746cf4aa65cf88022d223636",
+  "ref_text": "ふふっ、今日はどんな一日だったの？ゆっくりお話ししようね。"
+}

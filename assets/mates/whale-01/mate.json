@@ -10,11 +10,13 @@
   "voices": {
     "zh": {
       "id": "whale-zh-v1",
-      "engine": "qwen3-tts"
+      "engine": "qwen3-tts",
+      "bundled": true
     },
     "ja": {
       "id": "whale-ja-v1",
-      "engine": "gpt-sovits-v2"
+      "engine": "gpt-sovits-v2",
+      "bundled": true
     }
   }
 }

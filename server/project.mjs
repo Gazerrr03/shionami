@@ -49,7 +49,8 @@ export function loadProject(directory = root) {
     if (!mate.voices?.zh) throw Error('Missing Chinese voice binding ' + mateId)
     if (mate.voices.zh.id === mate.voices.ja?.id) throw Error('Duplicate voice binding ' + mateId)
     for (const [lang, binding] of Object.entries(mate.voices)) {
-      if (!Object.hasOwn(engines, lang) || !slug(binding?.id) || binding.engine !== engines[lang])
+      if (!Object.hasOwn(engines, lang) || !slug(binding?.id) || binding.engine !== engines[lang] ||
+          (binding.bundled !== undefined && typeof binding.bundled !== 'boolean'))
         throw Error('Invalid voice binding ' + mateId + '/' + lang)
     }
     return { residentId: id, mateId, mate, persona, policy }

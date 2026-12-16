@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "whale-zh-v1",
+  "name": "少女音色 · 中文",
+  "language": "zh",
+  "engine": "qwen3-tts",
+  "distribution": "public",
+  "audio": "少女音色-中文.wav",
+  "sampleRate": 24000,
+  "sha256": "3b8c2cf34753b5326baa45a6d0ea94a07e4a5371aaa43ee7fc4557d63e8fbcb8",
+  "ref_text": "今天的海风好舒服呀，如果累了的话，就先坐下来休息一会儿吧，我一直都在这儿陪着你呢。",
+  "seed": 27
+}
