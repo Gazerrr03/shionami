@@ -1,0 +1,14 @@
+{
+  "id": "companion",
+  "version": 1,
+  "memory": {
+    "recentTurns": 6,
+    "savedLimit": 3
+  },
+  "allowedTools": [
+    "read_clock",
+    "inspect_keepsake",
+    "ring_chime",
+    "compose_motion"
+  ]
+}

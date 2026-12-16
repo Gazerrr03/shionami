@@ -1,4 +1,5 @@
 """Offline Japanese inference with GPT-SoVITS v2 and a local reference."""
+import json
 import os
 from pathlib import Path
 import sys
@@ -24,7 +25,7 @@ def phonemes(text):
 
 
 @torch.inference_mode()
-def load(folder):
+def load(folder, audio_path=None, meta_path=None):
     torch.set_num_threads(4)
     root = Path(folder).resolve()
     src = root / "source"
@@ -55,7 +56,7 @@ def load(folder):
     del s2
 
     # The reference never changes per turn. Keep just its features in RAM.
-    ref, sr = sf.read(root.parent / "voice-D.wav", dtype="float32")
+    ref, sr = sf.read(audio_path or root.parent / "voice-D.wav", dtype="float32")
     if ref.ndim != 1 or not 3 <= len(ref) / sr <= 10:
         raise ValueError("expected a 3–10 second mono reference")
     wav = torch.from_numpy(resample_poly(ref, rate, sr)).unsqueeze(0)
@@ -74,7 +75,8 @@ def load(folder):
     padded = torch.nn.functional.pad(wav16, (0, int(rate * 0.3)))
     features = encoder(padded.unsqueeze(0)).last_hidden_state.transpose(1, 2)
     prompt = decoder.extract_latent(features)[0, 0].unsqueeze(0)
-    prefix = phonemes(REFERENCE_TEXT)
+    ref_text = json.loads(Path(meta_path).read_text(encoding="utf-8"))["ref_text"].strip() if meta_path else REFERENCE_TEXT
+    prefix = phonemes(ref_text)
 
     @torch.inference_mode()
     def speak(text, _instruct=None):

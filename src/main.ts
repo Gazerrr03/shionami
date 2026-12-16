@@ -16,7 +16,8 @@ import { connect, el, Hud, loadIcons } from './app/interface'
 async function boot() {
   loadIcons()
   const ui = new Hud()
-  const [world, info] = await Promise.all([stage(el<HTMLCanvasElement>('view')), connect()])
+  const info = await connect()
+  const world = await stage(el<HTMLCanvasElement>('view'), info.selection)
   const { actor, camera, renderer, scene, chime } = world
   const body = new Body(actor)
   const showContacts = contactView(scene, body, (text) => ui.debugContact(text))

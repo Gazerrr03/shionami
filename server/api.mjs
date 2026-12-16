@@ -1,3 +1,5 @@
+import { localFiles, publicSelection } from './project.mjs'
+import { dirname } from 'node:path'
 import { clauses, createJournal, messages } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
 import { mateLoop } from './loop.mjs'
@@ -29,16 +31,16 @@ async function read(req, limit) {
 }
 
 export function api({
-  statePath = '.local/keepsakes.json',
+  statePath = localFiles.journal,
   config = provider(),
-  settingsPath = statePath === '.local/keepsakes.json' ? mateConfigPath : null,
-  byokPath = statePath === '.local/keepsakes.json' ? byokConfigPath : null,
+  settingsPath = statePath === localFiles.journal ? mateConfigPath : null,
+  byokPath = statePath === localFiles.journal ? byokConfigPath : null,
   desire = createDesire(),
   decide = decideIntimacy,
 } = {}) {
-  mkdirSync('.local', { mode: 0o700, recursive: true })
+  mkdirSync(dirname(statePath), { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
-  const studio = expressionStudio(statePath === '.local/keepsakes.json' ? '.local/expression-drafts.json' : undefined)
+  const studio = expressionStudio(statePath === localFiles.journal ? localFiles.drafts : undefined)
   const readSettings = gameSettings(settingsPath)
   const activeProvider = () => resolveProvider(config, byokPath)
   const startup = readSettings()
@@ -95,6 +97,7 @@ export function api({
         const { config: profile } = readSettings()
         return send(200, {
           paired,
+          selection: publicSelection,
           consolePath: !paired && settingsPath ? '/console' : null,
           model: selected?.name ?? null,
           externalProvider: Boolean(selected && !selected.local),

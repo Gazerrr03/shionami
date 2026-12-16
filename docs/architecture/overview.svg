@@ -1,0 +1,200 @@
+<svg viewBox="0 0 1160 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="潮间目标架构。制作工具生成候选，作者确认项目清单，体验端按版本装载。" font-family="JetBrains Mono, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>潮间目标架构。制作工具生成候选，作者确认项目清单，体验端按版本装载。</title>
+<defs>
+<pattern id="grid-arch" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#e3ebf5" stroke-width="0.7"/>
+</pattern>
+<marker id="arch-normal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#8193ac"/>
+</marker>
+<marker id="arch-normal-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#8193ac"/>
+</marker>
+<marker id="arch-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#e11d48"/>
+</marker>
+<marker id="arch-ok-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#e11d48"/>
+</marker>
+<marker id="arch-data" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#9177c7"/>
+</marker>
+<marker id="arch-data-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#9177c7"/>
+</marker>
+<marker id="arch-ev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#ea580c"/>
+</marker>
+<marker id="arch-ev-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#ea580c"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1160" height="598" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1160" height="598" rx="0" fill="url(#grid-arch)" stroke="none" stroke-width="1" />
+<rect x="18" y="17" width="340" height="501" rx="12" fill="#fbfdff" stroke="#c8d6e6" stroke-width="1.1" />
+<rect x="36" y="33" width="31" height="24" rx="5" fill="rgba(14,165,233,0.09)" stroke="none" stroke-width="1" />
+<text x="51" y="50" fill="#0369a1" font-size="12.8" font-weight="650" text-anchor="middle">01</text>
+<text x="76" y="51" fill="#182b49" font-size="17" font-weight="650" text-anchor="start">协作与制作</text>
+<text x="338" y="50" fill="#0369a1" font-size="11" font-weight="600" text-anchor="end">STUDIO</text>
+<rect x="410" y="17" width="340" height="501" rx="12" fill="#fbfdff" stroke="#c8d6e6" stroke-width="1.1" />
+<rect x="428" y="33" width="31" height="24" rx="5" fill="rgba(124,58,237,0.075)" stroke="none" stroke-width="1" />
+<text x="443" y="50" fill="#6d28d9" font-size="12.8" font-weight="650" text-anchor="middle">02</text>
+<text x="468" y="51" fill="#182b49" font-size="17" font-weight="650" text-anchor="start">项目内容</text>
+<text x="730" y="50" fill="#6d28d9" font-size="11" font-weight="600" text-anchor="end">PROJECT</text>
+<rect x="802" y="17" width="340" height="501" rx="12" fill="#fbfdff" stroke="#c8d6e6" stroke-width="1.1" />
+<rect x="820" y="33" width="31" height="24" rx="5" fill="rgba(16,185,129,0.09)" stroke="none" stroke-width="1" />
+<text x="835" y="50" fill="#047857" font-size="12.8" font-weight="650" text-anchor="middle">03</text>
+<text x="860" y="51" fill="#182b49" font-size="17" font-weight="650" text-anchor="start">玩家体验</text>
+<text x="1122" y="50" fill="#047857" font-size="11" font-weight="600" text-anchor="end">RUNTIME</text>
+<path d="M108 148V169H268V148" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M188 169V190" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch-normal)"/>
+<path d="M188 264V306" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch-normal)"/>
+<path d="M188 380V422" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch-normal)"/>
+<path d="M340 460H426" fill="none" stroke="#e11d48" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#arch-ok)"/>
+<rect x="354.4" y="435" width="59.2" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="384" y="448" fill="#be123c" font-size="11.4" font-weight="550" text-anchor="middle">人工确认</text>
+<path d="M732 112H751V401H580V422" fill="none" stroke="#9177c7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch-data)"/>
+<path d="M732 228H751" fill="none" stroke="#9177c7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="751" cy="228" r="3" fill="#9177c7"/>
+<path d="M732 344H751" fill="none" stroke="#9177c7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="751" cy="344" r="3" fill="#9177c7"/>
+<path d="M732 460H776V228H818" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arch-normal)"/>
+<rect x="752.3" y="295" width="47.400000000000006" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="776" y="308" fill="#52657d" font-size="11.4" font-weight="550" text-anchor="middle">按版本</text>
+<rect x="758.2" y="313" width="35.6" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="776" y="326" fill="#52657d" font-size="11.4" font-weight="550" text-anchor="middle">装载</text>
+<path d="M972 150V190" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arch-normal-rev)" marker-end="url(#arch-normal)"/>
+<path d="M972 266V306" fill="none" stroke="#ea580c" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#arch-ev-rev)" marker-end="url(#arch-ev)"/>
+<path d="M972 382V422" fill="none" stroke="#e11d48" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-start="url(#arch-ok-rev)" marker-end="url(#arch-ok)"/>
+<rect x="990.5" y="161" width="71.0" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="1026" y="174" fill="#52657d" font-size="11.4" font-weight="550" text-anchor="middle">输入与反馈</text>
+<rect x="993.6" y="277" width="82.80000000000001" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="1035" y="290" fill="#c2410c" font-size="11.4" font-weight="550" text-anchor="middle">本轮可用动作</text>
+<rect x="995.4" y="393" width="59.2" height="19" rx="4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="1025" y="406" fill="#be123c" font-size="11.4" font-weight="550" text-anchor="middle">按需读取</text>
+<g>
+<title>Mate 控制台 · 作者预览与选稿</title>
+<rect x="36" y="76" width="144" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="36" y="76" width="144" height="72" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<text x="108.0" y="106" fill="#182b49" font-size="15.3" font-weight="650" text-anchor="middle">Mate 控制台</text>
+<text x="108.0" y="127" fill="#52657d" font-size="11.6" font-weight="450" text-anchor="middle">作者预览与选稿</text>
+</g>
+<g>
+<title>制作 Agent · Skill 调用 CLI</title>
+<rect x="196" y="76" width="144" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="196" y="76" width="144" height="72" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<text x="268.0" y="106" fill="#182b49" font-size="15.3" font-weight="650" text-anchor="middle">制作 Agent</text>
+<text x="268.0" y="127" fill="#52657d" font-size="11.6" font-weight="450" text-anchor="middle">Skill 调用 CLI</text>
+</g>
+<g>
+<title>共享项目操作 · 检查 · 预览 · 对比 · 生成候选</title>
+<rect x="36" y="192" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="36" y="192" width="304" height="72" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="49" y="208" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(56 215) scale(0.9)" d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="97" y="221" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">共享项目操作</text>
+<text x="97" y="242" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">检查 · 预览 · 对比 · 生成候选</text>
+</g>
+<g>
+<title>工作台插件 · 人物工坊 · 地图检查 · VR 界面</title>
+<rect x="36" y="308" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="36" y="308" width="304" height="72" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<rect x="49" y="324" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(56 331) scale(0.9)" d="M4 4h6a2.5 2.5 0 1 1 5 0h5v6a2.5 2.5 0 1 0 0 5v5h-6a2.5 2.5 0 1 0-5 0H4v-6a2.5 2.5 0 1 0 0-5Z" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="97" y="337" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">工作台插件</text>
+<text x="97" y="358" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">人物工坊 · 地图检查 · VR 界面</text>
+</g>
+<g>
+<title>候选版本 · 差异与证据 · 保留上个可用版本</title>
+<rect x="36" y="424" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="36" y="424" width="304" height="72" rx="6" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.45" />
+<rect x="49" y="440" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(56 447) scale(0.9)" d="M20 11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10 M8 11l4 4 9-11" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="97" y="453" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">候选版本</text>
+<text x="97" y="474" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">差异与证据 · 保留上个可用版本</text>
+</g>
+<g>
+<title>Mate 角色包 · 形象 · 人设 · 定稿音色 · 表演</title>
+<rect x="428" y="76" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="428" y="76" width="304" height="72" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="441" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(448 99) scale(0.9)" d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2q0-5 8-5t8 5v2" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="489" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">Mate 角色包</text>
+<text x="489" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">形象 · 人设 · 定稿音色 · 表演</text>
+</g>
+<g>
+<title>Scene 场景包 · 模型 · 落点 · 可走区域 · 交互点</title>
+<rect x="428" y="192" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="428" y="192" width="304" height="72" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="441" y="208" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(448 215) scale(0.9)" d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Z M9 2v17 M15 5v17" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="489" y="221" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">Scene 场景包</text>
+<text x="489" y="242" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">模型 · 落点 · 可走区域 · 交互点</text>
+</g>
+<g>
+<title>Agent 配置 · 上下文 · 工具范围 · 记忆规则</title>
+<rect x="428" y="308" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="428" y="308" width="304" height="72" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="441" y="324" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(448 331) scale(0.9)" d="M3 6h6m3 0h9 M3 18h9m3 0h6 M9 3v6m6 6v6 M3 12h12m3 0h3 M18 9v6" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="489" y="337" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">Agent 配置</text>
+<text x="489" y="358" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">上下文 · 工具范围 · 记忆规则</text>
+</g>
+<g>
+<title>项目版本清单 · 锁定角色、场景与配置的版本</title>
+<rect x="428" y="424" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="428" y="424" width="304" height="72" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="441" y="440" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(448 447) scale(0.9)" d="M12 2l9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="489" y="453" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">项目版本清单</text>
+<text x="489" y="474" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">锁定角色、场景与配置的版本</text>
+</g>
+<g>
+<title>游戏客户端 · 桌面 · 手机 · Quest 共用交互</title>
+<rect x="820" y="76" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="820" y="76" width="304" height="72" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<rect x="833" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(840 99) scale(0.9)" d="M4 5h16l2 13-6 1-4-4-4 4-6-1Z M7 10v2m10-2v2" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="881" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">游戏客户端</text>
+<text x="881" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">桌面 · 手机 · Quest 共用交互</text>
+</g>
+<g>
+<title>游戏会话 · 确定谁在场、谁说话、当前在哪</title>
+<rect x="820" y="192" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="820" y="192" width="304" height="72" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="833" y="208" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(840 215) scale(0.9)" d="M8 5h8 M8 19h8 M5 8v8 M19 8v8 M2 2h6v6H2z M16 2h6v6h-6z M16 16h6v6h-6z M2 16h6v6H2Z" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="881" y="221" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">游戏会话</text>
+<text x="881" y="242" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">确定谁在场、谁说话、当前在哪</text>
+</g>
+<g>
+<title>Agent Runtime · Pi 对话 · 工具调用 · 语音调度</title>
+<rect x="820" y="308" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="820" y="308" width="304" height="72" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="833" y="324" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(840 331) scale(0.9)" d="M5 4h14q2 0 2 2v10q0 2-2 2h-9l-6 4v-4q-2 0-2-2V7q0-3 3-3Z M7 9h10 M7 13h6" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="881" y="337" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">Agent Runtime</text>
+<text x="881" y="358" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">Pi 对话 · 工具调用 · 语音调度</text>
+</g>
+<g>
+<title>本机服务与私有数据 · 推理权重 · 个人记忆 · 私人覆盖</title>
+<rect x="820" y="424" width="304" height="72" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="820" y="424" width="304" height="72" rx="6" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.45" />
+<rect x="833" y="440" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(840 447) scale(0.9)" d="M5 10h14v11H5Z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="881" y="453" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">本机服务与私有数据</text>
+<text x="881" y="474" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">推理权重 · 个人记忆 · 私人覆盖</text>
+</g>
+<rect x="20" y="548" width="1120" height="1" rx="0" fill="#dbe4f0" stroke="none" stroke-width="1" />
+<rect x="26" y="568" width="10" height="10" rx="2" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.25" />
+<text x="44" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">人机入口</text>
+<rect x="133" y="568" width="10" height="10" rx="2" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.25" />
+<text x="151" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">执行逻辑</text>
+<rect x="238" y="568" width="10" height="10" rx="2" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.25" />
+<text x="256" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">版本与数据</text>
+<rect x="360" y="568" width="10" height="10" rx="2" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.25" />
+<text x="378" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">人工确认与权限</text>
+<rect x="514" y="568" width="10" height="10" rx="2" fill="rgba(234,88,12,0.08)" stroke="#ea580c" stroke-width="1.25" />
+<text x="532" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">动作与证据</text>
+<text x="1134" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="end">实线传递数据或调用操作，红色虚线需要确认或授权</text>
+</svg>

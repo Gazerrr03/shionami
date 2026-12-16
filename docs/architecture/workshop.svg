@@ -1,0 +1,162 @@
+<svg viewBox="0 0 1160 598" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="人物工作台从制作记录到新住户的九个步骤" font-family="JetBrains Mono, PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<title>人物工作台从制作记录到新住户的九个步骤</title>
+<defs>
+<pattern id="grid-studio" width="24" height="24" patternUnits="userSpaceOnUse">
+<path d="M24 0H0V24" fill="none" stroke="#e3ebf5" stroke-width="0.7"/>
+</pattern>
+<marker id="studio-normal" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#8193ac"/>
+</marker>
+<marker id="studio-normal-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#8193ac"/>
+</marker>
+<marker id="studio-ok" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#e11d48"/>
+</marker>
+<marker id="studio-ok-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#e11d48"/>
+</marker>
+<marker id="studio-data" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#9177c7"/>
+</marker>
+<marker id="studio-data-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#9177c7"/>
+</marker>
+<marker id="studio-ev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+<path d="M0 0L6 3L0 6Z" fill="#ea580c"/>
+</marker>
+<marker id="studio-ev-rev" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+<path d="M0 0L6 3L0 6Z" fill="#ea580c"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1160" height="598" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1160" height="598" rx="0" fill="url(#grid-studio)" stroke="none" stroke-width="1" />
+<rect x="16" y="28" width="1128" height="158" rx="9" fill="#fbfdff" stroke="#d3deec" stroke-width="1" />
+<text x="34" y="58" fill="#182b49" font-size="15.7" font-weight="650" text-anchor="start">A    从一次制作里留下方法</text>
+<text x="1126" y="58" fill="#52657d" font-size="12.1" font-weight="500" text-anchor="end">先复用已有母版，私人素材只在作者本地打开</text>
+<rect x="16" y="198" width="1128" height="158" rx="9" fill="#fbfdff" stroke="#d3deec" stroke-width="1" />
+<text x="34" y="228" fill="#182b49" font-size="15.7" font-weight="650" text-anchor="start">B    让人和 Agent 做各自擅长的事</text>
+<text x="1126" y="228" fill="#52657d" font-size="12.1" font-weight="500" text-anchor="end">沿箭头向左读  ·  每一轮只改变一个因素</text>
+<rect x="16" y="368" width="1128" height="158" rx="9" fill="#fbfdff" stroke="#d3deec" stroke-width="1" />
+<text x="34" y="398" fill="#182b49" font-size="15.7" font-weight="650" text-anchor="start">C    从候选进入可交付版本</text>
+<text x="1126" y="398" fill="#52657d" font-size="12.1" font-weight="500" text-anchor="end">合并一位作者的角色包，不要求另一位作者停工</text>
+<path d="M348 124h72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-normal)"/>
+<path d="M738 124h72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-normal)"/>
+<path d="M865 172v72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-normal)"/>
+<path d="M812 294h-72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-normal)"/>
+<path d="M422 294h-72" fill="none" stroke="#ea580c" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-ev)"/>
+<path d="M337 342v72" fill="none" stroke="#e11d48" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4" marker-end="url(#studio-ok)"/>
+<path d="M348 464h72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-normal)"/>
+<path d="M738 464h72" fill="none" stroke="#8193ac" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#studio-normal)"/>
+<g>
+<title>01  确认作品身份 · 换装、独立住户、同场分别验收</title>
+<rect x="32" y="76" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="32" y="76" width="316" height="96" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<rect x="45" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(52 99) scale(0.9)" d="M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0 M4 21v-2q0-5 8-5t8 5v2" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">01  确认作品身份</text>
+<text x="93" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">换装、独立住户、同场分别验收</text>
+<rect x="46" y="140" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="48" y="161" fill="#0369a1" font-size="12.2" font-weight="550" text-anchor="start">这次选择独立住户，原伙伴保持原样</text>
+</g>
+<g>
+<title>02  提炼制作记录 · 提取假设、失败样例与审美判断</title>
+<rect x="422" y="76" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="422" y="76" width="316" height="96" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="435" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(442 99) scale(0.9)" d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h5" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">02  提炼制作记录</text>
+<text x="483" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">提取假设、失败样例与审美判断</text>
+<rect x="436" y="140" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="438" y="161" fill="#6d28d9" font-size="12.2" font-weight="550" text-anchor="start">只保留可复现步骤，排除私人会话</text>
+</g>
+<g>
+<title>03  选择制作 Skill · 沿用角色工坊与表情创作方法</title>
+<rect x="812" y="76" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="812" y="76" width="316" height="96" rx="6" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.45" />
+<rect x="825" y="92" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(832 99) scale(0.9)" d="M4 4h6a2.5 2.5 0 1 1 5 0h5v6a2.5 2.5 0 1 0 0 5v5h-6a2.5 2.5 0 1 0-5 0H4v-6a2.5 2.5 0 1 0 0-5Z" fill="none" stroke="#0369a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="105" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">03  选择制作 Skill</text>
+<text x="873" y="126" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">沿用角色工坊与表情创作方法</text>
+<rect x="826" y="140" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="828" y="161" fill="#0369a1" font-size="12.2" font-weight="550" text-anchor="start">先做能看到差异的最小实验</text>
+</g>
+<g>
+<title>04  检查模型和音色 · 命令读取骨骼、表情、贴图与音色</title>
+<rect x="812" y="246" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="812" y="246" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="825" y="262" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(832 269) scale(0.9)" d="M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="275" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">04  检查模型和音色</text>
+<text x="873" y="296" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">命令读取骨骼、表情、贴图与音色</text>
+<rect x="826" y="310" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="828" y="331" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">返回缺项和建议，原始文件只读</text>
+</g>
+<g>
+<title>05  映射角色能力 · 把点头、眨眼、口型映射到模型</title>
+<rect x="422" y="246" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="422" y="246" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="435" y="262" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(442 269) scale(0.9)" d="M3 6h6m3 0h9 M3 18h9m3 0h6 M9 3v6m6 6v6 M3 12h12m3 0h3 M18 9v6" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="275" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">05  映射角色能力</text>
+<text x="483" y="296" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">把点头、眨眼、口型映射到模型</text>
+<rect x="436" y="310" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="438" y="331" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">缺少某个能力时列明限制</text>
+</g>
+<g>
+<title>06  固定机位试演 · 同场景、同台词、同动作对照</title>
+<rect x="32" y="246" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="32" y="246" width="316" height="96" rx="6" fill="rgba(234,88,12,0.08)" stroke="#ea580c" stroke-width="1.45" />
+<rect x="45" y="262" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(52 269) scale(0.9)" d="M2 5h14v14H2Z M16 10l6-4v12l-6-4" fill="none" stroke="#c2410c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="275" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">06  固定机位试演</text>
+<text x="93" y="296" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">同场景、同台词、同动作对照</text>
+<rect x="46" y="310" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="48" y="331" fill="#c2410c" font-size="12.2" font-weight="550" text-anchor="start">并排看脸和动作，试听默认声音</text>
+</g>
+<g>
+<title>07  由作者选稿 · 可以接受、退回，或只保留为预览</title>
+<rect x="32" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="32" y="416" width="316" height="96" rx="6" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.45" />
+<rect x="45" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(52 439) scale(0.9)" d="M20 11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10 M8 11l4 4 9-11" fill="none" stroke="#be123c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="93" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">07  由作者选稿</text>
+<text x="93" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">可以接受、退回，或只保留为预览</text>
+<rect x="46" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="48" y="501" fill="#be123c" font-size="12.2" font-weight="550" text-anchor="start">写清认可的版本和仍未测试的设备</text>
+</g>
+<g>
+<title>08  登记项目版本 · 角色包带独立 ID，记录依赖与校验值</title>
+<rect x="422" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="422" y="416" width="316" height="96" rx="6" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.45" />
+<rect x="435" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(442 439) scale(0.9)" d="M12 2l9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5" fill="none" stroke="#6d28d9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="483" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">08  登记项目版本</text>
+<text x="483" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">角色包带独立 ID，记录依赖与校验值</text>
+<rect x="436" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="438" y="501" fill="#6d28d9" font-size="12.2" font-weight="550" text-anchor="start">保留旧版本，检查分发范围</text>
+</g>
+<g>
+<title>09  全新安装与切回 · 新角色能开口，切回不串音和记忆</title>
+<rect x="812" y="416" width="316" height="96" rx="6" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="812" y="416" width="316" height="96" rx="6" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.45" />
+<rect x="825" y="432" width="36" height="36" rx="9" fill="#ffffff" stroke="none" stroke-width="1" />
+<path transform="translate(832 439) scale(0.9)" d="M4 5h16l2 13-6 1-4-4-4 4-6-1Z M7 10v2m10-2v2" fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="445" fill="#172d4b" font-size="15.5" font-weight="650" text-anchor="start">09  全新安装与切回</text>
+<text x="873" y="466" fill="#465c76" font-size="12.15" font-weight="450" text-anchor="start">新角色能开口，切回不串音和记忆</text>
+<rect x="826" y="480" width="288" height="1" rx="0" fill="#d7dfeb" stroke="none" stroke-width="1" />
+<text x="828" y="501" fill="#047857" font-size="12.2" font-weight="550" text-anchor="start">头显舒适度单独在设备上判断</text>
+</g>
+<rect x="20" y="548" width="1120" height="1" rx="0" fill="#dbe4f0" stroke="none" stroke-width="1" />
+<rect x="26" y="568" width="10" height="10" rx="2" fill="rgba(14,165,233,0.09)" stroke="#0ea5e9" stroke-width="1.25" />
+<text x="44" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">人机入口</text>
+<rect x="133" y="568" width="10" height="10" rx="2" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="1.25" />
+<text x="151" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">执行逻辑</text>
+<rect x="238" y="568" width="10" height="10" rx="2" fill="rgba(124,58,237,0.075)" stroke="#7c3aed" stroke-width="1.25" />
+<text x="256" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">版本与数据</text>
+<rect x="360" y="568" width="10" height="10" rx="2" fill="rgba(225,29,72,0.065)" stroke="#e11d48" stroke-width="1.25" />
+<text x="378" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">人工确认与权限</text>
+<rect x="514" y="568" width="10" height="10" rx="2" fill="rgba(234,88,12,0.08)" stroke="#ea580c" stroke-width="1.25" />
+<text x="532" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="start">动作与证据</text>
+<text x="1134" y="578" fill="#52657d" font-size="12" font-weight="500" text-anchor="end">每个步骤都可在工坊中暂停，继续时从候选版本恢复</text>
+</svg>

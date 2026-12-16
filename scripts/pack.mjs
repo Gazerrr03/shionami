@@ -1,8 +1,8 @@
 import { NodeIO } from '@gltf-transform/core'
-import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions'
+import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions'
 import { joinPrimitives, dedup, prune, reorder, weld, quantize } from '@gltf-transform/functions'
 import { MeshoptEncoder, MeshoptDecoder, MeshoptSimplifier } from 'meshoptimizer'
-import { existsSync, readFileSync, statSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, statSync, mkdirSync } from 'node:fs'
 import sharp from 'sharp'
 import { validateBytes } from 'gltf-validator'
 
@@ -181,8 +181,13 @@ for (const id of targets.length ? targets : ['house', 'deepseek']) {
     .listNodes()
     .map((n) => n.getName())
   doc.createExtension(EXTMeshoptCompression).setRequired(true)
-  await io.write(dest, doc)
-  const result = (await io.read(dest)).getRoot()
+  // Room batching and pruning can discard the declaration while keeping SHORT normals.
+  if (doc.getRoot().listMeshes().some(mesh => mesh.listPrimitives().some(p => p.getAttribute('NORMAL')?.getNormalized())))
+    doc.createExtension(KHRMeshQuantization).setRequired(true)
+  const packed = await io.writeBinary(doc)
+  const { issues } = await validateBytes(packed, { maxIssues: 12 })
+  if (issues.numErrors) throw Error(JSON.stringify(issues))
+  const result = (await io.readBinary(packed)).getRoot()
   for (const mesh of result.listMeshes()) {
     if (!mesh.listPrimitives()[0].getAttribute('TEXCOORD_0')) throw Error('Missing surface UVs')
   }
@@ -192,6 +197,7 @@ for (const id of targets.length ? targets : ['house', 'deepseek']) {
     .listMeshes()
     .flatMap((m) => m.listPrimitives())
     .reduce((acc, p) => acc + p.getIndices().getCount() / 3, 0)
+  writeFileSync(dest, packed)
   console.log(id, keep.length, 'nodes', triangles, 'triangles', statSync(dest).size, 'bytes')
 }
 for (const id of ['komorebi', 'hoshizora', 'sleeves']) {

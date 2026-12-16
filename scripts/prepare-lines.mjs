@@ -10,7 +10,7 @@ import { presetPath, synthesize, pace, wav } from '../server/speech.mjs'
 
 import { hasChineseVoice } from '../server/voices.mjs'
 
-if (!hasChineseVoice) throw Error('Check the Chinese model and .local/speech/voice-ref files first.')
+if (!hasChineseVoice) throw Error('Check the current Mate with npm run voice:status first.')
 mkdirSync('.local/lines', { recursive: true })
 // Ask the same deterministic branches the game uses. The only inputs here
 // are public screenplay cues. No model, save slot, or microphone is opened.

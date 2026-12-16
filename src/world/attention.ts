@@ -1,3 +1,4 @@
+import { scene as homeScene } from '../game/scene.mjs'
 import { DoubleSide, Mesh, MeshBasicMaterial, Raycaster, RingGeometry, Vector3 } from 'three'
 import { props, type Spot } from '../game/home.ts'
 import type { Body } from '../game/body'
@@ -27,7 +28,7 @@ export function attention(world: Stage, body: Body) {
   )
   marker.visible = false
   scene.add(marker)
-  const mug = house.getObjectByName('BlueMug')!
+  const mug = house.getObjectByName(homeScene.nodes.cup)!
   const pin = actor.getObjectByName('Tidepin')!
   const bag = actor.getObjectByName('Bag')!
   const target = new Vector3(),

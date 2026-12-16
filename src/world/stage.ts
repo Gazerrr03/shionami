@@ -17,14 +17,8 @@ import houseVertex from './house.vert?raw'
 import houseFragment from './house.frag?raw'
 import { DeepSeek } from '../game/deepseek'
 import bayFragment from './bay.frag?raw'
-
-const manifest = {
-  home: '/models/quest3/kagurazaka.glb',
-  partner: '/models/quest3/deepseek.glb',
-  covers: '/art/sleeves.webp',
-  day: '/art/komorebi.webp',
-  night: '/art/hoshizora.webp',
-}
+import { scene as homeScene } from '../game/scene.mjs'
+import previewMate from '../../assets/mates/whale-01/mate.json' with { type: 'json' }
 
 async function image(url: string, flip = true) {
   const tex = await new T.TextureLoader().loadAsync(url)
@@ -34,7 +28,11 @@ async function image(url: string, flip = true) {
   return tex
 }
 
-export async function stage(canvas: HTMLCanvasElement) {
+export async function stage(canvas: HTMLCanvasElement, selection?: { sceneId: string; avatar: { adapter: string; url: string } }) {
+  // Standalone geometry previews have no server or active save.
+  const avatar = selection?.avatar ?? previewMate.avatar
+  if ((selection && selection.sceneId !== homeScene.id) || avatar.adapter !== 'deepseek')
+    throw Error('当前构建无法加载这一场景或骨架，请先检查项目清单。')
   const mobile = matchMedia('(pointer: coarse)').matches || /Quest/.test(navigator.userAgent)
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -51,11 +49,11 @@ export async function stage(canvas: HTMLCanvasElement) {
   renderer.xr.setReferenceSpaceType('local-floor')
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const [home, partner, albums, dusk, stars] = await Promise.all([
-    loader.loadAsync(manifest.home),
-    loader.loadAsync(manifest.partner),
-    image(manifest.covers, false),
-    image(manifest.day),
-    image(manifest.night),
+    loader.loadAsync(homeScene.model),
+    loader.loadAsync(avatar.url),
+    image(homeScene.art.covers, false),
+    image(homeScene.art.day),
+    image(homeScene.art.night),
   ])
   const house = home.scene
   const night = { value: 0 },
@@ -64,8 +62,8 @@ export async function stage(canvas: HTMLCanvasElement) {
   const recordTime = { value: 0 }
   const surf = tide(time)
   const meteors = new Stars()
-  const cup = house.getObjectByName('BlueMug')!
-  const guitar = house.getObjectByName('Guitar')!
+  const cup = house.getObjectByName(homeScene.nodes.cup)!
+  const guitar = house.getObjectByName(homeScene.nodes.guitar)!
   const carry = instrument(house, actor)
   cup.visible = guitar.visible = false
   const sunlight = sunset(renderer, house, actor, mobile)
@@ -131,7 +129,7 @@ export async function stage(canvas: HTMLCanvasElement) {
   water.position.y = -2.28
   water.renderOrder = 2
   scene.add(house, actor, sky, water)
-  const chime = house.getObjectByName('Furin')!
+  const chime = house.getObjectByName(homeScene.nodes.chime)!
   const card = postcard(scene, dusk, stars)
   const glass = keepsake(scene, actor, chime)
   const resize = () => {

@@ -31,7 +31,7 @@ if [[ ! -x node_modules/.bin/tsc || ! -f node_modules/@earendil-works/pi-agent-c
   echo '首次运行，正在安装项目依赖…'
   npm ci --no-fund --no-audit
 fi
-if ! node scripts/check-voice.mjs model || [[
+if ! node --env-file-if-exists=.env scripts/check-voice.mjs model || [[
       ! -s .local/speech/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/tokens.txt ||
       ! -f .local/speech/sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03/model.int8.onnx ||
       ! -x .local/llama/llama-server ||
@@ -39,10 +39,10 @@ if ! node scripts/check-voice.mjs model || [[
   echo '正在补齐缺少的本机模型，请保持联网。'
   npm run models
 fi
-if ! node scripts/check-voice.mjs; then
-  echo '中文参考声缺失或参数有误。请检查 .local/speech/voice-ref.wav 和 voice-ref.json。中文暂用字幕。'
+if ! node --env-file-if-exists=.env scripts/check-voice.mjs; then
+  echo '中文参考声缺失或参数有误。请运行 npm run voice:status 查看当前角色的语音依赖。中文暂用字幕。'
 fi
-if [[ ! -r dist/index.html || -n "$(find src public index.html vite.config.mjs package-lock.json -newer dist/index.html -print -quit)" ]]; then
+if [[ ! -r dist/index.html || -n "$(find src public assets/scenes assets/mates index.html vite.config.mjs package-lock.json -newer dist/index.html -print -quit)" ]]; then
   echo '正在准备小屋…'
   npm run build
 fi

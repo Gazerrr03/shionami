@@ -1,151 +1,200 @@
-"""Reproducible source, studio and demonstration package. No state or model weights."""
+"""Build one reproducible distribution from reviewed source and explicit assets."""
 
+import argparse
+import json
 import os
+import re
+import subprocess
 from hashlib import sha256
 from pathlib import Path
 from shutil import copyfileobj
+from tempfile import NamedTemporaryFile
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-ZIP = ROOT / "output/Shionami.zip"
-STORED = {".png", ".webp", ".mp4", ".mp3", ".zip", ".blend"}
-BASE = """
-README.md package.json package-lock.json tsconfig.json vite.config.mjs index.html
-.gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command public/credits.txt
-打开VR组件库.command public/vr-glass.json src/ui/README.md
-public/models/quest3/kagurazaka.glb public/models/quest3/deepseek.glb public/models/quest3/ReActIdle-LICENSE.txt
-tests/audio/arrival.wav tests/audio/README.md
-tests/fixtures/performance-contexts.mjs
-docs/performance-eval/README.md docs/performance-eval/run.jsonl docs/performance-eval/rehearsal.jsonl
-docs/performance-eval/pilot.jsonl docs/performance-eval/ballot/blind.md docs/performance-eval/ballot/key.jsonl
-studio/quest3/deepseek/expressions/remembered.json studio/quest3/deepseek/expressions/README.md
-studio/quest3/deepseek/expressions/author.mjs studio/quest3/deepseek/expressions/preview.mjs
-studio/quest3/deepseek/expressions/render.py studio/quest3/deepseek/expressions/SKILL.md
-studio/quest3/deepseek/expressions/library.mjs studio/quest3/deepseek/expressions/plates.mjs studio/quest3/deepseek/expressions/LIBRARY.md
-studio/DeepSeek.blend studio/DeepSeek-Rig.blend studio/Shionami.blend studio/Evening.blend studio/Window.blend
-studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
-output/导览.html output/rex/DeepSeek.zip output/playwright/results.json output/showcase/Duet.mp4
-output/showcase/Evening.mp4 output/showcase/Shionami.mp4 output/showcase/Stereo.mp4 output/showcase/Call.mp4
-output/showcase/Recital.mp4 output/showcase/Walk.mp4
-docs/Mate架构图.html docs/Mate控制台.html docs/Mate生活预演.html
+NAMES = {"player": "Shionami", "studio": "Shionami-Studio", "showcase": "Shionami-Showcase"}
+STORED = {".png", ".webp", ".mp4", ".mp3", ".glb", ".blend"}
+PLAYER = """
+README.md project.json assets/mates/whale-01/mate.json package.json package-lock.json tsconfig.json vite.config.mjs index.html
+.gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command 打开VR组件库.command
+public/credits.txt public/vr-glass.json public/manifest.webmanifest public/mark.svg
+public/mark-192.png public/mark-512.png public/pcm.js
+public/audio/guitar.mp3 public/audio/record.mp3
+public/models/quest3/ReActIdle-LICENSE.txt
+scripts/check-voice.mjs scripts/check-content.mjs scripts/release.py scripts/setup-models.sh scripts/quest.mjs scripts/prepare-lines.mjs scripts/film.mjs
+src/main.ts server/start.mjs server/api.mjs server/voices.mjs server/tts-worker.py server/japanese.py
+mate-console/index.html mate-console/app.mjs mate-console/style.css studio/ui/build.mjs studio/ui/index.html
+tests/browser/vr-ui.mjs tests/browser/server.mjs tests/browser/watch.mjs tests/browser/xr.mjs
+docs/对话与行为.md docs/设备与验收.md docs/资源与交付.md docs/architecture/README.md docs/architecture/plan.md docs/architecture/content.md
 """
-# Keep the public studies separate from private inputs and generated auditions.
-STUDIES = {
-    "studio/quest3/deepseek/assembly": """
-        README.md assemble.py build.sh check.py preview.py timing.mjs verify.mjs
-    """,
-    "studio/quest3/deepseek/hair": """
-        README.md bake.mjs build.sh check.py contact.mjs review.mjs shots.ts
-        strands.py studies.json verify.mjs
-    """,
-    "docs/quest3/whale-maid-tripo": """
-        README.md index.html prompts.md reference/hair-front-plain-v2.png reference/shy-beats.png
-        expressions/angry.png expressions/blink.png expressions/happy.png expressions/relaxed.png
-        expressions/sad.png expressions/shy.png expressions/surprised.png
-        rig/README.md rig/DeepSeek-baked.glb rig/DeepSeek-live.glb rig/DeepSeek-motion.mp4 rig/DeepSeek-study.blend
-        rig/measurements.json rig/source/blender.py rig/source/head.mjs rig/source/motion.mjs
-        tripo/01-head/front.png tripo/01-head/left.png
-        tripo/02-hair/back.png tripo/02-hair/front.png tripo/02-hair/left.png tripo/02-hair/right.png
-        tripo/03-body/back.png tripo/03-body/front.png tripo/03-body/left.png tripo/03-body/right.png
-        tripo/04-tail/front.png tripo/04-tail/left.png
-    """,
-    "output/qa/quest3-tts-20261214": """
-        README.md measurements.json probe/README.md probe/android.patch probe/audio.h
-        probe/awake.txt probe/check-cosy.cpp probe/contrast.txt probe/core.txt probe/cpu.patch
-        probe/live.cpp probe/onlycache.txt probe/playback.txt probe/probe.cpp probe/targets.cmake probe/vk.txt
-    """,
-}
-# Use shallow globs in source folders only. The application data directory,
-# private test fixtures, certificates, browser profiles and logs have no match.
-GLOBS = """
-studio/ui/*.html studio/ui/*.mjs
-mate-console/*.html mate-console/*.css mate-console/*.mjs mate-console/*.svg
-docs/*.md public/*.js public/*.svg public/*.png public/*.webmanifest
-public/art/*.webp public/audio/*.mp3 public/models/*.glb
-src/*.ts src/*/*.ts src/*/*.mjs src/*/*.json src/*/*.css src/*/*.glsl src/*/*.vert src/*/*.frag
-server/*.mjs server/*.py studio/*.py scripts/*.py scripts/*.mjs scripts/*.sh scripts/rex/*.mjs
-tests/*.mjs tests/browser/*.mjs tests/browser/*.html tests/rex/*.mjs tests/rex/*.py
-output/rex/DeepSeek/*.vrm output/rex/DeepSeek/*.vrma output/rex/DeepSeek/*.glb output/rex/DeepSeek/avatar.json
-output/qa/*.json output/qa/quality/*.json output/qa/quality/*.png
+STUDIO = """
+AGENTS.md
+studio/quest3/home/Kagurazaka.blend studio/art/komorebi.png studio/art/hoshizora.png studio/art/sleeves.png
+tests/audio/arrival.wav tests/audio/README.md .agents/skills/character-workshop/SKILL.md
+scripts/pack.mjs
 """
-STILLS = """
-street room studio records porch stairs dining song tide door entry tray bread furin loaf strings whale
-full portrait threequarter profile blink
-opening listen smile tea sip together balcony turn rig-idle rig-wave rig-pat rig-listen
-prelude pluck neck look rehearsal curtain evening lacquer cadence answer echo
+SHOWCASE = """
+output/导览.html public/mark.svg public/credits.txt public/audio/record.mp3 public/audio/guitar.mp3
+docs/quest3/references/kagurazaka-overview.jpg docs/quest3/references/kagurazaka-kitchen.png
+docs/quest3/references/kagurazaka-living.png
+output/showcase/Duet.mp4 output/showcase/Evening.mp4 output/showcase/Shionami.mp4
+output/showcase/Stereo.mp4 output/showcase/Call.mp4 output/showcase/Recital.mp4 output/showcase/Walk.mp4
 """
-EVIDENCE = """
-desktop-wave desktop-bay desktop-steps desktop-held mobile-portrait mobile-memory
-phone-held xr-hand xr-stereo xr-aim xr-held xr-activities xr-treasure xr-land
-hearing-pause heard-first-pause together water-tap attention-guitar postcard-quote vinyl-disc
-arrival-pause desktop-star phone-meteor xr-star xr-listener xr-reply phone-return
-xr-upright xr-tilt-right xr-tilt-left story-look story-bell phone-story xr-story-menu xr-story
-call-invitation call-guitar call-record call-cup call-plush call-bell call-bike call-plush-night call-bike-answer
-call-guitar-wide call-record-wide call-cup-wide call-plush-wide call-bell-wide call-bike-wide
-call-light-bell call-light-bike call-light-plush stair-opening
-phone-five phone-glass floor xr-curious
-xr-touch xr-hands-open xr-hands-curl xr-hands-pinch xr-hands-contact xr-hands-lost xr-hands-menu
-xr-move-menu xr-move-locked xr-move-moving xr-move-rest
-recital-desktop-answer recital-desktop-invite recital-desktop recital-phone-night recital-phone-stand
-recital-phone-wide recital-phone recital-phone-listen recital-xr-menu recital-xr-seated recital-xr-stop recital-xr
-walk-desktop-answer walk-desktop-bay walk-desktop-entry walk-desktop-invite walk-desktop-pace
-walk-desktop-passage walk-desktop-path walk-desktop-shore walk-desktop-stairs walk-desktop-start
-walk-desktop-wait walk-desktop-pause walk-phone-pause walk-phone-bay walk-phone-entry
-walk-phone-passage walk-phone-path walk-phone-shore walk-phone-stairs walk-phone-start
-walk-reduced-invite walk-reduced-shore walk-reduced-start walk-xr-cue walk-xr-menu walk-xr-shore
-walk-xr-stairs walk-xr-start walk-desktop-listen walk-phone-listen
-webkit-hello webkit-deck rex0 tour-wide-0 tour-hand-1
-"""
+# Source files may grow with the project. Never recursively collect recordings,
+# generated previews, hidden folders, weights or arbitrary files from public/.
+CODE = {".mjs", ".ts", ".css", ".glsl", ".vert", ".frag", ".py", ".html", ".sh", ".md", ".cmd"}
+APP = ("src/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/architecture/")
+TOOLS = ("scripts/", "tests/", "studio/", "docs/", ".agents/skills/character-workshop/")
 
 
-def files():
-    paths = {ROOT / name for name in BASE.split()}
-    for folder, names in STUDIES.items():
-        paths.update(ROOT / folder / name for name in names.split())
-    # This standalone Blender film is not used by the offline tour.
-    film = ROOT / "output/showcase/Window.mp4"
-    if film.exists() or film.is_symlink():
-        paths.add(film)
-    paths.update(ROOT / "output/renders" / f"{name}.png" for name in STILLS.split())
-    paths.update(ROOT / "output/playwright" / f"{name}.png" for name in EVIDENCE.split())
-    for mask in GLOBS.split():
-        paths.update(ROOT.glob(mask))
-    for path in sorted(paths):
-        name = path.relative_to(ROOT)
-        if path.resolve() != path or not path.is_file() or path.stat().st_size < 1:
-            raise ValueError(f"Missing, empty or redirected file: {name}")
-        if name.as_posix() not in (".env.example", ".gitignore") and any(p.startswith(".") for p in name.parts):
-            raise ValueError(f"Unexpected hidden file: {name}")
-        yield path, "Shionami/" + name.as_posix()
+def character_files(root, tracked):
+    """In-progress characters enter the studio ZIP only as complete, reviewed sets."""
+    paths = set()
+    for manifest in sorted(tracked):
+        match = re.fullmatch(r"studio/characters/([a-z][a-z0-9-]{0,62})/character\.json", manifest)
+        if not match:
+            continue
+        if problems(root, [manifest], tracked):
+            raise ValueError("Invalid character manifest: " + manifest)
+        data = json.loads((root / manifest).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise ValueError("Invalid character manifest: " + manifest)
+        files = data.get("studioFiles")
+        if (data.get("id") != match[1] or data.get("version") != 1 or
+                not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files)
+                or len(set(files)) != len(files)):
+            raise ValueError("Invalid studio file list: " + manifest)
+        folder = Path(manifest).parent
+        paths.add(manifest)
+        for name in files:
+            item = Path(name)
+            if ("\\" in name or ":" in name or item.is_absolute() or item.as_posix() != name or
+                    any(part.startswith(".") or part == "working" for part in item.parts) or
+                    item.suffix not in {".blend", ".png", ".jpg", ".json", ".md", ".html", ".py", ".in"}):
+                raise ValueError("Invalid studio path: " + name)
+            paths.add((folder / item).as_posix())
+        for key in ("master", "study"):
+            entry = data.get(key)
+            if entry is None:
+                continue
+            if not isinstance(entry, dict) or entry.get("path") not in files:
+                raise ValueError("Missing character baseline: " + manifest)
+            source = (folder / entry["path"]).as_posix()
+            if problems(root, [source], tracked):
+                raise ValueError("Unavailable character baseline: " + source)
+            digest = sha256()
+            with (root / source).open("rb") as f:
+                for block in iter(lambda: f.read(1024 * 1024), b""):
+                    digest.update(block)
+            if digest.hexdigest() != entry.get("sha256"):
+                raise ValueError("Changed character baseline: " + source)
+    return paths
 
 
-def write_package():
-    archive = ZIP.with_suffix(".zip.part")
+def source_files(target, tracked, root=ROOT):
+    if target == "showcase":
+        return set(SHOWCASE.split())
+    paths = set(PLAYER.split())
+    if target == "studio":
+        paths.update(STUDIO.split())
+        paths.update(character_files(root, tracked))
+    for name in tracked:
+        path = Path(name)
+        if name.startswith("studio/characters/"):
+            continue
+        if any(part.startswith(".") for part in path.parts if part != ".agents"):
+            continue
+        if name.startswith(APP) and (path.suffix in CODE | {".svg"} or name.startswith("src/") and path.suffix == ".json"):
+            paths.add(name)
+        if target == "studio" and name.startswith(TOOLS) and path.suffix in CODE | {".json", ".jsonl", ".yaml"}:
+            paths.add(name)
+    return paths
+
+
+def problems(root, names, tracked):
+    errors = []
+    for name in sorted(names):
+        path = root / name
+        if name not in tracked:
+            errors.append({"file": name, "reason": "untracked"})
+        elif path.resolve() != path or not path.is_file() or not path.stat().st_size:
+            errors.append({"file": name, "reason": "missing-empty-or-redirected"})
+    return errors
+
+
+def write_package(root, target, paths):
+    folder = root / "output"
+    if folder.is_symlink():
+        raise ValueError("拒绝向重定向的 output 写入")
+    folder.mkdir(exist_ok=True)
+    archive = folder / (NAMES[target] + ".zip")
+    with NamedTemporaryFile(dir=folder, delete=False) as tmp:
+        pending = Path(tmp.name)
     try:
-        with ZipFile(archive, "w") as output:
-            for src, name in files():
-                info = ZipInfo(name)
+        with ZipFile(pending, "w") as package:
+            for name in sorted(paths):
+                src = root / name
+                info = ZipInfo("Shionami/" + name)
                 info.create_system = 3
                 mode = 0o755 if src.suffix in {".command", ".sh"} else 0o644
                 info.external_attr = (0o100000 | mode) << 16
                 info.compress_type = ZIP_STORED if src.suffix in STORED else ZIP_DEFLATED
-                with src.open("rb") as stream, output.open(info, "w") as dest:
+                with src.open("rb") as stream, package.open(info, "w") as dest:
                     copyfileobj(stream, dest, 1024 * 1024)
-        with ZipFile(archive) as package:
+        with ZipFile(pending) as package:
             bad = package.testzip()
             if bad:
                 raise ValueError(f"Damaged entry: {bad}")
-            count = len(package.namelist())
         checksum = sha256()
-        with archive.open("rb") as stream:
+        with pending.open("rb") as stream:
             for piece in iter(lambda: stream.read(1024 * 1024), b""):
                 checksum.update(piece)
-        os.replace(archive, ZIP)
-        ZIP.with_suffix(".zip.sha256").write_text(f"{checksum.hexdigest()}  {ZIP.name}\n")
-        print(f"{ZIP.name}   {count} files   {ZIP.stat().st_size / 2**20:.1f} MiB   {checksum.hexdigest()}")
+        os.replace(pending, archive)
+        with NamedTemporaryFile("w", dir=folder, delete=False) as checksum_file:
+            pending = Path(checksum_file.name)
+            checksum_file.write(f"{checksum.hexdigest()}  {archive.name}\n")
+        os.replace(pending, archive.with_suffix(".zip.sha256"))
+        return archive.name
     finally:
-        archive.unlink(missing_ok=True)
+        pending.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="从 Git 工作区构建游戏、制作或离线展示包")
+    parser.add_argument("--target", choices=NAMES, default="player")
+    parser.add_argument("--check", action="store_true", help="只检查，不生成 ZIP")
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--require-voice", choices=("zh", "ja"), help="检查当前设备上所有住户的对应声音依赖")
+    args = parser.parse_args()
+    if args.require_voice and (not args.check or args.target == "showcase"):
+        parser.error("--require-voice 仅用于游戏或制作环境的本机检查")
+    tracked = set(subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0"))
+    try:
+        paths = source_files(args.target, tracked)
+    except (OSError, ValueError) as error:
+        print(json.dumps({"target": args.target, "errors": [{"reason": str(error)}]}, ensure_ascii=False))
+        return 1
+    report = {"target": args.target, "files": len(paths), "errors": problems(ROOT, paths, tracked)}
+    if not report["errors"] and args.target != "showcase":
+        check = subprocess.run(["node", "--env-file-if-exists=.env", "scripts/check-content.mjs"], cwd=ROOT, capture_output=True, text=True)
+        if check.stdout:
+            report.update(json.loads(check.stdout))
+        if check.returncode and not report["errors"]:
+            report["errors"].append({"reason": "content-check-failed", "detail": check.stderr.strip()})
+        assets = report.pop("projectFiles", [])
+        paths.update(assets)
+        report["files"] = len(paths)
+        report["errors"].extend(problems(ROOT, assets, tracked))
+        if args.require_voice:
+            for mate in {v["mateId"] for v in report.get("localVoices", [])}:
+                if not any(v["language"] == args.require_voice and v["mateId"] == mate and v["ready"]
+                           for v in report["localVoices"]):
+                    report["errors"].append({"reason": "voice-not-ready", "mateId": mate, "language": args.require_voice})
+    if not report["errors"] and not args.check:
+        report["archive"] = write_package(ROOT, args.target, paths)
+    print(json.dumps(report, ensure_ascii=False, indent=None if args.json else 2))
+    return 1 if report["errors"] else 0
 
 
 if __name__ == "__main__":
-    write_package()
+    raise SystemExit(main())
