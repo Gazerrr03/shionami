@@ -41,3 +41,6 @@ output/qa/quest-dialogue-review/
 # Local reference material and voice auditions
 /docs/quest3/whale-maid-tripo/reference/turnaround.jpg
 /output/qa/quest3-tts-20261214/*.wav
+
+# Artist working copies stay local until a named study is reviewed.
+/studio/characters/*/working/
