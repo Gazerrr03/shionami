@@ -39,7 +39,7 @@ export function prepareTurn(input, state, config = defaultMateConfig, snapshot =
     ],
     select: (required) => selectionPrompt(mate.name, required, motion.tool?.constraint),
   })
-  if (motion.adult && input.affect && !turn.selection) {
+  if (motion.adult && input.affect && !turn.tools.some((t) => t.required)) {
     turn.prompt[0].content += '\n当前相处方式：' + input.affect.style +
       '先回答对方实际聊的内容，用自己的话说一句。不代替对方决定，不宣称发生接触，本轮不提出新动作。'
     // Keep the cue next to the current utterance, as with the language cue
