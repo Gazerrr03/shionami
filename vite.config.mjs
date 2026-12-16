@@ -1,8 +1,8 @@
-import { isAbsolute, relative, sep } from 'node:path'
+import { relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 
-const experiments = fileURLToPath(new URL('./experiments/', import.meta.url))
+const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
   plugins: [{
@@ -10,9 +10,8 @@ export default defineConfig({
     enforce: 'pre',
     load(id) {
       if (id.startsWith('\0')) return
-      const path = relative(experiments, id.split('?')[0])
-      if (path !== '..' && !path.startsWith('..' + sep) && !isAbsolute(path))
-        this.error('Production cannot import experiments/' + path)
+      const path = relative(projectRoot, id.split('?')[0])
+      if (path.split(sep)[0] === 'experiments') this.error('Production cannot import ' + path)
     },
   }],
   resolve: { dedupe: ['three'] },
