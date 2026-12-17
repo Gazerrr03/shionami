@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env server/start.mjs --dev",
     "console": "node server/mate-console.mjs",
-    "test:console": "node tests/browser/console.mjs && node tests/browser/console-vr.mjs",
+    "test:console": "node tests/browser/console.mjs && node tests/browser/console-vr.mjs && node tests/browser/console-motions.mjs",
     "test:settings": "node tests/browser/settings.mjs",
     "ui:vr": "node studio/ui/build.mjs",
     "ui:edit": "node server/mate-console.mjs --vr-ui",
