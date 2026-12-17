@@ -18,6 +18,7 @@ PLAYER = """
 README.md project.json assets/mates/whale-01/mate.json package.json package-lock.json tsconfig.json vite.config.mjs index.html
 .gitignore .env.example 启动潮间.command 启动Mate控制台.command 连接Quest.command 打开VR组件库.command
 public/credits.txt public/vr-glass.json public/manifest.webmanifest public/mark.svg
+public/motions.json shared/motions.js shared/expressions.js shared/rig.js
 public/mark-192.png public/mark-512.png public/pcm.js
 public/audio/guitar.mp3 public/audio/record.mp3
 public/models/quest3/ReActIdle-LICENSE.txt

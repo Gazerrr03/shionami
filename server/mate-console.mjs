@@ -3,8 +3,9 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { basename, dirname, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { basename, dirname, normalize, resolve, sep } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { stripTypeScriptTypes } from 'node:module'
 import { mateNameHint, validMateName } from '../src/game/mate.mjs'
 import { localFiles } from './project.mjs'
 import { scene } from '../src/game/scene.mjs'
@@ -31,15 +32,46 @@ import {
   testByokProfile,
 } from './byok.mjs'
 import { handleGlassApi } from './vr-glass.mjs'
+import { MotionError, readExpressions, readMotions, saveMotions } from './motions.mjs'
+import { MOTION_MODEL } from '../shared/motions.js'
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const threeRoot = resolve(repoRoot, 'node_modules/three')
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']],
   ['/app.mjs', ['app.mjs', 'text/javascript']],
   ['/live.mjs', ['live.mjs', 'text/javascript']],
+  ['/motion.mjs', ['motion.mjs', 'text/javascript']],
+  ['/motion-stage.mjs', ['motion-stage.mjs', 'text/javascript']],
+  ['/game/performance.mjs', ['../src/game/performance.mjs', 'text/javascript']],
   ['/desire.mjs', ['../src/game/desire.mjs', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
   ['/tide.svg', ['tide.svg', 'image/svg+xml']],
 ])
+
+const sharedModules = new Set(['rig.js', 'expressions.js', 'motions.js'])
+const gameModules = new Set([
+  'deepseek-face',
+  'deepseek-performance',
+  'deepseek-eyes',
+  'deepseek-mouth',
+  'deepseek-weight',
+  'deepseek-skirt',
+])
+
+function rewriteThreeImports(code) {
+  return code
+    .replaceAll("from 'three'", "from '/vendor/three/build/three.module.js'")
+    .replaceAll('from "three"', 'from "/vendor/three/build/three.module.js"')
+    .replaceAll("from 'three/addons/", "from '/vendor/three/examples/jsm/")
+    .replaceAll('from "three/addons/', 'from "/vendor/three/examples/jsm/')
+}
+
+function inside(base, rel) {
+  const full = resolve(base, normalize(rel))
+  return full === base || full.startsWith(base + sep) ? full : null
+}
 
 // The config file may not exist until the first save. Resolve the directory
 // so aliases such as /var and /private/var point to the same household.
@@ -51,12 +83,12 @@ function workspace(path) {
     .digest('hex')
 }
 
-async function body(req) {
+async function body(req, limit = 65536) {
   const chunks = []
   let size = 0
   for await (const part of req) {
     size += part.length
-    if (size > 65536) throw new ConfigError('内容过长。')
+    if (size > limit) throw new ConfigError('内容过长。')
     chunks.push(part)
   }
   try {
@@ -160,7 +192,7 @@ export function createConsoleServer({
     res.setHeader('Referrer-Policy', 'no-referrer')
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'",
+      "default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'",
     )
     const { host, origin } = req.headers
     const port = req.socket.localPort
@@ -182,6 +214,39 @@ export function createConsoleServer({
         res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
         return res.end(script)
       }
+      if (req.method === 'GET' && path.startsWith('/shared/')) {
+        const name = path.slice('/shared/'.length)
+        if (!sharedModules.has(name)) return send(404, {})
+        const code = rewriteThreeImports(readFileSync(resolve(repoRoot, 'shared', name), 'utf8'))
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+        return res.end(code)
+      }
+      if (req.method === 'GET' && path.startsWith('/game/')) {
+        const name = path.slice('/game/'.length)
+        const base = name.replace(/\.(?:js|ts)$/, '')
+        if (!gameModules.has(base) || !/\.(?:js|ts)$/.test(name)) return send(404, {})
+        const tsFile = resolve(repoRoot, 'src/game', base + '.ts')
+        const code = rewriteThreeImports(stripTypeScriptTypes(readFileSync(tsFile, 'utf8'), { mode: 'strip' }))
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+        return res.end(code)
+      }
+      if (req.method === 'GET' && path.startsWith('/vendor/three/')) {
+        const rel = path.slice('/vendor/three/'.length)
+        if (!rel.endsWith('.js')) return send(404, {})
+        const full = inside(threeRoot, rel)
+        if (!full || !existsSync(full)) return send(404, {})
+        const code = rewriteThreeImports(readFileSync(full, 'utf8'))
+        res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
+        return res.end(code)
+      }
+      if (req.method === 'GET' && path === MOTION_MODEL) {
+        const candidate = resolve(root, 'public' + MOTION_MODEL)
+        const file = existsSync(candidate) ? candidate : resolve(repoRoot, 'public' + MOTION_MODEL)
+        if (!existsSync(file)) return send(404, {})
+        const data = readFileSync(file)
+        res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': data.length })
+        return res.end(data)
+      }
       if (req.headers['x-mate-console'] !== '1' || req.headers['sec-fetch-site'] === 'cross-site')
         return send(403, {})
       if (req.method === 'GET' && path === '/api/health') {
@@ -189,6 +254,8 @@ export function createConsoleServer({
         return send(200, { service: 'mate-console' })
       }
       if (path === '/api/glass') return handleGlassApi(req, res, { root, host, send })
+      if (path === '/api/motions' && req.method === 'GET') return send(200, readMotions(root))
+      if (path === '/api/expressions' && req.method === 'GET') return send(200, readExpressions(root))
       if (path === '/api/desire' && req.method === 'GET') return send(200, await inspect())
       if (req.method === 'GET' && path === '/api/config') {
         const { mate, story } = snapshot()
@@ -227,6 +294,13 @@ export function createConsoleServer({
         const mateName = state.mate.name
         return send(200, { mateName, ...preview(request, state) })
       }
+      if (req.method === 'PUT' && path === '/api/motions') {
+        const { library, revision } = await body(req, 524288)
+        const result = saveMotions(root, library, revision)
+        if (result.conflict)
+          return send(409, { error: '另一处已更新动作库。请刷新后再保存。', current: result.current })
+        return send(200, result)
+      }
       if (req.method === 'PUT' && path === '/api/config') {
         const { config, revision } = await body(req)
         const result = saveMateConfig(config, revision, configPath)
@@ -235,7 +309,8 @@ export function createConsoleServer({
       }
       send(404, {})
     } catch (error) {
-      if (error instanceof ConfigError || error instanceof ByokError) return send(400, { error: error.message })
+      if (error instanceof ConfigError || error instanceof ByokError || error instanceof MotionError)
+        return send(400, { error: error.message })
       send(500, { error: '无法访问本机配置或存档，请检查文件格式和权限。' })
     }
   })

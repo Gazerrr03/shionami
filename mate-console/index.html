@@ -48,39 +48,72 @@
             <h1 id="mate"></h1>
             <p>保存后，下轮自由对话生效。每次启动游戏自动加载。</p>
           </div>
-          <nav aria-label="配置编辑器">
-            <button data-tab="persona" aria-pressed="true">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="7" r="4" />
-                <path d="M4 21v-2c0-7 16-7 16 0v2" /></svg
-              >人设 <small>SP</small>
-            </button>
-            <button data-tab="memory" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15" /></svg
-              >记忆 <small>Memory</small>
-            </button>
-            <button data-tab="skills" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m10 3 2.2 6.7L19 12l-6.8 2.3L10 21l-2.2-6.7L1 12l6.8-2.3ZM20 2v6M17 5h6" /></svg
-              >技能 <small>Skills</small>
-            </button>
-            <button data-tab="desire" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M2 12h5l3-8 4 16 3-8h5" /></svg
-              >欲望 <small>Live</small>
-            </button>
-            <button data-tab="byok" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3v6m0 6v6M3 12h6m6 0h6" /></svg
-              >路由 <small>BYOK</small>
-            </button>
-            <button data-tab="vr-ui" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2" y="7" width="20" height="10" rx="4" />
-                <path d="M9 17c1-2.5 5-2.5 6 0" /></svg
-              >VR 界面 <small>Glass</small>
-            </button>
+          <nav class="domain-nav" aria-label="配置编辑器">
+            <div class="nav-domain" data-domain="agent">
+              <span class="domain-label">Agent 侧</span>
+              <div class="domain-tabs">
+                <button data-tab="persona" aria-pressed="true">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4" />
+                    <path d="M4 21v-2c0-7 16-7 16 0v2" /></svg
+                  >人设 <small>SP</small>
+                </button>
+                <button data-tab="memory" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15" /></svg
+                  >记忆 <small>Memory</small>
+                </button>
+                <button data-tab="skills" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m10 3 2.2 6.7L19 12l-6.8 2.3L10 21l-2.2-6.7L1 12l6.8-2.3ZM20 2v6M17 5h6" /></svg
+                  >技能 <small>Skills</small>
+                </button>
+                <button data-tab="desire" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 12h5l3-8 4 16 3-8h5" /></svg
+                  >欲望 <small>Live</small>
+                </button>
+                <button data-tab="byok" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v6m0 6v6M3 12h6m6 0h6" /></svg
+                  >路由 <small>BYOK</small>
+                </button>
+              </div>
+            </div>
+            <div class="nav-domain" data-domain="assets">
+              <span class="domain-label">资产侧</span>
+              <div class="domain-tabs">
+                <button data-tab="motions" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="5" r="2.2" />
+                    <path d="M6 11l6-2 6 2M12 9v6l-4 5M12 15l4 5" /></svg
+                  >动作库 <small>Motions</small>
+                </button>
+                <button data-tab="expressions" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M9 10h.01M15 10h.01M8.5 14.5c1 1.6 2.2 2.2 3.5 2.2s2.5-.6 3.5-2.2" /></svg
+                  >表情库 <small>Face</small>
+                </button>
+              </div>
+            </div>
+            <div class="nav-domain" data-domain="surfaces">
+              <span class="domain-label">体验端</span>
+              <div class="domain-tabs">
+                <button data-tab="vr-ui" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="2" y="7" width="20" height="10" rx="4" />
+                    <path d="M9 17c1-2.5 5-2.5 6 0" /></svg
+                  >VR 界面 <small>Glass</small>
+                </button>
+                <button data-tab="surfaces" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="4" width="11" height="16" rx="2" />
+                    <rect x="14" y="8" width="7" height="12" rx="1.8" /></svg
+                  >端适配 <small>VR / Mobile</small>
+                </button>
+              </div>
+            </div>
           </nav>
           <div class="panel" id="persona">
             <div class="row">
@@ -179,6 +212,81 @@
               </div>
             </fieldset>
             <p id="liveHint">只在这次会话里生效。关闭成人互动会清空状态。</p>
+          </div>
+          <div class="panel" id="motions" hidden>
+            <div class="row motion-head">
+              <div>
+                <h2>动作资产库</h2>
+                <p>保存到 <code>public/motions.json</code>。「已发布」仅表示库内状态，VR 和移动端均待接入。</p>
+              </div>
+              <div class="actions motion-actions">
+                <span id="motionStatus" role="status">载入中</span>
+                <button type="button" id="motionUndo" class="small" disabled>撤销</button>
+                <button type="button" id="motionSave" class="primary small" disabled>保存动作库</button>
+              </div>
+            </div>
+            <div class="motion-toolbar">
+              <input type="search" id="motionSearch" placeholder="按名称、ID 或语义标签筛选…" aria-label="筛选动作" />
+              <select id="motionKindFilter" aria-label="按类型筛选">
+                <option value="all">全部类型</option>
+                <option value="procedural">程序化叠加</option>
+                <option value="clip">烘焙 Clip</option>
+              </select>
+              <select id="motionSurfaceFilter" aria-label="按开放端筛选">
+                <option value="all">全部端</option>
+                <option value="vr">VR 空间</option>
+                <option value="mobile">移动端</option>
+              </select>
+              <select id="motionStatusFilter" aria-label="按发布状态筛选">
+                <option value="all">全部状态</option>
+                <option value="published">已发布</option>
+                <option value="draft">草稿</option>
+              </select>
+              <button type="button" id="motionNew" class="small">＋ 新建动作</button>
+            </div>
+            <div class="motion-summary" id="motionSummary"></div>
+            <div class="motion-list" id="motionList" role="listbox" aria-label="动作列表"></div>
+            <div class="motion-editor" id="motionEditor"></div>
+          </div>
+          <div class="panel" id="expressions" hidden>
+            <div class="row">
+              <div>
+                <h2>表情与微表演资产</h2>
+                <p>基础表情预设（<code>shared/expressions.js</code>）与微表演词条（<code>src/game/expressions.json</code>），可在右侧 3D 舞台试演。</p>
+              </div>
+              <span id="exprCount" class="badge"></span>
+            </div>
+            <section class="asset-section">
+              <h3>基础表情预设（9 项）</h3>
+              <div class="expr-presets" id="exprPresets"></div>
+            </section>
+            <section class="asset-section">
+              <h3>微表演词条（审阅与草稿）</h3>
+              <div class="expr-list" id="exprList"></div>
+            </section>
+          </div>
+          <div class="panel" id="surfaces" hidden>
+            <div class="row">
+              <div>
+                <h2>双端适配与消费边界</h2>
+                <p>检查工作台中的 VR 与移动端绑定。统计仅含库内标为已发布的动作，运行端待接入。</p>
+              </div>
+            </div>
+            <section class="asset-section">
+              <div class="row">
+                <h3>移动端 · 触摸热区映射（11 个部位）</h3>
+                <button type="button" class="small" data-stage-mode="mobile">切到 Mobile 视口</button>
+              </div>
+              <div class="surface-grid" id="mobileZoneSummary"></div>
+            </section>
+            <section class="asset-section">
+              <div class="row">
+                <h3>VR 空间 · 交互策略与开放清单</h3>
+                <button type="button" class="small" data-stage-mode="vr">切到 VR 视口</button>
+              </div>
+              <div class="surface-stats" id="vrMotionStats"></div>
+              <div class="surface-list" id="vrMotionList"></div>
+            </section>
           </div>
           <div class="panel" id="vr-ui" hidden>
             <form id="vrForm" autocomplete="off">
@@ -347,6 +455,40 @@
             <canvas id="vrCanvas" aria-label="在潮间的房间里预览字幕、腕表和等待气泡"></canvas>
           </div>
           <p class="foot">拖动字幕或腕表，看看不同背景下的效果。预览使用静态场景，位置与大小仅供参考。</p>
+        </aside>
+        <aside id="motionStage" hidden>
+          <div class="row viewbar">
+            <h2>3D 动作舞台</h2>
+            <div class="switcher" id="stageSurfaceSwitch" aria-label="预览终端视角">
+              <button type="button" data-surface-view="mobile" aria-pressed="true">Mobile 竖屏</button>
+              <button type="button" data-surface-view="vr" aria-pressed="false">VR 全身</button>
+            </div>
+          </div>
+          <div class="motion-viewport" id="motionViewport" data-surface="mobile">
+            <canvas id="motionCanvas" aria-label="3D 角色动作与表情预览画布"></canvas>
+            <div class="stage-overlay" id="stageOverlay">正在准备 3D 角色模型…</div>
+            <div class="safe-frame" aria-hidden="true"><span>Mobile 9:16 安全框</span></div>
+            <div class="vr-ruler" aria-hidden="true"><span>VR 空间比例 · 1.6m 视线参考</span></div>
+          </div>
+          <div class="stage-controls">
+            <div class="stage-bar">
+              <button type="button" id="stagePlay" class="primary small">播放</button>
+              <button type="button" id="stagePause" class="small">暂停</button>
+              <button type="button" id="stageSide" class="small" title="切换左侧/右侧触发以验证对称动作">右侧触发</button>
+              <button type="button" id="stageResetCam" class="small">复位视角</button>
+            </div>
+            <label class="stage-scrub">
+              <span>进度</span>
+              <input type="range" id="stageScrub" min="0" max="1" step="0.005" value="0" />
+              <output id="stageTime">0.00 / 0.00s</output>
+            </label>
+            <div class="stage-meta" id="stageMeta">未选择动作</div>
+            <details class="stage-json-box">
+              <summary>查看当前动作 JSON</summary>
+              <pre id="motionJsonRaw" tabindex="0"></pre>
+            </details>
+          </div>
+          <p class="foot">左键拖动旋转视角，滚轮缩放。修改骨骼弧度或包络后会立即在舞台回放。</p>
         </aside>
       </div>
       <footer>

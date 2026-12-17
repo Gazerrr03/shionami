@@ -17,6 +17,8 @@ let vrPreview,
   vrLoading,
   vrDirty = false,
   vrInitialQuery = ''
+let motionWorkbench,
+  motionDirty = false
 let timer,
   toastTimer,
   sequence = 0
@@ -111,23 +113,64 @@ async function openVrTab() {
     }
   }
 }
+const ASSET_TABS = new Set(['motions', 'expressions', 'surfaces'])
+async function openMotionWorkbench(tab) {
+  if (!motionWorkbench) {
+    const mod = await import('./motion.mjs')
+    if ($('#' + tab).hidden) return
+    motionWorkbench ??= mod.createMotionWorkbench({
+      api,
+      notice,
+      onDirty: (state) => {
+        motionDirty = state
+      },
+      onSwitchTab: (target) => {
+        const btn = document.querySelector('[data-tab="' + target + '"]')
+        btn?.click()
+      },
+    })
+  }
+  await motionWorkbench.activate(tab)
+}
+const DOMAIN_EYEBROWS = {
+  persona: 'AGENT 侧 · 心智与人设',
+  memory: 'AGENT 侧 · 记忆策略',
+  skills: 'AGENT 侧 · 技能与工具',
+  desire: 'AGENT 侧 · 欲望与情绪策略',
+  byok: 'AGENT 侧 · 模型路由',
+  motions: '资产侧 · 共享动作库',
+  expressions: '资产侧 · 表情与微表演',
+  'vr-ui': '体验端 · VR 空间界面',
+  surfaces: '体验端 · VR & Mobile 适配',
+}
 for (const button of document.querySelectorAll('[data-tab]')) {
   button.addEventListener('click', async () => {
     const tab = button.dataset.tab
     const isDesire = tab === 'desire'
     const isVr = tab === 'vr-ui'
-    const standalone = isDesire || isVr
-    history.replaceState(null, '', isDesire ? '#desire' : isVr ? '#vr-ui' : location.pathname)
+    const isAssetStage = ASSET_TABS.has(tab)
+    const standalone = isDesire || isVr || isAssetStage
+    const hash = isDesire || isVr || isAssetStage ? '#' + tab : location.pathname
+    history.replaceState(null, '', hash)
     $('#configPreview').hidden = $('.bottom').hidden = standalone
     $('#effects').hidden = !isDesire
     $('#vrStage').hidden = !isVr
+    $('#motionStage').hidden = !isAssetStage
+    $('.eyebrow').textContent = DOMAIN_EYEBROWS[tab] || 'PI AGENT · 本机配置'
     $('.profile p').textContent = isDesire
-      ? '观察她何时想靠近，以及她如何表达。'
+      ? '调整 Agent 侧欲望策略，观察她何时想靠近以及如何表达。'
       : isVr
         ? '在模拟房间里微调液态玻璃参数，应用后 VR 腕表与字幕自动同步。'
-        : intro
+        : tab === 'motions'
+          ? '在工作台试演动作并保存到文件。游戏、手机原型与桌宠尚未读取这套动作库。'
+          : tab === 'expressions'
+            ? '浏览并试演 9 项基础表情预设与微表演词条，对齐脸部与呆毛/耳鳍反馈。'
+            : tab === 'surfaces'
+              ? '按 VR 空间与移动端竖屏视角检查热区映射、交互边界与发布状态。'
+              : intro
     if (!isDesire) live?.stop()
     if (!isVr) vrPreview?.pause()
+    if (!isAssetStage) motionWorkbench?.pause()
     if (isDesire) {
       try {
         const module = await import('./live.mjs')
@@ -139,6 +182,13 @@ for (const button of document.querySelectorAll('[data-tab]')) {
       }
     }
     if (isVr) void openVrTab()
+    if (isAssetStage) {
+      try {
+        await openMotionWorkbench(tab)
+      } catch (err) {
+        notice(err?.message || '无法载入动作工作台。')
+      }
+    }
   })
 }
 
@@ -593,6 +643,9 @@ async function load() {
     edit(data.config)
     loadByok(byok)
     if (location.hash === '#desire' && $('#desire').hidden) $('[data-tab="desire"]').click()
+    else if (location.hash === '#motions' && $('#motions').hidden) $('[data-tab="motions"]').click()
+    else if (location.hash === '#expressions' && $('#expressions').hidden) $('[data-tab="expressions"]').click()
+    else if (location.hash === '#surfaces' && $('#surfaces').hidden) $('[data-tab="surfaces"]').click()
     else if (location.hash.startsWith('#vr-ui')) {
       const qIndex = location.hash.indexOf('?')
       vrInitialQuery = qIndex >= 0 ? location.hash.slice(qIndex + 1) : ''
@@ -693,12 +746,13 @@ window.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
     event.preventDefault()
     if (!$('#vr-ui').hidden) void vrPreview?.save()
-    else if ($('#byok').hidden) save()
-    else saveByok()
+    else if (!$('#motions').hidden) void motionWorkbench?.save()
+    else if (!$('#byok').hidden) void saveByok()
+    else if (['persona', 'memory', 'skills'].some(id => !$('#' + id).hidden)) void save()
   }
 })
 window.addEventListener('beforeunload', (event) => {
-  if (dirty || byokDirty || vrDirty) {
+  if (dirty || byokDirty || vrDirty || motionDirty) {
     event.preventDefault()
     event.returnValue = true
   }

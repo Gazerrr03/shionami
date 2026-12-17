@@ -146,7 +146,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。桌面和腕表共用的菜单定义放在 `src/app/menu.ts` |
 | 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
 | 其他客户端 | `pet/`、`mobile/`（仅源码工作区） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色和绑定，禁止从另一个客户端的私有目录取依赖。各端是否共享记忆另行决定 |
-| 客户端共享模块 | `shared/` | 桌宠与手机端共用的渲染绑定。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；两端都从这里 import，不互相引用 |
+| 客户端共享模块 | `shared/` | 桌宠、手机原型和控制台共用角色绑定与表情。控制台和服务端从 `shared/motions.js` 读取动作库规则。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；两端都从这里 import，不互相引用 |
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
 | 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |
@@ -245,6 +245,8 @@ npm start
 ### 本机 Mate 控制台
 
 正常启动游戏会同时启动 Mate 控制台。点 Mac 游戏页面的 **控制与设置 → Mate 控制台**，在新标签页编辑人设、记忆和技能。默认游戏地址对应的[控制台入口](http://127.0.0.1:5173/console)会跳到本机控制台。手机和 Quest 的配对页面没有这个入口。
+
+在[动作库](http://localhost:5190/#motions)里编辑、试演和保存动作。⌘S 只保存当前编辑页。动作保存在 `public/motions.json`，已有构建时也更新 `dist/motions.json`。库内「已发布」和端适配视图只供工作台检查，游戏、手机原型和桌宠尚未接入这份数据。表情库从游戏读取微表演词条，试演不会发布草稿。
 
 控制台默认使用 [localhost:5190](http://localhost:5190/)。可以用 `MATE_CONSOLE_PORT` 指定端口。若端口被其他应用占用，游戏自动换用空闲端口，设置入口仍可用。退出游戏会关闭由它启动的控制台，请先保存草稿。
 
