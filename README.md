@@ -145,7 +145,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | Agent 运行策略 | `config/agent-runtime/` | [companion.json](config/agent-runtime/companion.json) 定义可用工具和记忆上限。个人设置可以缩小权限范围 |
 | 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。桌面和腕表共用的菜单定义放在 `src/app/menu.ts` |
 | 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
-| 其他客户端 | `pet/`、`mobile/`（待接入） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色、音色与场景配置，禁止从另一个客户端的私有目录取依赖。各端是否共享记忆另行决定 |
+| 其他客户端 | `pet/`、`mobile/`（仅源码工作区） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色和绑定，禁止从另一个客户端的私有目录取依赖。各端是否共享记忆另行决定 |
 | 客户端共享模块 | `shared/` | 桌宠与手机端共用的渲染绑定。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；两端都从这里 import，不互相引用 |
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
@@ -230,11 +230,11 @@ npm start
 
 模型本身是 3D 骨骼资产，不是 Cubism 的 `.moc3`。桌宠复刻的是 Live2D 的行为和观感，哪些能力怎么对应、以后要换成真 Live2D 要动哪里，见 [Live2D 对照](pet/docs/live2d.md)。
 
-桌宠和手机端界面都只在源码工作区可用，**不进三个交付包**：桌宠依赖 Electron 和开发期的 `node_modules`，两端都要读 `src/`、`public/` 与 `assets/` 才能启动。原因、依赖边界和后续接入条件见[资源与交付](docs/资源与交付.md#其他客户端)。
+桌宠和手机端界面都只在源码工作区可用，**不进三个交付包**：桌宠依赖 Electron 和开发期的 `node_modules`，两端共用根目录依赖、`src/`、`shared/` 和 `public/`，桌宠另读 `assets/` 中的音色。原因、依赖边界和后续接入条件见[资源与交付](docs/资源与交付.md#其他客户端)。
 
 ## 手机端界面
 
-[`mobile/`](mobile/README.md) 是未来产品手机端的对话界面原型：390 × 844 竖屏，全屏角色，白色胶囊气泡、可横滑的话题卡和胶囊输入框。背景沿用桌宠那颗 Live2D 风格的 `deepseek.glb`。双击 [启动手机界面.command](./启动手机界面.command) 启动，或直接 `node mobile/serve.mjs --open`；没有构建步骤，桌面浏览器里会画成一台手机以便对照截图。
+[`mobile/`](mobile/README.md) 是未来产品手机端的对话界面原型：390 × 844 竖屏，全屏角色，白色胶囊气泡、可横滑的话题卡和胶囊输入框。背景沿用桌宠那颗 Live2D 风格的 `deepseek.glb`。双击 [启动手机界面.command](./启动手机界面.command) 启动，或在根目录首次运行 `npm ci` 后执行 `node mobile/serve.mjs --open`；没有构建步骤，桌面浏览器里会画成一台手机以便对照截图。
 
 ## 在对话里使用小屋的工具
 

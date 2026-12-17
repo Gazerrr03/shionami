@@ -84,7 +84,7 @@ function frameCharacter() {
   if (!rig?.loaded) return
   // In the shell the window itself is resized, so the model always fills it.
   // In a browser tab `scale` becomes a zoom factor instead.
-  const visible = (rig.size.y * 1.18) / (config.scale || 1)
+  const visible = (rig.size.y * 1.18) / (bridge ? 1 : config.scale || 1)
   const distance = visible / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
   camera.position.set(0, rig.center.y + 0.03, distance)
   camera.lookAt(0, rig.center.y - 0.01, 0)
@@ -192,6 +192,7 @@ function adoptConfig(patch) {
   const applied = preferences(patch)
   if (!Object.keys(applied).length) return
   Object.assign(config, applied)
+  if (!config.follow) rig?.setLook(0, 0)
   if ('scale' in applied) frameCharacter()
   if (config.passThrough) setHover(false)
 }
@@ -232,7 +233,7 @@ function doGesture(name, { quiet = false, force = false } = {}) {
   if (running && !force && spec.seconds <= 2.6) {
     combo += 1
     if (!quiet) {
-      const line = combo >= 3 ? GESTURES_LINES.combo : spec.line?.(lastLine)
+      const line = combo >= 3 ? GESTURES_LINES.pick(GESTURES_LINES.combo, lastLine) : spec.line?.(lastLine)
       if (line) say(line, Math.max(1200, spec.seconds * 700))
       if (combo === 3) rig.setExpression('pout', { hold: 1.4 })
     }
@@ -268,6 +269,7 @@ const ZONE_GESTURE = {
 
 // Holding is a different sentence from tapping: she stays with you.
 const HOLD_GESTURE = {
+  body: 'hug',
   head: 'headpatLong',
   face: 'squish',
   cheek: 'squish',
@@ -302,7 +304,7 @@ function react(zone, side = 1) {
 function hold(zone, side = 1) {
   rig.pokeSide = side
   lastInteraction = performance.now()
-  return doGesture(HOLD_GESTURE[zone] || 'hug', { force: true })
+  return doGesture(HOLD_GESTURE[zone] || ZONE_GESTURE[zone] || 'poke', { force: true })
 }
 
 function lookAround() {
@@ -589,10 +591,7 @@ bridge?.onCommand((command) => {
   else if (command.type === 'drag') {
     rig.carry.vx = (command.dx || 0) * 4
     rig.carry.vy = (command.dy || 0) * 4
-  } else if (command.type === 'follow') {
-    config.follow = !!command.value
-  }
-  else if (command.type === 'expression') {
+  } else if (command.type === 'expression') {
     rig.setExpression(command.name, { hold: 6 })
     lastInteraction = performance.now()
   } else if (command.type === 'cursor') updateCursor(command.x, command.y)

@@ -12,8 +12,8 @@ let bubbleTimer = 0
 let menuOpen = false
 let labelTimer = 0
 
-export function setLoading(done) {
-  loading.classList.toggle('gone', done)
+export function setLoading(active) {
+  loading.classList.toggle('gone', !active)
 }
 
 export function showBubble(text, seconds = 2200) {
@@ -130,6 +130,7 @@ window.addEventListener('keydown', (event) => {
 export function setHover(point) {
   if (!point) {
     pointer.classList.remove('on', 'charge')
+    delete pointer.dataset.zone
     pointerLabel.textContent = ''
     clearTimeout(labelTimer)
     return
@@ -137,11 +138,13 @@ export function setHover(point) {
   pointer.classList.add('on')
   pointer.classList.remove('charge')
   pointer.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)`
+  if (pointer.dataset.zone === point.zone && (labelTimer || pointerLabel.textContent === point.label)) return
   pointer.dataset.zone = point.zone
   clearTimeout(labelTimer)
   if (pointerLabel.textContent !== point.label) {
     pointerLabel.textContent = ''
     labelTimer = setTimeout(() => {
+      labelTimer = 0
       if (pointer.dataset.zone === point.zone && pointer.classList.contains('on')) {
         pointerLabel.textContent = point.label
       }
@@ -156,6 +159,8 @@ export function setPress(point) {
     return
   }
   pointer.classList.add('on', 'charge')
+  clearTimeout(labelTimer)
+  labelTimer = 0
   pointer.style.setProperty('--charge', Math.round(point.progress * 100) + '%')
   pointer.style.transform = `translate(${point.x}px, ${point.y}px) translate(-50%, -50%)`
   pointer.dataset.zone = point.zone

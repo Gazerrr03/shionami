@@ -344,27 +344,32 @@ function send(text = input.value) {
 
 let skipTyping = false
 const queued = []
+let conversation = 0
 
 async function respond(question) {
+  const current = conversation
   state.busy = true
   skipTyping = false
-  const typing = push({ role: 'her', text: '', typing: true })
+  const message = { role: 'her', text: '', typing: true }
+  const typing = push(message)
   if (nearBottom()) toBottom(true)
   stage?.gaze('chat', 4)
   await wait(460)
+  if (current !== conversation) return
 
   const text = await compose(question)
+  if (current !== conversation) return
   typing.innerHTML = ''
   stage?.speak(Math.min(2.8, Math.max(0.9, text.length / 11)))
 
   // Type it out: her mouth is already moving, and text that lands all at once
   // makes the moment feel like a form submission.
-  const message = state.messages[state.messages.length - 1]
   for (let i = 1; i <= text.length; i++) {
     if (skipTyping) break
     typing.textContent = text.slice(0, i)
     if (i % 3 === 0 && nearBottom()) toBottom()
     await wait(16)
+    if (current !== conversation) return
   }
   message.text = text
   message.typing = false
@@ -615,6 +620,10 @@ function again() {
 }
 
 function reset() {
+  conversation++
+  queued.length = 0
+  skipTyping = false
+  stage?.stopSpeech()
   state.messages = SEED.map((text) => ({ role: 'her', text }))
   state.busy = false
   state.chosen = null

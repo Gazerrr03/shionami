@@ -19,11 +19,12 @@ mobile/
 在项目根目录双击 **`启动手机界面.command`**，或：
 
 ```sh
+npm ci                         # 首次在根目录安装 Three.js 等依赖
 node mobile/serve.mjs          # 打印地址
 node mobile/serve.mjs --open   # 顺便用 Chrome 打开
 ```
 
-没有构建步骤。窄屏就是页面本身；桌面浏览器里会被画成一台 390 × 844 的手机，方便对照和截图。手机与电脑在同一局域网时，用 `--port` 换端口即可。
+没有构建步骤。窄屏就是页面本身；桌面浏览器里会被画成一台 390 × 844 的手机，方便对照和截图。服务仅监听本机 `127.0.0.1`。`--port` 只更换本机端口，局域网内的手机无法直接访问。
 
 ## 这一版做了什么
 
@@ -48,14 +49,14 @@ node mobile/serve.mjs --open   # 顺便用 Chrome 打开
 window.mobile.reply = async (text, history) => '……'
 
 // 2. 她的身体。全部是可选的，界面对缺失是容错的。
-window.mobile.stage.expression('smile', 3)   // 表情，见 pet/renderer/expressions.js
+window.mobile.stage.expression('smile', 3)   // 表情，见 shared/expressions.js
 window.mobile.stage.speak(1.8)              // 口型，参数是秒数
 window.mobile.stage.gaze('user')            // 'chat' | 'user' | 'type' | 'away'
 window.mobile.stage.look(0.4, 0.2)          // 直接给 x（-1…1）、y（0 上 1 下）
 window.mobile.stage.place(0.5)              // 把她挪到屏幕宽度的哪个位置
 ```
 
-表情和动作的可用值直接沿用桌宠：`neutral / smile / happy / shy / surprise / sad / sleepy / pout / attention`，动作编排在 [pet/renderer/actions.js](../pet/renderer/actions.js)。**本文件不改动桌宠**——`stage.js` 以只读方式 import 绑定，桌宠那套交互正在另一个分支上维护，接进来时只需替换 `stage.js` 里的一处调用。
+表情和动作的可用值直接沿用桌宠：`neutral / smile / happy / shy / surprise / sad / sleepy / pout / attention`，动作编排在 [pet/renderer/actions.js](../pet/renderer/actions.js)。手机原型从 `shared/` 读取绑定与表情。
 
 自动化检查和脚本调试用 `window.mobile.state()`，返回消息、话题、当前面板与角色的取景数据。
 
