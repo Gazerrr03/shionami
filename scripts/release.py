@@ -22,7 +22,7 @@ public/mark-192.png public/mark-512.png public/pcm.js
 public/audio/guitar.mp3 public/audio/record.mp3
 public/models/quest3/ReActIdle-LICENSE.txt
 scripts/check-voice.mjs scripts/check-content.mjs scripts/release.py scripts/setup-models.sh scripts/quest.mjs scripts/prepare-lines.mjs scripts/film.mjs
-src/main.ts server/start.mjs server/api.mjs server/voices.mjs server/tts-worker.py server/japanese.py
+src/main.ts agent/index.mjs server/start.mjs server/api.mjs server/voices.mjs server/tts-worker.py server/japanese.py
 mate-console/index.html mate-console/app.mjs mate-console/style.css studio/ui/build.mjs studio/ui/index.html
 tests/browser/vr-ui.mjs tests/browser/server.mjs tests/browser/watch.mjs tests/browser/xr.mjs
 docs/对话与行为.md docs/设备与验收.md docs/资源与交付.md docs/architecture/README.md docs/architecture/plan.md docs/architecture/content.md
@@ -43,7 +43,7 @@ output/showcase/Stereo.mp4 output/showcase/Call.mp4 output/showcase/Recital.mp4 
 # Source files may grow with the project. Never recursively collect recordings,
 # generated previews, hidden folders, weights or arbitrary files from public/.
 CODE = {".mjs", ".ts", ".css", ".glsl", ".vert", ".frag", ".py", ".html", ".sh", ".md", ".cmd"}
-APP = ("src/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/architecture/")
+APP = ("src/", "agent/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/architecture/")
 TOOLS = ("scripts/", "tests/", "studio/", "docs/", ".agents/skills/character-workshop/")
 
 
