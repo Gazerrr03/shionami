@@ -214,7 +214,7 @@ function say(line, seconds) {
   // back to a synthetic envelope otherwise. Onomatopoeia stays silent.
   const speakable = !/^\s*(Zzz|zZz)/.test(line)
   if (speakable && voice?.speak(line)) {
-    rig?.speak(30, { voice: true })
+    rig?.stopSpeech()
   } else {
     rig?.speak(hold / 1000)
   }
@@ -641,6 +641,7 @@ async function boot() {
   voice.onEnd = () => rig?.stopSpeech()
   // The bubble stays up for as long as the line actually takes to say.
   voice.onStart = ({ duration }) => {
+    rig.speak(duration, { voice: true })
     if (lastLine) ui.showBubble(lastLine, Math.max(1200, duration * 1000 + 400))
   }
   voice.setEnabled(config.voice !== false)
@@ -799,7 +800,7 @@ window.pet = {
   },
   voiceState() {
     return {
-      provider: voice.info?.provider ?? null,
+      provider: voice.playing ? voice.provider : voice.info?.provider ?? null,
       voice: voice.info?.voice ?? null,
       enabled: voice.enabled,
       available: voice.available,

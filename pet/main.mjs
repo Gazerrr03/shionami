@@ -432,25 +432,31 @@ async function runSnapshot() {
   await win.webContents.executeJavaScript(
     "window.pet?.idle(false); document.getElementById('hint')?.style.setProperty('display','none')",
   )
-  await new Promise((done) => setTimeout(done, 700))
+  // Let the one-shot greeting (900 ms after ready) run before our test line.
+  await new Promise((done) => setTimeout(done, 1100))
 
-  // Speak a real line and sample the analyser while it plays.
+  // Give synthesis its own deadline. Check the analyser and the actual face
+  // in the same frame, within three seconds of playback starting.
   const speak = await win.webContents.executeJavaScript(`(async () => {
     const before = window.pet.voiceState()
+    const start = performance.now()
     window.pet.say('你回来啦，今天也要打起精神哦。', 3200)
-    const samples = []
-    for (let i = 0; i < 30; i++) {
-      await new Promise(done => setTimeout(done, 100))
+    let firstPlaybackMs = null, provider = null, mouthPeak = 0, face = { open: 0 }
+    while (performance.now() - start < (firstPlaybackMs === null ? 30000 : firstPlaybackMs + 3000)) {
+      await new Promise(done => setTimeout(done, 50))
       const state = window.pet.voiceState()
-      samples.push({ playing: state.playing, open: +state.open.toFixed(3), round: +state.round.toFixed(3) })
-      if (state.playing && state.open > 0.2) break
+      if (!state.playing) continue
+      firstPlaybackMs ??= Math.round(performance.now() - start)
+      provider = state.provider
+      const f = window.pet.rig.faceValues
+      if (state.open > mouthPeak) {
+        mouthPeak = state.open
+        face = { open: f['Lip.Open'], round: f['Lip.Round'], blush: f.Blush }
+      }
+      if (mouthPeak > 0.2 && face.open > 0.05) break
     }
-    return { before, samples, after: window.pet.voiceState() }
+    return { before, provider, firstPlaybackMs, mouthPeak, face }
   })()`)
-  const mouth = speak.samples.reduce((best, item) => (item.open > best.open ? item : best), { open: 0 })
-  const lipTarget = await win.webContents.executeJavaScript(
-    "(() => { const f = window.pet.rig.faceValues; return { open: f['Lip.Open'], round: f['Lip.Round'], blush: f.Blush } })()",
-  )
 
   await new Promise((done) => setTimeout(done, 300))
   await win.webContents.executeJavaScript("window.pet?.do('pat')")
@@ -469,13 +475,14 @@ async function runSnapshot() {
   const voiceStatus = voice?.status?.() ?? null
   const report = {
     ready,
-    provider: speak.before.provider,
+    provider: speak.provider,
+    firstPlaybackMs: speak.firstPlaybackMs,
     voice: speak.before.voice,
     voiceEngines: voiceStatus?.engines ?? null,
     voiceWarm: voiceStatus ? { zh: voiceStatus.languages.zh.warm, ja: voiceStatus.languages.ja.warm } : null,
-    spokeAudio: speak.samples.some((item) => item.playing),
-    mouthPeak: mouth.open,
-    mouthInFace: lipTarget,
+    spokeAudio: speak.firstPlaybackMs !== null,
+    mouthPeak: speak.mouthPeak,
+    mouthInFace: speak.face,
     hoverHead: hover,
     skirtSolver: skirt,
     capture: { file: target, ...image.getSize(), empty: image.isEmpty() },
@@ -493,7 +500,7 @@ async function runSnapshot() {
   if (!report.provider) failures.push('no voice provider')
   if (!report.spokeAudio) failures.push('no audio played for a spoken line')
   if (!(report.mouthPeak > 0.05)) failures.push('mouth never opened while speaking')
-  if (!(lipTarget.open > 0.05)) failures.push('face morph Lip.Open stayed closed while speaking')
+  if (!(speak.face.open > 0.05)) failures.push('face morph Lip.Open stayed closed while speaking')
   if (hover !== 'head') failures.push('head zone not reachable: ' + hover)
   if (!skirt.solver) failures.push('shared skirt solver did not load from src/game')
   if (image.isEmpty()) failures.push('capture was empty')
