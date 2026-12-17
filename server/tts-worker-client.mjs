@@ -6,9 +6,7 @@
 // carry their own copy of the handshake, the base64 PCM decode and the
 // cancellation rules. This is that code, once.
 //
-// The worker streams by default: packets arrive every ~120 ms, so playback can
-// start while the rest of the line is still being generated. A caller that
-// passes `onChunk` receives them as they land; a caller that does not gets the
+// A caller that passes `onChunk` receives packets as they land. Others get the
 // whole take as one Float32Array when the line is done.
 import { spawn } from 'node:child_process'
 import { createInterface } from 'node:readline'
@@ -24,51 +22,49 @@ export function openWorker({
   requestTimeout = 90_000,
 } = {}) {
   if (!python || !script) throw new Error('openWorker needs a python and a script')
-  const child = spawn(python, [script, ...args], { cwd, stdio: ['pipe', 'pipe', 'pipe'] })
+  const child = spawn(python, [script, ...args], { cwd, stdio: ['pipe', 'pipe', onStderr ? 'pipe' : 'inherit'] })
   const pending = new Map()
   let nextId = 1
 
   // A ready, idle worker must not keep a CLI script (or a test) alive.
   function retain(active) {
     const method = active ? 'ref' : 'unref'
-    for (const handle of [child, child.stdin, child.stdout]) handle[method]?.()
+    for (const handle of [child, child.stdin, child.stdout, child.stderr]) handle?.[method]?.()
   }
   if (onStderr) {
     child.stderr.on('data', (chunk) => onStderr(chunk.toString().trim()))
   }
   return new Promise((resolve, reject) => {
-    const timeout = (ms) => new Error(`${script} timed out`)
-    const loading = setTimeout(() => fail(timeout(readyTimeout)), readyTimeout)
+    let closed
+    const timeout = () => fail(new Error(`${script} timed out`))
+    const loading = setTimeout(timeout, readyTimeout)
     const fail = (error) => {
+      if (closed) return
+      closed = error
       clearTimeout(loading)
-      onClose()
       for (const item of pending.values()) {
         item.dispose()
         item.reject(error)
       }
       pending.clear()
       reject(error)
+      child.stdin.end()
       if (child.exitCode === null && !child.killed) child.kill()
-    }
-    const close = () => {
-      clearTimeout(loading)
-      try {
-        child.stdin.end()
-        child.kill()
-      } catch {}
-      pending.clear()
+      retain(false)
+      onClose()
     }
     const ready = {
-      close,
+      close: () => fail(new Error('Speech worker closed')),
       // Text in, audio out. With `onChunk` the packets are handed over as they
       // arrive and the promise resolves with no value; without it the promise
       // resolves to { sampleRate, samples } for the whole line.
       synthesize(text, { onChunk, signal, timeout: requestTimeoutMs = requestTimeout } = {}) {
+        if (closed) return Promise.reject(closed)
         signal?.throwIfAborted()
         const id = nextId++
         retain(true)
         return new Promise((resolveLine, rejectLine) => {
-          const timer = setTimeout(() => timeout(requestTimeoutMs), requestTimeoutMs)
+          const timer = setTimeout(timeout, requestTimeoutMs)
           const cancel = () => child.stdin.write(JSON.stringify({ cancel: id }) + '\n')
           const dispose = () => {
             clearTimeout(timer)
@@ -90,6 +86,7 @@ export function openWorker({
       } catch {
         return
       }
+      if (closed) return
       if (msg.ready) {
         clearTimeout(loading)
         retain(false)

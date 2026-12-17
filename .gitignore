@@ -39,6 +39,7 @@ output/qa/quest-dialogue-review/
 /output/qa/quest3-qwen-rtf-20261214/measurements.json
 
 # Local reference material and voice auditions
+/pet/docs/voice-sample.m4a
 /docs/quest3/whale-maid-tripo/reference/turnaround.jpg
 /output/qa/quest3-tts-20261214/*.wav
 
