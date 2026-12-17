@@ -2,7 +2,17 @@
 
 以《时空中的绘旅人》叶瑄的白银骑士造型为对象，记录一个展示模型向实时角色迭代的过程。非官方同人学习作品。代号为「白银」，目录名为 `silver`。当前只存放制作素材，游戏仍使用澪。
 
-[Blender 母版](YeXuan.blend) · [四视图](reference/Turnaround.png) · [眉眼近景](reference/Eyes.png) · [基线测量脚本](baseline.py)
+[面部制作计划与选型记录](FACE-PLAN.md) · [Blender 母版](YeXuan.blend) · [四视图](reference/Turnaround.png) · [眉眼近景](reference/Eyes.png) · [基线测量脚本](baseline.py)
+
+## 白银 16C-3 · 脸型与长睫
+
+[Blender 工程](face-16c3/Silver-16C3.blend) · [离线对照与试调](face-16c3/index.html) · [参考图与出处](reference/face-16c3/README.md) · [侧转 38°](face-16c3/quarter.jpg)
+
+![左为 16C-2C，右为 16C-3](face-16c3/comparison.jpg)
+
+本轮候选保留 15 的身体和原唇位。先看[新旧眼睛](face-16c3/eyes.jpg)，再看[固定新眼睛后的脸型对照](face-16c3/contour.jpg)。下载 HTML 后可直接在浏览器查看 27 组眼部试调图。试调只影响页面的眼部特写。
+
+用 Blender 4.5 LTS 打开模型，选中「叶瑄 / Controls」骨架，在「物体属性 → 自定义属性」调节「3 · 脸型」。1 是新版，0 保留新眼睛并恢复上一版脸型。眼尾红、睫尾和睁眼幅度可分别调节，默认值见[制作记录](FACE-PLAN.md)。
 
 ## 白银 15 · 体型基准
 
