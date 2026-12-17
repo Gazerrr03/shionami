@@ -224,6 +224,25 @@ export class PetRig {
   }
 
   // --- gestures ----------------------------------------------------------
+  // The workbench can jump backwards or switch from a clip to a procedural
+  // gesture. Start from the same pose, clocks and spring history each time.
+  resetPreview() {
+    this.mixer.stopAllAction()
+    this.mixer.time = 0
+    this.oneShot = this.baseAction = null
+    this.playBase('idle', 0)
+    this.baseAction.stopFading().setEffectiveTimeScale(1).setEffectiveWeight(1)
+    this.time = 0
+    this.gesture = this.wink = null
+    this.sleeping = false
+    this.setExpression('neutral')
+    this.faceBase = zeroFace()
+    Object.assign(this.blink, { next: Infinity, t: -1, value: 0 })
+    Object.assign(this.turn, { angle: 0, target: 0, holdUntil: 0 })
+    for (const spring of Object.values(this.springs)) spring.value = spring.velocity = 0
+    this.skirtSolver = walkingSkirt?.(this.boneMap)
+  }
+
   startGesture(gesture) {
     // A gesture that turns her body owns the turn only while it runs. Anything
     // that replaces it brings her back to face the viewer.

@@ -64,21 +64,24 @@ export function saveMotions(root, nextLibrary, expectedRevision) {
   const source = resolve(root, 'public/motions.json')
   const live = resolve(root, 'dist/motions.json')
   const currentFile = resolveAsset(root, 'public/motions.json')
-  const before = existsSync(currentFile) ? readFileSync(currentFile, 'utf8') : null
-  if (expectedRevision && before !== null && hash(before) !== expectedRevision) {
+  if (typeof expectedRevision !== 'string' || !expectedRevision.trim()) {
+    throw new MotionError('缺少动作库版本，请重新载入后再保存。')
+  }
+  if (!existsSync(currentFile)) throw new MotionError('动作库文件已移除，请恢复后再保存。')
+  const before = readFileSync(currentFile, 'utf8')
+  if (hash(before) !== expectedRevision) {
     return { conflict: true, current: readMotions(root) }
   }
   const library = validateMotionLibrary(nextLibrary)
   const text = JSON.stringify(library, null, 2) + '\n'
   const built = existsSync(resolve(root, 'dist/index.html'))
   mkdirSync(dirname(source), { recursive: true })
-  const existed = existsSync(source)
-  const previousOwn = existed ? readFileSync(source) : null
   replace(source, text)
   try {
     if (built) replace(live, text)
   } catch (error) {
-    if (previousOwn !== null) replace(source, previousOwn)
+    if (currentFile === source) replace(source, before)
+    else rmSync(source, { force: true })
     throw error
   }
   return {

@@ -33,6 +33,7 @@ import {
 } from './byok.mjs'
 import { handleGlassApi } from './vr-glass.mjs'
 import { MotionError, readExpressions, readMotions, saveMotions } from './motions.mjs'
+import { MOTION_MODEL } from '../shared/motions.js'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const threeRoot = resolve(repoRoot, 'node_modules/three')
@@ -42,6 +43,8 @@ const assets = new Map([
   ['/app.mjs', ['app.mjs', 'text/javascript']],
   ['/live.mjs', ['live.mjs', 'text/javascript']],
   ['/motion.mjs', ['motion.mjs', 'text/javascript']],
+  ['/motion-stage.mjs', ['motion-stage.mjs', 'text/javascript']],
+  ['/game/performance.mjs', ['../src/game/performance.mjs', 'text/javascript']],
   ['/desire.mjs', ['../src/game/desire.mjs', 'text/javascript']],
   ['/style.css', ['style.css', 'text/css']],
   ['/tide.svg', ['tide.svg', 'image/svg+xml']],
@@ -50,6 +53,7 @@ const assets = new Map([
 const sharedModules = new Set(['rig.js', 'expressions.js', 'motions.js'])
 const gameModules = new Set([
   'deepseek-face',
+  'deepseek-performance',
   'deepseek-eyes',
   'deepseek-mouth',
   'deepseek-weight',
@@ -235,9 +239,9 @@ export function createConsoleServer({
         res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
         return res.end(code)
       }
-      if (req.method === 'GET' && path === '/models/quest3/deepseek.glb') {
-        const candidate = resolve(root, 'public/models/quest3/deepseek.glb')
-        const file = existsSync(candidate) ? candidate : resolve(repoRoot, 'public/models/quest3/deepseek.glb')
+      if (req.method === 'GET' && path === MOTION_MODEL) {
+        const candidate = resolve(root, 'public' + MOTION_MODEL)
+        const file = existsSync(candidate) ? candidate : resolve(repoRoot, 'public' + MOTION_MODEL)
         if (!existsSync(file)) return send(404, {})
         const data = readFileSync(file)
         res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': data.length })

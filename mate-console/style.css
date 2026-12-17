@@ -220,7 +220,7 @@ footer code {margin-left:4px}
 .badge.draft {background:#fff4e2;color:#9b5b14}
 .badge.warn {background:#fff0ea;color:#9b361e}
 .badge.muted {background:#edf2f1;color:var(--muted)}
-.motion-list {margin-top:12px;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;divide-y:1px solid var(--line)}
+.motion-list {margin-top:12px;max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}
 .motion-item {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
 .motion-item:last-child {border-bottom:none}
 .motion-item:hover {background:#f6faf9}

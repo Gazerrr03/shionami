@@ -117,7 +117,8 @@ const ASSET_TABS = new Set(['motions', 'expressions', 'surfaces'])
 async function openMotionWorkbench(tab) {
   if (!motionWorkbench) {
     const mod = await import('./motion.mjs')
-    motionWorkbench = mod.createMotionWorkbench({
+    if ($('#' + tab).hidden) return
+    motionWorkbench ??= mod.createMotionWorkbench({
       api,
       notice,
       onDirty: (state) => {
@@ -161,7 +162,7 @@ for (const button of document.querySelectorAll('[data-tab]')) {
       : isVr
         ? '在模拟房间里微调液态玻璃参数，应用后 VR 腕表与字幕自动同步。'
         : tab === 'motions'
-          ? '统一维护面向 VR 与移动端的共享动作资产，修改骨骼曲线后实时试演并热更新。'
+          ? '在工作台试演动作并保存到文件。游戏、手机原型与桌宠尚未读取这套动作库。'
           : tab === 'expressions'
             ? '浏览并试演 9 项基础表情预设与微表演词条，对齐脸部与呆毛/耳鳍反馈。'
             : tab === 'surfaces'
@@ -746,8 +747,8 @@ window.addEventListener('keydown', (event) => {
     event.preventDefault()
     if (!$('#vr-ui').hidden) void vrPreview?.save()
     else if (!$('#motions').hidden) void motionWorkbench?.save()
-    else if ($('#byok').hidden) save()
-    else saveByok()
+    else if (!$('#byok').hidden) void saveByok()
+    else if (['persona', 'memory', 'skills'].some(id => !$('#' + id).hidden)) void save()
   }
 })
 window.addEventListener('beforeunload', (event) => {

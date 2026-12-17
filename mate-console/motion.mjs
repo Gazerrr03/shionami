@@ -1,7 +1,8 @@
 // Motion & Asset Workbench module for Mate Console.
 // Handles the Assets domain (Motions, Expressions), the Surfaces domain overview
 // (VR & Mobile mapping checks), and the shared 3D dual-surface preview stage.
-import { compileMotionGesture, MOTION_ZONES } from '/shared/motions.js'
+import { MOTION_ZONES } from '/shared/motions.js'
+import { createStage } from './motion-stage.mjs'
 
 const $ = (selector) => document.querySelector(selector)
 const el = (tag, text, className) => {
@@ -52,257 +53,6 @@ const SIDE_MODE_LABELS = {
 
 const clone = (value) => JSON.parse(JSON.stringify(value))
 
-function createStage({ onTick }) {
-  let THREE, OrbitControls, PetRig
-  let renderer, scene, camera, controls, rig, grid
-  let rafId = 0
-  let running = false
-  let paused = false
-  let lastNow = 0
-  let ready = false
-  let loading = null
-  let surfaceMode = 'mobile'
-  let pokeSide = 1
-  let activeMotion = null
-  let currentExprBeat = null
-
-  const overlay = $('#stageOverlay')
-  const canvas = $('#motionCanvas')
-  const viewport = $('#motionViewport')
-
-  function setOverlay(text, visible = true) {
-    if (!overlay) return
-    overlay.textContent = text
-    overlay.hidden = !visible
-  }
-
-  function applyCamera(mode) {
-    surfaceMode = mode
-    viewport.dataset.surface = mode
-    for (const btn of document.querySelectorAll('[data-surface-view]')) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.surfaceView === mode))
-    }
-    if (!camera || !controls) return
-    if (mode === 'mobile') {
-      camera.fov = 34
-      camera.position.set(0, 1.08, 2.28)
-      controls.target.set(0, 0.96, 0)
-      if (grid) grid.visible = false
-    } else {
-      camera.fov = 42
-      camera.position.set(0.55, 1.28, 2.85)
-      controls.target.set(0, 0.88, 0)
-      if (grid) grid.visible = true
-    }
-    camera.updateProjectionMatrix()
-    controls.update()
-  }
-
-  function resize() {
-    if (!renderer || !camera || !viewport) return
-    const width = Math.max(1, viewport.clientWidth)
-    const height = Math.max(1, viewport.clientHeight)
-    renderer.setSize(width, height, false)
-    camera.aspect = width / height
-    camera.updateProjectionMatrix()
-  }
-
-  async function ensureLoaded(modelUrl = '/models/quest3/deepseek.glb') {
-    if (ready) return true
-    if (loading) return loading
-    loading = (async () => {
-      try {
-        setOverlay('正在加载 3D 引擎与角色模型…', true)
-        const [threeMod, orbitMod, rigMod] = await Promise.all([
-          import('/vendor/three/build/three.module.js'),
-          import('/vendor/three/examples/jsm/controls/OrbitControls.js'),
-          import('/shared/rig.js'),
-        ])
-        THREE = threeMod
-        OrbitControls = orbitMod.OrbitControls
-        PetRig = rigMod.PetRig
-
-        renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-        renderer.outputColorSpace = THREE.SRGBColorSpace
-
-        scene = new THREE.Scene()
-        camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40)
-
-        const hemi = new THREE.HemisphereLight(0xf6fbfa, 0x263842, 1.05)
-        scene.add(hemi)
-        const dir = new THREE.DirectionalLight(0xffffff, 0.45)
-        dir.position.set(1.5, 2.5, 2)
-        scene.add(dir)
-
-        grid = new THREE.GridHelper(4.4, 16, 0x3b867d, 0x243b42)
-        grid.position.y = 0
-        grid.visible = surfaceMode === 'vr'
-        scene.add(grid)
-
-        controls = new OrbitControls(camera, canvas)
-        controls.enableDamping = true
-        controls.dampingFactor = 0.08
-        controls.minDistance = 1.1
-        controls.maxDistance = 5.5
-        controls.maxPolarAngle = Math.PI * 0.54
-
-        rig = new PetRig({ scene, camera })
-        await rig.load(modelUrl)
-        applyCamera(surfaceMode)
-        resize()
-        new ResizeObserver(resize).observe(viewport)
-        ready = true
-        setOverlay('', false)
-        startLoop()
-        return true
-      } catch (err) {
-        setOverlay('3D 舞台无法初始化（' + (err?.message || '需要 WebGL 支持') + '），仍可继续编辑与保存动作库。', true)
-        loading = null
-        return false
-      }
-    })()
-    return loading
-  }
-
-  function stepExpressionBeat(dt) {
-    if (!currentExprBeat || !rig) return
-    currentExprBeat.t += dt
-    const p = currentExprBeat.t / currentExprBeat.duration
-    if (p >= 1) {
-      currentExprBeat = null
-      rig.setExpression('neutral')
-      return
-    }
-    const beats = currentExprBeat.beats
-    if (!beats.length) return
-    let target = beats[0][1]
-    for (const [at, pose] of beats) {
-      if (p >= at) target = pose
-    }
-    if (target.curl) rig.rot('Curl', -target.curl * 0.45, 0, 0)
-    if (target.fins) {
-      rig.rot('Fin.L', 0, 0, -target.fins * 0.45)
-      rig.rot('Fin.R', 0, 0, target.fins * 0.45)
-    }
-    if (target.tilt) rig.rot('Head', 0, 0, target.tilt * 0.16)
-    if (target.down) rig.rot('Head', target.down * 0.12, 0, 0)
-  }
-
-  function frame(now) {
-    if (!running) return
-    rafId = requestAnimationFrame(frame)
-    const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 1 / 60
-    lastNow = now
-    if (rig?.loaded) {
-      if (!paused) {
-        rig.update(dt)
-        stepExpressionBeat(dt)
-      }
-      if (rig.gesture && activeMotion) {
-        const dur = Math.max(0.01, rig.gesture.seconds || activeMotion.seconds || 1)
-        const t = Math.min(dur, rig.gesture.t || 0)
-        onTick?.(t, dur)
-      }
-    }
-    controls?.update()
-    renderer?.render(scene, camera)
-  }
-
-  function startLoop() {
-    if (running || !ready) return
-    running = true
-    lastNow = 0
-    rafId = requestAnimationFrame(frame)
-  }
-
-  function pauseLoop() {
-    running = false
-    if (rafId) cancelAnimationFrame(rafId)
-    rafId = 0
-  }
-
-  function playMotion(motion) {
-    activeMotion = motion
-    currentExprBeat = null
-    if (!motion || !rig?.loaded) return
-    paused = false
-    $('#stagePause').textContent = '暂停'
-    rig.pokeSide = pokeSide
-    const scale = surfaceMode === 'mobile' ? (motion.mobile?.scale ?? 1) : 1
-    const compiled = compileMotionGesture(motion, { scale })
-    if (motion.id !== 'wake' && rig.sleeping && motion.sleeping !== true) rig.sleeping = false
-    rig.startGesture(compiled)
-    onTick?.(0, compiled.seconds)
-  }
-
-  function scrubTo(fraction) {
-    if (!rig?.loaded || !activeMotion) return
-    if (!rig.gesture || rig.gesture.key !== activeMotion.id) {
-      playMotion(activeMotion)
-    }
-    paused = true
-    $('#stagePause').textContent = '继续'
-    const dur = Math.max(0.01, rig.gesture.seconds || activeMotion.seconds || 1)
-    rig.gesture.t = Math.min(dur - 0.001, Math.max(0, fraction * dur))
-    if (rig.oneShot && activeMotion.kind === 'clip') {
-      rig.oneShot.time = rig.gesture.t * (activeMotion.timeScale ?? 1)
-    }
-    rig.update(0.0001)
-    renderer?.render(scene, camera)
-    onTick?.(rig.gesture.t, dur)
-  }
-
-  function previewExpressionPreset(name) {
-    if (!rig?.loaded) return
-    activeMotion = null
-    currentExprBeat = null
-    paused = false
-    $('#stagePause').textContent = '暂停'
-    rig.stopGesture()
-    rig.setExpression(name, { hold: 4 })
-  }
-
-  function previewExpressionSkill(skill) {
-    if (!rig?.loaded) return
-    activeMotion = null
-    paused = false
-    $('#stagePause').textContent = '暂停'
-    rig.stopGesture()
-    const duration = Array.isArray(skill.duration) ? skill.duration[1] || 1.6 : 1.6
-    // Map skill tone to nearest base preset while beats animate secondary bones.
-    const hasSmile = skill.beats?.some(([, b]) => (b.smile || 0) > 0.3)
-    const hasBlush = skill.beats?.some(([, b]) => (b.blush || 0) > 0.25)
-    const hasWide = skill.beats?.some(([, b]) => (b.eyes || 0) > 0.45)
-    const preset = hasBlush ? 'shy' : hasWide ? 'surprise' : hasSmile ? 'smile' : 'attention'
-    rig.setExpression(preset, { hold: duration + 0.3 })
-    currentExprBeat = { t: 0, duration, beats: skill.beats || [] }
-  }
-
-  return {
-    ensureLoaded,
-    startLoop,
-    pauseLoop,
-    applyCamera,
-    playMotion,
-    scrubTo,
-    previewExpressionPreset,
-    previewExpressionSkill,
-    togglePause() {
-      paused = !paused
-      $('#stagePause').textContent = paused ? '继续' : '暂停'
-      return paused
-    },
-    toggleSide() {
-      pokeSide = -pokeSide
-      $('#stageSide').textContent = pokeSide > 0 ? '右侧触发' : '左侧触发'
-      if (activeMotion) playMotion(activeMotion)
-    },
-    getSurfaceMode: () => surfaceMode,
-    isReady: () => ready,
-  }
-}
-
 export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
   let snapshot = null
   let draft = null
@@ -310,6 +60,7 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
   let expressionsData = null
   let selectedId = null
   let saving = false
+  let pendingField = null
   let activeTab = 'motions'
   let activeExprPreset = 'neutral'
 
@@ -324,7 +75,7 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
 
   function isDirty() {
     if (!snapshot || !draft) return false
-    return JSON.stringify(draft) !== JSON.stringify(snapshot.library)
+    return !!pendingField || JSON.stringify(draft) !== JSON.stringify(snapshot.library)
   }
 
   function updateStatus(customText, state) {
@@ -371,7 +122,7 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
     const surfacesText = motion.surfaces.length ? motion.surfaces.map((s) => (s === 'vr' ? 'VR' : 'Mobile')).join(' + ') : '未开放'
     metaBox.replaceChildren(
       el('span', motion.name + ' (' + motion.id + ') · ' + kindText),
-      el('span', '表情 ' + motion.expression + ' · 开放端 ' + surfacesText, 'badge'),
+      el('span', '表情 ' + motion.expression + ' · 目标端 ' + surfacesText, 'badge'),
     )
     rawBox.textContent = JSON.stringify(motion, null, 2)
   }
@@ -380,15 +131,16 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
     if (!draft) return
     const total = draft.motions.length
     const clips = draft.clips.length
-    const vrCount = draft.motions.filter((m) => m.surfaces.includes('vr')).length
-    const mobileCount = draft.motions.filter((m) => m.surfaces.includes('mobile')).length
+    const published = draft.motions.filter(m => m.status === 'published')
+    const vrCount = published.filter(m => m.surfaces.includes('vr')).length
+    const mobileCount = published.filter(m => m.surfaces.includes('mobile')).length
     const draftCount = draft.motions.filter((m) => m.status === 'draft').length
     const box = $('#motionSummary')
     box.replaceChildren(
       el('span', '烘焙 Clip ' + clips + ' 段', 'chip'),
       el('span', '总动作 ' + total + ' 个', 'chip'),
-      el('span', 'VR 开放 ' + vrCount, 'chip'),
-      el('span', 'Mobile 开放 ' + mobileCount, 'chip'),
+      el('span', 'VR 已发布 ' + vrCount, 'chip'),
+      el('span', 'Mobile 已发布 ' + mobileCount, 'chip'),
       el('span', '草稿 ' + draftCount, draftCount ? 'badge draft' : 'badge muted'),
     )
   }
@@ -712,11 +464,7 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
       draft.motions.splice(idx, 1)
       selectedId = draft.motions[Math.min(idx, draft.motions.length - 1)]?.id || null
       updateStatus()
-      renderSummary()
-      renderList()
-      renderEditor()
-      renderSurfaces()
-      updateStageMeta(currentMotion())
+      renderLibrary()
     }
     actionsRow.append(dupBtn, delBtn)
     basicHead.append(actionsRow)
@@ -893,8 +641,8 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
 
     const surfChecks = el('div', undefined, 'me-checks')
     for (const [key, label] of [
-      ['vr', '开放至 VR 空间端'],
-      ['mobile', '开放至移动端'],
+      ['vr', '适配 VR 空间端'],
+      ['mobile', '适配移动端'],
     ]) {
       const cb = document.createElement('input')
       cb.type = 'checkbox'
@@ -1027,6 +775,7 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
         activeExprPreset = name
         renderExpressions()
         stage.previewExpressionPreset(name)
+        $('#motionJsonRaw').textContent = JSON.stringify({ expression: name })
         $('#stageMeta').replaceChildren(
           el('span', '基础表情预设 · ' + (EXPRESSION_LABELS[name] || name)),
           el('span', 'shared/expressions.js', 'badge'),
@@ -1081,13 +830,17 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
     const zoneBox = $('#mobileZoneSummary')
     zoneBox.replaceChildren()
     for (const z of MOTION_ZONES) {
-      const bound = draft.motions.filter((m) => m.mobile?.zone === z.id)
-      const tap = bound.find((m) => m.mobile.trigger === 'tap' || m.mobile.trigger === 'repeat')
-      const hold = bound.find((m) => m.mobile.trigger === 'hold' || m.mobile.trigger === 'repeat')
+      const bound = draft.motions.filter(m => m.mobile?.zone === z.id && m.mobile.trigger !== 'none')
+      const published = bound.filter(m => m.status === 'published' && m.surfaces.includes('mobile'))
+      const taps = published.filter(m => ['tap', 'repeat'].includes(m.mobile.trigger))
+      const holds = published.filter(m => ['hold', 'repeat'].includes(m.mobile.trigger))
+      const [tap] = taps
+      const [hold] = holds
       const issues = []
       if (!bound.length) issues.push('未绑定动作')
+      if (taps.length > 1 || holds.length > 1) issues.push('同一触发方式绑定多个动作')
       for (const item of bound) {
-        if (!item.surfaces.includes('mobile')) issues.push(item.id + ' 未开放移动端')
+        if (!item.surfaces.includes('mobile')) issues.push(item.id + ' 未选择移动端')
         if (item.status !== 'published') issues.push(item.id + ' 仍是草稿')
       }
       const card = el('div', undefined, 'surface-card' + (issues.length ? ' issue' : ''))
@@ -1126,12 +879,12 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
     }
 
     // VR summary
-    const vrMotions = draft.motions.filter((m) => m.surfaces.includes('vr'))
+    const vrMotions = draft.motions.filter(m => m.status === 'published' && m.surfaces.includes('vr'))
     const contactCount = vrMotions.filter((m) => m.vr?.allowContact).length
     const standingCount = vrMotions.filter((m) => m.vr?.posture === 'standing').length
     const anyPosture = vrMotions.filter((m) => (m.vr?.posture || 'any') === 'any').length
     $('#vrMotionStats').replaceChildren(
-      el('span', 'VR 已开放 ' + vrMotions.length + ' 个动作', 'badge'),
+      el('span', 'VR 已发布 ' + vrMotions.length + ' 个动作', 'badge'),
       el('span', '全姿态兼容 ' + anyPosture, 'badge muted'),
       el('span', '仅站姿 ' + standingCount, 'badge muted'),
       el('span', '近距离接触 ' + contactCount, 'badge draft'),
@@ -1171,6 +924,19 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
   }
 
   function bindOnce() {
+    const editor = $('#motionEditor')
+    editor.addEventListener('input', ({ target }) => {
+      if (!target.onchange || !['number', 'text'].includes(target.type)) return
+      pendingField = target
+      updateStatus()
+    })
+    const commit = ({ target }) => {
+      if (target !== pendingField) return
+      pendingField = null
+      updateStatus()
+    }
+    editor.addEventListener('change', commit)
+    editor.addEventListener('focusout', commit)
     $('#motionSearch').oninput = (e) => {
       filters.query = e.target.value
       renderList()
@@ -1225,27 +991,19 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
       draft = clone(snapshot.library)
       if (!draft.motions.some((m) => m.id === selectedId)) selectedId = draft.motions[0]?.id || null
       updateStatus()
-      renderSummary()
-      renderList()
-      renderEditor()
-      renderSurfaces()
-      updateStageMeta(currentMotion())
+      renderLibrary()
     }
     $('#motionSave').onclick = save
 
     for (const btn of document.querySelectorAll('[data-surface-view]')) {
       btn.onclick = () => {
         stage.applyCamera(btn.dataset.surfaceView)
-        if (currentMotion()) stage.playMotion(currentMotion())
       }
     }
     for (const btn of document.querySelectorAll('[data-stage-mode]')) {
       btn.onclick = () => stage.applyCamera(btn.dataset.stageMode)
     }
-    $('#stagePlay').onclick = () => {
-      const m = currentMotion()
-      if (m) stage.playMotion(m)
-    }
+    $('#stagePlay').onclick = stage.replay
     $('#stagePause').onclick = () => stage.togglePause()
     $('#stageSide').onclick = () => stage.toggleSide()
     $('#stageResetCam').onclick = () => stage.applyCamera(stage.getSurfaceMode())
@@ -1253,45 +1011,53 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
   }
 
   let bound = false
-  let dataLoaded = false
+  let loadingData = null
+  let activation = 0
 
   async function loadData() {
-    if (dataLoaded) return
     const [motionsRes, exprRes] = await Promise.all([api('motions'), api('expressions')])
     snapshot = motionsRes
     draft = clone(motionsRes.library)
     meta = motionsRes.meta
     expressionsData = exprRes
     selectedId = draft.motions[0]?.id || null
-    dataLoaded = true
     updateStatus()
+    renderExpressions()
+  }
+
+  function renderLibrary() {
     renderSummary()
     renderList()
     renderEditor()
-    renderExpressions()
     renderSurfaces()
-    updateStageMeta(currentMotion())
+    if (activeTab === 'motions') {
+      updateStageMeta(currentMotion())
+      stage.playMotion(currentMotion())
+    }
   }
 
   async function save() {
-    if (saving || !isDirty()) return
+    if (saving) return
+    // Numeric fields, ID and tags commit on change. A shortcut may arrive
+    // before focus leaves the editor, including when it is the only edit.
+    if ($('#motionEditor').contains(document.activeElement)) document.activeElement.blur()
+    if (!isDirty()) return
+    const submitted = clone(draft)
     saving = true
     updateStatus()
     try {
-      const res = await api('motions', 'PUT', {
-        library: draft,
-        revision: snapshot.revision,
-      })
+      const res = await api('motions', 'PUT', { library: submitted, revision: snapshot.revision })
       snapshot = res
-      draft = clone(res.library)
-      if (!draft.motions.some((m) => m.id === selectedId)) selectedId = draft.motions[0]?.id || null
-      renderSummary()
-      renderList()
-      renderEditor()
-      renderSurfaces()
-      updateStageMeta(currentMotion())
-      updateStatus(res.built ? '已保存并同步到已构建游戏' : '已保存到 public/motions.json', 'ok')
-      notice(res.built ? '动作库已保存并同步到 dist/motions.json。' : '动作库已保存到 public/motions.json。')
+      if (!pendingField && JSON.stringify(draft) === JSON.stringify(submitted)) {
+        draft = clone(res.library)
+        renderLibrary()
+      }
+      if (isDirty()) {
+        updateStatus('已保存上一版，仍有未保存修改', 'dirty')
+      } else {
+        updateStatus('已保存到动作库文件', 'ok')
+        notice(res.built ? '已写入 public 和 dist 的 motions.json。' : '已写入 public/motions.json。')
+      }
     } catch (err) {
       updateStatus(err.message || '保存失败', 'dirty')
       notice(err.message || '保存动作库失败。')
@@ -1305,22 +1071,29 @@ export function createMotionWorkbench({ api, notice, onDirty, onSwitchTab }) {
   return {
     async activate(tab) {
       activeTab = tab
+      const request = ++activation
       if (!bound) {
         bindOnce()
         bound = true
       }
-      await loadData()
-      renderSummary()
-      renderList()
-      renderEditor()
-      renderSurfaces()
-      const loaded = await stage.ensureLoaded(draft?.model || '/models/quest3/deepseek.glb')
-      if (loaded) {
-        stage.startLoop()
-        if (tab === 'motions' && currentMotion()) stage.playMotion(currentMotion())
+      loadingData ??= loadData().catch(error => {
+        loadingData = null
+        throw error
+      })
+      await loadingData
+      if (request !== activation) return
+      renderLibrary()
+      if (tab === 'expressions') {
+        $('#exprPresets [aria-pressed="true"]')?.click()
+      } else if (tab === 'surfaces') {
+        updateStageMeta(null)
+        stage.playMotion(null)
       }
+      if (await stage.ensureLoaded(draft.model) && request === activation) stage.startLoop()
     },
     pause() {
+      activation++
+      activeTab = null
       stage.pauseLoop()
     },
     save,

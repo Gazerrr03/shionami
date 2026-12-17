@@ -3,6 +3,7 @@
 // Mobile runtimes without depending on pet-private code.
 
 export const MOTION_KINDS = ['procedural', 'clip']
+export const MOTION_MODEL = '/models/quest3/deepseek.glb'
 export const MOTION_CATEGORIES = ['touch', 'idle', 'state', 'menu', 'clip']
 export const MOTION_STATUSES = ['draft', 'published']
 export const MOTION_SURFACES = ['vr', 'mobile']
@@ -254,25 +255,25 @@ export function validateMotionLibrary(data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new MotionError('动作库配置必须是 JSON 对象。')
   }
-  const version = Number(data.version ?? 1)
-  if (version !== 1) throw new MotionError('不支持的动作库版本。')
-  const model = cleanText(data.model ?? '/models/quest3/deepseek.glb', 200, '模型路径', true)
-  const rawClips = Array.isArray(data.clips) ? data.clips : []
-  const clips = rawClips.map(validateClip)
+  if (data.version !== 1) throw new MotionError('不支持的动作库版本。')
+  if (data.model !== MOTION_MODEL) throw new MotionError('当前工作台只支持 deepseek.glb 模型。')
+  if (!Array.isArray(data.clips) || !Array.isArray(data.motions)) {
+    throw new MotionError('动作库必须包含 clips 和 motions 两个数组。')
+  }
+  const clips = data.clips.map(validateClip)
   const clipIds = new Set()
   for (const clip of clips) {
     if (clipIds.has(clip.id)) throw new MotionError(`存在重复的 Clip ID "${clip.id}"。`)
     clipIds.add(clip.id)
   }
-  const rawMotions = Array.isArray(data.motions) ? data.motions : []
-  if (rawMotions.length > 120) throw new MotionError('动作库条目数量超过上限（120）。')
-  const motions = rawMotions.map((item) => validateMotion(item, clipIds))
+  if (data.motions.length > 120) throw new MotionError('动作库条目数量超过上限（120）。')
+  const motions = data.motions.map((item) => validateMotion(item, clipIds))
   const seen = new Set()
   for (const item of motions) {
     if (seen.has(item.id)) throw new MotionError(`存在重复的动作 ID "${item.id}"。`)
     seen.add(item.id)
   }
-  return { version: 1, model, clips, motions }
+  return { version: 1, model: MOTION_MODEL, clips, motions }
 }
 
 // Resolve a bone name according to near/far side mirroring relative to pokeSide.
