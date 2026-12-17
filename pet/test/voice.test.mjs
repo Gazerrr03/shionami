@@ -14,11 +14,13 @@ test('muting cancels a line at synthesis or decode time, including after re-enab
   })
   for (const step of ['synthesis', 'decode']) {
     const pending = Promise.withResolvers()
-    const result = { url: '/voice/test.wav' }
+    const result = { url: '/voice/test.wav', provider: 'say' }
     globalThis.window = { deepseekPet: { speak: () => step === 'synthesis' ? pending.promise : result } }
     globalThis.fetch = async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(4) })
     const voice = new Voice()
     let starts = 0
+    let ends = 0
+    voice.onEnd = () => ends++
     voice.ctx = {
       decodeAudioData: () => step === 'decode' ? pending.promise : { duration: 1 },
       createBufferSource: () => ({ connect() {}, start() { starts++ } }),
@@ -33,6 +35,10 @@ test('muting cancels a line at synthesis or decode time, including after re-enab
     voice.speak('new')
     await tick()
     assert.equal(starts, 1)
+    assert.equal(voice.provider, 'say')
+    voice.setEnabled(false)
+    assert.equal(voice.playing, false)
+    assert.equal(ends, 1)
   }
 })
 

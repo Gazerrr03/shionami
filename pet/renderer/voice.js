@@ -16,6 +16,7 @@ export class Voice {
     this.open = 0
     this.round = 0
     this.playing = false
+    this.provider = null
     this.lastRequest = 0
     this.onEnd = null
     this.onStart = null
@@ -71,8 +72,9 @@ export class Voice {
         const bytes = await response.arrayBuffer()
         const buffer = await this.ctx.decodeAudioData(bytes)
         if (!current()) return
-        this.onStart?.({ duration: buffer.duration })
         this.play(buffer)
+        this.provider = result.provider
+        this.onStart?.({ duration: buffer.duration })
       })
       .catch(() => {})
     return true
@@ -100,6 +102,7 @@ export class Voice {
   stop() {
     // A muted line must stay cancelled even if sound is enabled again before decode finishes.
     this.lastRequest++
+    const wasPlaying = this.playing
     if (this.source) {
       try {
         this.source.onended = null
@@ -110,6 +113,7 @@ export class Voice {
     this.playing = false
     this.open = 0
     this.round = 0
+    if (wasPlaying) this.onEnd?.()
   }
 
   // Called once per frame. Converts RMS into an aperture with a fast attack and

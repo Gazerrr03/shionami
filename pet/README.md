@@ -150,6 +150,6 @@ Electron 侧用一个自检模式验证只有真窗口才能测的部分——�
 cd pet && npx electron . --snapshot --selftest
 ```
 
-它会打印 `provider / spokeAudio / mouthPeak / failures`，失败时以退出码 1 结束，截图写入根目录下的 `.work/pet-test/native.png`。（同样注意上面的 `ELECTRON_RUN_AS_NODE`。）
+它会打印实际播放引擎 `provider`、发起台词至检测到播放的毫秒数 `firstPlaybackMs`、`spokeAudio / mouthPeak / failures`。合成最多等待 30 秒，播放开始后用 3 秒检查音频与口型。失败时以退出码 1 结束，截图写入根目录下的 `.work/pet-test/native.png`。（同样注意上面的 `ELECTRON_RUN_AS_NODE`。）
 
 性能：指针环的命中检测对装饰线网格跳过，并节流到每 110 ms 一次（末尾补一次，避免停在过期的部位上）。实测 420×620 窗口下待机、悬停、悬停抖动、跳舞+悬停都是 60 fps。
