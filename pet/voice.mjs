@@ -19,20 +19,12 @@ import {
   existsSync, mkdirSync, readFileSync, readdirSync,
   renameSync, statSync, unlinkSync, writeFileSync,
 } from 'node:fs'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { pcmToWav, wavDuration } from '../server/wav.mjs'
 import { openWorker } from '../server/tts-worker-client.mjs'
 
 const SAY_RATE = 195
 const SAY_VOICE = { zh: process.env.PET_VOICE || 'Tingting', ja: process.env.PET_VOICE_JA || 'Kyoko' }
-const QWEN_MODEL = 'mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit'
-const QWEN_FILES = [
-  'config.json', 'generation_config.json', 'model.safetensors',
-  'tokenizer_config.json', 'vocab.json', 'merges.txt',
-  'speech_tokenizer/config.json', 'speech_tokenizer/model.safetensors',
-  'speech_tokenizer/preprocessor_config.json',
-]
 const SAMPLE = {
   zh: '今天海风好舒服呀，如果累了就先坐下来休息一会儿吧。',
   ja: 'ふふっ、今日はどんな一日だったの？',
@@ -58,21 +50,6 @@ try {
   console.warn('[pet] 房间语音配置未载入，只在系统音色上运行：' + (error?.message ?? error))
 }
 
-function qwenSnapshot() {
-  if (typeof room?.chineseSnapshot === 'function') {
-    const found = room.chineseSnapshot()
-    if (found) return found
-  }
-  const hub = process.env.HF_HUB_CACHE || join(process.env.HF_HOME || join(homedir(), '.cache/huggingface'), 'hub')
-  const cache = join(hub, 'models--' + QWEN_MODEL.replace('/', '--'))
-  const refs = join(cache, 'refs/main')
-  if (!existsSync(refs)) return null
-  const revision = readFileSync(refs, 'utf8').trim()
-  if (!/^[a-f0-9]{40}$/.test(revision)) return null
-  const root = join(cache, 'snapshots', revision)
-  return QWEN_FILES.every((name) => existsSync(join(root, name))) ? root : null
-}
-
 function anchorFor(mate, language, root) {
   if (!mate || typeof room?.voiceFiles !== 'function') return null
   let files
@@ -81,9 +58,13 @@ function anchorFor(mate, language, root) {
   } catch (error) {
     return null
   }
-  if (!files?.audio || !files?.meta) return null
-  if (!existsSync(files.audio) || !existsSync(files.meta)) return null
-  return { ...files, name: voiceName(files.meta, language) }
+  if (!room.installed(files?.audio)) return null
+  // Legacy Japanese recordings use the worker's default transcript.
+  const id = files.meta
+    ? room.referenceId(files.audio, files.meta)
+    : createHash('sha256').update(readFileSync(files.audio)).digest('hex')
+  if (!id) return null
+  return { ...files, id, name: files.meta ? voiceName(files.meta, language) : LABEL[language] }
 }
 
 function voiceName(meta, language) {
@@ -112,21 +93,23 @@ class Worker {
 
   ready() {
     if (this.handle) return this.handle
-    this.handle = openWorker({
+    const handle = openWorker({
       python: this.python,
       script: this.script,
       args: this.args,
       cwd: this.cwd,
+      onClose: () => {
+        if (this.handle !== handle) return
+        this.handle = null
+        this.warmed = false
+      },
       onStderr: (text) => this.log(`[voice:${this.label}] ` + text.slice(0, 200)),
     }).then((worker) => {
-      this.warmed = true
+      if (this.handle === handle) this.warmed = true
       return worker
     })
-    this.handle.catch(() => {
-      this.handle = null
-      this.warmed = false
-    })
-    return this.handle
+    this.handle = handle
+    return handle
   }
 
   synth(text, timeoutMs) {
@@ -145,7 +128,7 @@ class Worker {
 
 export function createVoice({ cacheDir, repo, log = () => {} }) {
   mkdirSync(cacheDir, { recursive: true })
-  const snapshot = qwenSnapshot()
+  const snapshot = room?.chineseSnapshot()
   const python = join(repo, '.local/speech/tts-venv/bin/python')
   const sovitsRoot = join(repo, '.local/speech/gpt-sovits')
   const sovitsPython = join(sovitsRoot, '.venv/bin/python')
@@ -153,15 +136,10 @@ export function createVoice({ cacheDir, repo, log = () => {} }) {
     zh: anchorFor(room?.mate, 'zh', repo),
     ja: anchorFor(room?.mate, 'ja', repo),
   }
-  const sovitsModel = Boolean(
-    anchors.ja && existsSync(sovitsPython) &&
-      (typeof room?.japaneseModelInstalled === 'function'
-        ? room.japaneseModelInstalled(sovitsRoot)
-        : existsSync(join(sovitsRoot, 'source/GPT_SoVITS/module/models.py'))),
-  )
+  const sovitsModel = Boolean(anchors.ja && room.japaneseModelInstalled(sovitsRoot))
   const hasSay = process.platform === 'darwin' && existsSync('/usr/bin/say')
   const engines = {
-    zh: anchors.zh && snapshot && existsSync(python) ? 'qwen3' : hasSay ? 'say' : null,
+    zh: anchors.zh && snapshot && room.installed(python) ? 'qwen3' : hasSay ? 'say' : null,
     ja: anchors.ja && sovitsModel ? 'sovits' : hasSay ? 'say' : null,
   }
   const forced = process.env.PET_TTS // auto | system — a quick way to A/B the voice
@@ -198,7 +176,7 @@ export function createVoice({ cacheDir, repo, log = () => {} }) {
     const args =
       engine === 'qwen3'
         ? ['zh', snapshot, anchors.zh.audio, anchors.zh.meta, '--warm']
-        : ['ja', sovitsRoot, anchors.ja.audio, anchors.ja.meta]
+        : ['ja', sovitsRoot, anchors.ja.audio, anchors.ja.meta ?? '']
     const worker = new Worker({
       python: engine === 'qwen3' ? python : sovitsPython,
       script,
@@ -214,7 +192,7 @@ export function createVoice({ cacheDir, repo, log = () => {} }) {
   function name(text, language, engine, voice) {
     return (
       createHash('sha256')
-        .update(JSON.stringify([engine, voice, language, text]))
+        .update(JSON.stringify([engine, engine === 'say' ? voice : anchors[language].id, language, text]))
         .digest('hex')
         .slice(0, 32) + '.wav'
     )

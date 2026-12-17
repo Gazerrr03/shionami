@@ -87,6 +87,7 @@ async function bbox(buffer) {
 try {
   await page.goto(server.url)
   await page.waitForFunction(() => window.pet?.ready === true, null, { timeout: 30000 })
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('#loading')).opacity === '0')
   await page.evaluate(() => window.pet.idle(false))
   // Wait for the base action to settle before measuring the frame: sampling a
   // half-blended pose moved the head 1–4% of the window between runs, which is
@@ -205,12 +206,17 @@ try {
   assert.equal(current.expression, 'surprise')
   await shot('05-drag')
   await page.mouse.up()
+  await page.waitForFunction(() => window.pet.rig.holder.scale.y < 0.99, null, { timeout: 1500 })
   await wait(280)
   current = await state()
   assert(!current.carrying, 'drop should release the carry')
   assert(current.gesture, 'landing should react')
   await shot('06-drop')
   await wait(1400)
+  assert(await page.evaluate(() => {
+    const { holder, pivotY } = window.pet.rig
+    return holder.scale.y === 1 && holder.position.y === pivotY
+  }), 'the landing bounce should settle at the original height')
 
   // 8. expressions
   const presets = {
@@ -222,24 +228,16 @@ try {
   }
   for (const [name, checks] of Object.entries(presets)) {
     await page.evaluate((n) => window.pet.expression(n, 6), name)
-    // Poll for the blend instead of waiting a fixed slice: a gesture landing
-    // just before this step used to leave the face part-way in, and the fixed
-    // wait sampled that blend (Lid.Wide.L once read 0.05 against a 0.5 check).
-    await page
-      .waitForFunction(
-        (want) => {
-          const face = window.pet.state().face
-          return want.every(([target, minimum]) => face[target] >= minimum)
-        },
-        checks,
-        { timeout: 3000 },
-      )
-      .catch(() => {})
-    await wait(120)
-    current = await state()
-    for (const [target, minimum] of checks) {
-      assert(current.face[target] >= minimum, `${name}: ${target} ${current.face[target]} < ${minimum}`)
-    }
+    // Assert the sampled frame itself. A natural blink can suppress the lids
+    // between a successful poll and a later read of the same expression.
+    await page.waitForFunction(
+      ({ name, checks }) => {
+        const { expression, face } = window.pet.state()
+        return expression === name && checks.every(([target, minimum]) => face[target] >= minimum)
+      },
+      { name, checks },
+      { timeout: 3000 },
+    )
     await hideUi()
     await wait(120)
     await shot(`07-expression-${name}`)
@@ -333,6 +331,11 @@ try {
   current = await state()
   assert.equal(current.gesture?.key, 'headpatLong', 'holding the head should be a long headpat')
   await waitForIdlePose()
+  for (const [zone, key] of [['leg', 'leg'], ['skirt', 'skirt'], ['body', 'hug']]) {
+    await clickZone(zone, { delay: 780 })
+    assert.equal((await state()).gesture?.key, key, 'hold ' + zone)
+    await waitForIdlePose()
+  }
 
   // 16. repeated taps must not restart the animation from frame zero
   await page.mouse.click(headZone.x, headZone.y)
@@ -345,6 +348,10 @@ try {
   assert.equal(current.gesture?.key, 'pat')
   assert(current.gesture.t > firstTap, 'repeated taps must keep the timeline running')
   assert.equal(current.combo, 3)
+  assert(await page.evaluate(async () => {
+    const { LINES } = await import('/renderer/actions.js')
+    return LINES.combo.includes(document.querySelector('#bubble span').textContent)
+  }), 'a combo should display just one line')
   assert.equal(current.expression, 'pout', 'the third repeat should complain')
   await waitForIdlePose()
 
@@ -570,6 +577,26 @@ try {
   assert(!current.sleeping, 'a click should wake her')
   await wait(1600)
 
+  // The native window grows with the preference. It must not zoom the camera again.
+  await page.setViewportSize({ width: 525, height: 775 })
+  await page.addInitScript(() => {
+    window.deepseekPet = {
+      readConfig: async () => ({ scale: 1.25, voice: false }),
+      hover() {}, onCommand(callback) { window.command = callback },
+    }
+  })
+  await page.reload()
+  await page.waitForFunction(() => window.pet?.ready)
+  await waitForIdlePose()
+  await hideUi()
+  const large = await bbox(await page.screenshot({ omitBackground: true }))
+  assert(large.minY > 0 && large.maxY < large.info.height - 1, 'large window crops the model')
+  for (const follow of [false, true]) {
+    assert.equal(await page.evaluate(follow => {
+      window.command({ type: 'config', config: { follow } })
+      return window.pet.config.follow
+    }, follow), follow)
+  }
   assert.deepEqual(errors, [])
   await writeFile(
     `${out}/report.json`,

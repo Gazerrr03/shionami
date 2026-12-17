@@ -283,6 +283,36 @@ try {
   const reset = await page.evaluate(() => window.mobile.state())
   check(reset.messages.length === 5 && reset.ideas.open, 'starting over restores the first screen', { messages: reset.messages.length })
 
+  for (const phase of ['waiting', 'typing']) {
+    await page.evaluate(phase => {
+      mobile.reset()
+      mobile.reply = text => {
+        if (text !== 'old') return 'reply:' + text
+        if (phase === 'typing') return 'typing'.repeat(70)
+        return new Promise(resolve => { window.finishOld = resolve })
+      }
+      mobile.send('old')
+      if (phase === 'waiting') mobile.send('queued')
+    }, phase)
+    await page.waitForFunction(phase => phase === 'waiting'
+      ? !!window.finishOld
+      : document.querySelector('#lines').lastElementChild.textContent.startsWith('typ'), phase)
+    await page.evaluate(phase => {
+      mobile.reset()
+      mobile.send('new')
+      if (phase === 'waiting') window.finishOld('stale')
+    }, phase)
+    await page.waitForFunction(() => !mobile.state().busy && mobile.state().messages.at(-1).text === 'reply:new')
+    const result = await page.evaluate(() => ({
+      messages: mobile.state().messages,
+      lines: Array.from(document.querySelector('#lines').children, node => node.textContent),
+    }))
+    const expected = [...reset.messages, { role: 'me', text: 'new' }, { role: 'her', text: 'reply:new' }]
+    check(JSON.stringify(result.messages) === JSON.stringify(expected) &&
+      result.lines.every((text, i) => text === expected[i]?.text) && result.lines.length === expected.length,
+    'reset during ' + phase + ' discards old tasks and queued replies', result)
+  }
+
   console.log('\ndesktop preview')
   const desktop = await context.browser().newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 })
   const wide = await desktop.newPage()

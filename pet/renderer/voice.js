@@ -16,7 +16,7 @@ export class Voice {
     this.open = 0
     this.round = 0
     this.playing = false
-    this.pendingText = null
+    this.lastRequest = 0
     this.onEnd = null
     this.onStart = null
     this.info = null
@@ -59,19 +59,18 @@ export class Voice {
   // Returns true when a line will actually be spoken.
   speak(text) {
     if (!this.enabled || !this.available || !text) return false
-    this.lastRequest = (this.lastRequest || 0) + 1
-    const token = this.lastRequest
     this.stop()
+    const token = this.lastRequest
+    const current = () => this.enabled && token === this.lastRequest
     this.ensure()
-      .then(() => window.deepseekPet.speak(text))
+      .then(() => current() && window.deepseekPet.speak(text))
       .then(async (result) => {
-        if (token !== this.lastRequest) return
-        if (!result?.url) return
+        if (!current() || !result?.url) return
         const response = await fetch(result.url)
         if (!response.ok) return
         const bytes = await response.arrayBuffer()
         const buffer = await this.ctx.decodeAudioData(bytes)
-        if (token !== this.lastRequest) return
+        if (!current()) return
         this.onStart?.({ duration: buffer.duration })
         this.play(buffer)
       })
@@ -80,7 +79,7 @@ export class Voice {
   }
 
   play(buffer) {
-    this.stop()
+    if (!this.enabled) return
     const source = this.ctx.createBufferSource()
     source.buffer = buffer
     source.connect(this.analyser)
@@ -99,6 +98,8 @@ export class Voice {
   }
 
   stop() {
+    // A muted line must stay cancelled even if sound is enabled again before decode finishes.
+    this.lastRequest++
     if (this.source) {
       try {
         this.source.onended = null

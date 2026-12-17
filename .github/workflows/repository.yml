@@ -20,6 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node --test pet/test/*.test.mjs
       - run: npm run build
       - run: npm run test:release
       - name: Check the three distributions without local models
@@ -34,10 +35,14 @@ jobs:
           npm run release
           unzip -q output/Shionami.zip -d "$RUNNER_TEMP/check"
           cd "$RUNNER_TEMP/check/Shionami"
+          ln -s "$GITHUB_WORKSPACE/node_modules" node_modules
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict'
+          import { prepareTurn, runTurn } from './agent/index.mjs'
+          import { mateLoop } from './server/loop.mjs'
           import { active } from './server/project.mjs'
           import { voiceStatus } from './server/voices.mjs'
+          for (const fn of [prepareTurn, runTurn, mateLoop]) assert.equal(typeof fn, 'function')
           for (const item of voiceStatus(active.mate)) {
             if (active.mate.voices[item.language].bundled) {
               assert.equal(item.source, 'bundled')

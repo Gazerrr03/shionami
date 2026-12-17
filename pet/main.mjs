@@ -81,7 +81,11 @@ function dragTick() {
 }
 
 function beginDrag() {
-  if (dragging || !win) return
+  if (!win) return
+  if (dragging) {
+    dragging.lastPing = Date.now()
+    return
+  }
   const bounds = win.getBounds()
   dragging = { cursor: screen.getCursorScreenPoint(), startX: bounds.x, startY: bounds.y, lastPing: Date.now() }
   dragging.timer = setInterval(dragTick, 16)
@@ -103,7 +107,7 @@ function endDrag() {
   saveConfig()
 }
 
-function applyScale(scale, { persist = true } = {}) {
+function applyScale(scale) {
   if (!win) return
   const next = snapScale(scale)
   const bounds = win.getBounds()
@@ -117,8 +121,8 @@ function applyScale(scale, { persist = true } = {}) {
     width,
     height,
   })
-  config.scale = next
-  if (persist) saveConfig()
+  const { x, y } = win.getBounds()
+  Object.assign(config, { x, y })
 }
 
 function defaultPosition(width, height) {
@@ -162,44 +166,25 @@ function refreshTray() {
       label: '声音',
       type: 'checkbox',
       checked: config.voice !== false,
-      click: (item) => {
-        config.voice = item.checked
-        saveConfig()
-        win?.webContents.send('pet:command', { type: 'config', config: { voice: config.voice } })
-      },
+      click: (item) => applyPreference({ voice: item.checked }),
     },
     {
       label: '视线跟随',
       type: 'checkbox',
       checked: config.follow,
-      click: (item) => {
-        config.follow = item.checked
-        saveConfig()
-        if (!config.follow && win) win.webContents.send('pet:command', { type: 'follow', value: false })
-      },
+      click: (item) => applyPreference({ follow: item.checked }),
     },
     {
       label: '鼠标穿透',
       type: 'checkbox',
       checked: config.passThrough,
-      click: (item) => {
-        config.passThrough = item.checked
-        ignore = null
-        applyIgnore(false)
-        saveConfig()
-        win?.webContents.send('pet:command', { type: 'config', config: { passThrough: config.passThrough } })
-      },
+      click: (item) => applyPreference({ passThrough: item.checked }),
     },
     {
       label: '窗口置顶',
       type: 'checkbox',
       checked: config.alwaysOnTop,
-      click: (item) => {
-        config.alwaysOnTop = item.checked
-        win?.setAlwaysOnTop(item.checked, 'floating')
-        saveConfig()
-        win?.webContents.send('pet:command', { type: 'config', config: { alwaysOnTop: config.alwaysOnTop } })
-      },
+      click: (item) => applyPreference({ alwaysOnTop: item.checked }),
     },
     {
       label: '大小',
@@ -207,9 +192,9 @@ function refreshTray() {
         // Plain items with a marker instead of radio items: on macOS a radio
         // group inside a submenu can auto-select its first entry while the menu
         // is being built, which resized the pet on every launch.
-        { label: (scaleLabel === '小' ? '✓ ' : '   ') + '小', click: () => applyScale(SCALES.small) },
-        { label: (scaleLabel === '中' ? '✓ ' : '   ') + '中', click: () => applyScale(SCALES.medium) },
-        { label: (scaleLabel === '大' ? '✓ ' : '   ') + '大', click: () => applyScale(SCALES.large) },
+        { label: (scaleLabel === '小' ? '✓ ' : '   ') + '小', click: () => applyPreference({ scale: SCALES.small }) },
+        { label: (scaleLabel === '中' ? '✓ ' : '   ') + '中', click: () => applyPreference({ scale: SCALES.medium }) },
+        { label: (scaleLabel === '大' ? '✓ ' : '   ') + '大', click: () => applyPreference({ scale: SCALES.large }) },
       ],
     },
     { type: 'separator' },
@@ -254,14 +239,11 @@ function applyPreference(patch) {
   const applied = preferences(patch)
   if (!Object.keys(applied).length) return applied
   Object.assign(config, applied)
-  if ('scale' in applied) applyScale(config.scale, { persist: false })
+  if ('scale' in applied) applyScale(config.scale)
   if ('alwaysOnTop' in applied) win?.setAlwaysOnTop(!!config.alwaysOnTop, 'floating')
   if ('passThrough' in applied) {
     ignore = null
     applyIgnore(false)
-  }
-  if ('follow' in applied && !config.follow && win) {
-    win.webContents.send('pet:command', { type: 'follow', value: false })
   }
   if ('voice' in applied && config.voice) keepVoiceWarm()
   saveConfig()
@@ -448,7 +430,7 @@ async function runSnapshot() {
   // the renderer, so wait for the warm-up the app already started.
   await warmup?.catch?.(() => false)
   await win.webContents.executeJavaScript(
-    "window.pet?.idle(false); for (const id of ['hint','loading']) document.getElementById(id)?.style.setProperty('display','none')",
+    "window.pet?.idle(false); document.getElementById('hint')?.style.setProperty('display','none')",
   )
   await new Promise((done) => setTimeout(done, 700))
 
@@ -474,7 +456,8 @@ async function runSnapshot() {
   await win.webContents.executeJavaScript("window.pet?.do('pat')")
   await new Promise((done) => setTimeout(done, 700))
   const image = await win.webContents.capturePage()
-  const target = join(here, 'docs', 'snapshot.png')
+  const target = join(here, '..', '.work', 'pet-test', 'native.png')
+  await mkdir(dirname(target), { recursive: true })
   await writeFile(target, image.toPNG())
   const info = await win.webContents.executeJavaScript('window.pet?.state()')
   const hover = await win.webContents.executeJavaScript(

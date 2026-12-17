@@ -8,9 +8,13 @@ if [[ -s "${NVM_DIR:-$HOME/.nvm}/nvm.sh" ]]; then
   source "${NVM_DIR:-$HOME/.nvm}/nvm.sh"
 fi
 
-if ! command -v node >/dev/null; then
-  echo '请先安装 Node.js 24 LTS，然后重新打开手机界面。'
+if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+  echo '请先安装 Node.js 24 LTS 和 npm。'
   exit 1
+fi
+if [[ ! -f node_modules/three/build/three.module.js ]]; then
+  echo '正在安装项目依赖…'
+  npm ci --no-audit --no-fund
 fi
 
 exec node mobile/serve.mjs --open

@@ -21,6 +21,7 @@ pet/
 │  ├─ index.html
 │  └─ style.css
 ├─ test/
+│  ├─ voice.test.mjs   语音请求中途静音、合成进程重启与缓存校验
 │  └─ run.mjs          端到端自检（真实鼠标点击与拖动，写截图和 report.json）
 ├─ assets/tray.png     菜单栏图标（从模型头像裁出来的）
 ├─（共享）             ../shared/rig.js 绑定、../shared/expressions.js 表情混合：
@@ -29,21 +30,21 @@ pet/
    ├─ live2d.md        与真正 Live2D 的对应关系、替换成 .moc3 的接入点
    ├─ snapshot.png     Electron 透明窗口的一次实拍
    ├─ demo.mp4         摸头、捏脸、击掌、长按、转身看尾巴、拖拽、跳舞、睡觉的录屏
-   ├─ skirt-fix.mp4    抬腿时的裙摆对比：左=停掉解算（破面），右=接上解算
-   └─ voice-sample.m4a 台词朗读样例（macOS 婷婷音色）
+   └─ skirt-fix.mp4    抬腿时的裙摆对比：左=停掉解算（破面），右=接上解算
 ```
 
 ![桌宠](docs/snapshot.png)
 
 ## 启动
 
-在项目根目录双击 **`启动桌宠.command`**。第一次会安装 Electron（约 100 MB），之后秒开。
+在项目根目录双击 **`启动桌宠.command`**。首次启动会安装项目依赖和 Electron。
 
 也可以在终端运行：
 
 ```sh
+npm ci           # 首次在根目录安装 Three.js 等依赖
 cd pet
-npm install      # 第一次
+npm ci           # 首次安装 Electron
 npm start        # 桌宠窗口 + 菜单栏图标
 ```
 
@@ -143,12 +144,12 @@ node pet/test/run.mjs
 
 在无头 Chrome 里跑真实页面，用真实鼠标事件走完整套交互：11 个热区逐个校验可达、摸头/捏脸/击掌/长按/转身/拖拽/双击/连点/睡眠、裙摆与腿的三角面相交（含"停掉解算就会失败"的反证），断言骨骼位移、表情权重、指针环与蓄力环、气泡、爱心、取景和透明背景。每个状态截图写到 `.work/pet-test/`，`report.json` 记录模型信息、取景边界和控制台错误。
 
-Electron 侧用一个自检模式验证只有真窗口才能测的部分——透明、置顶、托盘、点穿，以及**语音真的出声、口型真的张开、热区真的能点到**：
+Electron 侧用一个自检模式验证只有真窗口才能测的部分——透明、置顶、托盘、点穿，以及**音频播放状态、口型张合和热区命中**：
 
 ```sh
 cd pet && npx electron . --snapshot --selftest
 ```
 
-它会打印 `provider / spokeAudio / mouthPeak / failures`，失败时以退出码 1 结束，并覆盖 `docs/snapshot.png`。（同样注意上面的 `ELECTRON_RUN_AS_NODE`。）
+它会打印 `provider / spokeAudio / mouthPeak / failures`，失败时以退出码 1 结束，截图写入根目录下的 `.work/pet-test/native.png`。（同样注意上面的 `ELECTRON_RUN_AS_NODE`。）
 
 性能：指针环的命中检测对装饰线网格跳过，并节流到每 110 ms 一次（末尾补一次，避免停在过期的部位上）。实测 420×620 窗口下待机、悬停、悬停抖动、跳舞+悬停都是 60 fps。

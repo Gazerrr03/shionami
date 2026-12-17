@@ -1,7 +1,7 @@
 // The character behind the phone interface.
 //
 // This is the only file in the template that touches the Live2D rig. It reuses
-// the desk pet's binder (../pet/renderer/rig.js) read-only: same GLB, same
+// the shared binder (../shared/rig.js) read-only: same GLB, same
 // expressions, same blink / gaze / breathing, so the desktop pet and the phone
 // interface can never drift apart.
 //
@@ -182,6 +182,7 @@ export async function createStage({ canvas, url = '/model/deepseek.glb', onReady
     idleGaze(on = true) { gaze.idle = on },
     expression(name, hold = 3) { rig?.setExpression(name, { hold }) },
     speak(seconds = 1.6) { rig?.speak(seconds) },
+    stopSpeech() { rig?.stopSpeech() },
     look(x, y) { rig?.setLook(x, y) },
     state() {
       return {
@@ -215,6 +216,7 @@ function inertStage(renderer) {
     idleGaze: noop,
     expression: noop,
     speak: noop,
+    stopSpeech: noop,
     look: noop,
     state: () => ({ ready: false, reason: 'rig-unavailable' }),
     renderer,

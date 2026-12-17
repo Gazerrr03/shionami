@@ -377,12 +377,14 @@ export class PetRig {
     }
   }
 
-  updateLanding() {
+  updateLanding(dt) {
     if (!this.holder) return
     const land = this.landing
+    land.t = Math.min(land.duration, land.t + dt)
     const p = land.t / land.duration
     if (p >= 1) {
       this.holder.scale.set(1, 1, 1)
+      this.holder.position.y = this.pivotY
       return
     }
     const bounce = Math.sin(p * Math.PI) * (1 - p)

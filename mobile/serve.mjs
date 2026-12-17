@@ -10,7 +10,7 @@
 // binder needs for its skirt solver.
 import { execFile } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createStaticServer } from '../server/static.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -36,7 +36,7 @@ export function createMobileServer({ port = 0, host = '127.0.0.1' } = {}) {
 export const mobileRoot = here
 
 // Only run when invoked directly, so tests can import createMobileServer.
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const flag = (name, fallback) => {
     const index = process.argv.indexOf('--' + name)
     return index > 0 ? process.argv[index + 1] : fallback
