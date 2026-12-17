@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>澪 · 桌宠</title>
+    <link rel="stylesheet" href="/renderer/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.js",
+          "three/addons/": "/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <div id="bubble" class="bubble" aria-live="polite"><span></span></div>
+    <div id="hearts" class="hearts" aria-hidden="true"></div>
+    <div id="hint" class="hint">摸头 · 捏脸 · 击掌 · 拖一拖 · 右键菜单</div>
+    <div id="pointer" class="pointer" aria-hidden="true"><span></span></div>
+    <div id="menu" class="menu" role="menu" hidden></div>
+    <div id="loading" class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <script type="module" src="/renderer/main.js"></script>
+  </body>
+</html>

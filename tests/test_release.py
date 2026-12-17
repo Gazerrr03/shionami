@@ -31,7 +31,7 @@ class Delivery(unittest.TestCase):
                         '<script src="/experiments/app.js">', 'node experiments/preview.mjs'):
             self.assertTrue(experimental_reference(example), example)
         targets = ("src/", "agent/", "server/", "native/", "mate-console/", "windows/", "studio/ui/",
-                   "pet/", "mobile/", "public/", "assets/", "config/")
+                   "pet/", "mobile/", "shared/", "public/", "assets/", "config/")
         files = tracked_files()
         for name in sorted(files):
             if name and (name.startswith(targets) or name.endswith(".command") or
@@ -65,6 +65,9 @@ class Delivery(unittest.TestCase):
                    "docs/quest3/whale-maid-tripo/reference/turnaround.jpg", "output/playwright/a.png"}
         player, studio, show = (source_files(t, tracked | private) for t in ("player", "studio", "showcase"))
         self.assertFalse((player | studio | show) & private)
+        self.assertFalse(any(p.startswith("pet/docs/") and p.endswith((".m4a", ".wav", ".mp3")) for p in tracked))
+        self.assertFalse(any(p.startswith(("pet/", "mobile/")) or p in {"启动桌宠.command", "启动手机界面.command"}
+                             for p in player | studio | show))
         self.assertLess(player, studio)
         harness = {name for name in tracked if name.startswith("agent/") and name.endswith(".mjs")}
         self.assertIn("agent/index.mjs", harness)

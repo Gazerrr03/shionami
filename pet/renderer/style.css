@@ -1,0 +1,344 @@
+/* Transparent stage for a desktop pet. No page chrome, no scrollbars. */
+:root {
+  --ink: #101a2c;
+  --line: rgba(16, 26, 44, 0.14);
+  --brand: #4d6bfe;
+  --brand-soft: #e9edff;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif;
+  color: var(--ink);
+  cursor: default;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+#stage.dragging {
+  cursor: grabbing;
+}
+
+/* ---- speech bubble ---- */
+.bubble {
+  position: fixed;
+  left: 50%;
+  top: 0.7%;
+  transform: translate(-50%, 6px) scale(0.94);
+  max-width: min(78%, 300px);
+  padding: 9px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(77, 107, 254, 0.16);
+  box-shadow: 0 8px 24px rgba(23, 40, 84, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  font-size: 13.5px;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  text-align: center;
+  color: #1b2a46;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 1.4, 0.5, 1);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 3;
+}
+
+.bubble.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: rgba(255, 255, 255, 0.94);
+  border-right: 1px solid rgba(77, 107, 254, 0.16);
+  border-bottom: 1px solid rgba(77, 107, 254, 0.16);
+  transform: rotate(45deg);
+  border-radius: 0 0 3px 0;
+}
+
+/* ---- floating hearts ---- */
+.hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.heart {
+  position: absolute;
+  font-size: 15px;
+  color: #ff7f9e;
+  text-shadow: 0 2px 6px rgba(255, 127, 158, 0.35);
+  animation: float 1.7s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.heart.blue {
+  color: #6f8cff;
+  text-shadow: 0 2px 6px rgba(77, 107, 254, 0.3);
+}
+
+@keyframes float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6) rotate(-8deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), -86px) scale(1.05) rotate(var(--rot, 10deg));
+  }
+}
+
+/* ---- hint pill ---- */
+.hint {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(16, 26, 44, 0.55);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  z-index: 4;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hint.show {
+  opacity: 1;
+}
+
+/* ---- context menu ---- */
+.menu {
+  position: fixed;
+  z-index: 10;
+  min-width: 172px;
+  /* A 420×620 window cannot hold every section at once; without this the rows
+     below the fold were clipped and unreachable by pointer. */
+  max-height: calc(100vh - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(19, 28, 44, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 16px 40px rgba(8, 16, 32, 0.4);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12.5px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transform-origin: top left;
+  animation: menuIn 0.14s ease-out;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+@keyframes menuIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-3px);
+  }
+}
+
+.menu .title {
+  padding: 6px 9px 4px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover,
+.menu button:focus-visible {
+  background: rgba(77, 107, 254, 0.85);
+  outline: none;
+}
+
+.menu button[aria-checked="true"]::after {
+  content: "✓";
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.menu .value {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.menu .sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---- loading ---- */
+.loading {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 8px 22px rgba(23, 40, 84, 0.12);
+  transition: opacity 0.4s ease;
+  z-index: 5;
+}
+
+.loading.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.35;
+  animation: blink 1s infinite ease-in-out;
+}
+
+.loading .dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading .dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* ---- cursor ring ------------------------------------------------------- */
+.pointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+  border: 1.5px solid rgba(77, 107, 254, 0.55);
+  box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.08), 0 2px 8px rgba(23, 40, 84, 0.12);
+  backdrop-filter: saturate(1.1);
+  -webkit-backdrop-filter: saturate(1.1);
+}
+
+.pointer.on {
+  opacity: 1;
+}
+
+/* Ring colour tells the zone apart at a glance. */
+.pointer[data-zone="head"] { border-color: rgba(77, 107, 254, 0.7); }
+.pointer[data-zone="curl"] { border-color: rgba(255, 154, 92, 0.8); }
+.pointer[data-zone="fin"] { border-color: rgba(255, 127, 158, 0.75); }
+.pointer[data-zone="face"] { border-color: rgba(126, 200, 255, 0.85); }
+.pointer[data-zone="cheek"] { border-color: rgba(255, 127, 158, 0.85); }
+.pointer[data-zone="hand"] { border-color: rgba(94, 200, 160, 0.8); }
+.pointer[data-zone="hair"] { border-color: rgba(150, 140, 255, 0.8); }
+.pointer[data-zone="tail"] { border-color: rgba(90, 190, 220, 0.85); }
+.pointer[data-zone="skirt"] { border-color: rgba(196, 150, 255, 0.8); }
+.pointer[data-zone="leg"] { border-color: rgba(255, 190, 110, 0.8); }
+.pointer[data-zone="body"] { border-color: rgba(160, 176, 200, 0.8); }
+
+.pointer span {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(19, 28, 44, 0.82);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.pointer span:not(:empty) {
+  opacity: 1;
+}
+
+/* Charge meter: the ring fills clockwise as the hold completes. */
+.pointer.charge {
+  border-color: transparent;
+  background:
+    conic-gradient(rgba(77, 107, 254, 0.85) var(--charge, 0%), rgba(77, 107, 254, 0.12) 0)
+      content-box,
+    transparent;
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+  mask: radial-gradient(circle, transparent 58%, #000 60%);
+}
+
+.pointer.charge span {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
