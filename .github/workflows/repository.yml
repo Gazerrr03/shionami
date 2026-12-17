@@ -29,19 +29,30 @@ jobs:
           for target in player studio showcase; do
             npm run project:check -- --target "$target"
           done
-      - name: Verify the player ZIP outside the checkout
+      - name: Verify player and studio ZIPs outside the checkout
         run: |
           set -e
           npm run release
-          unzip -q output/Shionami.zip -d "$RUNNER_TEMP/check"
-          cd "$RUNNER_TEMP/check/Shionami"
-          ln -s "$GITHUB_WORKSPACE/node_modules" node_modules
-          node --input-type=module <<'JS'
+          npm run release -- --target studio
+          for archive in Shionami Shionami-Studio; do
+            unzip -q "output/$archive.zip" -d "$RUNNER_TEMP/$archive"
+            cd "$RUNNER_TEMP/$archive/Shionami"
+            ln -s "$GITHUB_WORKSPACE/node_modules" node_modules
+            node --input-type=module <<'JS'
           import assert from 'node:assert/strict'
           import { prepareTurn, runTurn } from './agent/index.mjs'
           import { mateLoop } from './server/loop.mjs'
           import { active } from './server/project.mjs'
           import { voiceStatus } from './server/voices.mjs'
+          import { existsSync } from 'node:fs'
+          import { createConsoleServer } from './server/mate-console.mjs'
+          import { readMotions, readExpressions } from './server/motions.mjs'
+          assert.equal(typeof createConsoleServer, 'function')
+          const { library } = readMotions()
+          assert.ok(library.motions.length && library.clips.length && readExpressions().skills.length)
+          for (const file of ['shared/rig.js', 'shared/expressions.js', 'mate-console/motion.mjs',
+                              'mate-console/motion-stage.mjs', 'src/game/performance.mjs',
+                              'src/game/deepseek-performance.ts', 'public' + library.model]) assert.ok(existsSync(file), file)
           for (const fn of [prepareTurn, runTurn, mateLoop]) assert.equal(typeof fn, 'function')
           for (const item of voiceStatus(active.mate)) {
             if (active.mate.voices[item.language].bundled) {
@@ -50,3 +61,5 @@ jobs:
             }
           }
           JS
+            cd "$GITHUB_WORKSPACE"
+          done
