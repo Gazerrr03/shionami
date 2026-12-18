@@ -18,8 +18,23 @@
     <canvas id="stage"></canvas>
     <div id="bubble" class="bubble" aria-live="polite"><span></span></div>
     <div id="hearts" class="hearts" aria-hidden="true"></div>
-    <div id="hint" class="hint">摸头 · 捏脸 · 击掌 · 拖一拖 · 右键菜单</div>
-    <div id="pointer" class="pointer" aria-hidden="true"><span></span></div>
+    <div id="fx" class="fx" aria-hidden="true"></div>
+    <div id="hint" class="hint">摸头 · 捏脸 · 击掌 · 长按 · 拖一拖 · 右键菜单</div>
+    <div id="pointer" class="pointer" aria-hidden="true"><span><i></i><b></b></span></div>
+    <div id="chat-affordance" class="chat-affordance" hidden>
+      <span class="dot"></span><span>说句话</span>
+    </div>
+    <section id="chat" class="chat" hidden aria-label="和她说话">
+      <header class="chat-head">
+        <span class="chat-title">和她说句话</span>
+        <button id="chat-close" class="chat-close" type="button" aria-label="收起聊天">×</button>
+      </header>
+      <div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" maxlength="400" autocomplete="off" placeholder="说点什么…" aria-label="输入消息" />
+        <button id="chat-send" type="submit">发送</button>
+      </form>
+    </section>
     <div id="menu" class="menu" role="menu" hidden></div>
     <div id="loading" class="loading"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
     <script type="module" src="/renderer/main.js"></script>

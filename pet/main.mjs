@@ -32,6 +32,7 @@ let dragging = null
 let cursorTimer = null
 let ignore = null
 let configPath = ''
+let layoutTimer = 0
 
 const only = app.requestSingleInstanceLock()
 if (!only) app.quit()
@@ -54,6 +55,28 @@ function applyIgnore(hover) {
   if (next === ignore) return
   ignore = next
   win.setIgnoreMouseEvents(next, { forward: true })
+}
+
+// Where the pet sits on the desktop decides which side of her head has room
+// for the chat bubble. The renderer cannot see the display work area reliably,
+// so the shell pushes the live bounds whenever the window moves.
+function petLayout() {
+  if (!win || win.isDestroyed()) return null
+  const bounds = win.getBounds()
+  return { bounds, workArea: screen.getDisplayMatching(bounds).workArea }
+}
+
+function pushLayout() {
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return
+  win.webContents.send('pet:layout', petLayout())
+}
+
+function scheduleLayout() {
+  if (layoutTimer) return
+  layoutTimer = setTimeout(() => {
+    layoutTimer = 0
+    pushLayout()
+  }, 80)
 }
 
 function send(command) {
@@ -161,6 +184,7 @@ function refreshTray() {
       },
     },
     { label: '叫醒她', click: () => send({ type: 'wake' }) },
+    { label: '打字聊两句…', click: () => send({ type: 'chat' }) },
     { type: 'separator' },
     {
       label: '声音',
@@ -298,6 +322,8 @@ function registerIpc() {
   ipcMain.on('pet:hover', (_event, hover) => applyIgnore(!!hover))
   ipcMain.on('pet:drag-start', () => beginDrag())
   ipcMain.on('pet:drag-end', () => endDrag())
+  ipcMain.handle('pet:layout', () => petLayout())
+  ipcMain.on('pet:focus', () => win?.focus())
   ipcMain.on('pet:quit', () => app.quit())
   ipcMain.on('pet:open-settings', () => openSettings())
   ipcMain.on('pet:settings-close', () => settingsWin?.close())
@@ -388,6 +414,8 @@ async function boot() {
   ignore = true
   win.loadURL(server.url)
   win.once('ready-to-show', () => win.showInactive())
+  win.on('move', scheduleLayout)
+  win.on('moved', scheduleLayout)
   win.on('hide', () => {
     clearInterval(cursorTimer)
   })
@@ -399,11 +427,15 @@ async function boot() {
   buildTray()
   startCursorLoop()
   registerIpc()
+  screen.on('display-metrics-changed', scheduleLayout)
+  screen.on('display-added', scheduleLayout)
+  screen.on('display-removed', scheduleLayout)
   console.log('[pet] 桌宠已启动：' + server.url)
   console.log('[pet] 右键她打开菜单，菜单栏图标可以退出。')
 
   // Keep the tray in sync when the page changes settings itself.
   win.webContents.on('did-finish-load', () => {
+    pushLayout()
     win.webContents.executeJavaScript('window.pet?.config ?? null').then((value) => {
       if (value) console.log('[pet] renderer config', value)
     })

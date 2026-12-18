@@ -9,7 +9,8 @@
     "start": "electron .",
     "snapshot": "electron . --snapshot",
     "preview": "node preview.mjs",
-    "test": "node test/run.mjs"
+    "test": "node test/run.mjs",
+    "test:chat": "node test/chat.test.mjs"
   },
   "devDependencies": {
     "electron": "^45.7.0"

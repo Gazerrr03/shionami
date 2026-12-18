@@ -8,6 +8,13 @@ contextBridge.exposeInMainWorld('deepseekPet', {
   hover: (value) => ipcRenderer.send('pet:hover', !!value),
   dragStart: () => ipcRenderer.send('pet:drag-start'),
   dragEnd: () => ipcRenderer.send('pet:drag-end'),
+  layout: () => ipcRenderer.invoke('pet:layout'),
+  onLayout: (callback) => {
+    const listener = (_event, value) => callback(value)
+    ipcRenderer.on('pet:layout', listener)
+    return () => ipcRenderer.removeListener('pet:layout', listener)
+  },
+  focus: () => ipcRenderer.send('pet:focus'),
   quit: () => ipcRenderer.send('pet:quit'),
   readConfig: () => ipcRenderer.invoke('pet:config-get'),
   speak: (text) => ipcRenderer.invoke('pet:speak', text),

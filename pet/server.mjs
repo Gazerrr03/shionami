@@ -7,15 +7,21 @@
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createStaticServer } from '../server/static.mjs'
+import { createChatProxy } from './chat.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..')
 
-export function createPetServer({ port = 0, host = '127.0.0.1', voiceDir = null } = {}) {
+export function createPetServer({ port = 0, host = '127.0.0.1', voiceDir = null, roomUrl } = {}) {
   return createStaticServer({
     host,
     port,
     index: join(here, 'renderer', 'index.html'),
+    routes: {
+      // Same-origin for the page, loopback for the room. In the browser preview
+      // this works too, as long as the room is running.
+      '/api/chat': createChatProxy({ roomUrl }),
+    },
     mounts: [
       { prefix: '/renderer/', root: join(here, 'renderer') },
       { prefix: '/shared/', root: join(repo, 'shared') },

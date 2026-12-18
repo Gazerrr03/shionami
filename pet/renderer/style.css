@@ -91,8 +91,8 @@ body {
 .heart {
   position: absolute;
   font-size: 15px;
-  color: #ff7f9e;
-  text-shadow: 0 2px 6px rgba(255, 127, 158, 0.35);
+  color: var(--heart-color, #ff7f9e);
+  text-shadow: 0 2px 6px rgba(23, 40, 84, 0.22);
   animation: float 1.7s ease-out forwards;
   will-change: transform, opacity;
 }
@@ -272,6 +272,96 @@ body {
   }
 }
 
+/* ---- contact feedback --------------------------------------------------- */
+/* Ripples and combo counters live in their own layer so they survive the ring
+   disappearing on release, and so they never intercept the pointer. */
+.fx {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 7;
+}
+
+.touch {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  margin: -7.5px 0 0 -7.5px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--zone-rgb, 77, 107, 254), 0.8);
+  box-shadow: 0 0 10px rgba(var(--zone-rgb, 77, 107, 254), 0.35);
+  animation: touchOut 0.56s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.touch.strong {
+  border-width: 2.5px;
+  animation-duration: 0.72s;
+}
+
+.touch.soft {
+  border-width: 1.5px;
+  animation-name: touchSoft;
+  animation-duration: 0.32s;
+}
+
+@keyframes touchOut {
+  from {
+    opacity: 0.95;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(4.8);
+  }
+}
+
+@keyframes touchSoft {
+  from {
+    opacity: 0.85;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+
+.combo {
+  position: absolute;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(19, 28, 44, 0.84);
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  animation: comboOut 0.86s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.combo.warn {
+  background: rgba(214, 96, 92, 0.9);
+}
+
+@keyframes comboOut {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.72);
+  }
+  14% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 1;
+    transform: translate(-50%, -150%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -230%) scale(1);
+  }
+}
+
 /* ---- cursor ring ------------------------------------------------------- */
 .pointer {
   position: fixed;
@@ -283,9 +373,12 @@ body {
   pointer-events: none;
   z-index: 6;
   opacity: 0;
-  transition: opacity 0.16s ease;
-  border: 1.5px solid rgba(77, 107, 254, 0.55);
-  box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.08), 0 2px 8px rgba(23, 40, 84, 0.12);
+  /* The ring follows `transform` exactly; `scale` is a separate property so the
+     press can shrink it without fighting the cursor position. */
+  transition: opacity 0.16s ease, scale 0.12s ease;
+  border: 1.5px solid rgba(var(--zone-rgb, 77, 107, 254), 0.7);
+  box-shadow: 0 0 0 3px rgba(var(--zone-rgb, 77, 107, 254), 0.09),
+    0 2px 8px rgba(23, 40, 84, 0.12);
   backdrop-filter: saturate(1.1);
   -webkit-backdrop-filter: saturate(1.1);
 }
@@ -294,51 +387,359 @@ body {
   opacity: 1;
 }
 
-/* Ring colour tells the zone apart at a glance. */
-.pointer[data-zone="head"] { border-color: rgba(77, 107, 254, 0.7); }
-.pointer[data-zone="curl"] { border-color: rgba(255, 154, 92, 0.8); }
-.pointer[data-zone="fin"] { border-color: rgba(255, 127, 158, 0.75); }
-.pointer[data-zone="face"] { border-color: rgba(126, 200, 255, 0.85); }
-.pointer[data-zone="cheek"] { border-color: rgba(255, 127, 158, 0.85); }
-.pointer[data-zone="hand"] { border-color: rgba(94, 200, 160, 0.8); }
-.pointer[data-zone="hair"] { border-color: rgba(150, 140, 255, 0.8); }
-.pointer[data-zone="tail"] { border-color: rgba(90, 190, 220, 0.85); }
-.pointer[data-zone="skirt"] { border-color: rgba(196, 150, 255, 0.8); }
-.pointer[data-zone="leg"] { border-color: rgba(255, 190, 110, 0.8); }
-.pointer[data-zone="body"] { border-color: rgba(160, 176, 200, 0.8); }
+.pointer.press {
+  scale: 0.86;
+  border-color: rgba(var(--zone-rgb, 77, 107, 254), 1);
+  box-shadow: 0 0 0 5px rgba(var(--zone-rgb, 77, 107, 254), 0.14),
+    0 2px 10px rgba(23, 40, 84, 0.16);
+}
+
+.pointer.zone-in {
+  animation: zoneIn 0.24s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+@keyframes zoneIn {
+  from {
+    scale: 1.32;
+    opacity: 0.55;
+  }
+}
 
 .pointer span {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 6px);
   transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 2px 7px;
   border-radius: 999px;
   background: rgba(19, 28, 44, 0.82);
   color: rgba(255, 255, 255, 0.94);
   font-size: 10.5px;
+  line-height: 1.5;
   letter-spacing: 0.02em;
   white-space: nowrap;
   opacity: 0;
   transition: opacity 0.2s ease;
 }
 
-.pointer span:not(:empty) {
+.pointer.labeled span {
   opacity: 1;
 }
 
-/* Charge meter: the ring fills clockwise as the hold completes. */
+.pointer.ready span {
+  opacity: 1;
+}
+
+.pointer i {
+  font-style: normal;
+}
+
+.pointer b {
+  display: none;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.pointer.tagged b {
+  display: inline-block;
+}
+
+/* Charge meter: the rim fills clockwise as the hold completes. */
 .pointer.charge {
   border-color: transparent;
   background:
-    conic-gradient(rgba(77, 107, 254, 0.85) var(--charge, 0%), rgba(77, 107, 254, 0.12) 0)
+    conic-gradient(
+        rgba(var(--zone-rgb, 77, 107, 254), 0.92) var(--charge, 0%),
+        rgba(var(--zone-rgb, 77, 107, 254), 0.14) 0
+      )
       content-box,
     transparent;
   -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
   mask: radial-gradient(circle, transparent 58%, #000 60%);
+  box-shadow: none;
 }
 
 .pointer.charge span {
   bottom: auto;
   top: calc(100% + 6px);
+}
+
+.pointer.charge b {
+  display: none;
+}
+
+/* Armed: the hold has completed and releasing is the interesting move. */
+.pointer.ready {
+  animation: readyPulse 1s ease-in-out infinite;
+}
+
+@keyframes readyPulse {
+  50% {
+    filter: drop-shadow(0 0 7px rgba(var(--zone-rgb, 77, 107, 254), 0.9)) brightness(1.18);
+  }
+}
+
+/* ---- chat affordance and panel ----------------------------------------- */
+.chat-affordance {
+  position: fixed;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(19, 28, 44, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  scale: 0.9;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 6px 18px rgba(8, 16, 32, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: opacity 0.18s ease, scale 0.18s ease, background 0.16s ease;
+  pointer-events: auto;
+}
+
+.chat-affordance[hidden] {
+  display: none;
+}
+
+.chat-affordance.on {
+  opacity: 1;
+  scale: 1;
+}
+
+.chat-affordance:hover {
+  background: rgba(77, 107, 254, 0.94);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.chat-affordance .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #9db1ff;
+  box-shadow: 0 0 6px rgba(157, 177, 255, 0.85);
+}
+
+.chat-affordance::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 1px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.chat-affordance[data-side="right"]::after {
+  left: -3px;
+}
+
+.chat-affordance[data-side="left"]::after {
+  right: -3px;
+}
+
+.chat {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  min-height: 190px;
+  max-height: min(46vh, 292px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.93);
+  border: 1px solid rgba(77, 107, 254, 0.14);
+  box-shadow: 0 18px 46px rgba(9, 18, 38, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #1b2a46;
+  transform-origin: 50% 100%;
+  backdrop-filter: blur(16px) saturate(1.05);
+  -webkit-backdrop-filter: blur(16px) saturate(1.05);
+}
+
+.chat[hidden] {
+  display: none;
+}
+
+.chat.open {
+  animation: chatIn 0.18s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+@keyframes chatIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px 7px 13px;
+  border-bottom: 1px solid rgba(23, 35, 60, 0.07);
+}
+
+.chat-title {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #5a6684;
+}
+
+.chat-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(23, 35, 60, 0.06);
+  color: #5a6684;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chat-close:hover {
+  background: rgba(23, 35, 60, 0.12);
+}
+
+.chat-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.msg {
+  max-width: 84%;
+  padding: 6px 9px;
+  border-radius: 11px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg.mate {
+  align-self: flex-start;
+  background: #ffffff;
+  border: 1px solid rgba(23, 35, 60, 0.08);
+  border-bottom-left-radius: 4px;
+}
+
+.msg.user {
+  align-self: flex-end;
+  background: #4d6bfe;
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.msg.system {
+  align-self: center;
+  max-width: 92%;
+  padding: 0 4px;
+  background: transparent;
+  color: #6b7694;
+  font-size: 10px;
+  text-align: center;
+}
+
+.msg.typing {
+  display: inline-flex;
+  gap: 3px;
+  padding: 9px 11px;
+}
+
+.msg.typing span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #9aa7c4;
+  animation: thinking 1s ease-in-out infinite;
+}
+
+.msg.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.msg.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes thinking {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.chat-form {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid rgba(23, 35, 60, 0.07);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(23, 35, 60, 0.1);
+  border-radius: 9px;
+  background: rgba(243, 246, 253, 0.92);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.chat-form input:focus {
+  border-color: rgba(77, 107, 254, 0.5);
+  box-shadow: 0 0 0 3px rgba(77, 107, 254, 0.1);
+}
+
+.chat-form button {
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #4d6bfe;
+  color: #ffffff;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.chat-form button:disabled {
+  opacity: 0.55;
+  cursor: default;
 }
