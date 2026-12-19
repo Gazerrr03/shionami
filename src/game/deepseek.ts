@@ -98,7 +98,8 @@ export class DeepSeek extends Group {
   constructor({ scene, animations }: GLTF, night: { value: number }) {
     super()
     const face = scene.getObjectByName('Face') as SkinnedMesh
-    this.face = bindDeepSeekFace(face)
+    const headLine = (scene.getObjectByName('Head | Line') ?? scene.getObjectByName('Head_|_Line')) as SkinnedMesh | undefined
+    this.face = bindDeepSeekFace(face, headLine)
     this.emotion = bindIris(face)
     const bones = this.bones
     for (const bone of face.skeleton.bones) bones[bone.name] = bone

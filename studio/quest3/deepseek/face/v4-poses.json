@@ -1,0 +1,91 @@
+{
+  "A1_worry": {
+    "Brow.Worry.L": 0.85,
+    "Brow.Worry.R": 0.85,
+    "Lid.Wide.L": 0.2,
+    "Lid.Wide.R": 0.2,
+    "Lip.Open.Worry": 0.9,
+    "Blush": 0.1
+  },
+  "A2_pout": {
+    "Brow.Furrow.L": 0.72,
+    "Brow.Furrow.R": 0.72,
+    "Lid.Firm.L": 0.85,
+    "Lid.Firm.R": 0.85,
+    "Lip.Pout": 1.0,
+    "Cheek.Puff.L": 0.45,
+    "Cheek.Puff.R": 0.45,
+    "Blush": 0.4
+  },
+  "A3_surprise": {
+    "Brow.Lift.L": 1.0,
+    "Brow.Lift.R": 1.0,
+    "Lid.Wide.L": 1.0,
+    "Lid.Wide.R": 1.0,
+    "Lip.Open.Tall": 0.95,
+    "Jaw.Open": 0.75,
+    "Blush": 0.1
+  },
+  "A4_shy_happy": {
+    "Brow.Worry.L": 0.55,
+    "Brow.Worry.R": 0.55,
+    "Lid.Soft.L": 0.55,
+    "Lid.Soft.R": 0.55,
+    "Lid.Squint.L": 0.55,
+    "Lid.Squint.R": 0.55,
+    "Iris.Soft": 0.45,
+    "Lip.Open.Small": 0.95,
+    "Cheek.Raise.L": 0.75,
+    "Cheek.Raise.R": 0.75,
+    "Blush": 0.85
+  },
+  "B1_serious": {
+    "Brow.Furrow.L": 0.5,
+    "Brow.Furrow.R": 0.85,
+    "Lid.Firm.L": 0.45,
+    "Lid.Firm.R": 0.75,
+    "Lip.Flat.L": 0.62,
+    "Lip.Flat.R": 0.62
+  },
+  "B2_hold_laugh": {
+    "Brow.Furrow.L": 0.55,
+    "Brow.Furrow.R": 0.55,
+    "Brow.Worry.L": 0.35,
+    "Brow.Worry.R": 0.35,
+    "Lid.Soft.L": 0.62,
+    "Lid.Soft.R": 0.62,
+    "Lid.Squint.L": 0.75,
+    "Lid.Squint.R": 0.75,
+    "Iris.Soft": 0.55,
+    "Lip.Pinch": 1.0,
+    "Cheek.Puff.L": 1.0,
+    "Cheek.Puff.R": 1.0,
+    "Cheek.Raise.L": 0.72,
+    "Cheek.Raise.R": 0.72,
+    "Blush": 0.2
+  },
+  "B3_sweet_slip": {
+    "Brow.Worry.L": 0.72,
+    "Brow.Worry.R": 0.55,
+    "Lid.Soft.L": 0.58,
+    "Lid.Soft.R": 0.58,
+    "Lid.Squint.L": 0.3,
+    "Lid.Squint.R": 0.3,
+    "Iris.Soft": 0.5,
+    "Lip.Slip.L": 0.95,
+    "Cheek.Puff.R": 0.55,
+    "Cheek.Raise.L": 0.65,
+    "Blush": 0.3
+  },
+  "B4_big_laugh": {
+    "Brow.Warm.L": 0.95,
+    "Brow.Warm.R": 0.95,
+    "Blink.L": 1.0,
+    "Blink.R": 1.0,
+    "Lip.Open.Laugh": 1.0,
+    "Jaw.Open": 0.92,
+    "Cheek.Raise.L": 0.7,
+    "Cheek.Raise.R": 0.7,
+    "Blush": 0.8
+  }
+}

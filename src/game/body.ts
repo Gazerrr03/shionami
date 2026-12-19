@@ -675,7 +675,10 @@ export class Body {
         LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
         Blush: Math.max(tint.z, pat * .83 + this.happy * .16 + this.motion.warmth + feedback*.32),
       }, accent, canLook && !reaction?.active)
-      this.root.face.apply(reaction?.face(pose) ?? pose, { open: this.mouth, round: vowel })
+      this.root.face.apply(
+        reaction?.face(pose) ?? pose,
+        this.speaking || this.mouth > 0.002 ? { open: this.mouth, round: vowel } : undefined,
+      )
     }
     this.costume?.update(dt)
   }

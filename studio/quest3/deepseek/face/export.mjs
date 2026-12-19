@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
-import { expandHeadV2, faceTargets } from '../../../../src/game/deepseek-face.ts'
+import { expandHeadV2, headV3Targets as faceTargets } from '../../../../src/game/deepseek-face.ts'
 
 const [work, source, destination] = process.argv.slice(2)
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)

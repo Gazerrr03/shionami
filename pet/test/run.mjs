@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
+import { faceTargets } from '../../src/game/deepseek-face.ts'
 import { createPetServer } from '../server.mjs'
 
 const out = '.work/pet-test'
@@ -99,15 +100,28 @@ try {
   const info = await page.evaluate(() => window.pet.modelInfo())
   assert.equal(info.bones, 111)
   assert.equal(info.clips.length, 4)
-  assert.equal(info.targets.length, 21)
-  assert.deepEqual(
-    info.targets.slice().sort(),
-    [
-      'Blink.L', 'Blink.R', 'Blush', 'Brow.Inner.L', 'Brow.Inner.R', 'Brow.Lift.L', 'Brow.Lift.R',
-      'Brow.Warm.L', 'Brow.Warm.R', 'Iris.Soft', 'Lid.Soft.L', 'Lid.Soft.R', 'Lid.Wide.L', 'Lid.Wide.R',
-      'Lip.Open', 'Lip.Round', 'Lip.Smile.L', 'Lip.Smile.R', 'Lip.Tense', 'LookDown', 'LookSide',
-    ],
-  )
+  assert.equal(info.targets.length, 46)
+  assert.deepEqual(info.targets.slice().sort(), Object.keys(faceTargets).sort())
+  const outline = await page.evaluate(() => {
+    const rig = window.pet.rig
+    const line = rig.model.getObjectByName('Head_|_Line') ?? rig.model.getObjectByName('Head | Line')
+    const previous = rig.faceBase
+    const speech = rig.speech
+    rig.speech = { active: true, voice: true, until: rig.time + 1, open: .5, round: .2 }
+    rig.faceBase = Object.fromEntries(Object.keys(previous).map(name => [name, name === 'Lip.Pinch' ? .75 : 0]))
+    rig.updateFace(0)
+    const values = Object.entries(line.morphTargetDictionary).map(([name, index]) => [
+      name, line.morphTargetInfluences[index], rig.face.morphTargetInfluences[rig.face.morphTargetDictionary[name]],
+    ])
+    rig.faceBase = previous
+    rig.speech = speech
+    rig.updateFace(0)
+    return values
+  })
+  assert.equal(outline.length, 32)
+  assert.equal(outline.find(([name]) => name === 'Lip.Pinch')[1], .75 * .25)
+  assert.equal(outline.find(([name]) => name === 'Lip.Open')[1], .4)
+  assert.ok(outline.every(([, line, face]) => line === face))
 
   // 2. transparent window: corners stay clear
   await hideUi()

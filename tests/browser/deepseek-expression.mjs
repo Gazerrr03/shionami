@@ -23,12 +23,15 @@ try {
   if (await page.getAttribute('#speaker','aria-pressed') !== 'true') await page.click('#speaker')
   await page.evaluate(()=>{
     const face=window.part('Face'), bones=face.skeleton.bones
+    const line=window.part('Head_|_Line') ?? window.part('Head | Line')
+    const slots=Object.entries(line.morphTargetDictionary)
     const bone=n=>bones.find(b=>b.name===n)
     const key=n=>face.morphTargetInfluences[face.morphTargetDictionary[n]]
-    window.stats={bones:bones.length,lids:0,blush:0,curl:0,fin:0}
+    window.stats={bones:bones.length,outline:slots.length,drift:0,lids:0,blush:0,curl:0,fin:0}
     const curl=bone('Curl').quaternion.clone(),fin=bone('FinL').quaternion.clone()
     function capture() {
       const s=window.stats
+      for (const [name,i] of slots) s.drift=Math.max(s.drift,Math.abs(key(name)-line.morphTargetInfluences[i]))
       s.lids=Math.max(s.lids,key('Lid.Soft.L'))
       s.blush=Math.max(s.blush,key('Blush'))
       s.curl=Math.max(s.curl,curl.angleTo(bone('Curl').quaternion))
@@ -66,6 +69,8 @@ try {
   await page.click('#stop')
   await page.waitForFunction(()=>window.stats.wide<.001,null,{timeout:1800})
   const last=await page.evaluate(()=>window.stats)
+  assert.equal(last.outline,32)
+  assert.equal(last.drift,0)
   assert.deepEqual(errors,[])
   const report={first,last,errors}
   console.log(report)

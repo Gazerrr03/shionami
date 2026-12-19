@@ -4,6 +4,7 @@
 // coexist.
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { bindDeepSeekFace } from '/game/deepseek-face.js'
 import { composeFace, PRESETS, TARGETS, zeroFace } from './expressions.js'
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils
@@ -121,9 +122,8 @@ export class PetRig {
     this.primaryMeshes = this.meshes.filter((mesh) => !/\|/.test(mesh.name))
     this.face = model.getObjectByName('Face')
     if (!this.face?.morphTargetDictionary) throw new Error('没有找到表情网格 Face')
-    const missing = TARGETS.filter((name) => !(name in this.face.morphTargetDictionary))
-    if (missing.length) throw new Error('表情缺少：' + missing.join(', '))
-    this.faceSlots = TARGETS.map((name) => this.face.morphTargetDictionary[name])
+    const outline = model.getObjectByName('Head | Line') ?? model.getObjectByName('Head_|_Line')
+    this.faceBinding = bindDeepSeekFace(this.face, outline)
     this.faceValues = zeroFace()
 
     this.bbox = new THREE.Box3().setFromObject(model)
@@ -487,9 +487,7 @@ export class PetRig {
       const { side, amount } = this.wink
       values[side === 'L' ? 'Blink.L' : 'Blink.R'] = amount
     }
-    for (let i = 0; i < TARGETS.length; i++) {
-      this.face.morphTargetInfluences[this.faceSlots[i]] = values[TARGETS[i]]
-    }
+    this.faceBinding.write(values)
     this.faceValues = values
   }
 

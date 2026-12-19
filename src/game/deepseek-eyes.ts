@@ -1,8 +1,7 @@
 import { limit } from './deepseek-weight.ts'
 
-// The same table drives the Blender split and the runtime binding. L/R are
-// Mio's left/right. Source names are only for migrating the approved V2 take.
-export const eyeTargets = {
+// Face V4+ eye, brow, gaze, and iris controls matching the GLB morph targets.
+export const headV3EyeTargets = {
   'Blink.L': ['Blink.L', 'lid.L'],
   'Blink.R': ['Blink.R', 'lid.R'],
   'Lid.Soft.L': ['Bashful', 'lid.L'],
@@ -20,16 +19,40 @@ export const eyeTargets = {
   LookDown: ['LookDown', 'iris'],
 } as const
 
-type Eye = keyof typeof eyeTargets
+export const eyeTargets = {
+  ...headV3EyeTargets,
+  'Lid.Happy.L': ['Lid.Happy.L', 'lids.left'],
+  'Lid.Squint.L': ['Lid.Squint.L', 'lids.left'],
+  'Lid.Firm.L': ['Lid.Firm.L', 'lids.left'],
+  'Lid.Happy.R': ['Lid.Happy.R', 'lids.right'],
+  'Lid.Squint.R': ['Lid.Squint.R', 'lids.right'],
+  'Lid.Firm.R': ['Lid.Firm.R', 'lids.right'],
+  'Brow.Furrow.L': ['Brow.Furrow.L', 'brows.left'],
+  'Brow.Worry.L': ['Brow.Worry.L', 'brows.left'],
+  'Brow.Furrow.R': ['Brow.Furrow.R', 'brows.right'],
+  'Brow.Worry.R': ['Brow.Worry.R', 'brows.right'],
+} as const
+
+export type Eye = keyof typeof eyeTargets
 type Weights = Record<Eye, number>
-type Group = { members: Eye[], priority?: Eye }
-export const eyeGroups: Group[] = [
-  { members: ['Lid.Soft.L', 'Lid.Wide.L'], priority: 'Blink.L' },
-  { members: ['Lid.Soft.R', 'Lid.Wide.R'], priority: 'Blink.R' },
-  { members: ['Brow.Warm.L', 'Brow.Inner.L', 'Brow.Lift.L'] },
-  { members: ['Brow.Warm.R', 'Brow.Inner.R', 'Brow.Lift.R'] },
-]
-export const eyeMinimum = (name: Eye) => name === 'LookSide' ? -1 : 0
+
+const sides = ['L', 'R'] as const
+const lidShapes = ['Lid.Soft', 'Lid.Wide', 'Lid.Happy', 'Lid.Squint', 'Lid.Firm'] as const
+const browShapes = ['Brow.Inner', 'Brow.Lift', 'Brow.Warm', 'Brow.Furrow', 'Brow.Worry'] as const
+
+export const eyeGroups: { members: Eye[], priority?: Eye }[] = sides.flatMap(side => [
+  {
+    priority: ('Blink.' + side) as Eye,
+    members: lidShapes.map(stem => `${stem}.${side}` as Eye),
+  },
+  {
+    members: browShapes.map(stem => `${stem}.${side}` as Eye),
+  },
+])
+
+export function eyeMinimum(name: Eye) {
+  return name === 'LookSide' ? -1 : 0
+}
 
 export function mixEyes(pose: Partial<Weights> = {}): Weights {
   const out = {} as Weights
