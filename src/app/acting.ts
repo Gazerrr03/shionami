@@ -1,9 +1,10 @@
 import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
 import type { PerformanceHistory } from '../game/performance-observation.ts'
+import { checkSkill } from '../game/performance.mjs'
 import { routePerformance } from '../game/performance-router.mjs'
 
-type Input = Parameters<typeof routePerformance>[0]
-type Score = ReturnType<typeof routePerformance>
+type Input = Parameters<typeof routePerformance>[0] & { facts?: unknown }
+type Score = ReturnType<typeof routePerformance> & { composed?: boolean }
 type Clock = 'audio' | 'caption'
 type Edition = { id: string, version: number, status: string }
 type Decision = (input: Input, pool: Edition[]) => Score | Promise<Score>
@@ -68,8 +69,11 @@ export class Acting {
       if (!play) return log(choice.reason)
       // The decision is a reference, never a source of poses. Resolve again
       // in case an edition was withdrawn while the decision was pending.
-      const current = this.pool().find(s =>
-        s.id === choice.skill.id && s.version === choice.skill.version && s.status === 'live')
+      // Composed contextual takes from #64 still pass checkSkill validation.
+      const current = choice.composed
+        ? (() => { try { return checkSkill(choice.skill) } catch { return undefined } })()
+        : this.pool().find(s =>
+            s.id === choice.skill.id && s.version === choice.skill.version && s.status === 'live')
       if (!current) {
         observation?.end('rejected')
         return log('withdrawn')

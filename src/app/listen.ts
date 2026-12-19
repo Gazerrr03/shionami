@@ -38,14 +38,16 @@ export class Utterance {
   private reading?: Reading
   private segmented = false
   private readonly onProgress?: (event: SpeechProgress) => void
+  private readonly shouldProbe: () => boolean
   private utteranceId = 1
   get currentId() { return this.utteranceId }
   private revision = 0
   private visible?: { text: string; audioMs: number }
   private probe?: AbortController
   private nextProbe = firstProbe
-  constructor(onProgress?: (event: SpeechProgress) => void) {
+  constructor(onProgress?: (event: SpeechProgress) => void, shouldProbe?: () => boolean) {
     this.onProgress = onProgress
+    this.shouldProbe = shouldProbe ?? (() => !!onProgress)
   }
   private emit(audioMs: number, change: Change) {
     try {
@@ -173,6 +175,7 @@ export class Utterance {
     } else if (
       recognize &&
       this.onProgress &&
+      this.shouldProbe() &&
       this.talking &&
       high &&
       !this.probe &&

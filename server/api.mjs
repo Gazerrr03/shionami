@@ -20,6 +20,7 @@ import { randomUUID } from 'node:crypto'
 import { createDesire, ordinaryConfig, canStart } from './desire.mjs'
 import { decideIntimacy } from './intimacy.mjs'
 import { createAgreements, validDialogue } from './agreements.mjs'
+import { judgeExpression } from './express.mjs'
 
 async function read(req, limit) {
   let size = 0
@@ -39,6 +40,7 @@ export function api({
   byokPath = statePath === localFiles.journal ? byokConfigPath : null,
   desire = createDesire(),
   decide = decideIntimacy,
+  judge = judgeExpression,
 } = {}) {
   mkdirSync(dirname(statePath), { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
@@ -150,6 +152,28 @@ export function api({
         if (data.op !== 'presented' || typeof data.receipt !== 'string') return send(400, {})
         const applied = agreements.presented(host, data.dialogue, data.receipt)
         return send(200, { applied, active: applied ? agreements.active(host, data.dialogue) : undefined })
+      }
+      if (path === '/api/express') {
+        if (data.private === true || data.adultSession !== undefined) return send(403, {})
+        if (typeof data.text !== 'string' || !data.text.trim() || data.text.length > 240) return send(400, {})
+        const selected = activeProvider()
+        if (!selected) return send(200, { judgment: null, skipped: 'unconfigured' })
+        // Never contend with the main single-slot local llama.cpp reply stream.
+        if (selected.local && busy) return send(200, { judgment: null, skipped: 'local-busy' })
+        const scoped = validDialogue(data.dialogue) ? agreements.active(host, data.dialogue) : null
+        const activeRule = scoped ?? (data.agreement && typeof data.agreement === 'object' ? data.agreement : null)
+        const observed = ['corners-raised', 'changed'].includes(data.observed) ? data.observed : 'unknown'
+        const judgment = await judge(selected, {
+          text: data.text,
+          prior: typeof data.prior === 'string' ? data.prior.slice(0, 140) : '',
+          speaker: data.speaker === 'mio' ? 'mio' : 'user',
+          mateName: journal.snapshot().mate.name,
+          agreement: activeRule,
+          observed,
+          phase: ['tentative', 'confirmed', 'presented'].includes(data.phase) ? data.phase : 'tentative',
+        }, abort.signal)
+        if (!abort.signal.aborted) send(200, { judgment })
+        return
       }
       if (path === '/api/adult') {
         const { op, token } = data

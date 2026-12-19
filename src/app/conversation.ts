@@ -3,10 +3,12 @@ import { motionAccess, stopMotion } from '../game/motion.mjs'
 import { withoutAddress } from '../game/mate.mjs'
 import { endsAgreement } from '../game/agreement.mjs'
 import { records } from './stream'
-import { ListeningReaction } from './listening-reaction'
+import { ListeningReaction, type SemanticJudge } from './listening-reaction'
 import { DecisionFacts, type Selection } from './decision-facts.ts'
 import { Acting } from './acting'
 import { repertoire } from '../game/expression-library.mjs'
+import { createContextualRouter } from '../game/contextual-router.mjs'
+import { hasSmileAgreement, RestraintState } from '../game/expression-decision.mjs'
 import { PerformanceHistory } from '../game/performance-observation.ts'
 import { Sound } from './sound'
 import { Utterance } from './listen'
@@ -104,6 +106,7 @@ export class Conversation {
   private readonly gate: Utterance
   private listener?: ListeningReaction
   private readonly listeningPool: ReturnType<typeof repertoire>
+  private readonly restraint = new RestraintState()
   private performances!: PerformanceHistory
   private echoUntil = 0
   private last?: { name: EventName; time: number }
@@ -143,31 +146,56 @@ export class Conversation {
     }
     const enabled = new URLSearchParams(globalThis.location?.search).get('acting') !== 'off'
     this.actingEnabled = enabled
-    this.acting = new Acting(body.performance, enabled ? library : () => [])
-    // No extra recognition work without a reviewed listening repertoire.
+    const decide = createContextualRouter({ state: this.restraint })
+    this.acting = new Acting(body.performance, enabled ? library : () => [], decide as never)
+    // No extra recognition work without a reviewed listening repertoire or an
+    // active gameplay agreement that benefits from mid-utterance restraint.
     let pool: ReturnType<typeof repertoire> = []
     try { pool = enabled ? library().filter(s => s.speaker === 'listener') : [] }
     catch { pool = [] }
     this.listeningPool = pool
     // Keep the gate's discard-until-quiet protection when switching modes.
     // cancel/reset invalidates its pending transcripts before replacing the listener.
-    this.gate = new Utterance(pool.length ? event => {
+    const shouldProbe = () =>
+      this.actingEnabled && (
+        this.listeningPool.length > 0 ||
+        (!this.adult && hasSmileAgreement({ facts: this.facts?.listening(this.performances, this.info.story, this.hooks.idle?.().place) }))
+      )
+    this.gate = new Utterance(enabled ? event => {
       if (event.kind === 'revoke' || (this.live && !this.paused && !this.muted && !this.body.holding))
         this.listener?.update(event)
-    } : undefined)
+    } : undefined, shouldProbe)
     this.startSession()
+  }
+  private createSemanticJudge(): SemanticJudge | undefined {
+    if (!this.actingEnabled || this.adult || !this.info.model) return undefined
+    return async (payload, signal) => {
+      try {
+        const res = await request('express', {
+          ...payload,
+          dialogue: this.dialogueTurn ? { id: this.dialogueId, turn: this.dialogueTurn } : undefined,
+        }, signal)
+        const json = await res.json()
+        return json?.judgment ?? null
+      } catch {
+        return null
+      }
+    }
   }
   startSession() {
     if (this.performances?.active) return
+    this.restraint.reset()
     this.performances = new PerformanceHistory(this.adult ? undefined : this.info.selection?.residentId)
     this.resetFacts()
-    this.listener = this.listeningPool.length
+    this.listener = this.actingEnabled && (this.listeningPool.length > 0 || !this.adult)
       ? new ListeningReaction(this.body.performance, this.listeningPool, this.performances,
           phase => phase === 'confirmed' ? this.facts.current(this.performances)
-            : this.facts.listening(this.performances, this.info.story, this.hooks.idle?.().place))
+            : this.facts.listening(this.performances, this.info.story, this.hooks.idle?.().place),
+          this.adult ? undefined : { state: this.restraint, judge: this.createSemanticJudge(), contextual: true })
       : undefined
   }
   private clearPerformances() {
+    this.restraint.reset()
     this.acting.cancel(true)
     this.acting.trace.length = 0
     this.performances.close()
@@ -207,6 +235,7 @@ export class Conversation {
     }
     this.dialogueId = crypto.randomUUID()
     this.dialogueTurn = 0
+    this.restraint.reset()
     this.resetFacts()
     this.presented = undefined
   }
