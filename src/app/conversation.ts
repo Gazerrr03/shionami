@@ -5,6 +5,7 @@ import { records } from './stream'
 import { ListeningReaction } from './listening-reaction'
 import { Acting } from './acting'
 import { repertoire } from '../game/expression-library.mjs'
+import { PerformanceHistory } from '../game/performance-observation.ts'
 import { Sound } from './sound'
 import { Utterance } from './listen'
 import type { Body } from '../game/body'
@@ -97,8 +98,10 @@ type Invitation = { id: string; kind: string; place: Place; until: number; prese
 export class Conversation {
   private active?: AbortController
   private voice?: AbortController
-  private gate: Utterance
+  private readonly gate: Utterance
   private listener?: ListeningReaction
+  private readonly listeningPool: ReturnType<typeof repertoire>
+  private performances!: PerformanceHistory
   private echoUntil = 0
   private last?: { name: EventName; time: number }
   private capture?: AbortController
@@ -138,12 +141,34 @@ export class Conversation {
     let pool: ReturnType<typeof repertoire> = []
     try { pool = enabled ? library().filter(s => s.speaker === 'listener') : [] }
     catch { pool = [] }
-    if (pool.length) this.listener = new ListeningReaction(body.performance, pool)
-    const listener = this.listener
-    this.gate = new Utterance(listener ? event => {
+    this.listeningPool = pool
+    // Keep the gate's discard-until-quiet protection when switching modes.
+    // cancel/reset invalidates its pending transcripts before replacing the listener.
+    this.gate = new Utterance(pool.length ? event => {
       if (event.kind === 'revoke' || (this.live && !this.paused && !this.muted && !this.body.holding))
-        listener.update(event)
+        this.listener?.update(event)
     } : undefined)
+    this.startSession()
+  }
+  startSession() {
+    if (this.performances?.active) return
+    this.performances = new PerformanceHistory(this.adult ? undefined : this.info.selection?.residentId)
+    this.listener = this.listeningPool.length
+      ? new ListeningReaction(this.body.performance, this.listeningPool, this.performances)
+      : undefined
+  }
+  private clearPerformances() {
+    this.acting.cancel(true)
+    this.acting.trace.length = 0
+    this.performances.close()
+  }
+  endSession() {
+    this.cancel()
+    this.closeMic()
+    this.clearPerformances()
+  }
+  recentPerformances() {
+    return this.performances.read(this.info.selection?.residentId)
   }
   get dialogueLanguage() {
     return this.language
@@ -163,9 +188,10 @@ export class Conversation {
     if (enabled === this.adult || enabled && !(this.info.adultMotion && this.info.motion)) return
     this.cancel()
     this.hooks.caption('', '')
-    this.body.performance.reset()
+    this.clearPerformances()
     this.body.gesture.reset()
     this.body.motion.adult = enabled
+    this.startSession()
     this.stopped = false
     this.sharing = false
     if (!enabled) {
@@ -547,7 +573,7 @@ export class Conversation {
       finishCue = this.acting.present({
         speaker: 'mio', place: cue.place, text: line.text, mood: line.mood,
         history: [{ speaker: 'user', text: cue.user }],
-      }, source, cue.token)
+      }, source, cue.token, this.performances)
     }
     let started = false
     if (audio && !this.muted) {
@@ -765,18 +791,20 @@ export class Conversation {
     // A slower response must never restore a removed star or an erased chat.
     if (state.version < this.info.version) return
     const cleared = state.cleared > this.info.cleared
+    const switched = state.selection && state.selection.residentId !== this.info.selection?.residentId
     // An absent greeting means the nickname may have been withdrawn.
     delete this.info.greetingName
     const previousName = this.mateName
     Object.assign(this.info, state)
-    if (this.adult && (!this.info.adultMotion || !this.info.motion)) this.setAdult(false)
+    if (this.adult && (switched || !this.info.adultMotion || !this.info.motion)) this.setAdult(false)
     if (state.motion === false) this.body.motion?.stop()
     if (!this.info.japaneseVoice) this.language = 'zh'
     if (this.mateStatus && previousName !== this.mateName) this.status(this.mateStatus)
-    if (cleared) {
+    if (cleared || switched) {
       this.last = undefined
-      this.cancel()
-      this.closeMic()
+      const active = this.performances.active
+      this.endSession()
+      if (active) this.startSession()
       this.hooks.cleared()
     }
     this.hooks.change()

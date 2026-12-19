@@ -1,4 +1,5 @@
 import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
+import type { PerformanceHistory } from '../game/performance-observation.ts'
 import { routePerformance } from '../game/performance-router.mjs'
 
 type Input = Parameters<typeof routePerformance>[0]
@@ -36,31 +37,40 @@ export class Acting {
     } else this.actor.release()
   }
 
-  present(input: Input, source: Clock, token: number) {
+  present(input: Input, source: Clock, token: number, history?: PerformanceHistory) {
     const actor = this.actor
-    if (actor.token !== token) return () => {}
+    if (actor.token !== token || history?.active === false) return () => {}
     const atMs = this.now()
     const scope = ++this.window
     const log = (result: string) => {
+      if (history?.active === false) return
       this.trace.push({ source, atMs, precision: 'clause', delayMs: this.now() - atMs, result })
       if (this.trace.length > 32) this.trace.shift()
     }
     const lastPlayed = this.last && { id: this.last.id, version: this.last.version,
       state: actor.active === this.last.id ? 'active' : 'recent', ageMs: atMs - this.last.at }
-    const stale = () => this.window !== scope || actor.token !== token || this.now() - atMs > 240
+    const stale = () => history?.active === false || this.window !== scope || actor.token !== token || this.now() - atMs > 240
     // Playback has no dependency on this promise. A failed actor is silent.
     void Promise.resolve().then(async () => {
       if (stale()) return log('expired')
       const choice = await this.decide({ ...input, lastPlayed }, this.pool())
-      if (stale()) return log('expired')
+      const play = choice.action === 'play' && 'skill' in choice
+      const observation = play ? history?.propose(source, choice.skill) : undefined
+      if (stale()) {
+        observation?.end('expired')
+        return log('expired')
+      }
       if (choice.action === 'release' && actor.active) actor.settle()
-      if (choice.action !== 'play' || !('skill' in choice)) return log(choice.reason)
+      if (!play) return log(choice.reason)
       // The decision is a reference, never a source of poses. Resolve again
       // in case an edition was withdrawn while the decision was pending.
       const current = this.pool().find(s =>
         s.id === choice.skill.id && s.version === choice.skill.version && s.status === 'live')
-      if (!current) return log('withdrawn')
-      const result = actor.play({ ...choice, skill: current }, token)
+      if (!current) {
+        observation?.end('rejected')
+        return log('withdrawn')
+      }
+      const result = actor.play({ ...choice, skill: current }, token, 'fresh', observation)
       if (result === 'started') this.last = { id: choice.skill.id, version: choice.skill.version, at: this.now() }
       log(result)
     }).catch(() => log('unavailable'))
