@@ -9,8 +9,11 @@ import {
 } from '../src/game/expression-decision.mjs'
 import {
   composeExpressionTake,
+  composeOralShowTake,
   describeCapabilities,
+  detectOralRequest,
 } from '../src/game/expression-composer.mjs'
+import { PartArbitration } from '../src/game/part-arbitration.ts'
 import { checkSkill, samplePerformance } from '../src/game/performance.mjs'
 import { composeDeepSeekFace } from '../src/game/deepseek-face.ts'
 import { DeepSeekPerformance, layerFace, mouthCueFromAccent } from '../src/game/deepseek-performance.ts'
@@ -244,5 +247,48 @@ test('blind-test calibration: composed hide vs bilateral leak has ZERO unilatera
     )
     assert.equal(face['Blink.L'], 1)
     assert.equal(face['Lip.Slip.L'], 0)
+  }
+})
+
+test('player oral requests (吐舌头 / 嘴张大) retract during speech and display cleanly post-speech', () => {
+  assert.equal(detectOralRequest('吐个舌头试试', '好吧，就给你看一眼。喏，就这样。'), 'tongue-out')
+  assert.equal(detectOralRequest('吐舌头，嘴张大', '行吧行吧，嘴张开了。你看够了没啊。'), 'tongue-out')
+  assert.equal(detectOralRequest('嘴张大给我看看', '啊——这样可以吗？'), 'open-mouth')
+  assert.equal(detectOralRequest('别吐舌头'), null)
+  assert.equal(detectOralRequest('她说“吐个舌头试试”'), null)
+  assert.equal(detectOralRequest('吐个舌头试试', '才不要呢，不给看。'), null)
+
+  for (const kind of ['tongue-out', 'open-mouth']) {
+    const take = composeOralShowTake(kind)
+    assert.ok(take)
+    assert.doesNotThrow(() => checkSkill(take.skill))
+    const actor = new DeepSeekPerformance()
+    const parts = new PartArbitration()
+    assert.equal(actor.play(take, actor.token, 'correction'), 'started')
+
+    // First 0.2s: simulate lingering speech -> Tongue.Out MUST stay retracted while speech is active.
+    let speakingTongue = 0
+    for (let i = 0; i < 12; i++) {
+      const a = actor.step(1 / 60)
+      const w = parts.face(1 / 60, layerFace({}, a, true), 0, { active: true, open: 0.5, round: 0.2 })
+      speakingTongue = Math.max(speakingTongue, w['Tongue.Out'])
+    }
+    assert.equal(speakingTongue, 0, 'tongue must never protrude during active speech')
+
+    // Post-speech silent window: speech stops -> mouth opens & tongue extends clearly.
+    let maxTongue = 0
+    let maxOpen = 0
+    let maxJaw = 0
+    for (let i = 0; i < 140; i++) {
+      const a = actor.step(1 / 60)
+      const w = parts.face(1 / 60, layerFace({}, a, true), 0, { active: false, open: 0, round: 0 })
+      maxTongue = Math.max(maxTongue, w['Tongue.Out'])
+      maxOpen = Math.max(maxOpen, w['Lip.Open'])
+      maxJaw = Math.max(maxJaw, w['Jaw.Open'])
+    }
+    assert.ok(maxOpen > 0.75, `${kind} should open mouth visibly`)
+    assert.ok(maxJaw > 0.45, `${kind} should open jaw visibly`)
+    if (kind === 'tongue-out') assert.ok(maxTongue > 0.85, 'tongue-out should extend tongue clearly post-speech')
+    else assert.equal(maxTongue, 0, 'open-mouth should not protrude tongue')
   }
 })

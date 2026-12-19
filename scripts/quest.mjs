@@ -19,8 +19,10 @@ const search = [
 
 function adb(...args) {
   // In particular, don't pass model credentials or an alternate ADB server.
+  // On macOS, ADB 37.x's default libusb backend can drop large 17+ MB reverse
+  // transfers (AdbUsbConnection: write terminated); disable libusb on darwin.
   return execFileSync('adb', args, {
-    env: { HOME: homedir(), PATH: search },
+    env: { HOME: homedir(), PATH: search, ...(process.platform === 'darwin' ? { ADB_LIBUSB: '0' } : {}) },
     encoding: 'utf8',
     stdio: 'pipe',
     timeout: 6000,

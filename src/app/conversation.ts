@@ -8,6 +8,7 @@ import { DecisionFacts, type Selection } from './decision-facts.ts'
 import { Acting } from './acting'
 import { repertoire } from '../game/expression-library.mjs'
 import { createContextualRouter } from '../game/contextual-router.mjs'
+import { composeOralShowTake, detectOralRequest } from '../game/expression-composer.mjs'
 import { hasSmileAgreement, RestraintState } from '../game/expression-decision.mjs'
 import { PerformanceHistory } from '../game/performance-observation.ts'
 import { Sound } from './sound'
@@ -749,7 +750,7 @@ export class Conversation {
       let played = Promise.resolve(),
         first = true,
         streaming = true
-      let unseen = 0, receipt: string | undefined, generated = false
+      let unseen = 0, receipt: string | undefined, generated = false, spokenReply = ''
       const acknowledge = () => {
         if (!dialogue || !generated || unseen || signal.aborted) return
         this.facts.complete(dialogue)
@@ -772,6 +773,7 @@ export class Conversation {
         }
         if (line) {
           unseen++
+          spokenReply += line.text
           const spoken = { language, ...line }
           const clip = this.prepare(spoken, signal, scripted)
           const accent = first
@@ -802,7 +804,18 @@ export class Conversation {
       }
       streaming = false
       await played
-      if (!signal.aborted) this.hooks.replyFinished()
+      if (!signal.aborted) {
+        if (!adultSession && !held && this.actingEnabled) {
+          const oral = detectOralRequest(requestText, spokenReply)
+          const take = oral ? composeOralShowTake(oral) : null
+          if (take) {
+            this.body.performance.settle()
+            const obs = this.performances.propose('caption', take.skill)
+            this.body.performance.play(take, this.body.performance.token, 'correction', obs)
+          }
+        }
+        this.hooks.replyFinished()
+      }
     } catch (error) {
       if (signal.aborted) return
       this.cancel()

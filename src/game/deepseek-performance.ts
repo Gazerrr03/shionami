@@ -6,6 +6,7 @@ import type { Observation } from './performance-observation.ts'
 export type Accent = Partial<Record<'eyes' | 'brow' | 'warm' | 'smile' | 'down' | 'avert' | 'blush'
   | 'suppress' | 'pinch' | 'slipL' | 'puff' | 'cheekRaise' | 'squint' | 'happyLids' | 'worry'
   | 'press' | 'roll' | 'width' | 'show' | 'kind' | 'wonder' | 'burst' | 'oralLift'
+  | 'tongueOut' | 'mouthOpen'
   | 'curl' | 'fins' | 'tilt' | 'locks', number>>
 type Take = ReturnType<typeof performanceTake>
 const rest: Accent = Object.freeze({})
@@ -190,6 +191,13 @@ export function layerFace(priorPose: FacePose, a: Accent, canLook: boolean) {
   }
   if (a.pinch) base['Lip.Pinch'] = a.pinch
   if (a.slipL) base['Lip.Slip.L'] = a.slipL
+  if (a.mouthOpen) {
+    base['Lip.Open'] = Math.max(base['Lip.Open'] ?? 0, a.mouthOpen)
+    base['Jaw.Open'] = Math.max(base['Jaw.Open'] ?? 0, a.mouthOpen * 0.65)
+  }
+  if (a.tongueOut) {
+    base['Tongue.Out'] = Math.max(base['Tongue.Out'] ?? 0, a.tongueOut)
+  }
   if (canLook) {
     base.LookSide = (base.LookSide ?? 0) + (a.avert ?? 0)
     base.LookDown = Math.max(base.LookDown ?? 0, a.down ?? 0)

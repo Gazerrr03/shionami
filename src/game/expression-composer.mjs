@@ -287,3 +287,57 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
 
   return null
 }
+
+// Player-directed V5.1 oral showcase requests (e.g. "吐个舌头试试", "吐舌头，嘴张大").
+// Triggered AFTER spoken playback finishes (speech.weight === 0) so Tongue.Out
+// is never suppressed by vocal lip-sync.
+const ORAL_QUOTED = /[“”「」『』"]|(?:他|她|别人|朋友|同事)(?:们)?(?:对我)?说|转述|举例|假设/
+const ORAL_DENIED = /(?:别|不要|不许|不用|不想|不能|别再).{0,4}(?:吐舌|伸舌|张嘴|张开嘴|嘴张)/
+const ORAL_REFUSAL = /不行|才不|不要[啊啦呀吧。！!]|不给看|才不要|不吐|不张|做不到/
+const TONGUE_OUT_REQ = /吐(?:个|一下|一吐|出)?舌头?|伸(?:个|一下|出)?舌头?|舌头(?:吐|伸)出来|吐舌/
+const OPEN_MOUTH_REQ = /张大嘴|把嘴张(?:大|开)|嘴张(?:大|开)|张开嘴|张一下嘴|张嘴看看|张个嘴|张大一点/
+
+export function detectOralRequest(userText, replyText = '') {
+  const user = String(userText || '').trim()
+  if (!user || ORAL_QUOTED.test(user) || ORAL_DENIED.test(user)) return null
+  if (replyText && ORAL_REFUSAL.test(String(replyText))) return null
+  if (TONGUE_OUT_REQ.test(user)) return 'tongue-out'
+  if (OPEN_MOUTH_REQ.test(user)) return 'open-mouth'
+  return null
+}
+
+export function composeOralShowTake(kind) {
+  if (kind === 'tongue-out') {
+    const skill = makeSkill({
+      id: 'composed-tongue-out',
+      speaker: 'mate',
+      intent: '静默展示张嘴吐舌头',
+      duration: [2.0, 2.6],
+      strength: [0.6, 1],
+      beats: [
+        [0.16, { tongueOut: 0.96, mouthOpen: 0.36, eyes: 0.16, tilt: 0.18, blush: 0.24, fins: 0.32 }],
+        [0.56, { tongueOut: 1.0, mouthOpen: 0.40, eyes: 0.12, tilt: 0.18, blush: 0.28, fins: 0.24 }],
+        [0.80, { tongueOut: 0.72, mouthOpen: 0.22, eyes: -0.06, tilt: 0.08, blush: 0.18 }],
+      ],
+      release: 0.24,
+    })
+    return { ...performanceTake(skill, 1, 2.4), composed: true, capabilities: ['tongue-out'] }
+  }
+  if (kind === 'open-mouth') {
+    const skill = makeSkill({
+      id: 'composed-open-mouth',
+      speaker: 'mate',
+      intent: '静默展示张大嘴',
+      duration: [1.8, 2.4],
+      strength: [0.6, 1],
+      beats: [
+        [0.18, { mouthOpen: 0.95, show: 0.36, oralLift: 0.32, eyes: 0.24, brow: 0.22, fins: 0.22 }],
+        [0.60, { mouthOpen: 0.98, show: 0.40, oralLift: 0.35, eyes: 0.20, brow: 0.18, fins: 0.16 }],
+        [0.82, { mouthOpen: 0.52, show: 0.16, eyes: 0.06 }],
+      ],
+      release: 0.22,
+    })
+    return { ...performanceTake(skill, 1, 2.2), composed: true, capabilities: ['open-mouth'] }
+  }
+  return null
+}
