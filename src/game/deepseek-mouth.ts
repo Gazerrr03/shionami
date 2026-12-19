@@ -119,6 +119,19 @@ export function mixLips(pose: Partial<Record<Lip, number>> = {}, speech?: Speech
     out['Lip.Open.Small'] *= free
   }
 
+  // Even a weak baseline smile can pierce the rim on the way into a pinch.
+  // Tense also lifts the corners. Cancel opposing pulls through neutral before
+  // speech relaxes the pinch, or each vowel would bring the smile back.
+  const pinch = out['Lip.Pinch']
+  const raised = out['Lip.Tense'] + Math.max(out['Lip.Smile.L'], out['Lip.Smile.R'])
+  if (pinch > 0 && raised > 0) {
+    const remaining = Math.max(0, 1 - pinch / raised)
+    out['Lip.Pinch'] = Math.max(0, pinch - raised)
+    out['Lip.Smile.L'] *= remaining
+    out['Lip.Smile.R'] *= remaining
+    out['Lip.Tense'] *= remaining
+  }
+
   const gap = Math.min(
     1,
     aperture.reduce((sum, key) => sum + out[key], 0) + out['Jaw.Open'] * 0.7,

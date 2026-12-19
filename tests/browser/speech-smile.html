@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>潮间 · 同一句话</title>
+<style>
+  body { margin: 4vh auto; padding: 0 4vw; max-width: 1150px; background: #f3f6f8; color: #193452; font: 16px/1.6 system-ui }
+  h1 { font-size: 26px; margin: 0 }
+  nav, footer { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+  button { font: inherit; color: inherit; border: 1px solid #b3c6d5; background: white; padding: 5px 18px; border-radius: 9px; cursor: pointer }
+  button[aria-pressed=true], button:hover { background: #22486d; color: white }
+  label { margin-left: auto }
+  video { display: block; width: 100%; aspect-ratio: 3; background: #abbeca; margin: 16px 0; border-radius: 12px }
+  textarea { box-sizing: border-box; width: 100%; margin-top: 14px; border: 1px solid #b3c6d5; padding: 12px; font: inherit; border-radius: 9px }
+  small { color: #546779 }
+</style>
+<h1>同一句话</h1>
+<p>先看正面。她在想什么？哪一刻让你改了判断？再看侧面和嘴部近景。</p>
+<nav>
+  <button aria-pressed="true">A</button><button aria-pressed="false">B</button><button aria-pressed="false">C</button>
+  <label><input type="checkbox"> 无口型对照</label>
+</nav>
+<video controls playsinline preload="auto" src="A.mp4"></video>
+<footer>
+  <button id="mark">暂停并记下时刻</button>
+  <button id="save">下载记录</button>
+  <small>记录只留在当前页面，关闭前请下载。</small>
+</footer>
+<textarea rows="4" aria-label="观看记录" placeholder="写下你看到的变化，也可以记下没看清的地方。"></textarea>
+<script>
+  const video = document.querySelector('video')
+  const notes = document.querySelector('textarea')
+  const silent = document.querySelector('input')
+  const buttons = document.querySelectorAll('nav button')
+  let sample = 'A'
+  function play() {
+    video.src = sample + (silent.checked ? '-silent' : '') + '.mp4'
+    video.play()
+  }
+  buttons.forEach(button => button.onclick = () => {
+    sample = button.textContent
+    buttons.forEach(b => b.setAttribute('aria-pressed', b === button))
+    play()
+  })
+  silent.onchange = play
+  document.querySelector('#mark').onclick = () => {
+    video.pause()
+    if (notes.value) notes.value += '\n'
+    notes.value += sample + (silent.checked ? ' 无口型 ' : ' 带声 ') + video.currentTime.toFixed(2) + ' 秒　'
+    notes.focus()
+  }
+  document.querySelector('#save').onclick = () => {
+    const a = document.createElement('a')
+    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(notes.value)
+    a.download = '观看记录.txt'
+    a.click()
+  }
+</script>
+</html>

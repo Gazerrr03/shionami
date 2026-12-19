@@ -1,6 +1,6 @@
 // These are art controls, deliberately excluding blink, speech, transforms and world actions.
 const signed = new Set(['eyes', 'brow', 'avert', 'curl', 'fins', 'tilt', 'locks'])
-const controls = new Set([...signed, 'smile', 'warm', 'down', 'blush'])
+
 const allowed = new Set(['id','version','status','speaker','intent','source','user','reply','avoid','example','strength','duration','beats','release'])
 const bounded = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi
 const words = list => Array.isArray(list) && list.length > 0 && list.length <= 24 &&
@@ -62,8 +62,12 @@ export function samplePerformance(skill, phase, amount) {
 // never uses or hide a gaze change by declaring a smaller footprint.
 const regions = {
   eyes: 'lids', brow: 'brows', warm: 'brows', smile: 'corners', down: 'gaze',
+  suppress: 'corners', pinch: 'corners', slipL: 'corners', puff: 'cheeks', cheekRaise: 'cheeks',
+  squint: 'lids', happyLids: 'lids', worry: 'brows',
   avert: 'gaze', blush: 'cheeks', curl: 'hair', locks: 'hair', fins: 'fins', tilt: 'fins',
 }
+const controls = new Set(Object.keys(regions))
+
 export function occupied(skill) {
   const parts = new Set()
   for (const [,pose] of skill.beats) {
