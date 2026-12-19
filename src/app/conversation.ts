@@ -108,6 +108,7 @@ export class Conversation {
   private listener?: ListeningReaction
   private readonly listeningPool: ReturnType<typeof repertoire>
   private readonly restraint = new RestraintState()
+  private previewingCaption = false
   private performances!: PerformanceHistory
   private echoUntil = 0
   private last?: { name: EventName; time: number }
@@ -163,8 +164,21 @@ export class Conversation {
         (!this.adult && hasSmileAgreement({ facts: this.facts?.listening(this.performances, this.info.story, this.hooks.idle?.().place) }))
       )
     this.gate = new Utterance(enabled ? event => {
-      if (event.kind === 'revoke' || (this.live && !this.paused && !this.muted && !this.body.holding))
+      if (event.kind === 'revoke') {
+        if (this.previewingCaption && (event.reason === 'empty' || event.reason === 'reset')) {
+          this.previewingCaption = false
+          this.hooks.caption?.('', '')
+        } else if (event.reason === 'finish') {
+          this.previewingCaption = false
+        }
         this.listener?.update(event)
+        return
+      }
+      if (this.live && !this.paused && !this.muted && !this.body.holding) {
+        this.previewingCaption = true
+        this.hooks.caption?.('player', event.text, 0)
+        this.listener?.update(event)
+      }
     } : undefined, shouldProbe)
     this.startSession()
   }

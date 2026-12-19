@@ -78,9 +78,10 @@ test('an actual voice gate publishes a reaction before completion without dispat
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const ready of [false, true]) {
       const actor = new DeepSeekPerformance()
+      const captions = []
       const library = () => ready ? catalog.skills.map(s => ({...s,status:'live'})) : []
       const chat = new Conversation({}, { performance:actor, gesture:{ release() {} } },
-        { status() {}, glance() {}, action(){ assert.fail('partial action') } }, library)
+        { status() {}, glance() {}, caption: (...args) => captions.push(args), action(){ assert.fail('partial action') } }, library)
       chat.live = true
       let reads = 0
       for (let i = 0; i < 106; i++) chat.gate.accept(new Int16Array(320).fill(3800), async () => {
@@ -90,9 +91,11 @@ test('an actual voice gate publishes a reaction before completion without dispat
       await new Promise(done => setImmediate(done))
       assert.equal(reads, ready ? 1 : 0)
       assert.equal(actor.active, ready ? 'warmth' : undefined)
+      assert.deepEqual(captions, ready ? [['player', good, 0]] : [])
       assert.equal(chat.busy, false)
       chat.pauseMic(true)
       assert.deepEqual(actor.step(.25), {})
+      if (ready) assert.deepEqual(captions.at(-1), ['', ''])
     }
   } finally {
     await server.close()
