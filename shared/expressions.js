@@ -1,6 +1,6 @@
 // Face model for the deepseek娘 GLB.
 //
-// The head mesh ships 21 morph targets. The mixing rules (lid budget behind a
+// The head mesh ships 46 morph targets. The mixing rules (lid budget behind a
 // blink, brow normalization, one aperture budget, the pressed-lip release) live
 // in src/game and are served to both clients by the same static server, so this
 // module only keeps what is genuinely the pet's own: its emotional vocabulary
@@ -14,7 +14,7 @@ import { composeDeepSeekFace, faceTargets } from '/game/deepseek-face.js'
 
 export const TARGETS = Object.keys(faceTargets)
 
-// Rest face: every target zero, LookSide at its -1 minimum, exactly what
+// Rest face: every target zero, exactly what
 // composing an empty pose returns.
 export const zeroFace = () => composeDeepSeekFace()
 

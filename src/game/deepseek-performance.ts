@@ -1,6 +1,7 @@
 import type { Vector3 } from 'three'
 import { checkSkill, performanceTake, samplePerformance } from './performance.mjs'
 import type { FacePose } from './deepseek-face.ts'
+import type { Observation } from './performance-observation.ts'
 
 export type Accent = Partial<Record<'eyes' | 'brow' | 'warm' | 'smile' | 'down' | 'avert' | 'blush'
   | 'curl' | 'fins' | 'tilt' | 'locks', number>>
@@ -10,9 +11,9 @@ const rest: Accent = Object.freeze({})
 // No queue. A cancellation invalidates even a decision which has not arrived yet.
 export class DeepSeekPerformance {
   private clock = 0
-  private current?: Take
+  private current?: Take & { observation?: Observation }
   private elapsed = 0
-  private fading?: { pose: Accent, duration: number }
+  private fading?: { pose: Accent, duration: number, observation?: Observation }
   private value: Accent = rest
   private generation = 0
 
@@ -48,13 +49,23 @@ export class DeepSeekPerformance {
   get busy() { return !!this.current || !!this.fading }
   get now() { return this.clock }
 
-  play(take: Take, token: number, mode: 'fresh' | 'correction' = 'fresh') {
-    if (token !== this.token) return 'expired'
+  play(take: Take, token: number, mode: 'fresh' | 'correction' = 'fresh', observation?: Observation) {
+    if (token !== this.token) {
+      observation?.end('expired')
+      return 'expired'
+    }
     // A corrected transcript replaces the same listening event. Finish
     // fading the prior pose first, with at most one cancellable replacement.
-    if (this.current || (this.fading && mode !== 'correction')) return 'occupied'
-    if (take.skill.status !== 'live') return 'unpublished'
-    this.current = performanceTake(take.skill, take.strength, take.duration)
+    if (this.current || (this.fading && mode !== 'correction')) {
+      observation?.end('rejected')
+      return 'occupied'
+    }
+    if (take.skill.status !== 'live') {
+      observation?.end('rejected')
+      return 'unpublished'
+    }
+    this.current = { ...performanceTake(take.skill, take.strength, take.duration), observation }
+    observation?.start()
     if (!this.fading) this.elapsed = 0
     return 'started'
   }
@@ -84,11 +95,14 @@ export class DeepSeekPerformance {
   // A change of meaning can end one accent without cancelling the turn.
   settle() {
     if (!this.current) return
+    const { observation } = this.current
     if (this.fading) {
+      observation?.end('cancelled')
       this.current = undefined
       return
     }
-    this.fading = { pose: this.value, duration: this.current.skill.release }
+    observation?.release()
+    this.fading = { pose: this.value, duration: this.current.skill.release, observation }
     this.current = undefined
     this.elapsed = 0
   }
@@ -96,6 +110,8 @@ export class DeepSeekPerformance {
   reset() {
     this.feeling = this.color = undefined
     this.generation++
+    this.current?.observation?.end('cancelled')
+    this.fading?.observation?.end('cancelled')
     this.current = this.fading = undefined
     this.value = rest
   }
@@ -111,6 +127,7 @@ export class DeepSeekPerformance {
       const u = Math.min(1, this.elapsed / this.fading.duration)
       const w = 1 - u * u * (3 - 2 * u)
       if (u === 1) {
+        this.fading.observation?.end('cancelled')
         this.fading = undefined
         this.elapsed = 0
         this.value = rest
@@ -118,12 +135,16 @@ export class DeepSeekPerformance {
         this.value = Object.fromEntries(Object.entries(this.fading.pose).map(([k, v]) => [k, w * v]))
       }
     } else if (this.current) {
-      const { skill, duration, strength } = this.current
+      const { skill, duration, strength, observation } = this.current
       const phase = this.elapsed / duration
       if (phase >= 1) {
+        observation?.end('completed')
         this.current = undefined
         this.value = rest
-      } else this.value = samplePerformance(skill, phase, strength)
+      } else {
+        this.value = samplePerformance(skill, phase, strength)
+        observation?.sample(this.value)
+      }
     }
     if (this.feeling) {
       const { shy, start, strength } = this.feeling

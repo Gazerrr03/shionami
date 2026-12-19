@@ -5,6 +5,7 @@ import { mateTools } from './mate-tools.mjs'
 import { motionTurn, toolInventory } from './motion-tool.mjs'
 import { recall } from './recall.mjs'
 import { herDay } from './stories.mjs'
+import { agreementNote } from './agreements.mjs'
 
 // Game and preview use the same routing. Constructing a tool never executes it.
 export function scriptedReply(input, state, moments = [], config = defaultMateConfig) {
@@ -15,6 +16,8 @@ export function scriptedReply(input, state, moments = [], config = defaultMateCo
   }
   const scene = situation(input, state.story, state.mate.name) ?? herDay(input, state)
   if (scene) return { source: 'scene', matched: scene }
+  if (state.agreement && !input.reference && !input.held && /怎么比|什么规则|规则是什么|什么暗号|暗号是什么/.test(input.text))
+    return null
   const matched = recall(input, state, moments)
   return matched ? { source: 'recall', matched } : null
 }
@@ -27,17 +30,23 @@ export function selectionPrompt(name, required, constraint = '') {
 
 export function prepareTurn(input, state, config = defaultMateConfig, snapshot = () => state) {
   const { mate } = state
-  const candidates = mateTools(input, mate.name, snapshot)
-  const motion = motionTurn(input, mate.name, config)
+  const pending = state.agreement?.pending
+  const offeredNow = pending?.by === 'player' && pending.turn === input.dialogue?.turn
+  // An action inside a proposed condition is not a request to perform it.
+  const candidates = offeredNow ? [] : mateTools(input, mate.name, snapshot)
+  const motion = offeredNow ? {} : motionTurn(input, mate.name, config)
   if (motion.tool) candidates.push(motion.tool)
+  const agreement = agreementNote(state.agreement, offeredNow)
   const turn = prepareContext({
     input, state, profile: config, sources: contextSources, candidates,
     skills: activatedSkills(config, input),
     instructions: [
+      agreement,
+      state.declinedAgreement && '玩家刚拒绝了你提出的玩法或改法。尊重这个决定，不要再劝。',
       motion.context,
       motion.tool && '动作由游戏执行，回复只写表情和台词，不输出动作、参数或代号。',
     ],
-    select: (required) => selectionPrompt(mate.name, required, motion.tool?.constraint),
+    select: (required) => selectionPrompt(mate.name, required, motion.tool?.constraint) + agreement,
   })
   if (motion.adult && input.affect && !turn.tools.some((t) => t.required)) {
     turn.prompt[0].content += '\n当前相处方式：' + input.affect.style +

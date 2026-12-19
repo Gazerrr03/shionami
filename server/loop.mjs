@@ -2,6 +2,7 @@ import { runTurn } from '../agent/index.mjs'
 import { prepareTurn, selectionPrompt } from './mate-context.mjs'
 import { requestModel, sampling } from './model.mjs'
 import { matchesFacts } from './mate-tools.mjs'
+import { agreementNote } from './agreements.mjs'
 
 // Game bindings. The harness sees this turn's capabilities and transport,
 // never the journal, credentials, device or studio workspace.
@@ -45,7 +46,7 @@ export async function* mateLoop(config, input, snapshot, signal, trace, settings
       const system = chooseGesture
         ? `你是伴侣「${state.mate.name}」。调用compose_motion自主决定怎样表达情绪，合适时主动发起一个小互动，不替对方决定接触。比如安慰时both shoulder，庆祝时right high across，关心时head left。不合适就给空steps。只选一件事，不说话。`
         : selectionPrompt(state.mate.name, names, motion?.constraint)
-      return { system, user: names.includes('compose_motion') ? input.text : undefined }
+      return { system: system + agreementNote(state.agreement), user: names.includes('compose_motion') ? input.text : undefined }
     },
     onTool(name, details) {
       if (name === 'compose_motion' && details?.steps?.length) onMotion?.(details.steps)

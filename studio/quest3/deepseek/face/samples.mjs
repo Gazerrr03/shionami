@@ -1,17 +1,27 @@
 // All creative poses in the tests and the proof film pass through the game mixer.
-import { composeDeepSeekFace, expandHeadV2, faceTargets, faceGroups, faceControl, faceMinimum, pressedCornerRatio } from '../../../../src/game/deepseek-face.ts'
+import { composeDeepSeekFace, expandHeadV2, headV3Targets as faceTargets, faceGroups, faceControl, faceMinimum, pressedCornerRatio } from '../../../../src/game/deepseek-face.ts'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const [work, destination] = process.argv.slice(2)
 const names = Object.keys(faceTargets)
 const minimum = Object.fromEntries(names.map(name => [name, faceMinimum(name)]))
-const controls = { inventory: names.map(faceControl), targets: faceTargets, minimum, maximum: 1, default: 0, groups: faceGroups, pressedCornerRatio }
+// The historic Head V3 authoring pipeline only knows its own 21 regions.
+const legacy = name => Object.hasOwn(faceTargets, name)
+const groups = faceGroups.map(g => ({ ...g, members: g.members.filter(legacy) })).filter(g => g.members.length)
+const inventory = names.map(name => {
+  const entry = faceControl(name)
+  if (entry.sharesWith) entry.sharesWith = entry.sharesWith.filter(legacy)
+  if (entry.release) entry.release.aperture = entry.release.aperture.filter(legacy)
+  return entry
+})
+const controls = { inventory, targets: faceTargets, minimum, maximum: 1, default: 0, groups, pressedCornerRatio }
 writeFileSync(join(destination, 'review/controls.json'), JSON.stringify(controls, null, 2) + '\n')
 
 const samples = []
 function sample(label, pose, speech) {
-  const weights = composeDeepSeekFace(pose, speech)
+  const composed = composeDeepSeekFace(pose, speech)
+  const weights = Object.fromEntries(names.map(name => [name, composed[name]]))
   samples.push({ label, pose, speech, weights })
   return weights
 }

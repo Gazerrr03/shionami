@@ -1,40 +1,52 @@
 import type { Mesh } from 'three'
-import { eyeGroups, eyeTargets, mixEyes } from './deepseek-eyes.ts'
-import { lipTargets, mixLips, aperture, pressedCornerRatio, type Speech } from './deepseek-mouth.ts'
+import { eyeGroups, headV3EyeTargets, eyeMinimum, eyeTargets, mixEyes, type Eye } from './deepseek-eyes.ts'
+import { aperture, headV3LipTargets, lipTargets, mixLips, pressedCornerRatio, type Speech } from './deepseek-mouth.ts'
 import { limit } from './deepseek-weight.ts'
 
-export { pressedCornerRatio, type Speech } from './deepseek-mouth.ts'
+export { pressedCornerRatio }
+export const headV3Targets = { ...headV3EyeTargets, ...headV3LipTargets, Blush: ['Blush', 'blush'] } as const
 export const faceTargets = { ...eyeTargets, ...lipTargets, Blush: ['Blush', 'blush'] } as const
-export const faceGroups = [...eyeGroups, { members: aperture }]
-type Target = keyof typeof faceTargets
-type Legacy = (typeof faceTargets)[Target][0]
+export const faceGroups = [
+  ...eyeGroups,
+  { members: aperture },
+  { members: ['Lip.Pinch', 'Lip.Pout'] as const },
+]
+
+export type Target = keyof typeof faceTargets
 type Weights = Record<Target, number>
 export type FacePose = Partial<Weights>
+export type { Speech }
+
 const targets = Object.keys(faceTargets) as Target[]
-export const faceMinimum = (name: Target) => name === 'LookSide' ? -1 : 0
-// Corners share a maximum with tension, not a sum with each other.
-// Do not put them in faceGroups, whose members normalize by their sum.
+const legacy = Object.keys(headV3Targets) as (keyof typeof headV3Targets)[]
+
+export function faceMinimum(name: Target) {
+  return name in eyeTargets ? eyeMinimum(name as Eye) : 0
+}
+
 const corners: Target[] = ['Lip.Smile.L', 'Lip.Smile.R', 'Lip.Tense']
 export function faceControl(name: Target) {
   const [source, region] = faceTargets[name]
-  const share = faceGroups.find(g => (g.members as Target[]).includes(name))
+  const share = faceGroups.find(g => (g.members as readonly Target[]).includes(name))
   const corner = corners.includes(name)
+  const purse = name === 'Lip.Pinch' || name === 'Lip.Pout'
   return { name, source, region, minimum: faceMinimum(name), maximum: 1, rest: 0,
     sharesWith: (corner ? corners : share?.members ?? []).filter(k => k !== name),
     normalization: corner ? 'tension + max(left,right)' : share ? 'sum' : 'independent',
     release: corner ? {
       aperture: [...aperture], from: 'Lip.Tense', to: corners.slice(0, 2),
       fraction: 'gap * (2 - gap)', cornerRatio: pressedCornerRatio,
-    } : undefined,
+    } : purse ? { aperture: [...aperture] } : undefined,
     priority: share && 'priority' in share ? share.priority : undefined,
     speech: name.startsWith('Lip.') }
 }
 
-// The recorded take already includes blink compensation. Use this mapping
-// alone for playback, composeDeepSeekFace for unadjusted creative input.
-export function expandHeadV2(take: Partial<Record<Legacy, number>>): Weights {
+// Legacy 9-key Head V2 recordings expand onto the 21 legacy targets without a
+// second live compensation pass, leaving Face V4+ additions at rest (0).
+export function expandHeadV2(take: Record<string, number> = {}): Weights {
   const out = {} as Weights
-  for (const name of targets) out[name] = limit(take[faceTargets[name][0]], faceMinimum(name))
+  for (const name of targets) out[name] = 0
+  for (const name of legacy) out[name] = limit(take?.[headV3Targets[name][0]], faceMinimum(name))
   return out
 }
 
@@ -42,21 +54,38 @@ export function composeDeepSeekFace(pose: FacePose = {}, speech?: Speech): Weigh
   return { ...mixEyes(pose), ...mixLips(pose, speech), Blush: limit(pose?.Blush) }
 }
 
-// Validate once before touching a mesh. Call after AnimationMixer.update
-// when controlling the face live. Unrelated targets remain untouched.
-export function bindDeepSeekFace(mesh: Pick<Mesh, 'morphTargetDictionary' | 'morphTargetInfluences'>) {
+type MorphMesh = Pick<Mesh, 'morphTargetDictionary' | 'morphTargetInfluences'>
+
+function bindSlots(mesh: MorphMesh, names: readonly Target[]) {
   const values = mesh.morphTargetInfluences
-  const slots = targets.map(name => mesh.morphTargetDictionary?.[name] ?? -1)
-  const aliases = Object.entries(mesh.morphTargetDictionary ?? {}).some(
-    ([name, index]) => !Object.hasOwn(faceTargets, name) && slots.includes(index),
-  )
-  if (!values || aliases || new Set(slots).size !== slots.length ||
+  const dict = mesh.morphTargetDictionary
+  const slots = names.map(name => dict?.[name] ?? -1)
+  const used = new Set(slots)
+  const aliases = Object.entries(dict ?? {}).some(([name, index]) => !names.includes(name as Target) && used.has(index))
+  if (!values || aliases || used.size !== slots.length ||
     slots.some(i => !Number.isInteger(i) || i < 0 || i >= values.length)) {
-    throw new Error('Expected the complete Head V3 face on a single mesh')
+    throw new Error('Expected unique, complete Face morph targets')
+  }
+  return (weights: Weights) => {
+    for (let i = 0; i < names.length; i++) values[slots[i]] = weights[names[i]]
+  }
+}
+
+// The studio still builds the 21-key Head V3. Never treat a partial V4 as V3.
+// Validate both meshes before writing, then use the same final weights for both.
+export function bindDeepSeekFace(mesh: MorphMesh, headLine?: MorphMesh | null) {
+  const v3 = Object.keys(mesh.morphTargetDictionary ?? {}).length === legacy.length
+  const face = bindSlots(mesh, v3 ? legacy : targets)
+  const lineNames = targets.filter(name => Object.hasOwn(headLine?.morphTargetDictionary ?? {}, name))
+  const line = headLine && !v3 ? bindSlots(headLine, lineNames) : undefined
+  // Pet overlays have already gone through composeDeepSeekFace. Applying the
+  // release or eyelid budget a second time would change the intended pose.
+  function write(weights: Weights) {
+    face(weights)
+    line?.(weights)
   }
   function apply(pose?: FacePose, speech?: Speech) {
-    const result = composeDeepSeekFace(pose, speech)
-    targets.forEach((name, i) => { values![slots[i]] = result[name] })
+    write(composeDeepSeekFace(pose, speech))
   }
-  return { apply, reset: () => apply() }
+  return { apply, write, reset: () => apply() }
 }

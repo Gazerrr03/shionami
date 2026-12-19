@@ -44,7 +44,7 @@ test('a busy gaze, blink and speech keep priority without changing the base or r
 test('a conversation cancel and a voice interruption invalidate the actual playback token', async () => {
   const { createServer } = await import('vite')
   const server = await createServer({ configFile: false, appType: 'custom',
-    server: { middlewareMode: true, watch: null, hmr: false }, optimizeDeps: { noDiscovery: true } })
+    server: { middlewareMode: true, watch: null, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } })
   try {
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const interrupt of [false, true]) {
