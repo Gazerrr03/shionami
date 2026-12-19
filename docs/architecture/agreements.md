@@ -14,6 +14,8 @@
 
 ## 给 #63 的事实
 
+两侧可见范围、撤销和合成回放见[对话和表演此刻各知道什么](decision-facts.md)。
+
 游戏宿主通过 `agreements.context(snapshot, round).agreement` 得到独立副本。没有约定时为 `undefined`。只把 `active` 作为当前规则，`pending` 只表示正在商量的条件。以「玩家第 1 轮提议并获同意，第 3 轮又提改法」为例。
 
 ```js

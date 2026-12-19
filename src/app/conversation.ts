@@ -4,6 +4,7 @@ import { withoutAddress } from '../game/mate.mjs'
 import { endsAgreement } from '../game/agreement.mjs'
 import { records } from './stream'
 import { ListeningReaction } from './listening-reaction'
+import { DecisionFacts, type Selection } from './decision-facts.ts'
 import { Acting } from './acting'
 import { repertoire } from '../game/expression-library.mjs'
 import { PerformanceHistory } from '../game/performance-observation.ts'
@@ -34,6 +35,7 @@ export type Info = {
   mate: { name: string }
   version: number
   cleared: number
+  revoked?: number
   story: Story
   paired?: boolean
   consolePath?: '/console' | null
@@ -94,7 +96,7 @@ export async function request(
 export async function transcribe(pcm: ArrayBuffer, signal: AbortSignal): Promise<string> {
   return (await (await request('hear', pcm, signal)).json()).text
 }
-type TalkEvent = { motion?: unknown; accepted?: string; proposal?: {id:string;kind:string}; quiet?:boolean; line?: Line; turn?: Turn; receipt?: string; private?: boolean; error?: string; offerSave?: boolean; scripted?: boolean }
+type TalkEvent = { facts?: Selection; motion?: unknown; accepted?: string; proposal?: {id:string;kind:string}; quiet?:boolean; line?: Line; turn?: Turn; receipt?: string; private?: boolean; error?: string; offerSave?: boolean; scripted?: boolean }
 type Invitation = { id: string; kind: string; place: Place; until: number; presented?: Promise<unknown> }
 export class Conversation {
   private active?: AbortController
@@ -122,6 +124,7 @@ export class Conversation {
   private sequence = 0
   private dialogueId = crypto.randomUUID()
   private dialogueTurn = 0
+  private facts!: DecisionFacts
   private presented?: Promise<void>
   private stopped = false
   private sharing = false
@@ -157,8 +160,11 @@ export class Conversation {
   startSession() {
     if (this.performances?.active) return
     this.performances = new PerformanceHistory(this.adult ? undefined : this.info.selection?.residentId)
+    this.resetFacts()
     this.listener = this.listeningPool.length
-      ? new ListeningReaction(this.body.performance, this.listeningPool, this.performances)
+      ? new ListeningReaction(this.body.performance, this.listeningPool, this.performances,
+          phase => phase === 'confirmed' ? this.facts.current(this.performances)
+            : this.facts.listening(this.performances, this.info.story, this.hooks.idle?.().place))
       : undefined
   }
   private clearPerformances() {
@@ -191,6 +197,9 @@ export class Conversation {
     this.sharing = enabled
     this.report('mirror', { enabled })
   }
+  private resetFacts() {
+    this.facts = new DecisionFacts(this.dialogueId, this.adult ? undefined : this.info.selection?.residentId, this.info.revoked)
+  }
   private closeDialogue() {
     if (this.dialogueTurn) {
       const dialogue = { id: this.dialogueId, turn: this.dialogueTurn }
@@ -198,12 +207,17 @@ export class Conversation {
     }
     this.dialogueId = crypto.randomUUID()
     this.dialogueTurn = 0
+    this.resetFacts()
     this.presented = undefined
   }
   private async confirmReply(dialogue: { id: string, turn: number }, receipt: string) {
     try {
       const result = await request('dialogue', { op: 'presented', dialogue, receipt }, AbortSignal.timeout(3000))
-      if ((await result.json()).applied) return
+      const { applied, active } = await result.json()
+      if (applied) {
+        if (this.facts.confirm(dialogue, active)) this.acting.invalidate()
+        return
+      }
     } catch {
       // Switch or close wins over older receipt.
     }
@@ -598,10 +612,11 @@ export class Conversation {
           this.body.performance.rehearse(line.rehearsal, cue.token)
         return
       }
-      if (!cue || this.muted || signal.aborted || (source === 'caption' && this.hasVoice(line))) return
+      if (!this.actingEnabled || !cue || this.muted || signal.aborted || (source === 'caption' && this.hasVoice(line))) return
       finishCue = this.acting.present({
         speaker: 'mio', place: cue.place, text: line.text, mood: line.mood,
         history: [{ speaker: 'user', text: cue.user }],
+        facts: this.facts.current(this.performances),
       }, source, cue.token, this.performances)
     }
     let started = false
@@ -683,6 +698,7 @@ export class Conversation {
         {
           text,
           dialogue,
+          observation: dialogue && this.facts.begin(dialogue, this.performances, exit),
           adultSession,
           replyTo: reply?.id,
           touchEnabled: this.body.senses?.enabled,
@@ -702,15 +718,21 @@ export class Conversation {
       let played = Promise.resolve(),
         first = true,
         streaming = true
-      let unseen = 0, receipt: string | undefined
+      let unseen = 0, receipt: string | undefined, generated = false
       const acknowledge = () => {
-        if (!dialogue || !receipt || unseen || signal.aborted) return
+        if (!dialogue || !generated || unseen || signal.aborted) return
+        this.facts.complete(dialogue)
+        if (!receipt) return
         this.presented = this.confirmReply(dialogue, receipt)
         receipt = undefined
       }
-      for await (const { line, turn, receipt: ticket, error, offerSave, scripted, motion, quiet, accepted, proposal, private: transient } of records<TalkEvent>(response)) {
+      for await (const { facts, line, turn, receipt: ticket, error, offerSave, scripted, motion, quiet, accepted, proposal, private: transient } of records<TalkEvent>(response)) {
         if (error) throw Error(error)
         if (signal.aborted) return
+        if (facts && dialogue && !this.facts.select(facts)) {
+          this.cancel()
+          return
+        }
         if (quiet) this.hooks.caption('', '')
         if (motion && propose && !proposed && this.info.motion) {
           proposed = true
@@ -728,6 +750,7 @@ export class Conversation {
           const repeat = !adultSession && accent && heard?.(text, line.text)
           played = played.then(async () => {
             await this.read(spoken, clip, signal, accent, repeat ? undefined : cue, invite, () => {
+              if (dialogue) this.facts.show(dialogue)
               unseen--
               acknowledge()
             })
@@ -737,6 +760,7 @@ export class Conversation {
           })
         }
         if (turn && !transient && !adultSession) {
+          generated = true
           receipt = ticket
           acknowledge()
           if (!this.info.recent.some((t) => t.id === turn.id))
@@ -844,6 +868,7 @@ export class Conversation {
     delete this.info.greetingName
     const previousName = this.mateName
     Object.assign(this.info, state)
+    if (state.revoked && this.facts.revoke(state.revoked) && this.active) this.cancel()
     if (this.adult && (switched || !this.info.adultMotion || !this.info.motion)) this.setAdult(false)
     if (state.motion === false) this.body.motion?.stop()
     if (!this.info.japaneseVoice) this.language = 'zh'

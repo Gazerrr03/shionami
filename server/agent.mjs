@@ -174,12 +174,19 @@ function aboutHome({ text, held }) {
   )
 }
 
+// Safe room coordinates for both decisions. Do not forward the body snapshot.
+export function roomFacts(input) {
+  const { place, night } = context(input)
+  const companion = Object.hasOwn(places, input.companion) ? input.companion : place
+  return { place, companion, night, holdingHand: input.holdingHand === true }
+}
+
 // Host facts are shared by warm-up, live dialogue and console previews.
 function describe({ input, state, history, card, tools }) {
   const inspect = tools.some((t) => t.name === 'inspect_keepsake')
   const story = inspect ? null : state.story
-  const { place, night, event } = context(input)
-  const companion = Object.hasOwn(places, input.companion) ? input.companion : place
+  const { place, companion, night, holdingHand } = roomFacts(input)
+  const { event } = context(input)
   const here = Object.hasOwn(passage, input.section) ? passage[input.section] : places[place]
   const there = Object.hasOwn(passage, input.companionSection)
     ? passage[input.companionSection]
@@ -222,7 +229,7 @@ function describe({ input, state, history, card, tools }) {
     identify(input.subject, story)
   return {
     observations: [
-      input.holdingHand === true ? '小屋里，你们正轻轻牵着手。除非问到，不用描述这个动作。' : '',
+      holdingHand ? '小屋里，你们正轻轻牵着手。除非问到，不用描述这个动作。' : '',
       scene && '场景信息：' + scene,
       object && '对方刚指过' + object.name + '。你的印象是「' + object.text + '」只在问到这件东西时参考。',
     ],

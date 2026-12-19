@@ -1,8 +1,11 @@
+import type { DecisionFacts } from './decision-facts.ts'
 import type { SpeechProgress } from './listen.ts'
 import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
 import type { PerformanceHistory } from '../game/performance-observation.ts'
 import { routePerformance, skipListening } from '../game/performance-router.mjs'
 
+type Phase = 'tentative' | 'confirmed'
+type View = (phase: Phase) => ReturnType<DecisionFacts['listening'] | DecisionFacts['current']>
 type Cue = { id: string, version: number, status: string }
 const quiet = /没说|关麦|安静|别反应|不用回应|不要回应|别做表情|别说话|只听|先听我说完/
 const unsure = /要是|万一|会不会|还没出|希望|差点|是不是|怀疑|谁被|听说|举例|例如|假设/
@@ -27,22 +30,29 @@ export class ListeningReaction {
   private actor: DeepSeekPerformance
   private pool: Cue[]
   private history?: PerformanceHistory
+  private facts?: View
+  private decide = routePerformance
   private utterance = 0
   private revision = 0
   private previous?: string
   private closed = false
+  private generation = 0
   private seen = new Set<string>()
 
-  constructor(actor: DeepSeekPerformance, pool: Cue[], history?: PerformanceHistory) {
+  constructor(actor: DeepSeekPerformance, pool: Cue[], history?: PerformanceHistory,
+              facts?: View) {
+    this.facts = facts
     this.actor = actor
     this.pool = pool
     this.history = history
   }
 
-  private choose(text: string) {
+  private choose(text: string, phase: Phase) {
     const clause = reliable(text)
     if (!clause) return
-    const choice = routePerformance({ text: clause, speaker: 'user' }, this.pool)
+    const view = this.facts?.(phase)
+    const facts = view && { ...view, phase, utteranceId: this.utterance, revision: this.revision }
+    const choice = this.decide({ text: clause, speaker: 'user', place: view?.place, facts }, this.pool)
     if (choice.action === 'play' && 'skill' in choice) return choice
   }
 
@@ -62,14 +72,16 @@ export class ListeningReaction {
     }
     if (this.closed || event.revision < this.revision) return 'stale'
     if (event.kind === 'revoke') {
+      if (event.reason !== 'finish') this.generation++
       this.closed = event.reason === 'finish' || event.reason === 'reset'
       this.revision = event.revision
       this.withdraw()
       return 'revoked'
     }
     if (this.revision === event.revision) return 'stale'
+    this.generation++
     this.revision = event.revision
-    const choice = event.audioMs >= 900 ? this.choose(event.text) : undefined
+    const choice = event.audioMs >= 900 ? this.choose(event.text, 'tentative') : undefined
     if (!choice) {
       this.withdraw()
       return 'listen'
@@ -89,11 +101,12 @@ export class ListeningReaction {
   // Called before finish() releases the gate. Only a reaction actually seen
   // during this utterance can consume the answering accent.
   handoff(utteranceId: number) {
+    const generation = this.generation
     const shown = !this.closed && this.utterance === utteranceId &&
       (this.actor.active === undefined || this.actor.displaying) ? this.previous : undefined
     return (final: string, reply: string) => {
-      if (!shown || this.history?.active === false) return false
-      const choice = this.choose(final)
+      if (!shown || generation !== this.generation || this.history?.active === false) return false
+      const choice = this.choose(final, 'confirmed')
       if (!choice || choice.skill.id !== shown) return false
       // A short fragment like “原来” alone cannot veto “原来你还记得”.
       const line = reply.replace(/[呀啦呢啊吧！。，…\s]+$/gu, '')
