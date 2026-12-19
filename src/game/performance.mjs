@@ -64,6 +64,8 @@ const regions = {
   eyes: 'lids', brow: 'brows', warm: 'brows', smile: 'corners', down: 'gaze',
   suppress: 'corners', pinch: 'corners', slipL: 'corners', puff: 'cheeks', cheekRaise: 'cheeks',
   squint: 'lids', happyLids: 'lids', worry: 'brows',
+  press: 'corners', roll: 'corners', width: 'corners', show: 'corners',
+  kind: 'corners', wonder: 'corners', burst: 'corners', oralLift: 'corners',
   avert: 'gaze', blush: 'cheeks', curl: 'hair', locks: 'hair', fins: 'fins', tilt: 'fins',
 }
 const controls = new Set(Object.keys(regions))

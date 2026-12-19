@@ -11,7 +11,7 @@ import { Contact } from './contact.ts'
 import { DeepSeekTouch } from './deepseek-touch.ts'
 import { PartArbitration } from './part-arbitration.ts'
 import { DeepSeek } from './deepseek.ts'
-import { layerFace, DeepSeekPerformance } from './deepseek-performance.ts'
+import { layerFace, mouthCueFromAccent, DeepSeekPerformance } from './deepseek-performance.ts'
 import type { EventName, Mood } from './home'
 
 const { damp, clamp } = MathUtils
@@ -681,10 +681,19 @@ export class Body {
         LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
         Blush: Math.max(tint.z, pat * .83 + this.happy * .16 + this.motion.warmth + feedback*.32),
       }, accent, canLook && !reaction?.active)
+      const gentle = this.happy * (1 - this.delight)
+      const baseCue = {
+        press: 0.48 * gentle,
+        roll: 0.16 * gentle,
+        burst: this.delight,
+        width: 0.87 * this.delight,
+        show: 0.38 * this.delight + 0.14 * gentle,
+        tongue: 0.24 * this.delight,
+      }
       this.root.face.write(this.parts.face(
         dt, reaction?.face(pose) ?? pose, automatic,
         { active: this.speaking || amplitude > .002, open: this.mouth, round: vowel },
-        { burst: this.delight, width: .87 * this.delight, show: .33 * this.delight },
+        mouthCueFromAccent(accent, baseCue),
       ))
     } else this.parts.reset()
     this.costume?.update(dt)

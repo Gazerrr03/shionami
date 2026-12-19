@@ -117,9 +117,9 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.6, 2.5],
       strength: [0.55, 1],
       beats: [
-        [0.16, { suppress: 1, pinch: 0.96, puff: 0.28, cheekRaise: 0.34, eyes: -0.22, worry: 0.34, blush: 0.14 }],
-        [0.48, { suppress: 1, pinch: 0.96, puff: 0.32, cheekRaise: 0.34, eyes: -0.24, worry: 0.36, blush: 0.16 }],
-        [0.76, { suppress: 1, pinch: 0.88, puff: 0.22, cheekRaise: 0.28, eyes: -0.18, worry: 0.28, blush: 0.12 }],
+        [0.16, { suppress: 1, pinch: 0.96, press: 0.86, roll: 0.30, puff: 0.28, cheekRaise: 0.34, eyes: -0.22, worry: 0.34, blush: 0.14 }],
+        [0.48, { suppress: 1, pinch: 0.96, press: 0.88, roll: 0.32, puff: 0.32, cheekRaise: 0.34, eyes: -0.24, worry: 0.36, blush: 0.16 }],
+        [0.76, { suppress: 1, pinch: 0.88, press: 0.72, roll: 0.24, puff: 0.22, cheekRaise: 0.28, eyes: -0.18, worry: 0.28, blush: 0.12 }],
       ],
       release: 0.2,
     })
@@ -140,10 +140,10 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
         duration: [1.8, 2.6],
         strength: [0.55, 1],
         beats: [
-          [0.16, { suppress: 1, pinch: 0.86, puff: 0.34, cheekRaise: 0.42, eyes: -0.24, worry: 0.26, blush: 0.18 }],
-          [0.36, { suppress: 0.72, cheekRaise: 0.56, eyes: -0.20, warm: 0.45, blush: 0.26 }],
-          [0.64, { smile: 0.72, happyLids: 0.66, warm: 0.84, cheekRaise: 0.62, blush: 0.36, fins: 0.30 }],
-          [0.80, { smile: 0.62, happyLids: 0.52, warm: 0.72, cheekRaise: 0.52, blush: 0.28, fins: 0.18 }],
+          [0.16, { suppress: 1, pinch: 0.86, press: 0.74, roll: 0.24, puff: 0.34, cheekRaise: 0.42, eyes: -0.24, worry: 0.26, blush: 0.18 }],
+          [0.36, { suppress: 0.72, kind: 0.45, cheekRaise: 0.56, eyes: -0.20, warm: 0.45, blush: 0.26 }],
+          [0.64, { smile: 0.72, kind: 0.82, show: 0.18, happyLids: 0.66, warm: 0.84, cheekRaise: 0.62, blush: 0.36, fins: 0.30 }],
+          [0.80, { smile: 0.62, kind: 0.70, happyLids: 0.52, warm: 0.72, cheekRaise: 0.52, blush: 0.28, fins: 0.18 }],
         ],
         release: 0.22,
       })
@@ -161,11 +161,11 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.8, 2.7],
       strength: [0.55, 1],
       beats: [
-        [0.15, { suppress: 1, pinch: 0.92, puff: 0.62, cheekRaise: 0.56, eyes: -0.34, squint: 0.38, worry: 0.38, blush: 0.22 }],
+        [0.15, { suppress: 1, pinch: 0.92, press: 0.76, roll: 0.24, puff: 0.62, cheekRaise: 0.56, eyes: -0.34, squint: 0.38, worry: 0.38, blush: 0.22 }],
         [0.30, { suppress: 1, puff: 0.44, cheekRaise: 0.62, eyes: -0.38, squint: 0.48, worry: 0.44, blush: 0.28 }],
-        [0.48, { suppress: 0.52, smile: 0.44, happyLids: 0.68, squint: 0.44, cheekRaise: 0.78, blush: 0.42, fins: 0.38 }],
+        [0.48, { suppress: 0.52, smile: 0.44, kind: 0.48, width: 0.34, show: 0.16, happyLids: 0.68, squint: 0.44, cheekRaise: 0.78, blush: 0.42, fins: 0.38 }],
         [0.64, { suppress: 0.88, puff: 0.38, cheekRaise: 0.52, eyes: -0.30, worry: 0.52, avert: 0.22, blush: 0.46, fins: 0.22 }],
-        [0.80, { suppress: 0.95, pinch: 0.76, puff: 0.30, cheekRaise: 0.40, eyes: -0.24, worry: 0.40, avert: 0.14, blush: 0.36 }],
+        [0.80, { suppress: 0.95, pinch: 0.76, press: 0.70, roll: 0.22, puff: 0.30, cheekRaise: 0.40, eyes: -0.24, worry: 0.40, avert: 0.14, blush: 0.36 }],
       ],
       release: 0.2,
     })
@@ -182,8 +182,8 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.1, 1.7],
       strength: [0.3, 0.65],
       beats: [
-        [0.24, { warm: 0.36, eyes: -0.10, smile: 0.20 }],
-        [0.62, { warm: 0.42, eyes: -0.14, smile: 0.24, fins: 0.12 }],
+        [0.24, { warm: 0.36, eyes: -0.10, smile: 0.20, kind: 0.45, press: 0.35 }],
+        [0.62, { warm: 0.42, eyes: -0.14, smile: 0.24, kind: 0.55, press: 0.42, fins: 0.12 }],
       ],
       release: 0.18,
     })
@@ -200,9 +200,9 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.2, 1.9],
       strength: [0.4, 0.85],
       beats: [
-        [0.20, { eyes: 0.14, warm: 0.48, smile: 0.38, fins: 0.22 }],
-        [0.52, { eyes: -0.14, warm: 0.66, smile: 0.58, cheekRaise: 0.36, blush: 0.16, fins: 0.30 }],
-        [0.76, { eyes: -0.10, warm: 0.46, smile: 0.42, fins: 0.14 }],
+        [0.20, { eyes: 0.14, warm: 0.48, smile: 0.38, kind: 0.62, press: 0.48, fins: 0.22 }],
+        [0.52, { eyes: -0.14, warm: 0.66, smile: 0.58, kind: 0.82, press: 0.55, roll: 0.16, cheekRaise: 0.36, blush: 0.16, fins: 0.30 }],
+        [0.76, { eyes: -0.10, warm: 0.46, smile: 0.42, kind: 0.56, fins: 0.14 }],
       ],
       release: 0.18,
     })
@@ -219,9 +219,9 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.3, 2.2],
       strength: [0.5, 1],
       beats: [
-        [0.18, { eyes: 0.20, brow: 0.30, smile: 0.52, warm: 0.56, fins: 0.36 }],
-        [0.46, { smile: 0.90, happyLids: 0.74, warm: 0.86, cheekRaise: 0.68, blush: 0.34, fins: 0.52 }],
-        [0.76, { smile: 0.72, happyLids: 0.52, warm: 0.68, cheekRaise: 0.48, blush: 0.24, fins: 0.22 }],
+        [0.18, { eyes: 0.20, brow: 0.30, smile: 0.52, burst: 0.55, width: 0.48, show: 0.28, warm: 0.56, fins: 0.36 }],
+        [0.46, { smile: 0.90, burst: 0.88, width: 0.80, show: 0.46, oralLift: 0.24, happyLids: 0.74, warm: 0.86, cheekRaise: 0.68, blush: 0.34, fins: 0.52 }],
+        [0.76, { smile: 0.72, burst: 0.62, width: 0.56, show: 0.30, happyLids: 0.52, warm: 0.68, cheekRaise: 0.48, blush: 0.24, fins: 0.22 }],
       ],
       release: 0.2,
     })
@@ -257,9 +257,9 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.4, 2.2],
       strength: [0.55, 1],
       beats: [
-        [0.16, { eyes: 0.70, brow: 0.66, fins: 0.54, locks: 0.28 }],
-        [0.44, { eyes: 0.24, brow: 0.36, smile: 0.82, warm: 0.76, cheekRaise: 0.64, blush: 0.30, fins: 0.62 }],
-        [0.76, { smile: 0.88, happyLids: 0.72, warm: 0.84, cheekRaise: 0.66, blush: 0.36, fins: 0.30 }],
+        [0.16, { eyes: 0.70, brow: 0.66, wonder: 0.78, oralLift: 0.32, show: 0.14, fins: 0.54, locks: 0.28 }],
+        [0.44, { eyes: 0.24, brow: 0.36, smile: 0.82, wonder: 0.42, burst: 0.68, width: 0.62, show: 0.38, oralLift: 0.24, warm: 0.76, cheekRaise: 0.64, blush: 0.30, fins: 0.62 }],
+        [0.76, { smile: 0.88, burst: 0.80, width: 0.72, show: 0.42, happyLids: 0.72, warm: 0.84, cheekRaise: 0.66, blush: 0.36, fins: 0.30 }],
       ],
       release: 0.2,
     })
@@ -277,8 +277,8 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       strength: [0.6, 1],
       beats: [
         [0.14, { eyes: 0.04 }],
-        [0.34, { eyes: 0.68, brow: 0.58, fins: 0.40 }],
-        [0.74, { smile: 0.92, happyLids: 0.76, warm: 0.90, cheekRaise: 0.72, blush: 0.44, fins: 0.58 }],
+        [0.34, { eyes: 0.68, brow: 0.58, wonder: 0.60, oralLift: 0.24, fins: 0.40 }],
+        [0.74, { smile: 0.92, burst: 0.88, width: 0.82, show: 0.46, oralLift: 0.26, happyLids: 0.76, warm: 0.90, cheekRaise: 0.72, blush: 0.44, fins: 0.58 }],
       ],
       release: 0.22,
     })

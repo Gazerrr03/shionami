@@ -13,7 +13,7 @@ import {
 } from '../src/game/expression-composer.mjs'
 import { checkSkill, samplePerformance } from '../src/game/performance.mjs'
 import { composeDeepSeekFace } from '../src/game/deepseek-face.ts'
-import { DeepSeekPerformance, layerFace } from '../src/game/deepseek-performance.ts'
+import { DeepSeekPerformance, layerFace, mouthCueFromAccent } from '../src/game/deepseek-performance.ts'
 import { PerformanceHistory } from '../src/game/performance-observation.ts'
 
 test('#64 passes all 20 independent #60 joy and restraint replay cases', async () => {
@@ -193,13 +193,20 @@ test('blind-test calibration: composed hide vs bilateral leak has ZERO unilatera
     const accent = hideActor.step(1 / 60)
     assert.equal(accent.slipL ?? 0, 0)
     const pose = layerFace({ 'Lip.Smile.L': 0.8, 'Lip.Smile.R': 0.8 }, accent, true)
-    const weights = composeDeepSeekFace(pose, { open: 0.35, round: 0.2 })
+    const cue = mouthCueFromAccent(accent, { kind: 0.7, burst: 0.8, width: 0.7, show: 0.3 })
+    const weights = composeDeepSeekFace(pose, { open: 0.35, round: 0.2 }, cue)
     assert.equal(weights['Lip.Slip.L'], 0)
     assert.equal(weights['Lip.Slip.R'], 0)
     if (accent.pinch) maxHidePinch = Math.max(maxHidePinch, accent.pinch)
   }
   assert.ok(maxHidePinch >= 0.7)
   assert.equal(hideHistory.read('resident-01').smile, 'unknown')
+  // V5.1 MouthCue check: beam with open speech drives Teeth.Show & Tongue.Lift.
+  const beamSample = samplePerformance(beamTake.skill, beamTake.skill.beats[1][0], beamTake.strength)
+  const beamCue = mouthCueFromAccent(beamSample)
+  const beamFace = composeDeepSeekFace(layerFace({}, beamSample, true), { open: 0.65, round: 0.15 }, beamCue)
+  assert.ok(beamFace['Teeth.Show'] > 0.1, 'V5.1 beam should drive Teeth.Show')
+  assert.ok(beamFace['Tongue.Lift'] > 0.2, 'V5.1 beam should drive Tongue.Lift')
 
   // Verify leak: ZERO unilateral Lip.Slip.L (no smirk!), symmetric bilateral smile overflow,
   // clean pinch/smile separation, and #62 observes corners-raised!

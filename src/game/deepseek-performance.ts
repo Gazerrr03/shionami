@@ -1,10 +1,11 @@
 import type { Vector3 } from 'three'
 import { checkSkill, performanceTake, samplePerformance } from './performance.mjs'
-import type { FacePose } from './deepseek-face.ts'
+import type { FacePose, MouthCue } from './deepseek-face.ts'
 import type { Observation } from './performance-observation.ts'
 
 export type Accent = Partial<Record<'eyes' | 'brow' | 'warm' | 'smile' | 'down' | 'avert' | 'blush'
   | 'suppress' | 'pinch' | 'slipL' | 'puff' | 'cheekRaise' | 'squint' | 'happyLids' | 'worry'
+  | 'press' | 'roll' | 'width' | 'show' | 'kind' | 'wonder' | 'burst' | 'oralLift'
   | 'curl' | 'fins' | 'tilt' | 'locks', number>>
 type Take = ReturnType<typeof performanceTake>
 const rest: Accent = Object.freeze({})
@@ -196,4 +197,27 @@ export function layerFace(priorPose: FacePose, a: Accent, canLook: boolean) {
   base['Iris.Soft'] = Math.max(base['Iris.Soft'] ?? 0, -eyes)
   base.Blush = Math.max(base.Blush ?? 0, a.blush ?? 0)
   return base
+}
+
+const mouthKeys = ['kind', 'wonder', 'burst', 'width', 'roll', 'press', 'show'] as const
+
+// Merge V5.1 oral cues from the active performance accent with the body's baseline mood cue.
+// Suppress dampens baseline smiling mouth cues (kind/burst/width/show) during restraint.
+export function mouthCueFromAccent(a: Accent, base: MouthCue = {}): MouthCue {
+  if (a === rest) return base
+  const out: MouthCue = { ...base }
+  const hold = a.suppress ?? 0
+  if (hold > 0) {
+    const keep = Math.max(0, 1 - hold)
+    if (out.kind) out.kind *= keep
+    if (out.burst) out.burst *= keep
+    if (out.width) out.width *= keep
+    if (out.show) out.show *= keep
+  }
+  for (const key of mouthKeys) {
+    const v = a[key]
+    if (v) out[key] = Math.max(out[key] ?? 0, v)
+  }
+  if (a.oralLift) out.tongue = Math.max(out.tongue ?? 0, a.oralLift)
+  return out
 }
