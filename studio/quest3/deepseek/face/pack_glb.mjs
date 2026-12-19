@@ -1,6 +1,6 @@
 /**
  * Transplant Blender-authored Face V4 morph targets onto a copy of
- * public/models/quest3/deepseek.glb (both `Face` AND synchronized `Head | Line`).
+ * the legacy Head V3 GLB (both `Face` AND synchronized `Head | Line`).
  * Preserves all 111 bones, 4 animations, materials, and all 21 legacy Head V3 targets.
  */
 import assert from 'node:assert/strict'

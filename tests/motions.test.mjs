@@ -5,9 +5,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { compileMotionGesture, MotionError, validateMotionLibrary } from '../shared/motions.js'
+import { compileMotionGesture, MotionError } from '../shared/motions.js'
 import { createConsoleServer } from '../server/mate-console.mjs'
-import { readMotions, saveMotions } from '../server/motions.mjs'
+import { readMotions, saveMotions, validateMotionLibrary } from '../server/motions.mjs'
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'motion-test-'))

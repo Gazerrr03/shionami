@@ -9,7 +9,7 @@
 | 要做的事 | 修改位置 | 检查 |
 | --- | --- | --- |
 | 在启动时选择伙伴 | [project.json](../../project.json) 的 `residents` 和 `activeResident` | 每个住户的 `mate` 指向角色目录名。`resident-01` 保留给 `whale-01`，不要把旧 ID 交给另一个人 |
-| 维护模型和声音绑定 | [mate.json](../../assets/mates/whale-01/mate.json) | `id` 和目录名一致。`avatar.url` 为 `public/models/` 下的公开 GLB。`adapter` 目前仅支持 `deepseek`。声音绑定有独立 ID |
+| 维护模型和声音绑定 | [mate.json](../../assets/mates/whale-01/mate.json) | `id` 和目录名一致。`avatar.url` 指向 `/assets/mates/<角色 ID>/models/` 下的公开 GLB。构建只导出清单引用的模型。`adapter` 目前仅支持 `deepseek`。声音绑定有独立 ID |
 | 维护默认口吻 | [persona/default.md](../../assets/mates/whale-01/persona/default.md) | 保留 `{{mate.name}}`，昵称从存档读取。角色人设随项目分发，勿写私人记忆 |
 | 调整模型可使用的信息 | [companion.json](../../config/agent-runtime/companion.json) | `recentTurns` 最多 6，`savedLimit` 最多 3。允许的工具仍需通过当前状态和对话规则检查。既有本机设置可以缩小范围 |
 | 改地点、模型或交互物件 | [scene.json](../../assets/scenes/seaside-home/scene.json) | 站位按米记录。`feet` 是玩家脚下位置，`partner` 是伙伴位置。`description` 供对话理解环境。节点名对应实际 GLB，动作测试需要一起更新 |

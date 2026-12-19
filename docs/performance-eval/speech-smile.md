@@ -31,11 +31,11 @@ open .work/speech-smile/index.html
 基线 da55aa5，Face V4+，46 项主脸和 32 项描线，交付 GLB SHA-256 为 `c48404bab180ce556f02e709a1ad44a0f11520bd86b0936f645c464222090107`。模型未改。
 
 1. 按[制作说明](../../studio/quest3/deepseek/face/README.md)从已核对的 hair-v2 副本重建 V4。Blender 5.2.1 在 [B2、B3](../../studio/quest3/deepseek/face/v4-poses.json) 间每 1% 取样，经 76ad2f5 的 composeDeepSeekFace 和 validate_geometry.py 的 check_pose 检查。静默直插在 55%–86% 自交，共 32/101。先松后抬、直插加开口 0.35 圆口 0.20 权重 1、基线混合器静默直插均为 0/101。
-2. [交付网格测试](../../tests/face-v4-geometry.test.mjs)直接读取 GLB。原始直插同样命中 32 帧。新发现普通笑意 0.16 或 Lip.Tense 0.2 各遇到 Lip.Pinch 0.3 也能自交。保留原始反例，合成后分别扫过抿嘴全程。
+2. [交付网格测试](../../tests/face-v5-1-geometry.test.mjs)直接读取 GLB。原始直插同样命中 32 帧。新发现普通笑意 0.16 或 Lip.Tense 0.2 各遇到 Lip.Pinch 0.3 也能自交。保留原始反例，合成后分别扫过抿嘴全程。
 3. 完整草稿 7 段各 101 点，弱强两档，静默、固定口型、满开圆口三种输入，共 4,242 点。三组对照及五个打断时刻各 180 帧，两档笑意，有无口型共 5,760 帧。均未检出 952 个口唇和口腔三角面的非相邻自交、唇缘交叉、190 个口腔内面或 32 个装饰面翻折。嘴角装饰线按设计穿过皮肤显隐，只检查朝向并复看画面。采样不保证任意组合、所有连续时刻或头显效果。
 
 ```sh
 node --experimental-strip-types --test tests/deepseek-face.test.mjs tests/deepseek-performance.test.mjs
-node --experimental-strip-types --test tests/speech-smile.test.mjs tests/face-v4-geometry.test.mjs
+node --experimental-strip-types --test tests/speech-smile.test.mjs tests/face-v5-1-geometry.test.mjs
 npm run build && npm run test:expressions
 ```

@@ -14,8 +14,13 @@ import {
   MOTION_ZONES,
   MotionError,
   VR_POSTURES,
-  validateMotionLibrary,
+  validateMotionLibrary as validateLibrary,
 } from '../shared/motions.js'
+import { publicSelection } from './project.mjs'
+
+export function validateMotionLibrary(data) {
+  return validateLibrary(data, publicSelection.avatar.url)
+}
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16)

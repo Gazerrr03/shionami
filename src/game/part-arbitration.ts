@@ -1,4 +1,4 @@
-import { composeDeepSeekFace, type FacePose } from './deepseek-face.ts'
+import { composeDeepSeekFace, type FacePose, type MouthCue } from './deepseek-face.ts'
 import type { HairCue } from './deepseek-hair.ts'
 import { limit } from './deepseek-weight.ts'
 
@@ -26,7 +26,7 @@ export class PartArbitration {
     return { ...cue, fins: limit(cue.fins, -1) * scale, tilt: limit(cue.tilt, -1) * scale }
   }
 
-  face(dt: number, pose: FacePose, automatic: number, speech?: { active: boolean, open: number, round: number }) {
+  face(dt: number, pose: FacePose, automatic: number, speech?: { active: boolean, open: number, round: number }, cue?: MouthCue) {
     if (!Number.isFinite(dt) || dt < 0 || dt > .3) {
       this.reset()
       return composeDeepSeekFace(pose)
@@ -53,11 +53,10 @@ export class PartArbitration {
     const valid = speech && Number.isFinite(speech.open) && Number.isFinite(speech.round)
     this.speechRelease = valid && speech.active ? 1 : Math.max(0, this.speechRelease - dt / .15)
     const weight = this.speechRelease ** 2 * (3 - 2 * this.speechRelease)
-    if (!weight) return composeDeepSeekFace(input)
-    input['Jaw.Open'] = limit(pose['Jaw.Open']) * (1 - weight)
+    if (!weight) return composeDeepSeekFace(input, undefined, cue)
     return composeDeepSeekFace(input, {
       open: valid ? speech.open : 0, round: valid ? speech.round : 0, weight,
-    })
+    }, cue)
   }
 }
 

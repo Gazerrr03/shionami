@@ -6,7 +6,8 @@
 // types stripped, so the pet runs the same code as the room.
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createStaticServer } from '../server/static.mjs'
+import { publicSelection } from '../server/project.mjs'
+import { createStaticServer, sendFile } from '../server/static.mjs'
 import { createChatProxy } from './chat.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -18,6 +19,7 @@ export function createPetServer({ port = 0, host = '127.0.0.1', voiceDir = null,
     port,
     index: join(here, 'renderer', 'index.html'),
     routes: {
+      '/model/avatar.glb': (_, res) => sendFile(res, join(repo, publicSelection.avatar.url)),
       // Same-origin for the page, loopback for the room. In the browser preview
       // this works too, as long as the room is running.
       '/api/chat': createChatProxy({ roomUrl }),
@@ -25,9 +27,6 @@ export function createPetServer({ port = 0, host = '127.0.0.1', voiceDir = null,
     mounts: [
       { prefix: '/renderer/', root: join(here, 'renderer') },
       { prefix: '/shared/', root: join(repo, 'shared') },
-      // The character lives with the game's other Quest 3 assets. Serving it
-      // from there keeps one copy of the 16 MB GLB in the repository.
-      { prefix: '/model/', root: join(repo, 'public', 'models', 'quest3') },
       { prefix: '/vendor/three/', root: join(repo, 'node_modules', 'three') },
       { prefix: '/game/', root: join(repo, 'src', 'game'), typescript: true },
       // The voice cache lives in the app's user data dir, not in the repo.

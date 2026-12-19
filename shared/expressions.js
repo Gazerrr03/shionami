@@ -1,6 +1,6 @@
 // Face model for the deepseek娘 GLB.
 //
-// The head mesh ships 46 morph targets. The mixing rules (lid budget behind a
+// The head mesh ships 59 morph targets. The mixing rules (lid budget behind a
 // blink, brow normalization, one aperture budget, the pressed-lip release) live
 // in src/game and are served to both clients by the same static server, so this
 // module only keeps what is genuinely the pet's own: its emotional vocabulary
@@ -30,7 +30,7 @@ export const PRESETS = {
   },
   happy: {
     'Lip.Smile.L': 1, 'Lip.Smile.R': 1,
-    'Lip.Open': 0.28, 'Lid.Soft.L': 0.55, 'Lid.Soft.R': 0.55,
+    'Lip.Open.Laugh': 0.28, 'Lip.Width': .24, 'Teeth.Show': .22, 'Lid.Soft.L': 0.55, 'Lid.Soft.R': 0.55,
     'Brow.Warm.L': 0.85, 'Brow.Warm.R': 0.85,
     'Blush': 0.3, 'Iris.Soft': 0.25,
   },
@@ -43,7 +43,7 @@ export const PRESETS = {
   surprise: {
     'Lid.Wide.L': 1, 'Lid.Wide.R': 1,
     'Brow.Lift.L': 1, 'Brow.Lift.R': 1,
-    'Lip.Open': 0.5, 'Lip.Round': 0.4, 'Blush': 0.12,
+    'Lip.Open.Tall': 0.5, 'Lip.Round': 0.4, 'Blush': 0.12,
   },
   sad: {
     'Brow.Inner.L': 1, 'Brow.Inner.R': 1,

@@ -684,6 +684,7 @@ export class Body {
       this.root.face.write(this.parts.face(
         dt, reaction?.face(pose) ?? pose, automatic,
         { active: this.speaking || amplitude > .002, open: this.mouth, round: vowel },
+        { burst: this.delight, width: .87 * this.delight, show: .33 * this.delight },
       ))
     } else this.parts.reset()
     this.costume?.update(dt)

@@ -3,7 +3,7 @@
   "version": 1,
   "avatar": {
     "adapter": "deepseek",
-    "url": "/models/quest3/deepseek.glb"
+    "url": "/assets/mates/whale-01/models/deepseek-v5-1.glb"
   },
   "persona": "persona/default.md",
   "agentProfile": "companion",

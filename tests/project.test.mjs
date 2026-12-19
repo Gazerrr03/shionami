@@ -40,7 +40,7 @@ test('the author can select a new resident through data, without changing the ex
   assert.equal(guest.residentId, 'guest')
   assert.match(guest.persona, /月亮/)
   assert.ok(projectFiles.includes('assets/mates/moon/persona/default.md'))
-  assert.ok(projectFiles.includes('public' + guest.mate.avatar.url))
+  assert.ok(projectFiles.includes(guest.mate.avatar.url.slice(1)))
   assert.deepEqual(Object.keys(publicSelection).sort(), ['avatar', 'mateId', 'residentId', 'sceneId'])
   assert.equal(defaultMateConfig.systemPrompt, active.persona)
   assert.notEqual(guest.persona, active.persona)
@@ -156,4 +156,10 @@ test('voice resolution never borrows the original character for a different char
   put(join(root, '.local/voices', other.id, other.voices.zh.id, 'voice-ref.wav'), 'partial')
   assert.equal(zh(other).source, 'local')
   assert.equal(referenceId(zh(other).audio, zh(other).meta), undefined)
+})
+
+test('the motion library and game point to the same packaged avatar', () => {
+  const { url } = publicSelection.avatar
+  assert.equal(json('public/motions.json').model, url)
+  assert.ok(loadProject().projectFiles.includes(url.slice(1)))
 })

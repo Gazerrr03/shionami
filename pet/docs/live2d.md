@@ -1,6 +1,6 @@
 # 这和「真 Live2D」差在哪
 
-先把结论写在前面：**项目里的 `deepseek.glb` 是三维骨骼模型，不是 Live2D 的 `.moc3`。** 桌宠用它的骨骼、表情 morph 和动画，在透明置顶窗口里复刻了 Live2D 桌宠的交互与观感；但它本身仍然是一个 3D 模型，不是 Cubism 工程文件。
+先把结论写在前面：**项目里的 `deepseek-v5-1.glb` 是三维骨骼模型，不是 Live2D 的 `.moc3`。** 桌宠用它的骨骼、表情 morph 和动画，在透明置顶窗口里复刻了 Live2D 桌宠的交互与观感；但它本身仍然是一个 3D 模型，不是 Cubism 工程文件。
 
 ## 为什么不能直接转成 moc3
 
@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 几何 | 三角网格 + 111 根骨骼蒙皮 | 由画师切好的二维 art mesh（分层贴图） |
 | 变形 | 骨骼旋转、顶点权重、morph | 参数驱动的网格顶点变形 |
-| 表情 | 46 个面部形变、32 个同步描线形变 | 参数（ParamEyeLOpen、ParamMouthForm…） |
+| 表情 | 59 个面部形变、38 个同步描线形变 | 参数（ParamEyeLOpen、ParamMouthForm…） |
 | 物理 | 无内置物理，靠骨骼动画 | `physics3.json` 的摆子/风 |
 | 动作 | 烘焙骨骼动画 | `motion3.json` 关键帧 |
 | 素材 | 一张脸、一张头发贴图 | 分层：眼白、瞳孔、眼睑、腮红、嘴、刘海、后发… |
@@ -21,7 +21,7 @@
 | --- | --- |
 | 眨眼 | `Blink.L/R` morph + 2–6 秒随机眨眼时钟；`Lid.Soft`/`Lid.Wide` 按 `1 - Blink` 归一化，和游戏里的脸部规则一致 |
 | 说话口型 | 音频 AnalyserNode 的 RMS → `Lip.Open`（快起慢落），频谱高低频比例 → `Lip.Round`；没有音频时才用正弦包络 |
-| 表情 | 46 个面部形变可组合，当前有 9 个预设：neutral / smile / happy / shy / surprise / sad / sleepy / pout / attention |
+| 表情 | 59 个面部形变可组合，当前有 9 个预设：neutral / smile / happy / shy / surprise / sad / sleepy / pout / attention |
 | 视线跟随 | `LookSide`（±1）、`LookDown`（0–1）驱动瞳孔，再按 Head → Neck → Chest 分层旋转头部 |
 | 物理摆动 | 弹簧：`Curl`（呆毛）、`Fin.L/R`（耳鳍）、`Tail1–4 + Fluke`（鲸尾）、`Lock/HairTip`（前发），输入是头部朝向与拖拽速度 |
 | 裙摆×腿接触 | 直接用小屋的 `src/game/deepseek-skirt.ts`（服务端去类型后作为模块提供），不是重写的近似。每帧按膝/小腿/踝/脚跟/脚尖与裙锥的侵入量打开 `Skirt.*`、`Hem.*`，带上升硬接触与下落阻尼 |

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { projectFiles } from './server/project.mjs'
 import { relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
@@ -6,6 +8,17 @@ const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
   plugins: [{
+    name: 'mate-models',
+    apply: 'build',
+    buildStart() {
+      // Export only the selected GLBs. Persona and voice sources stay server-side.
+      for (const fileName of projectFiles) {
+        if (fileName.startsWith('assets/mates/') && fileName.endsWith('.glb')) {
+          this.emitFile({ type: 'asset', fileName, source: readFileSync(projectRoot + fileName) })
+        }
+      }
+    },
+  }, {
     name: 'exclude-experiments',
     enforce: 'pre',
     load(id) {

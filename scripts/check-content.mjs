@@ -31,7 +31,7 @@ for (const mate of mates.values()) {
     }
   }
 }
-const models = new Map([...mates.values()].map(mate => ['public' + mate.avatar.url, []]))
+const models = new Map([...mates.values()].map(mate => [mate.avatar.url.slice(1), []]))
 models.set('public' + scene.model, [scene.nodes.cup, scene.nodes.guitar, scene.nodes.chime])
 for (const [file, anchors] of models) {
   try {

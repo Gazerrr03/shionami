@@ -1,6 +1,6 @@
 import { limit } from './deepseek-weight.ts'
 
-// Face V4+ eye, brow, gaze, and iris controls matching the GLB morph targets.
+// Face V5.1 eye, brow, gaze, and iris controls matching the GLB morph targets.
 export const headV3EyeTargets = {
   'Blink.L': ['Blink.L', 'lid.L'],
   'Blink.R': ['Blink.R', 'lid.R'],

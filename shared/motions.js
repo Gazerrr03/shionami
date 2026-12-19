@@ -3,7 +3,6 @@
 // Mobile runtimes without depending on pet-private code.
 
 export const MOTION_KINDS = ['procedural', 'clip']
-export const MOTION_MODEL = '/models/quest3/deepseek.glb'
 export const MOTION_CATEGORIES = ['touch', 'idle', 'state', 'menu', 'clip']
 export const MOTION_STATUSES = ['draft', 'published']
 export const MOTION_SURFACES = ['vr', 'mobile']
@@ -251,12 +250,12 @@ export function validateMotion(motion, clipIds) {
   return out
 }
 
-export function validateMotionLibrary(data) {
+export function validateMotionLibrary(data, model) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     throw new MotionError('动作库配置必须是 JSON 对象。')
   }
   if (data.version !== 1) throw new MotionError('不支持的动作库版本。')
-  if (data.model !== MOTION_MODEL) throw new MotionError('当前工作台只支持 deepseek.glb 模型。')
+  if (!model || data.model !== model) throw new MotionError('动作库与当前角色的模型不匹配。')
   if (!Array.isArray(data.clips) || !Array.isArray(data.motions)) {
     throw new MotionError('动作库必须包含 clips 和 motions 两个数组。')
   }
@@ -273,7 +272,7 @@ export function validateMotionLibrary(data) {
     if (seen.has(item.id)) throw new MotionError(`存在重复的动作 ID "${item.id}"。`)
     seen.add(item.id)
   }
-  return { version: 1, model: MOTION_MODEL, clips, motions }
+  return { version: 1, model, clips, motions }
 }
 
 // Resolve a bone name according to near/far side mirroring relative to pokeSide.

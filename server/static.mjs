@@ -46,7 +46,7 @@ function reply(res, status, type, body) {
 
 const notFound = (res) => reply(res, 404, 'text/plain; charset=utf-8', 'not found')
 
-async function sendFile(res, file) {
+export async function sendFile(res, file) {
   const info = await stat(file).catch(() => null)
   if (!info?.isFile()) return notFound(res)
   const body = await readFile(file)

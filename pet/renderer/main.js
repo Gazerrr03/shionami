@@ -9,7 +9,7 @@ import * as chat from './chat.js'
 import { ZONE_LIST } from './zones.js'
 
 const bridge = window.deepseekPet ?? null
-const MODEL_URL = '/model/deepseek.glb'
+const MODEL_URL = '/model/avatar.glb'
 const { clamp } = THREE.MathUtils
 const STORE_KEY = 'deepseek-pet'
 
@@ -735,7 +735,7 @@ function openPetMenu(x, y) {
         items: [
           {
             label: '关于澪',
-            action: () => say('澪 · 用项目里的 deepseek.glb 驱动的 Live2D 风格桌宠。', 4200),
+            action: () => say('澪 · 用项目里的 deepseek-v5-1.glb 驱动的 Live2D 风格桌宠。', 4200),
           },
           {
             label: '退出桌宠',

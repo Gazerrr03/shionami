@@ -17,7 +17,7 @@
 - 旧审片模型的表情节奏、相机和脚下阴影已提取到 body-v5/reference/Performance.json。通过 src/game/deepseek-face.ts 转换成 V3 的控制。播放成片时直接使用动画，实时接管表情时在动画更新后调用 bindDeepSeekFace。避免重复叠加裙摆惯性或跑步位移。
 - 衣料使用 Drape 色层，GLB 的 COLOR_0 与底图相乘。鲸尾使用 Whale 顶点色。GLB 保留腮红线，Blender 的连续肤色混合和环境遮蔽无法完整复现。
 - qa/assembly.json 覆盖 Blender 每一帧，检查颈口持续接触、颈部以外的头身相交、发型与上衣、手部、眼周的相交。qa/identity.json 对照 Head V3 的形态位移、V5 的身体和尾部数据及动画权重。qa/glb60.json 在 60 Hz 抽检 2,570 个时刻的手、袖、腿、裙装和鲸尾等组合。检查不覆盖描边、全部材质、任意动画混合和设备表现。
-- 此处输出是原整装版。聊天页的 `public/models/quest3/deepseek.glb` 已由 [发型和表演版](../hair/README.md) 接替，重新导出后还需执行发型工序。旧版 `public/models/deepseek.glb` 保留给离线制作与测试。未在 Quest 真机测帧率。
+- 此处输出是原整装版。重新导出后还需执行[发型](../hair/README.md)和[面部](../face/README.md)工序。旧版 `public/models/deepseek.glb` 保留给离线制作与测试。未在 Quest 真机测帧率。
 
 ## 重建
 

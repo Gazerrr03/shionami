@@ -10,18 +10,18 @@ import { Box3, Ray, Vector3 } from 'three'
 import { composeDeepSeekFace, faceTargets, headV3Targets } from '../src/game/deepseek-face.ts'
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
-const root = (await io.read('public/models/quest3/deepseek.glb')).getRoot()
+const root = (await io.read('assets/mates/whale-01/models/deepseek-v5-1.glb')).getRoot()
 const mesh = name => root.listNodes().find(n => n.getName() === name).getMesh()
 const face = mesh('Face')
 const names = face.getExtras().targetNames
 const primitive = face.listPrimitives()[0]
 
-test('Face V4+ ships the paired face and outline, with the original clips padded at rest', () => {
+test('Face V5.1 ships the paired face and outline, with the original clips padded at rest', () => {
   assert.deepEqual([...names].sort(), Object.keys(faceTargets).sort())
   assert.deepEqual(new Set(names.slice(0, 21)), new Set(Object.keys(headV3Targets)))
   assert.equal(root.listNodes().find(n => n.getName() === 'Face').getSkin().listJoints().length, 111)
   const outline = mesh('Head | Line').getExtras().targetNames
-  assert.equal(new Set(outline).size, 32)
+  assert.equal(new Set(outline).size, 38)
   assert.ok(outline.every(name => names.includes(name)))
   assert.equal(root.listAnimations().length, 4)
   for (const clip of root.listAnimations()) {
@@ -43,17 +43,22 @@ const points = Array.from({ length: end - first }, () => new Vector3())
 const bracketStart = 13389
 const detail = Array.from({ length: 36 }, () => new Vector3())
 const inner = [], brackets = []
-const triangles = []
+const triangles = [], oral = []
+const extension = Array.from({ length: basis.length / 3 - 13425 }, () => new Vector3())
+const glint = Array.from({ length: 33 }, () => new Vector3())
 const indices = primitive.getIndices().getArray()
 for (let i = 0; i < indices.length; i += 3) {
   const ids = Array.from(indices.subarray(i, i + 3))
   const vertices = ids.map(id => points[id - first])
   if (ids.every(id => id >= 4188 && id < end)) inner.push(vertices)
-  if (ids.every(id => id >= bracketStart)) brackets.push(ids.map(id => detail[id - bracketStart]))
+  if (ids.every(id => id >= bracketStart && id < bracketStart + detail.length)) brackets.push(ids.map(id => detail[id - bracketStart]))
+  const full = ids.map(id => points[id - first] ?? extension[id - 13425] ?? glint[id - 13356])
+  if (full.every(Boolean)) oral.push({ vertices: full, box: new Box3() })
   if (vertices.every(Boolean)) triangles.push({ vertices, box: new Box3() })
 }
-assert.equal(triangles.length, 952)
-assert.equal(inner.length, 190)
+assert.equal(oral.length, 3264)
+assert.equal(triangles.length, 868)
+assert.equal(inner.length, 196)
 assert.equal(brackets.length, 32)
 
 const ray = new Ray(), hit = new Vector3(), delta = new Vector3()
@@ -77,8 +82,16 @@ function deform(vertices, start, pose) {
   }
 }
 
-function mouthIntersects(pose) {
+function mouthIntersects(pose, trianglesToCheck = triangles) {
   deform(points, first, pose)
+  if (trianglesToCheck === oral) {
+    deform(extension, 13425, pose)
+    deform(glint, 13356, pose)
+  }
+  return intersects(trianglesToCheck)
+}
+
+function intersects(triangles) {
   for (const t of triangles) t.box.setFromPoints(t.vertices)
   triangles.sort((a, b) => a.box.min.x - b.box.min.x)
   for (let i = 0; i < triangles.length; i++) {
@@ -169,7 +182,7 @@ test('a partially pinched rim cannot share the lift from the baseline or a press
   }
 })
 
-test('Face V4+ checks each rehearsal beat and the handoff to the current smile', () => {
+test('Face V5.1 checks each rehearsal beat and the handoff to the current smile', () => {
   const phases = [0, ...draft.beats.map(([phase]) => phase), 1]
   for (const smile of [.22, 1]) {
     for (const [j, end] of phases.entries()) {
@@ -195,5 +208,20 @@ test('all blind samples and interrupted frames use the shipped mouth with and wi
         checkMouth(composeDeepSeekFace(pose, speech), [voiced, smile, j, i].join('/'))
       }
     }
+  }
+})
+
+test('V5.1 teeth, tongue, lip highlights and cavity stay clear through speech and retraction', () => {
+  const poses = [
+    { 'Tongue.Out': 1 },
+    { 'Lip.Width': 1, 'Lip.UpperUp': .34, 'Lip.LowerDown': .2, 'Teeth.Show': .56, 'Tongue.Lift': 1 },
+    { 'Lip.RollUpper': .82, 'Lip.RollLower': .86 },
+    { 'Lip.Open.Laugh': .28, 'Lip.Smile.L': 1, 'Lip.Smile.R': 1, 'Lip.Width': .24, 'Teeth.Show': .22 },
+  ]
+  for (const pose of poses) for (let i = 0; i <= 60; i++) {
+    const weight = i / 60
+    const speech = { weight, open: Math.sin(weight * Math.PI * 3) ** 2, round: weight }
+    const weights = composeDeepSeekFace(pose, speech)
+    assert.ok(!mouthIntersects(weights, oral), JSON.stringify({ pose, speech }))
   }
 })

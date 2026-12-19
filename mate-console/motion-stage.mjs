@@ -69,7 +69,7 @@ export function createStage({ onTick }) {
     camera.updateProjectionMatrix()
   }
 
-  async function ensureLoaded(modelUrl = '/models/quest3/deepseek.glb') {
+  async function ensureLoaded(modelUrl) {
     if (ready) return true
     if (loading) return loading
     loading = (async () => {

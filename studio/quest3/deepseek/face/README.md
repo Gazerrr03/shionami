@@ -1,8 +1,8 @@
 # deepseek 的面部控制
 
-## 当前运行模型 Face V4+
+## 当前运行模型 Face V5.1
 
-小屋、桌宠、手机预览和动作工作台共用 [deepseek.glb](../../../../public/models/quest3/deepseek.glb)。角色有 111 根骨骼，保留 4 段动画和原 21 项面部形变，另加 25 项。描线网格有 32 项同名形变，按名字跟随最终结果。换版和回退时应同时切换 GLB、游戏控制器与共享客户端绑定。
+小屋、桌宠、手机预览和动作工作台共用 [deepseek-v5-1.glb](../../../../assets/mates/whale-01/models/deepseek-v5-1.glb)。角色有 111 根骨骼，保留 4 段动画和原 21 项面部形变，另加 38 项。描线网格有 38 项同名形变，按名字跟随最终结果。换版和回退时应同时切换 GLB、游戏控制器与共享客户端绑定。
 
 | 新增动作 | 数量 | 控制项 |
 | --- | ---: | --- |
@@ -10,15 +10,23 @@
 | 嘴角与唇形 | 6 | 左右 Lip.Flat 和 Lip.Slip，另有 Lip.Pinch、Lip.Pout |
 | 张口与下巴 | 5 | Lip.Open.Laugh、Tall、Small、Worry 四种开口，另有 Jaw.Open |
 | 脸颊 | 4 | 左右 Cheek.Puff、Cheek.Raise |
+| 上下唇和唇线 | 6 | Lip.UpperUp、LowerDown、Width、RollUpper、RollLower、Press |
+| 牙齿和舌头 | 7 | Teeth.Show、Drop、Tongue.Lift、Out、Curl、RestLow、Guide |
+
+V5.1 源自提交 `67ef7d6d8426fe8f27430695c031172a30943019` 的 V4+ 副本，采用排练室 refine 版。成品 SHA-256 为 `9ec529f9095997744073462ad4d4fe095b2b208f9dacb69b27e730e34ee16701`。可从该提交取出旧 GLB，直接运行下方最后两条命令复核。
 
 每帧把表情意图和可选的口型采样一起交给 `bindDeepSeekFace(faceMesh, headLine).apply`。只需绑定一次。桌宠已经合成的权重用同一绑定的 `write` 写入两个网格，避免重复混合。眨眼只收起同侧眼睑。说话接管开口时，眼眉保持，嘴唇和鼓腮随开口放松。静默时省略口型，发音中的闭唇帧传 `open: 0`。这些控制只负责呈现，何时笑、笑到什么程度由上层决定。
 
 憋笑转到单侧漏笑或直接大笑时，抿嘴和抬嘴角会向不同方向拉同一圈唇面。直接插值会让局部三角面相交。混合器先松开抿嘴，嘴角随后抬起，开口量由普通张口补足。两个漏笑方向也共用幅度上限。绕过混合器，直接写入线性插值后的原始权重仍可能穿插。
 
+可用 `apply(pose, speech, cue)` 的第三个参数传入表演强度。kind、wonder、burst 分别调整轻笑、惊喜、大笑时的元音。roll 控制双唇内卷，独立上下唇用 pose 中的 RollUpper、RollLower。Teeth.Drop、Tongue.Guide、Tongue.RestLow 由口腔间隙和伸舌进度计算。语音接管时收舌，停下后跟随当下表情。
+
 ### 怎样复核
 
-- `node --test tests/deepseek-face.test.mjs tests/face-v4-geometry.test.mjs` 直接读交付 GLB。按 Blender 的 Mouth | rim 和 Mouth | inside 分组检查 952 个三角面。用[八组审片姿态](v4-poses.json)两两过渡，每对取 101 帧，分别静默、固定开口和变化口型，共 8,484 个样本。另测单侧镜像和双侧同时漏笑。网格重新拓扑后要重新核对顶点范围。检查不覆盖装饰线、所有可能的组合或设备画面。
-- `npm run build && npm run test:expressions` 在小屋试演旧表情，检查 32 项描线跟随，再用 `node pet/test/run.mjs` 复核桌宠的语音叠加。实际说话中能否分辨克制、露馅和释放，继续按 [#80](https://github.com/Gazerrr03/shionami/issues/80) 独立验收。
+- V5.1 另测含高光、牙弓和舌头在内的 3,264 个三角面，覆盖伸舌、露齿、卷唇和笑容各 61 帧。
+
+- `node --test tests/deepseek-face.test.mjs tests/face-v5-1-geometry.test.mjs` 直接读交付 GLB。按 Blender 的 Mouth | rim 和 Mouth | inside 分组检查 868 个三角面。用[八组审片姿态](v4-poses.json)两两过渡，每对取 101 帧，分别静默、固定开口和变化口型，共 8,484 个样本。另测单侧镜像和双侧同时漏笑。网格重新拓扑后要重新核对顶点范围。检查不覆盖装饰线、所有可能的组合或设备画面。
+- `npm run build && npm run test:expressions` 在小屋试演旧表情，检查 38 项描线跟随，再用 `node pet/test/run.mjs` 复核桌宠的语音叠加。实际说话中能否分辨克制、露馅和释放，继续按 [#80](https://github.com/Gazerrr03/shionami/issues/80) 独立验收。
 - 下面的 Blender 检查分列原始输入与实时混合后的 132 个样本。原始组保留憋笑到漏笑 75% 的反例。混合后须通过唇线顺序、口腔折面、自交、唇部高光及眼睑几何检查。
 
 ### 从保留的源文件重建
@@ -37,7 +45,8 @@ git show 39458771e7b59961ace2a8958d6b47465af36d7b:public/models/quest3/deepseek.
 "$blender" -b --factory-startup --disable-autoexec "$work/DeepSeek-FaceV4.blend" --python-exit-code 1 -P "$scripts/validate_geometry.py" -- "$work"
 node "$scripts/pack_glb.mjs" "$work" "$work/legacy.glb"
 node "$scripts/pack_v4_plus.mjs" "$work"
-cmp "$work/deepseek-face-v4-plus.glb" public/models/quest3/deepseek.glb
+node "$scripts/pack_v5_1.mjs" "$work/deepseek-face-v4-plus.glb" "$work/deepseek-v5-1.glb"
+cmp "$work/deepseek-v5-1.glb" assets/mates/whale-01/models/deepseek-v5-1.glb
 ```
 
 ## 历史基线 Head V3 · M1

@@ -33,7 +33,7 @@ import {
 } from './byok.mjs'
 import { handleGlassApi } from './vr-glass.mjs'
 import { MotionError, readExpressions, readMotions, saveMotions } from './motions.mjs'
-import { MOTION_MODEL } from '../shared/motions.js'
+import { publicSelection } from './project.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const threeRoot = resolve(repoRoot, 'node_modules/three')
@@ -239,9 +239,9 @@ export function createConsoleServer({
         res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8' })
         return res.end(code)
       }
-      if (req.method === 'GET' && path === MOTION_MODEL) {
-        const candidate = resolve(root, 'public' + MOTION_MODEL)
-        const file = existsSync(candidate) ? candidate : resolve(repoRoot, 'public' + MOTION_MODEL)
+      if (req.method === 'GET' && path === publicSelection.avatar.url) {
+        const candidate = resolve(root, publicSelection.avatar.url.slice(1))
+        const file = existsSync(candidate) ? candidate : resolve(repoRoot, publicSelection.avatar.url.slice(1))
         if (!existsSync(file)) return send(404, {})
         const data = readFileSync(file)
         res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': data.length })

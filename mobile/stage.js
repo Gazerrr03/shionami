@@ -26,7 +26,7 @@ export const GAZE = {
   away: { x: -0.62, y: 0.34 },
 }
 
-export async function createStage({ canvas, url = '/model/deepseek.glb', onReady, onError } = {}) {
+export async function createStage({ canvas, url = '/model/avatar.glb', onReady, onError } = {}) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     alpha: true,

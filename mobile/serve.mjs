@@ -11,7 +11,8 @@
 import { execFile } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { createStaticServer } from '../server/static.mjs'
+import { publicSelection } from '../server/project.mjs'
+import { createStaticServer, sendFile } from '../server/static.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..')
@@ -22,11 +23,13 @@ export function createMobileServer({ port = 0, host = '127.0.0.1' } = {}) {
     port,
     root: here,
     index: join(here, 'index.html'),
+    routes: {
+      '/model/avatar.glb': (_, res) => sendFile(res, join(repo, publicSelection.avatar.url)),
+    },
     mounts: [
       // The binder and the game modules are shared with the desk pet; neither
       // client owns them, so both read them from the same place.
       { prefix: '/shared/', root: join(repo, 'shared') },
-      { prefix: '/model/', root: join(repo, 'public', 'models', 'quest3') },
       { prefix: '/vendor/three/', root: join(repo, 'node_modules', 'three') },
       { prefix: '/game/', root: join(repo, 'src', 'game'), typescript: true },
     ],

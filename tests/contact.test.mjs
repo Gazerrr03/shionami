@@ -119,7 +119,7 @@ test('a return hug needs two opposed palms, survives brief occlusion, and releas
   assert.equal(c.reciprocated, false)
 })
 
-const bytes = await readFile(new URL('../public/models/quest3/deepseek.glb', import.meta.url))
+const bytes = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skip-materials', loadMaterial: async () => new MeshBasicMaterial() }))
 async function scene(height = 1.55) {

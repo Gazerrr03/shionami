@@ -24,7 +24,7 @@ const html = `<!doctype html><meta charset="utf-8"><title>澪 · 合成对话回
 <canvas></canvas><script src="/probe.js"></script>`
 const pages = new Map([
   ['/', ['text/html',html]], ['/probe.js',['text/javascript',js]],
-  ['/deepseek.glb',['model/gltf-binary',readFileSync('public/models/quest3/deepseek.glb')]],
+  ['/deepseek.glb',['model/gltf-binary',readFileSync('assets/mates/whale-01/models/deepseek-v5-1.glb')]],
 ])
 const report = Promise.withResolvers()
 let origin, browser, detach, timeout

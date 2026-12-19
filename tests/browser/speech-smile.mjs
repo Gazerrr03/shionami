@@ -43,7 +43,7 @@ try {
   const page = await browser.newPage()
   page.on('pageerror', console.error)
   await page.route('http://review.test/**', route => route.request().url().endsWith('.glb')
-    ? route.fulfill({ path: 'public/models/quest3/deepseek.glb' })
+    ? route.fulfill({ path: 'assets/mates/whale-01/models/deepseek-v5-1.glb' })
     : route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }))
   await page.goto('http://review.test/')
   await page.addScriptTag({ content: bundle.output[0].code })

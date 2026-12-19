@@ -1,6 +1,6 @@
 # deepseek的发型、微动作与表情草稿
 
-交付目录为 `output/quest3/deepseek/tripo/hair-v2`。DeepSeek.blend 保留可编辑的角色和四段动作。DeepSeek.glb 与游戏默认的 `public/models/quest3/deepseek.glb` 一致。上一版仍在同级的 assembled 目录。
+交付目录为 `output/quest3/deepseek/tripo/hair-v2`。DeepSeek.blend 保留可编辑的角色和四段动作。DeepSeek.glb 是[面部制作](../face/README.md)之前的历史基线。上一版仍在同级的 assembled 目录。
 
 ## 看效果
 

@@ -13,7 +13,7 @@ import draft from '../studio/quest3/deepseek/expressions/remembered.json' with {
 
 const voice = { active: true, open: .8, round: .25 }
 const near = (a, b) => assert(Math.abs(a - b) < 1e-10, a + ' vs ' + b)
-const file = await readFile(new URL('../public/models/quest3/deepseek.glb', import.meta.url))
+const file = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skipImages', loadMaterial: async () => new MeshBasicMaterial() }))
 const glb = await loader.parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength), '')
@@ -74,10 +74,11 @@ test('silent consonants close the jaw, vowels keep corners and brows, release tr
   const laugh = Object.freeze({ ...poses.B4_big_laugh, 'Lip.Smile.L': .48 })
   for (const open of [0, .8, 1, 0]) {
     const f = parts.face(.01, laugh, .8, { ...voice, open })
-    near(f['Lip.Round'], open * .25)
-    near(f['Lip.Open'], open * .75)
-    near(f['Jaw.Open'], 0)
-    near(f['Lip.Open.Laugh'], 0)
+    const vowel = Math.min(1, open * 1.035)
+    near(f['Lip.Round'], vowel * .075)
+    near(f['Lip.Open'], vowel * .925 * .39)
+    near(f['Jaw.Open'], open * .14 * 1.92)
+    near(f['Lip.Open.Laugh'], vowel * .925 * .61)
     near(f['Lip.Smile.L'], .48)
     near(f['Brow.Warm.L'], .95)
   }
@@ -108,8 +109,8 @@ test('single, paired and combined inputs settle independently or together across
         const f = parts.face(dt, pose, blink, speaking ? voice : undefined)
         const hair = parts.hair(accent, pat, player.releasing)
         near(f['Blink.L'], pat)
-        near(f['Lip.Smile.L'], accent.smile ?? 0)
-        if (speaking) near(f['Lip.Open'] + f['Lip.Round'], voice.open)
+        near(f['Lip.Smile.L'], Math.min(accent.smile ?? 0, 1 - .52 * f['Lip.Open.Small']))
+        if (speaking) near(f['Lip.Open'] + f['Lip.Round'] + f['Lip.Open.Small'], voice.open * (1 - .27 * .95))
         if (t > voiceEnd + .15) near(f['Lip.Open.Small'], .95)
         near(finRoll(1, hair, pat), pat ? -.32 : .223 * (accent.fins ?? 0))
         if (t > 1.6) assert.deepEqual(f, composeDeepSeekFace(poses.A4_shy_happy))

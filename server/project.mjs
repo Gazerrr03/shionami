@@ -31,10 +31,10 @@ export function loadProject(directory = root) {
     const folder = 'assets/mates/' + mateId
     const mate = json(folder + '/mate.json')
     if (mate.id !== mateId || mate.version !== 1 || mate.avatar?.adapter !== 'deepseek' ||
-        !/^\/models\/[a-zA-Z0-9_/-]+\.glb$/.test(mate.avatar.url) ||
+        !/^\/assets\/mates\/[a-z][a-z0-9-]{0,62}\/models\/[a-z][a-z0-9-]*\.glb$/.test(mate.avatar.url) ||
         !/^persona\/[a-z0-9-]+\.md$/.test(mate.persona) || !slug(mate.agentProfile))
       throw Error('Invalid mate or unsupported avatar ' + mateId)
-    files.add('public' + mate.avatar.url)
+    files.add(mate.avatar.url.slice(1))
     const persona = read(folder + '/' + mate.persona).trim()
     if (!persona.includes('{{mate.name}}') || persona.length > 1200) throw Error('Invalid persona ' + mateId)
     const policy = json('config/agent-runtime/' + mate.agentProfile + '.json')

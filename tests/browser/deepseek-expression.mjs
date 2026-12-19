@@ -78,7 +78,7 @@ try {
   await page.waitForFunction(()=>window.stats.hold===0 && window.stats.slip>.9)
   await page.waitForFunction(()=>window.stats.release>.45 && window.stats.slip===0 && window.stats.smile>.9)
   const last=await page.evaluate(()=>window.stats)
-  assert.equal(last.outline,32)
+  assert.equal(last.outline,38)
   assert.equal(last.drift,0)
   assert.deepEqual(errors,[])
   const report={first,last,errors}

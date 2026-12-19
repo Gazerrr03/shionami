@@ -9,7 +9,7 @@ import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
-import { faceTargets } from '../../src/game/deepseek-face.ts'
+import { composeDeepSeekFace, faceTargets } from '../../src/game/deepseek-face.ts'
 import { createPetServer } from '../server.mjs'
 import { createRoomStub } from './room-stub.mjs'
 
@@ -105,7 +105,7 @@ try {
   const info = await page.evaluate(() => window.pet.modelInfo())
   assert.equal(info.bones, 111)
   assert.equal(info.clips.length, 4)
-  assert.equal(info.targets.length, 46)
+  assert.equal(info.targets.length, 59)
   assert.deepEqual(info.targets.slice().sort(), Object.keys(faceTargets).sort())
   const outline = await page.evaluate(() => {
     const rig = window.pet.rig
@@ -123,8 +123,9 @@ try {
     rig.updateFace(0)
     return values
   })
-  assert.equal(outline.length, 32)
-  assert.equal(outline.find(([name]) => name === 'Lip.Pinch')[1], .75 * .25)
+  assert.equal(outline.length, 38)
+  const expected = composeDeepSeekFace({ 'Lip.Pinch': .75 }, { open: .5, round: .2 })
+  assert.equal(outline.find(([name]) => name === 'Lip.Pinch')[1], expected['Lip.Pinch'])
   assert.equal(outline.find(([name]) => name === 'Lip.Open')[1], .4)
   assert.ok(outline.every(([, line, face]) => line === face))
 

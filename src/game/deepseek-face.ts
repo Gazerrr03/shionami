@@ -1,6 +1,6 @@
 import type { Mesh } from 'three'
 import { eyeGroups, headV3EyeTargets, eyeMinimum, eyeTargets, mixEyes, type Eye } from './deepseek-eyes.ts'
-import { aperture, headV3LipTargets, lipTargets, mixLips, pressedCornerRatio, type Speech } from './deepseek-mouth.ts'
+import { aperture, headV3LipTargets, lipTargets, mixLips, pressedCornerRatio, type Speech, type MouthCue } from './deepseek-mouth.ts'
 import { limit } from './deepseek-weight.ts'
 
 export { pressedCornerRatio }
@@ -15,7 +15,7 @@ export const faceGroups = [
 export type Target = keyof typeof faceTargets
 type Weights = Record<Target, number>
 export type FacePose = Partial<Weights>
-export type { Speech }
+export type { Speech, MouthCue }
 
 const targets = Object.keys(faceTargets) as Target[]
 const legacy = Object.keys(headV3Targets) as (keyof typeof headV3Targets)[]
@@ -38,11 +38,11 @@ export function faceControl(name: Target) {
       fraction: 'gap * (2 - gap)', cornerRatio: pressedCornerRatio,
     } : purse ? { aperture: [...aperture] } : undefined,
     priority: share && 'priority' in share ? share.priority : undefined,
-    speech: name.startsWith('Lip.') }
+    speech: /^(Lip|Jaw|Teeth|Tongue)\./.test(name) }
 }
 
 // Legacy 9-key Head V2 recordings expand onto the 21 legacy targets without a
-// second live compensation pass, leaving Face V4+ additions at rest (0).
+// second live compensation pass, leaving post-V3 additions at rest (0).
 export function expandHeadV2(take: Record<string, number> = {}): Weights {
   const out = {} as Weights
   for (const name of targets) out[name] = 0
@@ -50,8 +50,8 @@ export function expandHeadV2(take: Record<string, number> = {}): Weights {
   return out
 }
 
-export function composeDeepSeekFace(pose: FacePose = {}, speech?: Speech): Weights {
-  return { ...mixEyes(pose), ...mixLips(pose, speech), Blush: limit(pose?.Blush) }
+export function composeDeepSeekFace(pose: FacePose = {}, speech?: Speech, cue?: MouthCue): Weights {
+  return { ...mixEyes(pose), ...mixLips(pose, speech, cue), Blush: limit(pose?.Blush) }
 }
 
 type MorphMesh = Pick<Mesh, 'morphTargetDictionary' | 'morphTargetInfluences'>
@@ -71,7 +71,7 @@ function bindSlots(mesh: MorphMesh, names: readonly Target[]) {
   }
 }
 
-// The studio still builds the 21-key Head V3. Never treat a partial V4 as V3.
+// The studio still builds the 21-key Head V3. Never treat a partial V5.1 as V3.
 // Validate both meshes before writing, then use the same final weights for both.
 export function bindDeepSeekFace(mesh: MorphMesh, headLine?: MorphMesh | null) {
   const v3 = Object.keys(mesh.morphTargetDictionary ?? {}).length === legacy.length
@@ -84,8 +84,8 @@ export function bindDeepSeekFace(mesh: MorphMesh, headLine?: MorphMesh | null) {
     face(weights)
     line?.(weights)
   }
-  function apply(pose?: FacePose, speech?: Speech) {
-    write(composeDeepSeekFace(pose, speech))
+  function apply(pose?: FacePose, speech?: Speech, cue?: MouthCue) {
+    write(composeDeepSeekFace(pose, speech, cue))
   }
   return { apply, write, reset: () => apply() }
 }

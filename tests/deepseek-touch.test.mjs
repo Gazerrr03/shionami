@@ -7,7 +7,7 @@ import { Body } from '../src/game/body.ts'
 import { DeepSeek } from '../src/game/deepseek.ts'
 import { padOffset } from '../src/game/deepseek-surface.ts'
 
-const file = await readFile(new URL('../public/models/quest3/deepseek.glb', import.meta.url))
+const file = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skipImages', loadMaterial: async () => new MeshBasicMaterial() }))
 const ray = (x, y) => new Raycaster(new Vector3(x, y, 1), new Vector3(0, 0, -1))

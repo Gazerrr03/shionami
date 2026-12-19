@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "model": "/models/quest3/deepseek.glb",
+  "model": "/assets/mates/whale-01/models/deepseek-v5-1.glb",
   "clips": [
     {
       "id": "idle",

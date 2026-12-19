@@ -68,11 +68,11 @@ try {
 
   // Finish loading after leaving the workbench. No hidden rendering loop may start.
   const model = Promise.withResolvers()
-  await page.route('**/models/quest3/deepseek.glb', async route => {
+  await page.route('**/assets/mates/whale-01/models/deepseek-v5-1.glb', async route => {
     await model.promise
     await route.continue()
   }, { times: 1 })
-  const request = page.waitForRequest('**/models/quest3/deepseek.glb')
+  const request = page.waitForRequest('**/assets/mates/whale-01/models/deepseek-v5-1.glb')
   await tab('motions')
   await request
   await tab('persona')

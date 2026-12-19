@@ -8,16 +8,17 @@ const shy = expandHeadV2({ Bashful: 1, Blush: .8, LookSide: -.77, LookDown: .7 }
 test('a blink only replaces the lid shape on the closing side', () => {
   for (const side of ['L', 'R']) {
     const blink = 'Blink.' + side
-    for (const lift of [shy, expandHeadV2({ Surprise: 1 })]) {
+    for (const raw of [shy, expandHeadV2({ Surprise: 1 })]) {
+      const lift = composeDeepSeekFace(raw)
       for (let i = 0; i <= 100; i++) {
         const t = i / 100
-        const next = composeDeepSeekFace({ ...lift, [blink]: t })
+        const next = composeDeepSeekFace({ ...raw, [blink]: t })
         for (const k of keys) {
           const lid = k.startsWith('Lid.') && k.endsWith('.' + side)
           assert.equal(next[k], k === blink ? t : lid ? lift[k] * (1 - t) : lift[k], k)
         }
       }
-      assert.deepEqual(composeDeepSeekFace(lift), lift)
+      assert.deepEqual(composeDeepSeekFace(raw), lift)
     }
   }
 })
@@ -42,7 +43,7 @@ test('recorded weights are expanded without a second live compensation pass', ()
     .filter(([k]) => legacyKeys.has(k))
     .map(([, [src]]) => src)
   assert.deepEqual(new Set(sources), new Set(Object.keys(old)))
-  assert.equal(keys.length, 46)
+  assert.equal(keys.length, 59)
   assert.deepEqual(new Set(Object.keys(headV3Targets)), legacyKeys)
   const migrated = expandHeadV2({ ...old, 'Brow.Worry.L': 1, 'Lip.Pinch': 1 })
   for (const key of keys) if (!legacyKeys.has(key)) assert.equal(migrated[key], 0, key)
@@ -53,11 +54,11 @@ test('speech controls aperture and rounding, releases back to the underlying pos
     const full = composeDeepSeekFace(pose, { open: .8, round: .25 })
     assert(Math.abs(full['Lip.Open'] - .6) < 1e-12)
     assert.equal(full['Lip.Round'], .2)
-    for (const k of keys.filter(k => !k.startsWith('Lip.'))) assert.equal(full[k], pose[k])
+    for (const k of keys.filter(k => !/^(Lip|Jaw|Tongue|Teeth)\./.test(k))) assert.equal(full[k], pose[k])
     const closed = composeDeepSeekFace(pose, { open: 0, round: 1 })
     assert.equal(closed['Lip.Open'] + closed['Lip.Round'], 0)
-    assert.deepEqual(composeDeepSeekFace(pose, { open: .8, round: .25, weight: 0 }), pose)
-    assert.deepEqual(composeDeepSeekFace(pose), pose)
+    assert.deepEqual(composeDeepSeekFace(pose, { open: .8, round: .25, weight: 0 }), composeDeepSeekFace(pose))
+    assert(full['Tongue.Lift'] > 0 && full['Teeth.Drop'] > 0)
   }
   const vowel = composeDeepSeekFace(shy, { open: 1, round: 1 })
   assert.equal(vowel['Lip.Tense'], 0)
@@ -69,6 +70,7 @@ test('overlapping groups share room, arbitrary order and malformed numbers are s
   const inputs = Object.fromEntries(keys.map(k => [k, 2]))
   inputs['Blink.L'] = .6
   inputs.LookSide = -4
+  inputs['Tongue.Out'] = 0
   const result = composeDeepSeekFace(inputs)
   assert.deepEqual(result, composeDeepSeekFace(Object.fromEntries(Object.entries(inputs).reverse())))
   assert.equal(result.LookSide, -1)
@@ -184,12 +186,12 @@ test('the 21-key studio asset still binds but damaged V4 meshes cannot fall back
   }), /Face/)
 })
 
-test('V4 laugh and pinch survive in isolation and hand the mouth to the current speech sample', () => {
+test('V5.1 laugh and pinch survive in isolation and hand the mouth to the current speech sample', () => {
   const laugh = { 'Lip.Open.Laugh': 1, 'Jaw.Open': .92, 'Blink.L': 1 }
   assert.equal(composeDeepSeekFace(laugh)['Lip.Open.Laugh'], 1)
   const vowel = composeDeepSeekFace(laugh, { open: .4, round: .5 })
-  assert.equal(vowel['Lip.Open.Laugh'], 0)
-  assert.equal(vowel['Lip.Round'], .2)
+  assert.equal(vowel['Lip.Open.Laugh'], .214659)
+  assert(Math.abs(vowel['Lip.Round'] - .0621) < 1e-10)
   assert.equal(vowel['Blink.L'], 1)
   assert.equal(composeDeepSeekFace(laugh, { open: 0, round: 0 })['Lip.Open.Laugh'], 0)
   const held = { 'Lip.Pinch': 1 }
@@ -198,4 +200,33 @@ test('V4 laugh and pinch survive in isolation and hand the mouth to the current 
   assert.equal(composeDeepSeekFace(slip)['Lip.Slip.L'], .95)
   assert.equal(composeDeepSeekFace({ ...held, ...slip })['Lip.Pinch'], 0)
   assert.equal(composeDeepSeekFace(slip, { open: 0, round: 0, weight: 0 })['Lip.Slip.L'], .95)
+})
+
+test('V5.1 rolls independently, yields to a vowel and restores the current pose', () => {
+  const lower = composeDeepSeekFace({ 'Lip.RollLower': 1 })
+  assert.equal(lower['Lip.RollLower'], 1)
+  assert.equal(lower['Lip.RollUpper'], 0)
+  const cue = { roll: 1, press: 1 }
+  const folded = composeDeepSeekFace({}, undefined, cue)
+  assert.equal(folded['Lip.RollUpper'], .82)
+  assert.equal(folded['Lip.RollLower'], .86)
+  assert(folded['Lip.Press'] < .03)
+  const talking = composeDeepSeekFace({}, { open: .8, round: .2 }, cue)
+  assert.equal(talking['Lip.RollLower'] + talking['Lip.RollUpper'] + talking['Lip.Press'], 0)
+  assert(talking['Tongue.Lift'] > 0 && talking['Teeth.Drop'] > 0)
+  assert.deepEqual(composeDeepSeekFace({}, { open: .8, round: .2, weight: 0 }, cue), folded)
+})
+
+test('V5.1 guides the tongue through the arch and retracts before a closed consonant', () => {
+  const pose = { 'Tongue.Out': 1, 'Teeth.Show': 1, 'Lip.UpperUp': 1, 'Lip.LowerDown': 1 }
+  const extended = composeDeepSeekFace(pose)
+  assert.equal(extended['Tongue.Out'], 1)
+  assert.equal(extended['Tongue.Guide'], 0)
+  const midway = composeDeepSeekFace(pose, { open: 0, round: 0, weight: .6 })
+  assert.equal(midway['Tongue.Out'], 0)
+  assert.equal(midway['Tongue.Guide'], 1)
+  assert(midway['Teeth.Drop'] >= .78)
+  const closed = composeDeepSeekFace(pose, { open: 0, round: 0 })
+  for (const key of ['Tongue.Out', 'Tongue.Guide', 'Tongue.Lift', 'Teeth.Show', 'Lip.Open', 'Lip.UpperUp', 'Lip.LowerDown'])
+    assert.equal(closed[key], 0, key)
 })
