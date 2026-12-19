@@ -508,8 +508,10 @@ export class Conversation {
     this.body.speaking = this.body.waiting = false
     this.echoUntil = performance.now() + 306
     this.status()
+    // A short later reply may already be idle while its face is still releasing.
+    const sequence = this.sequence
     setTimeout(() => {
-      if (!this.active) this.body.mood = 'soft'
+      if (!this.active && this.sequence === sequence) this.body.mood = 'soft'
     }, 2700)
   }
   private hasVoice(line: Line) {

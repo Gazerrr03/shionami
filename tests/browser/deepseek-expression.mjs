@@ -38,6 +38,10 @@ try {
       s.fin=Math.max(s.fin,fin.angleTo(bone('FinL').quaternion))
       s.now=key('Lid.Soft.L')
       s.wide=key('Lid.Wide.L')
+      s.hold=key('Lip.Pinch')
+      s.slip=key('Lip.Slip.L')
+      s.release=key('Lid.Happy.L')
+      s.smile=key('Lip.Smile.R')
       requestAnimationFrame(capture)
     }
     capture()
@@ -68,6 +72,11 @@ try {
   await page.waitForFunction(()=>window.stats.wide>.26,null,{timeout:4500})
   await page.click('#stop')
   await page.waitForFunction(()=>window.stats.wide<.001,null,{timeout:1800})
+  // Graphics-only preview goes through the caption onset and the actual GLB.
+  await tell('试演忍笑表情')
+  await page.waitForFunction(()=>window.stats.hold>.9 && window.stats.smile<.01)
+  await page.waitForFunction(()=>window.stats.hold===0 && window.stats.slip>.9)
+  await page.waitForFunction(()=>window.stats.release>.45 && window.stats.slip===0 && window.stats.smile>.9)
   const last=await page.evaluate(()=>window.stats)
   assert.equal(last.outline,32)
   assert.equal(last.drift,0)

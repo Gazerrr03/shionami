@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import poses from '../studio/quest3/deepseek/face/v4-poses.json' with { type: 'json' }
+import { comparisons, replay, draft } from './fixtures/speech-smile.mjs'
+import { samplePerformance } from '../src/game/performance.mjs'
+import { layerFace } from '../src/game/deepseek-performance.ts'
 import { Box3, Ray, Vector3 } from 'three'
 import { composeDeepSeekFace, faceTargets, headV3Targets } from '../src/game/deepseek-face.ts'
 
@@ -36,13 +39,22 @@ const first = 3810, end = 4308
 const basis = primitive.getAttribute('POSITION').getArray()
 const deltas = primitive.listTargets().map(t => t.getAttribute('POSITION').getArray())
 const points = Array.from({ length: end - first }, () => new Vector3())
+// Pinch brackets move through the skin by design. Check their winding separately.
+const bracketStart = 13389
+const detail = Array.from({ length: 36 }, () => new Vector3())
+const inner = [], brackets = []
 const triangles = []
 const indices = primitive.getIndices().getArray()
 for (let i = 0; i < indices.length; i += 3) {
-  const vertices = Array.from(indices.subarray(i, i + 3), id => points[id - first])
+  const ids = Array.from(indices.subarray(i, i + 3))
+  const vertices = ids.map(id => points[id - first])
+  if (ids.every(id => id >= 4188 && id < end)) inner.push(vertices)
+  if (ids.every(id => id >= bracketStart)) brackets.push(ids.map(id => detail[id - bracketStart]))
   if (vertices.every(Boolean)) triangles.push({ vertices, box: new Box3() })
 }
 assert.equal(triangles.length, 952)
+assert.equal(inner.length, 190)
+assert.equal(brackets.length, 32)
 
 const ray = new Ray(), hit = new Vector3(), delta = new Vector3()
 function pierces(edges, [a, b, c]) {
@@ -56,13 +68,17 @@ function pierces(edges, [a, b, c]) {
   return false
 }
 
-function mouthIntersects(pose) {
-  points.forEach((v, i) => v.fromArray(basis, 3 * (first + i)))
+function deform(vertices, start, pose) {
+  vertices.forEach((v, i) => v.fromArray(basis, 3 * (start + i)))
   for (const [name, weight] of Object.entries(pose)) {
     if (!weight) continue
     const offset = deltas[names.indexOf(name)]
-    points.forEach((v, i) => v.addScaledVector(delta.fromArray(offset, 3 * (first + i)), weight))
+    vertices.forEach((v, i) => v.addScaledVector(delta.fromArray(offset, 3 * (start + i)), weight))
   }
+}
+
+function mouthIntersects(pose) {
+  deform(points, first, pose)
   for (const t of triangles) t.box.setFromPoints(t.vertices)
   triangles.sort((a, b) => a.box.min.x - b.box.min.x)
   for (let i = 0; i < triangles.length; i++) {
@@ -83,17 +99,22 @@ function mix(a, b, t) {
 
 test('a raw pinch to slip reproduces the known overlap, the mixer clears it on either side', () => {
   const hold = poses.B2_hold_laugh, slip = poses.B3_sweet_slip
-  assert.ok(mouthIntersects(mix(hold, slip, .75)), 'the raw overlap should exercise the collision detector')
+  const failures = []
   for (let i = 0; i <= 100; i++) {
     const pose = mix(hold, slip, i / 100)
+    if (mouthIntersects(pose)) failures.push(i)
+    const staged = { ...pose, 'Lip.Pinch': Math.max(0, 1 - i / 50), 'Lip.Slip.L': .95 * Math.max(0, i / 50 - 1) }
+    assert.ok(!mouthIntersects(staged), 'staged at ' + i + '%')
     const right = Object.fromEntries(Object.entries(pose).map(([name, value]) =>
       [name.replace(/\.[LR]$/, side => side === '.L' ? '.R' : '.L'), value]))
     for (const speech of [undefined, { open: .35, round: .2 }]) {
+      assert.ok(!mouthIntersects(composeDeepSeekFace(pose, speech)), 'left slip at ' + i + '%')
       assert.ok(!mouthIntersects(composeDeepSeekFace(right, speech)), 'right slip at ' + i + '%')
       assert.ok(!mouthIntersects(composeDeepSeekFace({ ...pose, 'Lip.Slip.R': right['Lip.Slip.R'] }, speech)),
         'both corners at ' + i + '%')
     }
   }
+  assert.deepEqual(failures, Array.from({ length: 32 }, (_, i) => 55 + i))
 })
 
 test('the eight reference expressions can crossfade in silence and with fixed or moving vowels', () => {
@@ -106,6 +127,72 @@ test('the eight reference expressions can crossfade in silence and with fixed or
       for (const speech of [undefined, { open: .35, round: .2 }, moving]) {
         assert.ok(!mouthIntersects(composeDeepSeekFace(pose, speech)),
           from + ' → ' + to + ' at ' + frame + '% speech=' + JSON.stringify(speech))
+      }
+    }
+  }
+})
+
+function forward([a, b, c]) {
+  return (b.x - a.x) * (c.y - a.y) > (b.y - a.y) * (c.x - a.x)
+}
+
+function checkMouth(weights, label) {
+  assert.ok(!mouthIntersects(weights), 'tissue ' + label)
+  deform(detail, bracketStart, weights)
+  assert.ok(brackets.every(forward), 'pinch detail fold ' + label)
+  assert.ok(inner.every(forward), 'inner fold ' + label)
+  // Blender's last Mouth | rim ring. Compare at every knot of both polylines,
+  // including when the left corner has pulled the two rows sideways.
+  const rim = points.slice(4146 - first, 4188 - first)
+  const top = rim.slice(0, 22), bottom = [rim[0], ...rim.slice(21).reverse()]
+  for (const line of [top, bottom]) {
+    assert.ok(line.every((p, i) => !i || p.x < line[i - 1].x), 'rim order ' + label)
+  }
+  function height(line, x) {
+    const i = line.findIndex(p => p.x <= x)
+    if (!i) return line[0].y
+    const a = line[i - 1], b = line[i]
+    return a.y + (x - a.x) * (b.y - a.y) / (b.x - a.x)
+  }
+  for (const { x } of rim) assert.ok(height(top, x) + 1e-7 >= height(bottom, x), 'lip crossing ' + label)
+}
+
+test('a partially pinched rim cannot share the lift from the baseline or a pressed smile', () => {
+  for (const lift of [{ 'Lip.Smile.L': .16, 'Lip.Smile.R': .16 }, { 'Lip.Tense': .2 }]) {
+    const raw = { ...lift, 'Lip.Pinch': .3 }
+    assert.ok(mouthIntersects(raw))
+    for (let i = 0; i <= 100; i++) {
+      const pose = { ...lift, 'Lip.Pinch': i / 100 }
+      for (const speech of [undefined, { open: .02, round: .8 }, { open: .75, round: .1 }])
+        checkMouth(composeDeepSeekFace(pose, speech), JSON.stringify({ pose, speech }))
+    }
+  }
+})
+
+test('Face V4+ checks each rehearsal beat and the handoff to the current smile', () => {
+  const phases = [0, ...draft.beats.map(([phase]) => phase), 1]
+  for (const smile of [.22, 1]) {
+    for (const [j, end] of phases.entries()) {
+      if (!j) continue
+      const from = phases[j - 1]
+      for (let i = 0; i <= 100; i++) {
+        const accent = samplePerformance(draft, from + (end - from) * i / 100, 1)
+        const pose = layerFace({ 'Lip.Smile.L': smile, 'Lip.Smile.R': smile }, accent, true)
+        for (const speech of [undefined, { open: .35, round: .2 }, { open: 1, round: .9 }]) {
+          checkMouth(composeDeepSeekFace(pose, speech), [smile, j, i, speech?.open].join('/'))
+        }
+      }
+    }
+  }
+})
+
+test('all blind samples and interrupted frames use the shipped mouth with and without speech', () => {
+  for (const voiced of [false, true]) for (const smile of [.22, 1]) {
+    const cases = [...Object.values(comparisons).map(take => ({ take })),
+      ...[10, 35, 97, 129, 150].map(stop => ({ stop, seriousAt: stop }))]
+    for (const [j, options] of cases.entries()) {
+      for (const [i, { pose, speech }] of replay({ ...options, smile, voiced }).entries()) {
+        checkMouth(composeDeepSeekFace(pose, speech), [voiced, smile, j, i].join('/'))
       }
     }
   }

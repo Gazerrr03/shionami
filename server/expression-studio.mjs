@@ -26,7 +26,7 @@ const pool = repertoire(undefined, 'mate')
 const samples = new Map(examples.map(s => [s.id, checkSkill(s)]))
 const remembered = checkLibrary().find(s => s.id === 'remembered' && s.version === 1 && s.status === 'draft')
 if (remembered) samples.set('remembered', remembered)
-const names = new Map([['害羞','bashful'], ['分享喜悦','warmth-reply'], ['被记住','remembered']])
+const names = new Map([['害羞','bashful'], ['分享喜悦','warmth-reply'], ['被记住','remembered'], ['忍笑','speech-smile']])
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0,12)
 
 function pose(text, previous) {
@@ -116,9 +116,11 @@ export function expressionStudio(path) {
     rehearse(input,name) {
       if (input.reference || input.invite || input.held) return
       const text = withoutAddress(input.text,name,input.voice).replace(/[\s，,。！？!?]/g,'')
-      const sample = text.match(/^(?:请|帮我|给我|再)*(?:试演|预演)(?:一下)?(害羞|分享喜悦|被记住)(?:的)?(?:表情|草稿)?(?:吧|好吗)?$/)
+      const sample = text.match(/^(?:请|帮我|给我|再)*(?:试演|预演)(?:一下)?(害羞|分享喜悦|被记住|忍笑)(?:的)?(?:表情|草稿)?(?:吧|好吗)?$/)
       if (sample) {
         const skill = samples.get(names.get(sample[1]))
+        if (skill?.status === 'draft' && skill.id === 'speech-smile')
+          return { text:skill.example[1], mood:'smile', rehearsal:skill }
         if (skill?.status === 'draft') return { text:'你看，这样呢？', mood:'soft', rehearsal:skill }
       }
       const match = text.match(/^(?:请|帮我|给我|再)*(?:试演|预演)(?:一下)?(刚才|刚刚|最新|上一版|上一个|这个|那个)?的?(?:表情|神态|表演|草稿)(?:草稿)?(?:吧|好吗)?$/)

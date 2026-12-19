@@ -192,5 +192,28 @@
       ]
     ],
     "release": 0.16
+  },
+  {
+    "id": "speech-smile",
+    "version": 1,
+    "status": "draft",
+    "speaker": "mate",
+    "intent": "抿嘴忍住，左边嘴角先露馅，再放开",
+    "source": "Face V4+ · B2 → B3 → 当前笑意",
+    "user": ["试演忍笑"],
+    "reply": ["我才没笑"],
+    "avoid": ["转为认真"],
+    "example": ["试演忍笑表情", "我才没笑。"],
+    "strength": [1, 1],
+    "duration": [2.8, 2.8],
+    "beats": [
+      [0.13, { "suppress": 1, "pinch": 1, "puff": 1, "cheekRaise": 0.72, "eyes": -0.62, "squint": 0.75, "worry": 0.42, "blush": 0.2 }],
+      [0.30, { "suppress": 1, "pinch": 1, "puff": 1, "cheekRaise": 0.72, "eyes": -0.62, "squint": 0.75, "worry": 0.42, "blush": 0.2 }],
+      [0.42, { "suppress": 1, "puff": 0.48, "cheekRaise": 0.65, "eyes": -0.60, "squint": 0.52, "worry": 0.56, "blush": 0.25 }],
+      [0.54, { "suppress": 1, "slipL": 0.95, "cheekRaise": 0.55, "eyes": -0.58, "squint": 0.30, "worry": 0.72, "blush": 0.3 }],
+      [0.66, { "suppress": 1, "slipL": 0.95, "cheekRaise": 0.55, "eyes": -0.58, "squint": 0.30, "worry": 0.72, "blush": 0.3 }],
+      [0.81, { "happyLids": 0.78, "warm": 0.95, "cheekRaise": 0.7, "blush": 0.48 }]
+    ],
+    "release": 0.2
   }
 ]

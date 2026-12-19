@@ -4,6 +4,7 @@ import type { FacePose } from './deepseek-face.ts'
 import type { Observation } from './performance-observation.ts'
 
 export type Accent = Partial<Record<'eyes' | 'brow' | 'warm' | 'smile' | 'down' | 'avert' | 'blush'
+  | 'suppress' | 'pinch' | 'slipL' | 'puff' | 'cheekRaise' | 'squint' | 'happyLids' | 'worry'
   | 'curl' | 'fins' | 'tilt' | 'locks', number>>
 type Take = ReturnType<typeof performanceTake>
 const rest: Accent = Object.freeze({})
@@ -172,12 +173,22 @@ export function layerFace(priorPose: FacePose, a: Accent, canLook: boolean) {
       ['Lid.Wide', Math.max(0,eyes)], ['Lid.Soft', Math.max(0,-eyes)],
       ['Brow.Inner', Math.max(0,-brow)], ['Brow.Lift', Math.max(0,brow)],
       ['Brow.Warm', a.warm ?? 0], ['Lip.Smile', a.smile ?? 0],
+      ['Lid.Squint', a.squint], ['Lid.Happy', a.happyLids], ['Brow.Worry', a.worry],
+      ['Cheek.Puff', a.puff], ['Cheek.Raise', a.cheekRaise],
     ] as const) {
+      if (!amount) continue
       const name = `${key}.${side}` as const
       const prior = base[name] ?? 0
       base[name] = prior + (1-prior) * amount
     }
+    // Suppress only this frame. The underlying mood can change mid-take.
+    if (a.suppress) {
+      const key = `Lip.Smile.${side}` as const
+      base[key] = (base[key] ?? 0) * (1 - a.suppress)
+    }
   }
+  if (a.pinch) base['Lip.Pinch'] = a.pinch
+  if (a.slipL) base['Lip.Slip.L'] = a.slipL
   if (canLook) {
     base.LookSide = (base.LookSide ?? 0) + (a.avert ?? 0)
     base.LookDown = Math.max(base.LookDown ?? 0, a.down ?? 0)
