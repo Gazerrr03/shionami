@@ -186,7 +186,9 @@ export class Conversation {
   startSession() {
     if (this.performances?.active) return
     this.restraint.reset()
-    this.performances = new PerformanceHistory(this.adult ? undefined : this.info.selection?.residentId)
+    const residentId = this.adult ? undefined : this.info.selection?.residentId
+    this.performances = new PerformanceHistory(residentId)
+    this.body.fins?.bind(residentId)
     this.resetFacts()
     this.listener = this.actingEnabled && (this.listeningPool.length > 0 || !this.adult)
       ? new ListeningReaction(this.body.performance, this.listeningPool, this.performances,
@@ -199,7 +201,9 @@ export class Conversation {
     this.restraint.reset()
     this.acting.cancel(true)
     this.acting.trace.length = 0
+    this.acting.diagnosis.clear()
     this.performances.close()
+    this.body.fins?.close()
   }
   // Interrupting a reply preserves both histories. Only a session boundary
   // expires outstanding dialogue receipts and the listener's observations.
@@ -211,6 +215,9 @@ export class Conversation {
   }
   recentPerformances() {
     return this.performances.read(this.info.selection?.residentId)
+  }
+  recentFinObservation() {
+    return this.body.fins?.read(this.info.selection?.residentId) ?? { status: 'unknown' as const, confirmedPulses: 0, records: [] }
   }
   get dialogueLanguage() {
     return this.language

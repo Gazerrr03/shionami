@@ -2,6 +2,7 @@ import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
 import type { PerformanceHistory } from '../game/performance-observation.ts'
 import { checkSkill } from '../game/performance.mjs'
 import { routePerformance } from '../game/performance-router.mjs'
+import { DiagnosisLog } from './performance-diagnosis.ts'
 
 type Input = Parameters<typeof routePerformance>[0] & { facts?: unknown }
 type Score = ReturnType<typeof routePerformance> & { composed?: boolean }
@@ -21,6 +22,7 @@ export class Acting {
   private window = 0
   private last?: Played
   readonly trace: Trace[] = []
+  readonly diagnosis = new DiagnosisLog()
 
   constructor(actor: DeepSeekPerformance, pool: () => Edition[], decide: Decision = routePerformance,
               now = () => performance.now()) {
@@ -47,10 +49,26 @@ export class Acting {
     if (actor.token !== token || history?.active === false) return () => {}
     const atMs = this.now()
     const scope = ++this.window
-    const log = (result: string) => {
+      const log = (result: string, meta?: { action?: string, reason?: string, skillId?: string, displayed?: boolean, peakControl?: number }) => {
       if (history?.active === false) return
-      this.trace.push({ source, atMs, precision: 'clause', delayMs: this.now() - atMs, result })
+      const delayMs = this.now() - atMs
+      this.trace.push({ source, atMs, precision: 'clause', delayMs, result })
       if (this.trace.length > 32) this.trace.shift()
+      const facts = (input as { facts?: { active?: unknown } }).facts
+      this.diagnosis.record({
+        source,
+        atMs,
+        delayMs,
+        hasAgreement: Boolean(facts?.active),
+        decisionAction: meta?.action ?? 'none',
+        decisionReason: meta?.reason ?? result,
+        skillId: meta?.skillId,
+        playbackResult: result,
+        displayed: meta?.displayed ?? (result === 'started'),
+        peakControl: meta?.peakControl,
+        yieldedBy: source === 'audio' ? ['speech'] : [],
+        device: 'desktop',
+      })
     }
     const lastPlayed = this.last && { id: this.last.id, version: this.last.version,
       state: actor.active === this.last.id ? 'active' : 'recent', ageMs: atMs - this.last.at }
@@ -63,10 +81,10 @@ export class Acting {
       const observation = play ? history?.propose(source, choice.skill) : undefined
       if (stale()) {
         observation?.end('expired')
-        return log('expired')
+        return log('expired', { action: choice.action, reason: choice.reason, skillId: play ? choice.skill.id : undefined, displayed: false })
       }
       if (choice.action === 'release' && actor.active) actor.settle()
-      if (!play) return log(choice.reason)
+      if (!play) return log(choice.reason, { action: choice.action, reason: choice.reason, displayed: false })
       // The decision is a reference, never a source of poses. Resolve again
       // in case an edition was withdrawn while the decision was pending.
       // Composed contextual takes from #64 still pass checkSkill validation.
@@ -76,11 +94,17 @@ export class Acting {
             s.id === choice.skill.id && s.version === choice.skill.version && s.status === 'live')
       if (!current) {
         observation?.end('rejected')
-        return log('withdrawn')
+        return log('withdrawn', { action: choice.action, reason: choice.reason, skillId: choice.skill.id, displayed: false })
       }
       const result = actor.play({ ...choice, skill: current }, token, 'fresh', observation)
       if (result === 'started') this.last = { id: choice.skill.id, version: choice.skill.version, at: this.now() }
-      log(result)
+      log(result, {
+        action: choice.action,
+        reason: choice.reason,
+        skillId: choice.skill.id,
+        displayed: result === 'started',
+        peakControl: typeof choice.strength === 'number' ? choice.strength : undefined,
+      })
     }).catch(() => log('unavailable'))
     return () => { if (this.window === scope) this.window++ }
   }

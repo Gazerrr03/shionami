@@ -10,6 +10,7 @@ import { Motion } from './motion.ts'
 import { Contact } from './contact.ts'
 import { DeepSeekTouch } from './deepseek-touch.ts'
 import { PartArbitration } from './part-arbitration.ts'
+import { FinObserver } from './fin-observation.ts'
 import { DeepSeek } from './deepseek.ts'
 import { layerFace, mouthCueFromAccent, DeepSeekPerformance } from './deepseek-performance.ts'
 import type { EventName, Mood } from './home'
@@ -59,7 +60,8 @@ export class Body {
   readonly motion = new Motion(this)
   readonly gesture = new Gesture()
   private readonly parts = new PartArbitration()
-  readonly performance = new DeepSeekPerformance()
+  readonly fins = new FinObserver()
+  readonly performance = new DeepSeekPerformance(this.fins)
   private tilt = new HeadTilt()
   sky?: Stars
   private metAt = -20
@@ -658,6 +660,8 @@ export class Body {
       const legs = Math.max(walking, this.pivot, shift, Number(seated))
       const both = Math.max(legs, rest, this.gesture.amount)
       const hair = this.parts.hair(accent, pat, this.performance.releasing)
+      const hasFinBones = Boolean(this.root.bones.FinL || this.root.bones.FinR)
+      this.fins.step(still ? 0 : dt, accent, hair, pat, hasFinBones, walking > 0.08)
       this.root.animate(
         still ? 0 : dt,
         Math.max(both, wave, this.greeting, this.showing, leftTrack, this.energy),

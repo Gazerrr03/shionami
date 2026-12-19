@@ -2,6 +2,7 @@ import type { Vector3 } from 'three'
 import { checkSkill, performanceTake, samplePerformance } from './performance.mjs'
 import type { FacePose, MouthCue } from './deepseek-face.ts'
 import type { Observation } from './performance-observation.ts'
+import { countIntendedFinPulses, type FinObserver } from './fin-observation.ts'
 
 export type Accent = Partial<Record<'eyes' | 'brow' | 'warm' | 'smile' | 'down' | 'avert' | 'blush'
   | 'suppress' | 'pinch' | 'slipL' | 'puff' | 'cheekRaise' | 'squint' | 'happyLids' | 'worry'
@@ -14,11 +15,16 @@ const rest: Accent = Object.freeze({})
 // No queue. A cancellation invalidates even a decision which has not arrived yet.
 export class DeepSeekPerformance {
   private clock = 0
-  private current?: Take & { observation?: Observation }
+  private current?: Take & { observation?: Observation; finAttemptId?: number }
   private elapsed = 0
   private fading?: { pose: Accent, duration: number, observation?: Observation }
   private value: Accent = rest
   private generation = 0
+  private readonly fins?: FinObserver
+
+  constructor(fins?: FinObserver) {
+    this.fins = fins
+  }
 
   private color?: { eyes: string, blush: number, start: number }
 
@@ -54,21 +60,26 @@ export class DeepSeekPerformance {
   get now() { return this.clock }
 
   play(take: Take, token: number, mode: 'fresh' | 'correction' = 'fresh', observation?: Observation) {
+    const intendedFins = countIntendedFinPulses(take.skill.beats)
     if (token !== this.token) {
       observation?.end('expired')
+      if (intendedFins > 0) this.fins?.begin(intendedFins, false)
       return 'expired'
     }
     // A corrected transcript replaces the same listening event. Finish
     // fading the prior pose first, with at most one cancellable replacement.
     if (this.current || (this.fading && mode !== 'correction')) {
       observation?.end('rejected')
+      if (intendedFins > 0) this.fins?.begin(intendedFins, false)
       return 'occupied'
     }
     if (take.skill.status !== 'live') {
       observation?.end('rejected')
+      if (intendedFins > 0) this.fins?.begin(intendedFins, false)
       return 'unpublished'
     }
-    this.current = { ...performanceTake(take.skill, take.strength, take.duration), observation }
+    const finAttemptId = intendedFins > 0 ? this.fins?.begin(intendedFins, true) : undefined
+    this.current = { ...performanceTake(take.skill, take.strength, take.duration), observation, finAttemptId }
     observation?.start()
     if (!this.fading) this.elapsed = 0
     return 'started'
@@ -99,7 +110,8 @@ export class DeepSeekPerformance {
   // A change of meaning can end one accent without cancelling the turn.
   settle() {
     if (!this.current) return
-    const { observation } = this.current
+    const { observation, finAttemptId } = this.current
+    if (finAttemptId) this.fins?.finish(finAttemptId, this.elapsed > 0 ? 'interrupted' : 'cancelled')
     if (this.fading) {
       observation?.end('cancelled')
       this.current = undefined
@@ -114,6 +126,9 @@ export class DeepSeekPerformance {
   reset() {
     this.feeling = this.color = undefined
     this.generation++
+    if (this.current?.finAttemptId) {
+      this.fins?.finish(this.current.finAttemptId, this.elapsed > 0 ? 'interrupted' : 'cancelled')
+    }
     this.current?.observation?.end('cancelled')
     this.fading?.observation?.end('cancelled')
     this.current = this.fading = undefined
@@ -139,9 +154,10 @@ export class DeepSeekPerformance {
         this.value = Object.fromEntries(Object.entries(this.fading.pose).map(([k, v]) => [k, w * v]))
       }
     } else if (this.current) {
-      const { skill, duration, strength, observation } = this.current
+      const { skill, duration, strength, observation, finAttemptId } = this.current
       const phase = this.elapsed / duration
       if (phase >= 1) {
+        if (finAttemptId) this.fins?.finish(finAttemptId, 'completed')
         observation?.end('completed')
         this.current = undefined
         this.value = rest

@@ -25,8 +25,8 @@ const edit = /^(?:请|你|能不能|帮我|再)*(?:(?:修改|调整|改一下|�
 // use the reviewed library and never accept these as published entries.
 const pool = repertoire(undefined, 'mate')
 const samples = new Map(examples.map(s => [s.id, checkSkill(s)]))
-const remembered = checkLibrary().find(s => s.id === 'remembered' && s.version === 1 && s.status === 'draft')
-if (remembered) samples.set('remembered', remembered)
+const remembered = checkLibrary().find(s => s.id === 'remembered' && s.version === 1)
+if (remembered) samples.set('remembered', { ...remembered, status: 'draft' })
 const names = new Map([['害羞','bashful'], ['分享喜悦','warmth-reply'], ['被记住','remembered'], ['忍笑','speech-smile']])
 const hash = data => createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0,12)
 

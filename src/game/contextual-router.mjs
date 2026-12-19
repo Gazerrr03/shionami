@@ -2,23 +2,24 @@
 // the three-layer #64 decision engine, and local composable capabilities.
 
 import { routePerformance } from './performance-router.mjs'
-import { decideExpression, RestraintState } from './expression-decision.mjs'
+import { decideExpression, hasSmileAgreement, RestraintState } from './expression-decision.mjs'
 import { composeExpressionTake } from './expression-composer.mjs'
 
 export function createContextualRouter({ state = new RestraintState(), personality } = {}) {
   return function routeContextual(input, approved = [], semantic = null) {
     const listening = input.speaker === 'user'
+    const agreement = hasSmileAgreement(input)
 
-    // Honor explicitly published/injected live library matches first when no
-    // async semantic override is supplied, preserving catalog governance and
-    // withdrawal semantics. When the live pool has no match (including when
-    // repertoire() has only drafts), run the #64 contextual decision engine.
+    // Honor published live library matches first when no async semantic override
+    // is supplied, EXCEPT static `stifled-laugh` during an active smile-restraint
+    // agreement (where #64's 3-layer RestraintState dynamically decides hide/leak).
     if (!semantic && approved.length) {
       const legacy = routePerformance(input, approved)
-      if (legacy.action === 'play' || legacy.action === 'hold' || legacy.action === 'release') {
+      if (legacy.action === 'play') {
+        if (!(agreement && legacy.skill?.id === 'stifled-laugh')) return legacy
+      } else if (legacy.action === 'hold' || legacy.action === 'release') {
         return legacy
-      }
-      if (['expired', 'withdrawn', 'ambiguous', 'quoted', 'uncertain', 'sensitive', 'boundary'].includes(legacy.reason)) {
+      } else if (['expired', 'withdrawn', 'ambiguous', 'quoted', 'uncertain', 'sensitive', 'boundary'].includes(legacy.reason)) {
         return legacy
       }
     }

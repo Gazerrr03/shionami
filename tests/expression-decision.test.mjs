@@ -14,6 +14,8 @@ import {
   detectOralRequest,
 } from '../src/game/expression-composer.mjs'
 import { PartArbitration } from '../src/game/part-arbitration.ts'
+import { repertoire } from '../src/game/expression-library.mjs'
+import { createContextualRouter } from '../src/game/contextual-router.mjs'
 import { checkSkill, samplePerformance } from '../src/game/performance.mjs'
 import { composeDeepSeekFace } from '../src/game/deepseek-face.ts'
 import { DeepSeekPerformance, layerFace, mouthCueFromAccent } from '../src/game/deepseek-performance.ts'
@@ -291,4 +293,31 @@ test('player oral requests (吐舌头 / 嘴张大) retract during speech and dis
     if (kind === 'tongue-out') assert.ok(maxTongue > 0.85, 'tongue-out should extend tongue clearly post-speech')
     else assert.equal(maxTongue, 0, 'open-mouth should not protrude tongue')
   }
+})
+
+test('#10 publishes all 12 catalog skills while #64 dynamic restraint keeps priority under active smile agreement', () => {
+  const live = repertoire()
+  assert.equal(live.length, 12)
+  assert.equal(live.filter((s) => s.speaker === 'listener').length, 3)
+  assert.equal(live.filter((s) => s.speaker === 'mate').length, 9)
+
+  const router = createContextualRouter({ state: new RestraintState() })
+  // Everyday non-game skill uses published catalog directly.
+  const relief = router({
+    speaker: 'mio',
+    history: [{ speaker: 'user', text: '最后一班船，我赶上了！' }],
+    text: '那就好，我放心了。',
+  }, live)
+  assert.equal(relief.action, 'play')
+  assert.equal(relief.skill.id, 'relief')
+
+  // Active smile-restraint agreement routes through #64 dynamic restraint instead of static stifled-laugh.
+  const game = router({
+    speaker: 'mio',
+    history: [{ speaker: 'user', text: '你看，那只海鸥又学我走路。' }],
+    text: '我没笑，真的。',
+    facts: { active: { terms: { activity: '比谁先笑', rule: '嘴角动就算' } } },
+  }, live)
+  assert.equal(game.action, 'play')
+  assert.ok(game.skill.id.startsWith('composed-'), `expected composed restraint take, got ${game.skill.id}`)
 })

@@ -46,7 +46,7 @@ test('corrections replace a prefix, only the complete PCM has a final reading', 
     ['tentative', 1, 2000, lines[0]],
     ['update', 2, 2420, lines[1]],
     ['revoke', 2, 2420, 'resume'],
-    ['update', 3, 4000, lines[2]],
+    ['update', 3, 3760, lines[2]],
     ['update', 4, 5020, lines[3]],
     ['revoke', 4, 5020, 'finish'],
   ])
@@ -141,7 +141,7 @@ test('long speech has bounded optional reads and no promotion at the hard stop',
       await Promise.resolve()
     }
     assert.equal(gate.accept(voice, hear).end, true)
-    assert.deepEqual(durations, enabled ? [2000, 4000, 8000, 16000] : [])
+    assert.deepEqual(durations, enabled ? [2000, 3600, 5200, 7200, 10400, 16000] : [])
     assert.equal(gate.takeReading(), undefined)
     assert.equal(gate.finish().length, 1499 * 320)
   }

@@ -17,7 +17,12 @@ const breath = 12
 const previewPause = 22
 const endpoint = 37
 const firstProbe = 100
+// Bounded preview marks in 20 ms frames: 2.0, 3.6, 5.2, 7.2, 10.4, 16.0 s.
+// Closes the previous 4-8 s blind spot during multi-clause jokes while capping
+// optional ASR reads to at most six per 30 s turn.
+const probeMarks = [100, 180, 260, 360, 520, 800]
 const maxFrames = 1499
+const nextProbeAfter = (frames: number) => probeMarks.find((m) => m > frames) ?? maxFrames + 1
 
 // Only obvious trailing phrases buy more time. The longer, explicit
 // "let me finish" mode owns its transcripts and doesn't use this hint.
@@ -84,7 +89,7 @@ export class Utterance {
     const pcm = this.samples()
     if (!pcm) return
     const probe = (this.probe = new AbortController())
-    this.nextProbe = this.frames.length * 2
+    this.nextProbe = nextProbeAfter(this.frames.length)
     try {
       const text = await recognize(pcm.buffer, probe.signal)
       if (!probe.signal.aborted) this.publish(text, pcm.length / 16)
@@ -182,7 +187,7 @@ export class Utterance {
       this.frames.length >= this.nextProbe &&
       this.frames.length < maxFrames
     ) {
-      // At most four extra reads (2, 4, 8, 16 s) per 30 s turn.
+      // At most six extra reads (2.0, 3.6, 5.2, 7.2, 10.4, 16.0 s) per 30 s turn.
       void this.probePrefix(recognize)
     }
     return {
