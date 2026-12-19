@@ -341,7 +341,7 @@ export class DeepSeekTouch {
       swing(actor, b['Shoulder' + id], z, s * 0.105 * shrug)
       swing(actor, b['UpperArm' + id], x, -0.1 * w)
     }
-    if (r.zone === 'fin') swing(actor, b['Fin' + id], z, -s * 0.19 * w)
+    if (r.zone === 'fin' && b['Fin' + id]) swing(actor, b['Fin' + id], z, -s * 0.19 * w)
     if (r.zone === 'tail' || r.shy) {
       for (let i = 2; i <= 4; i++) {
         const a = t - 0.071 * (i - 2)

@@ -46,6 +46,7 @@ export class DeepSeekPerformance {
   get token() { return this.generation }
   get active() { return this.current?.skill.id as string | undefined }
   get displaying() { return !!this.current && !this.fading && this.elapsed >= .08 }
+  get releasing() { return !!this.fading }
   get busy() { return !!this.current || !!this.fading }
   get now() { return this.clock }
 
