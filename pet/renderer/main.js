@@ -5,6 +5,8 @@ import { DEFAULTS, preferences } from './config.js'
 import { GESTURES, LINES as GESTURES_LINES, startGesture } from './actions.js'
 import { Voice } from './voice.js'
 import * as ui from './ui.js'
+import * as chat from './chat.js'
+import { ZONE_LIST } from './zones.js'
 
 const bridge = window.deepseekPet ?? null
 const MODEL_URL = '/model/deepseek.glb'
@@ -51,6 +53,10 @@ const shadow = new THREE.Mesh(
 shadow.rotation.x = -Math.PI / 2
 shadow.position.y = 0.004
 scene.add(shadow)
+// The contact patch belongs to the floor. While the window is being carried it
+// must fade out, and it widens again as she lands.
+const shadowBase = { x: 1, y: 1 }
+let shadowOpacity = 1
 
 let rig = null
 let ready = false
@@ -67,9 +73,15 @@ let idleClock = 0
 let nextIdle = 9
 let gazeHold = null
 let lastLine = ''
+let lastBubble = true
 let press = null
 let dragging = false
 let combo = 0
+let dropTimer = 0
+let layout = null
+let affordanceTimer = 0
+let affordanceShown = false
+const CHAT_DWELL_MS = 900
 const voice = new Voice()
 
 function resize() {
@@ -90,8 +102,9 @@ function frameCharacter() {
   camera.lookAt(0, rig.center.y - 0.01, 0)
   camera.updateProjectionMatrix()
   shadow.position.y = 0.004
-  shadow.scale.set(rig.size.x * 0.62, rig.size.x * 0.42, 1)
-  shadow.material.opacity = 0.5
+  shadowBase.x = rig.size.x * 0.62
+  shadowBase.y = rig.size.x * 0.42
+  shadow.scale.set(shadowBase.x, shadowBase.y, 1)
 }
 
 function toNdc(clientX, clientY) {
@@ -123,13 +136,78 @@ function pick(clientX, clientY, { fast = false } = {}) {
   return { hit: hits[0], zone: rig.classify(hits[0]) }
 }
 
-function headAnchor() {
+function headAnchor(lift = 0.24) {
   if (!rig?.loaded) return null
   const head = rig.bones.get('Head')
   if (!head) return null
   const point = head.getWorldPosition(new THREE.Vector3())
-  point.y += 0.24
+  point.y += lift
   return toScreen(point)
+}
+
+// The chat bubble sits on the side of her head that still has desktop left.
+// The shell knows the real display work area; the browser preview falls back to
+// the tab's own screen, which is enough for tuning.
+function fallbackLayout() {
+  const area = window.screen || {}
+  return {
+    bounds: {
+      x: Number.isFinite(window.screenX) ? window.screenX : 0,
+      y: Number.isFinite(window.screenY) ? window.screenY : 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+    },
+    workArea: {
+      x: Number.isFinite(area.availLeft) ? area.availLeft : 0,
+      y: Number.isFinite(area.availTop) ? area.availTop : 0,
+      width: Number.isFinite(area.availWidth) ? area.availWidth : window.innerWidth,
+      height: Number.isFinite(area.availHeight) ? area.availHeight : window.innerHeight,
+    },
+  }
+}
+
+function sideFor(point) {
+  const current = layout || fallbackLayout()
+  const area = current.workArea
+  const bounds = current.bounds
+  const x = bounds.x + (point?.x || 0)
+  return x < area.x + area.width / 2 ? 'right' : 'left'
+}
+
+function adoptLayout(value = null) {
+  layout = value?.bounds ? value : fallbackLayout()
+  chat.setLayout(layout)
+  repositionAffordance()
+}
+
+function repositionAffordance() {
+  if (!affordanceShown) return
+  const head = headAnchor(0.2)
+  if (head) chat.showAffordance(head, sideFor(head))
+}
+
+function scheduleAffordance() {
+  if (config.passThrough) return
+  if (affordanceShown || affordanceTimer || !ready) return
+  affordanceTimer = setTimeout(() => {
+    affordanceTimer = 0
+    if (!ready || press || dragging || ui.isMenuOpen() || chat.isChatOpen()) return
+    const head = headAnchor(0.2)
+    if (!head) return
+    chat.showAffordance(head, sideFor(head))
+    affordanceShown = true
+    // The window must accept the click even though the bubble is not part of
+    // her skinned silhouette.
+    setHover(true)
+  }, CHAT_DWELL_MS)
+}
+
+function hideAffordance() {
+  clearTimeout(affordanceTimer)
+  affordanceTimer = 0
+  if (!affordanceShown) return
+  affordanceShown = false
+  chat.hideAffordance()
 }
 
 function setHover(value) {
@@ -174,13 +252,24 @@ function updateCursor(clientX, clientY) {
 function refreshHover() {
   if (!ready) return
   const found = pick(cursor.x, cursor.y, { fast: true })
-  setHover(!!found || ui.isMenuOpen())
+  const overBubble = chat.overAffordance(cursor.x, cursor.y)
+  setHover(!!found || ui.isMenuOpen() || chat.isChatOpen() || overBubble)
+  // While a press is down the ring belongs to the charge meter: moving the
+  // cursor must not repaint the label or pull the meter off the pressed point.
+  if (press && !dragging) return
+  if (chat.isChatOpen()) {
+    ui.setHover(null)
+    hideAffordance()
+    return
+  }
   if (found) {
     ui.setHover({ x: cursor.x, y: cursor.y, zone: found.zone, label: ZONE_LABEL[found.zone] || '' })
     canvas.style.cursor = dragging ? 'grabbing' : 'pointer'
+    if (!overBubble) scheduleAffordance()
   } else {
     ui.setHover(null)
     canvas.style.cursor = dragging ? 'grabbing' : 'default'
+    if (!overBubble) hideAffordance()
   }
 }
 
@@ -193,8 +282,15 @@ function adoptConfig(patch) {
   if (!Object.keys(applied).length) return
   Object.assign(config, applied)
   if (!config.follow) rig?.setLook(0, 0)
-  if ('scale' in applied) frameCharacter()
-  if (config.passThrough) setHover(false)
+  if ('scale' in applied) {
+    frameCharacter()
+    repositionAffordance()
+  }
+  if (config.passThrough) {
+    hideAffordance()
+    chat.closeChat()
+    setHover(false)
+  }
 }
 
 function applyConfig(patch) {
@@ -205,11 +301,15 @@ function applyConfig(patch) {
   else localStorage.setItem(STORE_KEY, JSON.stringify(preferences(config)))
 }
 
-function say(line, seconds) {
+function say(line, seconds, { bubble = true, speak = true } = {}) {
   if (!line) return
   lastLine = line
+  lastBubble = bubble
   const hold = Math.max(1200, seconds)
-  ui.showBubble(line, hold)
+  // Chat turns are already on screen in the chat panel; they still speak, but
+  // must not also raise the one-line speech bubble over her head.
+  if (bubble) ui.showBubble(line, hold)
+  if (!speak) return
   // The mouth follows the real waveform when audio is available; the rig falls
   // back to a synthetic envelope otherwise. Onomatopoeia stays silent.
   const speakable = !/^\s*(Zzz|zZz)/.test(line)
@@ -222,8 +322,8 @@ function say(line, seconds) {
 
 // A repeat of the same short gesture must not restart its timeline; that is
 // what made rapid clicks look frozen at the first frame. Repeats now refresh
-// the line and hearts, and a fourth one in a row gets a complaint.
-function doGesture(name, { quiet = false, force = false } = {}) {
+// the line and hearts, and a third one in a row gets a complaint.
+function doGesture(name, { quiet = false, force = false, anchor = null, zone = null } = {}) {
   if (!rig?.loaded) return false
   if (rig.sleeping && name !== 'wake' && name !== 'sleep') name = 'wake'
   const spec = GESTURES[name]
@@ -232,79 +332,82 @@ function doGesture(name, { quiet = false, force = false } = {}) {
   const now = performance.now()
   if (running && !force && spec.seconds <= 2.6) {
     combo += 1
-    if (!quiet) {
+    if (!quiet && !spec.silent) {
       const line = combo >= 3 ? GESTURES_LINES.pick(GESTURES_LINES.combo, lastLine) : spec.line?.(lastLine)
       if (line) say(line, Math.max(1200, spec.seconds * 700))
       if (combo === 3) rig.setExpression('pout', { hold: 1.4 })
     }
-    ui.heartsAt(combo >= 3 ? 1 : 2, headAnchor())
+    ui.heartsAt(combo >= 3 ? 1 : 2, anchor || headAnchor(), zone)
     lastInteraction = now
     return true
   }
   combo = 1
   const gesture = startGesture(rig, name)
   if (!gesture) return false
-  if (!quiet) {
+  if (!quiet && !gesture.silent) {
     const line = gesture.line?.(lastLine)
     if (line) say(line, Math.min(3200, Math.max(1200, gesture.seconds * 900)))
   }
-  ui.heartsAt(gesture.hearts ?? 0, headAnchor())
+  ui.heartsAt(gesture.hearts ?? 0, anchor || headAnchor(), zone)
   lastInteraction = now
   return true
 }
 
-const ZONE_GESTURE = {
-  head: 'pat',
-  face: 'face',
-  cheek: 'cheek',
-  hand: 'hand',
-  curl: 'curl',
-  fin: 'fin',
-  skirt: 'skirt',
-  leg: 'leg',
-  tail: 'tail',
-  tailTurn: 'tailTurn',
-  body: 'body',
+// The chat reply is still her: the voice is the pet's own binding and the face
+// follows the mood the agent attached to the line.
+const MOOD_FACE = {
+  care: 'smile',
+  soft: 'smile',
+  bright: 'happy',
+  think: 'attention',
+  shy: 'shy',
+  sad: 'sad',
+  surprise: 'surprise',
+  pout: 'pout',
 }
 
-// Holding is a different sentence from tapping: she stays with you.
-const HOLD_GESTURE = {
-  body: 'hug',
-  head: 'headpatLong',
-  face: 'squish',
-  cheek: 'squish',
-  hand: 'hands',
-  tail: 'tail',
-  tailTurn: 'tailTurn',
-  curl: 'curl',
-  fin: 'fin',
+function speakChat(text, mood) {
+  if (!rig?.loaded || !text) return
+  if (rig.sleeping) rig.sleeping = false
+  rig.setExpression(MOOD_FACE[mood] || 'smile', { hold: 6 })
+  const seconds = Math.min(12000, Math.max(2400, text.length * 150))
+  say(text, seconds, { bubble: false })
+  lastInteraction = performance.now()
 }
 
-const ZONE_LABEL = {
-  head: '摸摸头',
-  face: '戳脸',
-  cheek: '捏脸',
-  hand: '击掌',
-  curl: '呆毛',
-  fin: '耳鳍',
-  skirt: '裙摆',
-  leg: '小腿',
-  tail: '鲸尾',
-  tailTurn: '转过身来',
-  body: '怕痒',
-}
+chat.init({
+  language: () => (config.voiceLanguage === 'zh' || config.voiceLanguage === 'ja' ? config.voiceLanguage : undefined),
+  onReply: speakChat,
+  onOpen() {
+    ui.hideBubble()
+    hideAffordance()
+    ui.setHover(null)
+    setHover(true)
+    if (rig?.sleeping) doGesture('wake', { quiet: true })
+    lastInteraction = performance.now()
+    bridge?.focus?.()
+  },
+  onClose() {
+    refreshHover()
+  },
+})
 
-function react(zone, side = 1) {
-  if (rig.sleeping) return doGesture('wake')
+// One table feeds the label, the tap and the hold: `zones.js`.
+const ZONE_GESTURE = Object.fromEntries(ZONE_LIST.map(({ zone, tap }) => [zone, tap]))
+const HOLD_GESTURE = Object.fromEntries(ZONE_LIST.map(({ zone, hold }) => [zone, hold]))
+const ZONE_LABEL = Object.fromEntries(ZONE_LIST.map(({ zone, label }) => [zone, label]))
+
+function react(zone, side = 1, anchor = null) {
+  if (rig.sleeping) return doGesture('wake', { anchor })
   rig.pokeSide = side
   lastInteraction = performance.now()
-  return doGesture(ZONE_GESTURE[zone] || 'poke')
+  return doGesture(ZONE_GESTURE[zone] || 'poke', { anchor, zone })
 }
 
-function hold(zone, side = 1) {
+function hold(zone, side = 1, anchor = null) {
   rig.pokeSide = side
   lastInteraction = performance.now()
-  return doGesture(HOLD_GESTURE[zone] || ZONE_GESTURE[zone] || 'poke', { force: true })
+  return doGesture(HOLD_GESTURE[zone] || ZONE_GESTURE[zone] || 'poke', { force: true, anchor, zone })
 }
 
 function lookAround() {
@@ -312,7 +415,7 @@ function lookAround() {
 }
 
 function idleTick(dt) {
-  if (!config.autoIdle || !ready) return
+  if (!config.autoIdle || !ready || chat.isChatOpen()) return
   idleClock += dt
   if (idleClock < nextIdle) return
   idleClock = 0
@@ -339,15 +442,28 @@ function loop() {
   const mouth = voice.update(dt)
   if (rig.speech.voice && (mouth.speaking || mouth.open > 0.01)) rig.lipSync(mouth.open, mouth.round)
   rig.update(dt)
+  updateShadow(dt)
   updateHold()
   idleTick(dt)
   renderer.render(scene, camera)
 }
 
+function updateShadow(dt) {
+  const target = rig?.carry.active ? 0 : 1
+  const rate = rig?.carry.active ? 26 : 10
+  shadowOpacity += (target - shadowOpacity) * (1 - Math.exp(-dt * rate))
+  if (Math.abs(target - shadowOpacity) < 0.002) shadowOpacity = target
+  shadow.material.opacity = 0.5 * shadowOpacity
+  shadow.visible = shadowOpacity > 0.02
+  const grow = 0.84 + 0.16 * shadowOpacity
+  shadow.scale.set(shadowBase.x * grow, shadowBase.y * grow, 1)
+}
+
 // ---- pointer interaction -------------------------------------------------
 // One press can end as a tap, a hold or a drag. The decision is made on
-// release, but the page still acknowledges the touch immediately so the pet
-// never feels unresponsive.
+// release, but the page acknowledges the touch immediately: the ring shrinks,
+// a ripple leaves the contact point and the rig flinches, so nothing waits on
+// the 620 ms clock to feel responsive.
 const HOLD_MS = 620
 const DRAG_PX = 12
 
@@ -366,21 +482,19 @@ function updateHold() {
   ui.setPress({ x: press.x, y: press.y, zone: press.zone, progress: held / HOLD_MS })
 }
 
-function clearPress() {
-  ui.clearPress()
-  ui.setHover(null)
-}
-
 canvas.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return
   if (ui.isMenuOpen()) return
+  hideAffordance()
   const found = pick(event.clientX, event.clientY)
   if (!found) return
+  const anchor = toScreen(found.hit.point)
   press = {
     zone: found.zone,
     side: Math.sign(found.hit.point.x) || 1,
     x: event.clientX,
     y: event.clientY,
+    anchor,
     screenX: event.screenX,
     screenY: event.screenY,
     at: performance.now(),
@@ -390,9 +504,12 @@ canvas.addEventListener('pointerdown', (event) => {
   dragging = false
   lastInteraction = performance.now()
   canvas.setPointerCapture?.(event.pointerId)
+  ui.pressStart({ x: event.clientX, y: event.clientY, zone: found.zone })
+  if (!rig.sleeping) rig.touch(found.zone, press.side)
   if (rig.sleeping) {
-    doGesture('wake')
+    doGesture('wake', { anchor })
     press = null
+    ui.pressEnd()
   }
 })
 
@@ -403,14 +520,20 @@ window.addEventListener('pointermove', (event) => {
   const dy = event.screenY - press.screenY
   if (!dragging && Math.hypot(event.clientX - press.x, event.clientY - press.y) > DRAG_PX) {
     dragging = true
+    clearTimeout(dropTimer)
+    dropTimer = 0
+    hideAffordance()
     canvas.classList.add('dragging')
-    clearPress()
+    ui.pressEnd()
+    ui.setHover(null)
     rig.sleeping = false
     rig.carry.active = true
-    rig.setExpression('surprise', { hold: 6 })
+    // Stay startled for as long as she is in the air; the landing sets the
+    // next expression instead of a 6-second timer expiring mid-drag.
+    rig.setExpression('surprise', { hold: 0 })
     bridge?.dragStart()
     say('哇——放我下来', 1600)
-    ui.heartsAt(1, headAnchor())
+    ui.heartsAt(1, press.anchor)
   }
   if (dragging) {
     // Re-anchoring on every move lets the shell drop the drag after a pause
@@ -426,13 +549,18 @@ window.addEventListener('pointermove', (event) => {
 })
 
 function endPress({ cancel = false } = {}) {
-  if (!press) return
+  ui.pressEnd()
+  if (!press) {
+    if (cancel) ui.setHover(null)
+    else refreshHover()
+    return
+  }
   const held = performance.now() - press.at
   const zone = press.zone
   const side = press.side
+  const anchor = press.anchor
   const wasDrag = dragging
   press = null
-  clearPress()
   if (wasDrag) {
     dragging = false
     canvas.classList.remove('dragging')
@@ -441,17 +569,40 @@ function endPress({ cancel = false } = {}) {
     rig.carry.vy = 0
     rig.land()
     bridge?.dragEnd()
-    doGesture('drop')
+    // A short startled beat on the ground, then the shy recovery line. The
+    // squash itself starts immediately, so the two read as one landing.
+    rig.setExpression('surprise', { hold: 0.5 })
+    clearTimeout(dropTimer)
+    dropTimer = setTimeout(() => {
+      dropTimer = 0
+      if (!rig || rig.carry.active || press) return
+      doGesture('drop', { anchor })
+    }, 200)
     lastInteraction = performance.now()
+    refreshHover()
     return
   }
-  if (cancel) return
-  if (held >= HOLD_MS) hold(zone, side)
+  if (cancel) {
+    ui.setHover(null)
+    return
+  }
+  if (held >= HOLD_MS) {
+    hold(zone, side, anchor)
+    // Releasing a completed hold is a bigger commitment than a tap.
+    ui.touchAt(anchor, { zone, strong: true })
+  }
   // Taps fire immediately: a delayed dispatch would drop every other tap when
   // someone pets her quickly, which feels worse than the double-click overlap.
   // A double click simply replaces the running tap with the dance.
-  else react(zone, side)
+  else {
+    react(zone, side, anchor)
+    ui.touchAt(anchor, { zone })
+    if (combo >= 2) ui.comboAt(anchor, combo)
+  }
   lastInteraction = performance.now()
+  // The cursor is usually still on the part that was just touched. Restoring
+  // the ring keeps the next tap predictable instead of blanking the feedback.
+  refreshHover()
 }
 
 window.addEventListener('pointerup', () => endPress())
@@ -459,19 +610,28 @@ window.addEventListener('pointercancel', () => endPress({ cancel: true }))
 // The OS can take the pointer away (mission control, another app grabbing it,
 // a window move that swallows pointerup). Never leave her stuck in the air, and
 // never fire a reaction just because focus moved.
-window.addEventListener('blur', () => endPress({ cancel: true }))
+window.addEventListener('blur', () => {
+  endPress({ cancel: true })
+  hideAffordance()
+})
 
-canvas.addEventListener('pointerleave', () => {
-  if (!press) clearPress()
+canvas.addEventListener('pointerleave', (event) => {
+  if (press) return
+  ui.pressEnd()
+  ui.setHover(null)
+  // Stepping from the canvas onto the bubble is still "on her".
+  if (!chat.overAffordance(event.clientX, event.clientY)) hideAffordance()
 })
 
 canvas.addEventListener('dblclick', (event) => {
-  if (!pick(event.clientX, event.clientY)) return
-  doGesture('dance', { force: true })
+  const found = pick(event.clientX, event.clientY)
+  if (!found) return
+  doGesture('dance', { force: true, anchor: toScreen(found.hit.point), zone: found.zone })
 })
 
 canvas.addEventListener('contextmenu', (event) => {
   event.preventDefault()
+  hideAffordance()
   if (!pick(event.clientX, event.clientY)) return
   openPetMenu(event.clientX, event.clientY)
 })
@@ -497,8 +657,13 @@ function cycleScale() {
 }
 
 function openPetMenu(x, y) {
+  hideAffordance()
   ui.openMenu(
     [
+      {
+        title: '聊天',
+        items: [{ label: '打字聊两句…', action: () => chat.openChat() }],
+      },
       {
         title: '表情',
         items: EXPRESSIONS.map(([label, key, line]) => ({
@@ -606,13 +771,18 @@ bridge?.onCommand((command) => {
   }
   else if (command.type === 'wake') {
     if (rig.sleeping) doGesture('wake')
-  }
+  } else if (command.type === 'chat') chat.openChat()
 })
 
 // ---- boot ---------------------------------------------------------------
 async function boot() {
   resize()
   window.addEventListener('resize', resize)
+  // Layout decides which side of her head the chat bubble uses. A browser tab
+  // falls back to its own screen; the shell pushes the real display bounds.
+  adoptLayout(null)
+  Promise.resolve(bridge?.layout?.()).then(adoptLayout).catch(() => {})
+  bridge?.onLayout?.((value) => adoptLayout(value))
   const saved = bridge ? await bridge.readConfig().catch(() => ({})) : readLocalConfig()
   adoptConfig(saved || {})
   rig = new PetRig({ scene, camera })
@@ -642,7 +812,7 @@ async function boot() {
   // The bubble stays up for as long as the line actually takes to say.
   voice.onStart = ({ duration }) => {
     rig.speak(duration, { voice: true })
-    if (lastLine) ui.showBubble(lastLine, Math.max(1200, duration * 1000 + 400))
+    if (lastLine && lastBubble) ui.showBubble(lastLine, Math.max(1200, duration * 1000 + 400))
   }
   voice.setEnabled(config.voice !== false)
   if (bridge) bridge.voiceInfo?.().then((info) => (voice.info = info)).catch(() => {})
@@ -673,6 +843,32 @@ window.pet = {
   },
   do: doGesture,
   react,
+  // The hot-zone table is the source of truth for the ring, the tap and the
+  // hold. These two readers let the self-check assert that every advertised
+  // zone resolves to a real gesture.
+  zones() {
+    return ZONE_LIST.map(({ zone, label, tap, hold, color, repeat }) => ({
+      zone,
+      label,
+      tap,
+      hold,
+      color,
+      repeat: !!repeat,
+    }))
+  },
+  gestures() {
+    return Object.keys(GESTURES)
+  },
+  // Test/preview hooks: the shell pushes layout in the real app; the harness
+  // sets it directly so the left/right bubble rule can be exercised.
+  layout(value) {
+    if (value === undefined) return layout ? { ...layout, side: sideFor(headAnchor(0.2) || { x: 0, y: 0 }) } : null
+    adoptLayout(value)
+    return layout
+  },
+  openChat: chat.openChat,
+  closeChat: chat.closeChat,
+  chatState: chat.state,
   expression(name, hold = 5) {
     rig.setExpression(name, { hold })
     return rig.expression
@@ -684,14 +880,17 @@ window.pet = {
       gesture: rig?.gesture ? { key: rig.gesture.key, seconds: rig.gesture.seconds, t: rig.gesture.t } : null,
       combo,
       turn: rig ? +rig.turn.angle.toFixed(3) : 0,
-      pointer: {
-        on: document.getElementById('pointer').classList.contains('on'),
-        charge: document.getElementById('pointer').classList.contains('charge'),
-        zone: document.getElementById('pointer').dataset.zone || null,
-        label: document.getElementById('pointer').querySelector('span').textContent,
-      },
+      pointer: ui.pointerState(),
+      fx: ui.fxState(),
+      chat: chat.state(),
+      affordance: chat.isAffordanceVisible(),
       sleeping: !!rig?.sleeping,
       carrying: !!rig?.carry.active,
+      carry: rig ? { struggle: +rig.carry.struggle.toFixed(2), roll: +rig.carry.roll.toFixed(3) } : null,
+      shadow: {
+        visible: !!shadow.visible,
+        opacity: +(shadow.material.opacity ?? 0).toFixed(3),
+      },
       face: rig ? { ...rig.faceValues } : null,
       blink: rig?.blink.value ?? 0,
       look: rig ? { ...rig.look } : null,

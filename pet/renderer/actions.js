@@ -20,6 +20,9 @@ export const LINES = {
   hair: ['嗯…舒服', '再顺一下嘛', '头发被你梳顺了。', '这样就整齐了。'],
   skirt: ['别、别掀啦！', '裙子要飞起来了', '你在看哪里啦。', '压住压住…'],
   leg: ['呀！痒！', '别碰脚啦', '鞋子要掉了。', '踢你了哦。'],
+  skirtHold: ['压住了…别拽啦。', '再掀就真的生气了。', '裙摆不是门帘啦。', '手、手别乱摸。'],
+  legHold: ['脚底不行啦…', '痒、痒死了！', '再摸我就踢你了。', '鞋、鞋要飞了。'],
+  hug: ['好、好吧…就抱一下。', '抱一下就好…', '再抱一会儿也行。', '别、别松手。'],
   headpatLong: ['唔…好舒服…', '再摸一会儿。', '就、就一下下哦。', '被摸头会睡着的…'],
   hands: ['手…给你牵着。', '别放开。', '你的手好暖。', '牵一会儿就好。'],
   squish: ['脸要被揉变形了…', '别揉啦…', '唔——', '脸、脸会红的。'],
@@ -61,8 +64,10 @@ export const GESTURES = {
     apply(p, rig) {
       const press = pulse(p, 0, 0.2, 0.55, 1)
       const rub = Math.sin(p * Math.PI * 4) * 0.06 * pulse(p, 0.1, 0.3, 0.7, 0.95)
-      rig.rot('Head', (0.11 + rub) * press, 0.05 * press, -0.06 * press)
-      rig.rot('Neck', 0.05 * press, 0, 0.03 * press)
+      // She leans into the hand, on whichever side it landed.
+      const side = rig.pokeSide || 1
+      rig.rot('Head', (0.11 + rub) * press, side * 0.05 * press, -0.06 * press)
+      rig.rot('Neck', 0.05 * press, side * 0.02 * press, 0.03 * press)
       rig.rot('Chest', 0.03 * press, 0, 0)
       rig.rot('Curl', -0.3 * press, 0, 0)
     },
@@ -93,11 +98,14 @@ export const GESTURES = {
       const up = pulse(p, 0.02, 0.25, 0.7, 1)
       const clap = Math.sin(p * Math.PI * 4) * 0.16 * pulse(p, 0.2, 0.3, 0.55, 0.8)
       // A measured high five: hand in front of the face, palm to the viewer.
-      rig.rot('UpperArm.R', -0.6 * up, 0, 1.2 * up)
-      rig.rot('Forearm.R', -0.6 * up + clap, 0, 0.3 * up)
-      rig.rot('Hand.R', -0.25 * up, 0, 0)
-      rig.rot('Chest', 0, -0.1 * up, 0.04 * up)
-      rig.rot('Head', -0.04 * up, 0.08 * up, 0.04 * up)
+      // The arm that answers is the one that was touched, mirrored by side.
+      const near = (rig.pokeSide || 1) > 0 ? 'L' : 'R'
+      const s = near === 'R' ? 1 : -1
+      rig.rot('UpperArm.' + near, -0.6 * up, 0, s * 1.2 * up)
+      rig.rot('Forearm.' + near, -0.6 * up + s * clap, 0, s * 0.3 * up)
+      rig.rot('Hand.' + near, -0.25 * up, 0, 0)
+      rig.rot('Chest', 0, -s * 0.1 * up, s * 0.04 * up)
+      rig.rot('Head', -0.04 * up, s * 0.08 * up, s * 0.04 * up)
     },
   },
   tail: {
@@ -108,7 +116,8 @@ export const GESTURES = {
     apply(p, rig) {
       const hit = pulse(p, 0, 0.12, 0.5, 1)
       const flick = Math.sin(p * Math.PI * 5) * 0.35 * pulse(p, 0.02, 0.2, 0.55, 0.95)
-      for (let i = 1; i <= 4; i++) rig.rot('Tail' + i, 0, 0, (flick + 0.25 * hit) / i)
+      const side = rig.pokeSide || 1
+      for (let i = 1; i <= 4; i++) rig.rot('Tail' + i, 0, 0, (flick * side + 0.25 * hit) / i)
       rig.rot('Fluke.L', 0, 0, 0.3 * hit)
       rig.rot('Fluke.R', 0, 0, -0.3 * hit)
       rig.rot('Hips', 0, 0, -0.06 * hit)
@@ -135,7 +144,7 @@ export const GESTURES = {
     seconds: 2.0,
     expression: 'shy',
     hearts: 5,
-    line: () => '好、好吧…就抱一下。',
+    line: () => LINES.pick(LINES.hug),
     apply(p, rig) {
       const open = pulse(p, 0, 0.35, 0.65, 1)
       const close = pulse(p, 0.25, 0.5, 0.8, 1)
@@ -188,7 +197,8 @@ export const GESTURES = {
     seconds: 1.0,
     expression: 'smile',
     hearts: 2,
-    line: () => '眨眼～',
+    // A wink is a gesture, not a sentence: no bubble and no TTS.
+    silent: true,
     apply(p, rig) {
       rig.wink = { side: 'L', amount: pulse(p, 0.05, 0.2, 0.6, 0.9) }
       rig.rot('Head', -0.03, 0, 0.06)
@@ -225,10 +235,18 @@ export const GESTURES = {
     line: () => LINES.pick(LINES.drop),
     apply(p, rig) {
       const settle = Math.exp(-p * 5) * Math.sin(p * Math.PI * 3)
+      const brace = pulse(p, 0, 0.1, 0.55, 1)
+      // Knees take the landing, then the shake settles through the hips.
+      rig.rot('Thigh.L', -0.11 * brace, 0, 0.05 * brace)
+      rig.rot('Thigh.R', -0.09 * brace, 0, -0.04 * brace)
+      rig.rot('Shin.L', 0.18 * brace, 0, 0)
+      rig.rot('Shin.R', 0.15 * brace, 0, 0)
+      rig.rot('Foot.L', -0.06 * brace, 0, 0)
+      rig.rot('Foot.R', -0.05 * brace, 0, 0)
+      rig.rot('UpperArm.L', 0, 0, -0.16 * brace)
+      rig.rot('UpperArm.R', 0, 0, 0.16 * brace)
       rig.rot('Head', 0.06 * settle, 0, 0.02 * settle)
       rig.rot('Hips', 0, 0, 0.05 * settle)
-      rig.rot('Thigh.L', 0, 0, 0.04 * settle)
-      rig.rot('Thigh.R', 0, 0, -0.04 * settle)
     },
   },
   poke: {
@@ -272,10 +290,12 @@ Object.assign(GESTURES, {
     apply(p, rig) {
       const hit = pulse(p, 0, 0.15, 0.5, 1)
       const shake = Math.sin(p * Math.PI * 9) * 0.18 * pulse(p, 0.05, 0.2, 0.6, 0.9)
-      rig.rot('Fin.L', 0, 0, -0.95 * hit + shake)
-      rig.rot('Fin.R', 0, 0, 0.95 * hit - shake)
-      rig.rot('Head', 0.05 * hit, 0.16 * hit, 0.15 * hit)
-      rig.rot('Neck', 0, 0.06 * hit, 0.05 * hit)
+      const near = (rig.pokeSide || 1) > 0 ? 'L' : 'R'
+      const s = near === 'L' ? 1 : -1
+      rig.rot('Fin.' + near, 0, 0, s * (-0.95 * hit + shake))
+      rig.rot('Fin.' + (near === 'L' ? 'R' : 'L'), 0, 0, -s * (0.95 * hit - shake) * 0.6)
+      rig.rot('Head', 0.05 * hit, s * 0.16 * hit, s * 0.15 * hit)
+      rig.rot('Neck', 0, s * 0.06 * hit, s * 0.05 * hit)
     },
   },
   face: {
@@ -286,8 +306,8 @@ Object.assign(GESTURES, {
     apply(p, rig) {
       const hit = pulse(p, 0, 0.15, 0.4, 1)
       const boop = Math.exp(-p * 7) * Math.sin(p * Math.PI * 4)
-      rig.rot('Head', -0.12 * hit - boop * 0.05, 0, 0)
-      rig.rot('Neck', -0.05 * hit, 0, 0)
+      rig.rot('Head', -0.12 * hit - boop * 0.05, -(rig.pokeSide || 1) * 0.03 * hit, 0)
+      rig.rot('Neck', -0.05 * hit, -(rig.pokeSide || 1) * 0.02 * hit, 0)
       rig.rot('Chest', 0.03 * hit, 0, 0)
       rig.rot('Curl', 0.25 * hit, 0, 0)
     },
@@ -315,13 +335,14 @@ Object.assign(GESTURES, {
     apply(p, rig) {
       const press = pulse(p, 0, 0.2, 0.6, 1)
       const twitch = Math.sin(p * Math.PI * 5) * 0.04 * press
+      const side = rig.pokeSide || 1
       // Both hands snap down to hold the hem.
       rig.rot('UpperArm.L', -0.25 * press, 0, -0.55 * press)
       rig.rot('UpperArm.R', -0.25 * press, 0, 0.55 * press)
       rig.rot('Forearm.L', -0.45 * press, 0, -0.25 * press)
       rig.rot('Forearm.R', -0.45 * press, 0, 0.25 * press)
-      rig.rot('Hips', 0, 0, twitch)
-      rig.rot('Head', 0.16 * press, 0.06 * press, 0.05 * press)
+      rig.rot('Hips', 0, 0, side * 0.03 * press + twitch)
+      rig.rot('Head', 0.16 * press, side * 0.06 * press, side * 0.05 * press)
       rig.rot('Chest', 0.05 * press, 0, 0)
       rig.rot('Thigh.L', 0.06 * press, 0, 0.05 * press)
       rig.rot('Thigh.R', 0.06 * press, 0, -0.05 * press)
@@ -335,12 +356,61 @@ Object.assign(GESTURES, {
     apply(p, rig) {
       const hop = pulse(p, 0, 0.18, 0.55, 1)
       const kick = Math.sin(p * Math.PI * 3) * 0.2 * pulse(p, 0.1, 0.25, 0.6, 0.95)
-      rig.rot('Thigh.L', -0.55 * hop, 0, 0.08 * hop)
-      rig.rot('Shin.L', 0.75 * hop + kick, 0, 0)
-      rig.rot('Foot.L', -0.4 * hop, 0, 0)
-      rig.rot('Hips', 0, 0.05 * hop, -0.05 * hop)
-      rig.rot('Chest', 0, -0.04 * hop, 0.03 * hop)
-      rig.rot('Head', -0.05 * hop, -0.08 * hop, -0.05 * hop)
+      // Lift the leg that was actually touched.
+      const near = (rig.pokeSide || 1) > 0 ? 'L' : 'R'
+      const m = near === 'L' ? 1 : -1
+      rig.rot('Thigh.' + near, -0.55 * hop, 0, m * 0.08 * hop)
+      rig.rot('Shin.' + near, 0.75 * hop + kick, 0, 0)
+      rig.rot('Foot.' + near, -0.4 * hop, 0, 0)
+      rig.rot('Hips', 0, m * 0.05 * hop, -m * 0.05 * hop)
+      rig.rot('Chest', 0, -m * 0.04 * hop, m * 0.03 * hop)
+      rig.rot('Head', -0.05 * hop, -m * 0.08 * hop, -m * 0.05 * hop)
+    },
+  },
+  // Holding is a longer sentence than tapping: she keeps her hands there and
+  // protests for the whole hold instead of a single flinch.
+  skirtHold: {
+    seconds: 2.4,
+    expression: 'shy',
+    hearts: 4,
+    line: () => LINES.pick(LINES.skirtHold),
+    apply(p, rig) {
+      const side = rig.pokeSide || 1
+      const press = pulse(p, 0, 0.18, 0.78, 1)
+      const fidget = Math.sin(p * Math.PI * 3.4) * 0.03 * pulse(p, 0.15, 0.3, 0.8, 0.95)
+      rig.rot('UpperArm.L', -0.35 * press, 0, -0.7 * press)
+      rig.rot('UpperArm.R', -0.35 * press, 0, 0.7 * press)
+      rig.rot('Forearm.L', -0.7 * press, 0, -0.3 * press)
+      rig.rot('Forearm.R', -0.7 * press, 0, 0.3 * press)
+      // Knees press together while the hem is held down.
+      rig.rot('Thigh.L', -0.05 * press, 0, -0.1 * press)
+      rig.rot('Thigh.R', -0.05 * press, 0, 0.1 * press)
+      rig.rot('Shin.L', 0.1 * press, 0, 0)
+      rig.rot('Shin.R', 0.1 * press, 0, 0)
+      rig.rot('Hips', 0, 0, side * 0.035 * press + fidget)
+      rig.rot('Chest', 0.06 * press, 0, -side * 0.03 * press)
+      rig.rot('Head', 0.2 * press, side * 0.05 * press, side * 0.04 * press)
+    },
+  },
+  legHold: {
+    seconds: 2.2,
+    expression: 'surprise',
+    hearts: 3,
+    line: () => LINES.pick(LINES.legHold),
+    apply(p, rig) {
+      const near = (rig.pokeSide || 1) > 0 ? 'L' : 'R'
+      const far = near === 'L' ? 'R' : 'L'
+      const m = near === 'L' ? 1 : -1
+      const hop = pulse(p, 0, 0.15, 0.65, 1)
+      const wiggle = Math.sin(p * Math.PI * 10) * 0.14 * pulse(p, 0.05, 0.2, 0.7, 0.9)
+      rig.rot('Thigh.' + near, -0.45 * hop, 0, m * 0.12 * hop)
+      rig.rot('Shin.' + near, 0.9 * hop + wiggle, 0, 0)
+      rig.rot('Foot.' + near, -0.5 * hop, 0, wiggle * 0.4)
+      rig.rot('Thigh.' + far, 0.05 * hop, 0, -m * 0.03 * hop)
+      rig.rot('Shin.' + far, 0.08 * hop, 0, 0)
+      rig.rot('Hips', 0, m * 0.06 * hop, -m * 0.06 * hop)
+      rig.rot('Chest', 0, -m * 0.05 * hop, m * 0.04 * hop)
+      rig.rot('Head', 0.06 * hop, -m * 0.12 * hop, -m * 0.06 * hop)
     },
   },
   headpatLong: {
@@ -351,7 +421,8 @@ Object.assign(GESTURES, {
     apply(p, rig) {
       const warm = pulse(p, 0, 0.25, 0.75, 1)
       const sway = Math.sin(p * Math.PI * 1.5) * 0.05 * warm
-      rig.rot('Head', 0.13 * warm, sway, -0.05 * warm + sway * 0.5)
+      const side = rig.pokeSide || 1
+      rig.rot('Head', 0.13 * warm, side * 0.04 * warm + sway, -0.05 * warm + sway * 0.5)
       rig.rot('Neck', 0.06 * warm, sway * 0.6, 0)
       rig.rot('Chest', 0.03 * warm, 0, sway * 0.4)
       rig.rot('Curl', -0.25 * warm, 0, sway)
@@ -367,12 +438,14 @@ Object.assign(GESTURES, {
     apply(p, rig) {
       const reach = pulse(p, 0, 0.3, 0.75, 1)
       const hold = pulse(p, 0.2, 0.45, 0.8, 1)
-      rig.rot('UpperArm.R', -0.75 * reach, 0, 1.05 * reach)
-      rig.rot('Forearm.R', -0.95 * reach, 0, 0.35 * reach)
-      rig.rot('Hand.R', -0.2 * reach, 0, 0.1 * reach)
-      rig.rot('UpperArm.L', -0.15 * hold, 0, -0.12 * hold)
-      rig.rot('Chest', 0.04 * hold, 0.05 * hold, 0)
-      rig.rot('Head', 0.1 * hold, -0.06 * hold, -0.04 * hold)
+      const near = (rig.pokeSide || 1) > 0 ? 'L' : 'R'
+      const s = near === 'R' ? 1 : -1
+      rig.rot('UpperArm.' + near, -0.75 * reach, 0, s * 1.05 * reach)
+      rig.rot('Forearm.' + near, -0.95 * reach, 0, s * 0.35 * reach)
+      rig.rot('Hand.' + near, -0.2 * reach, 0, s * 0.1 * reach)
+      rig.rot('UpperArm.' + (near === 'R' ? 'L' : 'R'), -0.15 * hold, 0, -s * 0.12 * hold)
+      rig.rot('Chest', 0.04 * hold, s * 0.05 * hold, 0)
+      rig.rot('Head', 0.1 * hold, -s * 0.06 * hold, -s * 0.04 * hold)
     },
   },
   squish: {

@@ -64,7 +64,8 @@ export class PetRig {
     this.speech = { active: false, open: 0, round: 0, phase: 0, until: 0, voice: false }
     this.blink = { next: 1.6 + Math.random() * 2.4, t: -1, value: 0, duration: 0.17 }
     this.gesture = null
-    this.carry = { active: false, vx: 0, vy: 0, roll: 0, pitch: 0 }
+    this.touchImpulse = null
+    this.carry = { active: false, vx: 0, vy: 0, roll: 0, pitch: 0, struggle: 0 }
     this.turn = { angle: 0, target: 0, speed: 5, holdUntil: 0 }
     this.landing = { t: 99, duration: 0.55 }
     this.springs = {
@@ -258,6 +259,77 @@ export class PetRig {
     this.gesture = null
   }
 
+  // A pointer landing on a zone must answer at once; the tap/hold decision only
+  // happens on release. This is a short additive flinch, plus a kick to the
+  // spring of the part that was touched, so the contact travels through the
+  // body instead of leaving a dead frame before the gesture starts.
+  touch(zone, side = 1) {
+    this.touchImpulse = { zone, side, t: 0 }
+    if (zone === 'curl') this.springs.curl.velocity += 2.4
+    else if (zone === 'head' || zone === 'face' || zone === 'cheek') this.springs.curl.velocity += 1.2
+    else if (zone === 'fin') this.springs.fin.velocity += side > 0 ? -2.4 : 2.4
+    else if (zone === 'tail') this.springs.tail.velocity += side > 0 ? 2.2 : -2.2
+  }
+
+  updateTouch(dt) {
+    const impulse = this.touchImpulse
+    if (!impulse) return
+    impulse.t += dt
+    const p = impulse.t / 0.24
+    if (p >= 1) {
+      this.touchImpulse = null
+      return
+    }
+    const hit = Math.sin(p * Math.PI) * (1 - p * 0.45)
+    const side = impulse.side || 1
+    // Viewer right (+X) is her left, matching the model's own bone names.
+    const near = side > 0 ? 'L' : 'R'
+    const far = near === 'L' ? 'R' : 'L'
+    switch (impulse.zone) {
+      case 'head':
+        this.rot('Head', 0.05 * hit, 0.03 * side * hit, 0)
+        this.rot('Neck', 0.02 * hit, 0.01 * side * hit, 0)
+        break
+      case 'curl':
+        this.rot('Curl', -0.34 * hit, 0, 0)
+        this.rot('CurlTip', -0.2 * hit, 0, 0)
+        break
+      case 'face':
+        this.rot('Head', -0.05 * hit, 0, 0)
+        break
+      case 'cheek':
+        this.rot('Head', 0.02 * hit, -0.05 * side * hit, 0)
+        break
+      case 'fin':
+        this.rot('Fin.' + near, 0, 0, -0.32 * side * hit)
+        this.rot('Fin.' + far, 0, 0, 0.22 * side * hit)
+        break
+      case 'hand':
+        this.rot('UpperArm.' + near, -0.1 * hit, 0, side * 0.2 * hit)
+        this.rot('Forearm.' + near, -0.08 * hit, 0, 0)
+        break
+      case 'body':
+        this.rot('Chest', -0.05 * hit, 0.03 * hit, 0)
+        this.rot('Hips', 0, -0.02 * hit, 0)
+        break
+      case 'skirt':
+        this.rot('Hips', 0, 0, 0.03 * side * hit)
+        break
+      case 'leg':
+        this.rot('Shin.' + near, 0.12 * hit, 0, 0)
+        this.rot('Foot.' + near, -0.06 * hit, 0, 0)
+        break
+      case 'tail':
+        for (let i = 1; i <= 4; i++) this.rot('Tail' + i, 0, 0, (0.3 * side * hit) / i)
+        this.rot('Fluke.L', 0, 0, 0.1 * hit)
+        this.rot('Fluke.R', 0, 0, -0.1 * hit)
+        break
+      case 'tailTurn':
+        this.rot('Hips', 0, 0.05 * side * hit, 0)
+        break
+    }
+  }
+
   // --- frame -------------------------------------------------------------
   update(dt) {
     if (!this.loaded) return
@@ -274,6 +346,7 @@ export class PetRig {
     this.updateBaseMotion(step)
     this.updateCarry(step)
     this.updateLanding(step)
+    this.updateTouch(step)
     if (this.gesture) {
       this.gesture.t += step
       const p = Math.min(1, this.gesture.t / this.gesture.seconds)
@@ -388,11 +461,29 @@ export class PetRig {
     this.holder.rotation.z = carry.roll
     this.holder.rotation.x = carry.pitch
 
+    // Hanging in the air is not a pose she holds still. Once the initial grab
+    // has landed she starts paddling: legs alternate in a slow kick, arms come
+    // out for balance. It is driven by time, not by the pointer, so she keeps
+    // struggling even when the person holds the window still.
     if (carry.active) {
-      this.rot('Thigh.L', -0.05, 0, 0.02)
-      this.rot('Thigh.R', -0.04, 0, -0.02)
-      this.rot('Shin.L', 0.08, 0, 0)
-      this.rot('Shin.R', 0.06, 0, 0)
+      carry.struggle += dt
+      const kick = clamp((carry.struggle - 0.1) / 0.35, 0, 1)
+      const flap = Math.sin(this.time * 8.2)
+      const flap2 = Math.sin(this.time * 6.4 + 1.9)
+      this.rot('Thigh.L', -0.2 * kick + 0.15 * flap * kick, 0, 0.08 * kick)
+      this.rot('Shin.L', 0.36 * kick - 0.2 * flap * kick, 0, 0)
+      this.rot('Foot.L', -0.14 * kick + 0.16 * flap2 * kick, 0, 0)
+      this.rot('Thigh.R', -0.16 * kick - 0.15 * flap2 * kick, 0, -0.07 * kick)
+      this.rot('Shin.R', 0.32 * kick + 0.2 * flap2 * kick, 0, 0)
+      this.rot('Foot.R', -0.12 * kick - 0.14 * flap * kick, 0, 0)
+      this.rot('UpperArm.L', -0.06 * kick, 0, -0.42 * kick + 0.1 * flap * kick)
+      this.rot('Forearm.L', -0.34 * kick - 0.08 * flap * kick, 0, -0.12 * kick)
+      this.rot('UpperArm.R', -0.06 * kick, 0, 0.42 * kick - 0.1 * flap2 * kick)
+      this.rot('Forearm.R', -0.34 * kick + 0.08 * flap2 * kick, 0, 0.12 * kick)
+      this.rot('Hips', 0, 0.025 * flap * kick, 0.03 * flap2 * kick)
+      this.rot('Head', 0.02 * kick, 0.045 * flap2 * kick, 0.025 * flap * kick)
+    } else {
+      carry.struggle = 0
     }
   }
 

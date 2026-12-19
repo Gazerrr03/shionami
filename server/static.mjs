@@ -6,8 +6,8 @@
 // to be two copies, and they had already drifted — the phone one never got the
 // `/game/` mount, so its skirt solver silently 404'd. One copy now.
 //
-// Only the prefixes in `mounts` are reachable; everything else is a 404 unless
-// the caller gives a `root` for the leftovers.
+// Only the prefixes in `mounts`, the explicit `routes` and (optionally) the
+// caller's `root` are reachable; everything else is a 404.
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, normalize, resolve, sep } from 'node:path'
@@ -82,6 +82,7 @@ export async function createStaticServer({
   index,
   root = null,
   mounts = [],
+  routes = {},
   host = '127.0.0.1',
   port = 0,
 } = {}) {
@@ -95,6 +96,10 @@ export async function createStaticServer({
     try {
       const url = new URL(req.url, 'http://localhost')
       const path = decodeURIComponent(url.pathname)
+      // A small escape hatch for the clients that need one or two dynamic
+      // endpoints next to their static files (the pet's loopback chat proxy).
+      const route = routes[path]
+      if (route) return void (await route(req, res, url))
       if (path === '/favicon.ico') {
         res.writeHead(204)
         return void res.end()

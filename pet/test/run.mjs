@@ -11,11 +11,15 @@ import { chromium } from 'playwright-core'
 import sharp from 'sharp'
 import { faceTargets } from '../../src/game/deepseek-face.ts'
 import { createPetServer } from '../server.mjs'
+import { createRoomStub } from './room-stub.mjs'
 
 const out = '.work/pet-test'
 await mkdir(out, { recursive: true })
 
-const server = await createPetServer()
+// A stub room keeps the chat path real (page -> pet server -> room envelope)
+// without needing a model, a journal or the house server for a UI check.
+const room = await createRoomStub()
+const server = await createPetServer({ roomUrl: room.url })
 const browser = await chromium.launch({
   channel: 'chrome',
   headless: true,
@@ -62,6 +66,7 @@ const clickZone = async (zone, options = {}) => {
   const point = await centreOf(zone)
   assert(point, `no screen point for zone ${zone}`)
   await page.mouse.click(point.x, point.y, options)
+  return point
 }
 
 async function bbox(buffer) {
@@ -148,6 +153,15 @@ try {
     const hit = await page.evaluate(([x, y]) => window.pet.hitAt(x, y), [point.x, point.y])
     assert.equal(hit, zone, `${zone} anchor hit ${hit}`)
   }
+  // 3b. the zone table is the single source of truth: every zone must name a
+  //     tap and a hold that the gesture library actually has.
+  const coverage = await page.evaluate(() => ({ zones: window.pet.zones(), gestures: window.pet.gestures() }))
+  assert.equal(coverage.zones.length, 11, 'the pet advertises 11 hot zones')
+  for (const zone of coverage.zones) {
+    assert(coverage.gestures.includes(zone.tap), `${zone.zone} taps ${zone.tap}, which is not a gesture`)
+    assert(coverage.gestures.includes(zone.hold), `${zone.zone} holds ${zone.hold}, which is not a gesture`)
+  }
+  assert(coverage.gestures.length >= 27, 'the gesture library should keep every reaction')
   // The whale tail itself is behind her; it must become reachable after a turn.
   await page.evaluate(() => window.pet.turnTo(-2.6, 4))
   await wait(1300)
@@ -160,7 +174,7 @@ try {
 
   // 4. pat: head nod, happy face, bubble, hearts
   await showUi()
-  await clickZone('head')
+  const patPoint = await clickZone('head')
   await wait(420)
   let current = await state()
   assert(current.gesture, 'pat should start a gesture')
@@ -168,6 +182,11 @@ try {
   assert(current.bubble, 'a line should be spoken')
   const hearts = await page.locator('.heart').count()
   assert(hearts > 0, 'pat should spawn hearts')
+  assert(await page.evaluate(() => window.pet.rig.speech.active), 'pat should speak its line')
+  const firstHeart = await page.locator('.heart').first().boundingBox()
+  assert(firstHeart, 'hearts should be laid out')
+  const heartDistance = Math.hypot(firstHeart.x + firstHeart.width / 2 - patPoint.x, firstHeart.y + firstHeart.height / 2 - patPoint.y)
+  assert(heartDistance < 120, `hearts should pop at the touched part, not the head (${heartDistance.toFixed(0)}px away)`)
   await hideUi()
   await wait(150)
   const patBox = await bbox(await page.screenshot({ omitBackground: true }))
@@ -218,13 +237,30 @@ try {
   current = await state()
   assert(current.carrying, 'drag should carry the character')
   assert.equal(current.expression, 'surprise')
+  assert(!current.shadow.visible && current.shadow.opacity < 0.05, 'the contact shadow must vanish while she is in the air')
+  assert(current.carry.struggle > 0.1, 'the airborne struggle should have started')
+  const airborneFeet = []
+  for (let i = 0; i < 5; i++) {
+    airborneFeet.push(await page.evaluate(() => window.pet.bone('FootL').y))
+    await wait(110)
+  }
+  const paddle = Math.max(...airborneFeet) - Math.min(...airborneFeet)
+  assert(
+    paddle > 0.01,
+    `her legs should keep paddling while carried (spread ${paddle.toFixed(3)} over ${airborneFeet.length} samples)`,
+  )
   await shot('05-drag')
   await page.mouse.up()
   await page.waitForFunction(() => window.pet.rig.holder.scale.y < 0.99, null, { timeout: 1500 })
-  await wait(280)
+  await page.waitForFunction(() => window.pet.state().shadow.opacity > 0.2)
+  current = await state()
+  assert(current.shadow.visible && current.shadow.opacity > 0.2, 'the shadow should return as she lands')
+  assert.equal(current.expression, 'surprise', 'the first beat after landing is still startled')
+  await wait(220)
   current = await state()
   assert(!current.carrying, 'drop should release the carry')
-  assert(current.gesture, 'landing should react')
+  assert.equal(current.gesture?.key, 'drop', 'the landing should settle into the shy drop')
+  assert.equal(current.expression, 'shy')
   await shot('06-drop')
   await wait(1400)
   assert(await page.evaluate(() => {
@@ -264,6 +300,16 @@ try {
   current = await state()
   assert(current.blink > 0.2 || current.face['Blink.L'] > 0.2, 'forced blink should close the eyes')
   await wait(400)
+
+  // 9b. a wink is a gesture, not speech
+  await page.evaluate(() => window.pet.rig.stopSpeech())
+  await page.evaluate(() => window.pet.do('wink'))
+  await wait(130)
+  current = await state()
+  assert.equal(current.gesture?.key, 'wink')
+  assert(!current.bubble, 'a wink should not raise a speech bubble')
+  assert.equal(await page.evaluate(() => window.pet.rig.speech.active), false, 'a wink should stay silent')
+  await wait(1100)
 
   // 10. gaze follows the cursor and the head turns the same way
   await page.mouse.move(405, 300)
@@ -324,32 +370,71 @@ try {
   // 14. hover tells you what is under the cursor before you click
   const headZone = await centreOf('head')
   await page.mouse.move(headZone.x, headZone.y, { steps: 4 })
-  await wait(440)
+  await page
+    .waitForFunction(() => window.pet.state().pointer.label === '摸摸头', null, { timeout: 2500 })
+    .catch(() => {})
   current = await state()
   assert(current.pointer.on, 'hover ring should appear over a zone')
   assert.equal(current.pointer.zone, 'head')
   assert.equal(current.pointer.label, '摸摸头')
+  assert(current.pointer.tint.includes('77, 107, 254'), `the ring should take the zone tint, got ${current.pointer.tint}`)
+  await hideUi()
+  await shot('11-hover-head')
+  await showUi()
+  // Nudging the mouse must not postpone the label: the dwell is measured from
+  // entering the zone, which is what used to keep it hidden during a slow move.
+  for (let i = 0; i < 8; i++) {
+    await page.mouse.move(headZone.x + (i % 2 ? 2 : -2), headZone.y, { steps: 1 })
+    await wait(65)
+  }
+  current = await state()
+  assert(current.pointer.on, 'the ring should survive small movements inside the zone')
+  assert.equal(current.pointer.label, '摸摸头', 'the label should stay up while the pointer keeps moving')
   await page.mouse.move(10, 600, { steps: 4 })
-  await wait(240)
+  await wait(300)
   current = await state()
   assert(!current.pointer.on, 'hover ring should disappear off the character')
+
+  // 14b. pointerdown answers immediately, before the 620 ms hold decision
+  const pressPoint = await centreOf('head')
+  await page.mouse.move(pressPoint.x, pressPoint.y)
+  await wait(140)
+  await page.mouse.down()
+  await wait(45)
+  current = await state()
+  assert(current.pointer.pressed, 'pointerdown should shrink the ring at once')
+  assert(current.fx.ripples >= 1, 'pointerdown should leave a ripple at the contact point')
+  await page.mouse.up()
+  await wait(240)
+  current = await state()
+  assert.equal(current.gesture?.key, 'pat', 'a short press is still a tap')
+  await hideUi()
+  await shot('12-tap-head')
+  await showUi()
+  await waitForIdlePose()
 
   // 15. holding is a different interaction from tapping
   await page.mouse.move(headZone.x, headZone.y)
   await page.mouse.down()
-  await wait(780)
+  await wait(300)
+  await hideUi()
+  await shot('13-charge-head')
+  await showUi()
+  await page
+    .waitForFunction(() => window.pet.state().pointer.ready, null, { timeout: 3000 })
+    .catch(() => {})
   current = await state()
   assert(current.pointer.charge, 'holding should fill the charge ring')
+  assert(current.pointer.ready, 'a completed charge should arm the release')
+  assert.equal(current.pointer.label, '松开就好')
+  await hideUi()
+  await shot('14-ready-head')
+  await showUi()
   await page.mouse.up()
   await wait(160)
   current = await state()
   assert.equal(current.gesture?.key, 'headpatLong', 'holding the head should be a long headpat')
   await waitForIdlePose()
-  for (const [zone, key] of [['leg', 'leg'], ['skirt', 'skirt'], ['body', 'hug']]) {
-    await clickZone(zone, { delay: 780 })
-    assert.equal((await state()).gesture?.key, key, 'hold ' + zone)
-    await waitForIdlePose()
-  }
 
   // 16. repeated taps must not restart the animation from frame zero
   await page.mouse.click(headZone.x, headZone.y)
@@ -367,6 +452,10 @@ try {
     return LINES.combo.includes(document.querySelector('#bubble span').textContent)
   }), 'a combo should display just one line')
   assert.equal(current.expression, 'pout', 'the third repeat should complain')
+  assert.equal(current.fx.combo, '够了啦 ×3', 'the third repeat should escalate the contact badge')
+  await hideUi()
+  await shot('15-combo-head')
+  await showUi()
   await waitForIdlePose()
 
   // 17. a double click dances, and it replaces the first tap instead of
@@ -408,6 +497,53 @@ try {
     assert.equal(current.gesture?.key, key, `${zone} should trigger ${key}`)
     await waitForIdlePose()
   }
+
+  // 19b. long presses have distinct actions for the skirt, leg and body
+  for (const [zone, key] of [
+    ['skirt', 'skirtHold'],
+    ['leg', 'legHold'],
+    ['body', 'hug'],
+  ]) {
+    const point = await centreOf(zone)
+    assert(point, `zone ${zone} not reachable for a hold`)
+    await page.mouse.move(point.x, point.y)
+    await page.mouse.down()
+    await wait(700)
+    current = await state()
+    assert(current.pointer.ready, `holding ${zone} should arm the release`)
+    await page.mouse.up()
+    await wait(170)
+    current = await state()
+    assert.equal(current.gesture?.key, key, `holding ${zone} should trigger ${key}`)
+    if (zone === 'skirt') {
+      await hideUi()
+      await shot('16-hold-skirt')
+      await showUi()
+    }
+    await waitForIdlePose()
+  }
+
+  // 19c. the touched side answers: the near foot lifts, the far one stays down
+  const nearLegPoint = await centreOf('leg')
+  const hipsX = (await page.evaluate(() => window.pet.project('Hips'))).x
+  const beforeFeet = await page.evaluate(() => ({ l: window.pet.bone('FootL').y, r: window.pet.bone('FootR').y }))
+  await page.mouse.click(nearLegPoint.x, nearLegPoint.y)
+  await wait(320)
+  const afterFeet = await page.evaluate(() => ({ l: window.pet.bone('FootL').y, r: window.pet.bone('FootR').y }))
+  const nearFoot = nearLegPoint.x > hipsX ? 'l' : 'r'
+  const farFoot = nearFoot === 'l' ? 'r' : 'l'
+  assert(
+    afterFeet[nearFoot] > beforeFeet[nearFoot] + 0.03,
+    `the touched foot should lift (${beforeFeet[nearFoot].toFixed(3)} -> ${afterFeet[nearFoot].toFixed(3)})`,
+  )
+  assert(
+    afterFeet[farFoot] < beforeFeet[farFoot] + 0.03,
+    `the other foot should stay planted (${beforeFeet[farFoot].toFixed(3)} -> ${afterFeet[farFoot].toFixed(3)})`,
+  )
+  await hideUi()
+  await shot('17-leg-side')
+  await showUi()
+  await waitForIdlePose()
 
   // 20. the skirt centre turns her around, and the exposed tail is a real zone
   const turnPoint = await centreOf('tailTurn')
@@ -591,6 +727,113 @@ try {
   assert(!current.sleeping, 'a click should wake her')
   await wait(1600)
 
+  // 21. hover offers a chat bubble; its side follows the window, and the panel
+  //     talks through the pet server to the room's agent envelope.
+  await waitForIdlePose()
+  await page.waitForFunction(() => !window.pet.state().bubble, null, { timeout: 4000 }).catch(() => {})
+  await page.evaluate(() =>
+    window.pet.layout({
+      bounds: { x: 40, y: 120, width: 420, height: 620 },
+      workArea: { x: 0, y: 0, width: 1440, height: 900 },
+    }),
+  )
+  const chatHead = await centreOf('head')
+  await page.mouse.move(chatHead.x, chatHead.y, { steps: 4 })
+  await page
+    .waitForFunction(() => !document.getElementById('chat-affordance').hidden, null, { timeout: 5000 })
+    .catch(() => {})
+  let affordance = await page.evaluate(() => {
+    const node = document.getElementById('chat-affordance')
+    return node.hidden ? null : { side: node.dataset.side, rect: node.getBoundingClientRect().toJSON() }
+  })
+  assert(affordance, 'hovering her for a moment should offer a chat bubble')
+  assert.equal(affordance.side, 'right', 'on the left half of the desktop the bubble belongs on her right')
+  await hideUi()
+  await shot('18-chat-bubble')
+  await showUi()
+
+  await page.evaluate(() =>
+    window.pet.layout({
+      bounds: { x: 1020, y: 120, width: 420, height: 620 },
+      workArea: { x: 0, y: 0, width: 1440, height: 900 },
+    }),
+  )
+  await wait(90)
+  affordance = await page.evaluate(() => {
+    const node = document.getElementById('chat-affordance')
+    return { side: node.dataset.side, rect: node.getBoundingClientRect().toJSON() }
+  })
+  assert.equal(affordance.side, 'left', 'near the right edge the bubble flips to her left')
+  await hideUi()
+  await shot('18b-chat-bubble-left')
+  await showUi()
+
+  await page.mouse.click(affordance.rect.x + affordance.rect.width / 2, affordance.rect.y + affordance.rect.height / 2)
+  await wait(240)
+  current = await state()
+  assert.equal(current.chat.open, true, 'clicking the bubble should open the chat panel')
+  assert(await page.locator('#chat').isVisible())
+  assert.equal(await page.evaluate(() => document.activeElement?.id), 'chat-input', 'the panel should focus its input')
+  await hideUi()
+  await shot('19-chat-open')
+  await showUi()
+
+  await page.fill('#chat-input', '今天有点累')
+  await page.press('#chat-input', 'Enter')
+  await page
+    .waitForFunction(
+      () => document.querySelector('#chat-log .msg.mate:not(.typing)')?.textContent.includes('摸鱼'),
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => {})
+  await page.waitForFunction(() => window.pet.state().chat.thinking === false, null, { timeout: 3000 }).catch(() => {})
+  current = await state()
+  assert.equal(current.chat.open, true)
+  assert.equal(current.chat.thinking, false)
+  assert.equal(current.gesture, null, 'chatting should not start a body gesture')
+  assert.equal(current.bubble, false, 'the chat reply must not raise the old speech bubble')
+  assert.equal(current.expression, 'smile', 'a soft mood should map to a smile')
+  assert(await page.evaluate(() => window.pet.rig.speech.active), 'the reply should still be spoken')
+  assert.equal(room.last.body.text, '今天有点累')
+  assert.equal(room.last.body.voice, false)
+  const replyText = await page.locator('#chat-log .msg.mate:not(.typing)').last().textContent()
+  assert(replyText.includes('摸鱼'), 'the streamed reply should be in the transcript: ' + replyText)
+  await hideUi()
+  await shot('20-chat-reply')
+  await showUi()
+
+  // A busy room is a message in the panel, never a silent failure.
+  await page.route('**/api/chat', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { 'Content-Type': 'application/x-ndjson; charset=utf-8' },
+      body: JSON.stringify({ error: 'busy' }) + '\n',
+    }),
+  )
+  await page.fill('#chat-input', '在吗')
+  await page.press('#chat-input', 'Enter')
+  await page
+    .waitForFunction(
+      () => [...document.querySelectorAll('#chat-log .msg.system')].some((node) => node.textContent.includes('上一句')),
+      null,
+      { timeout: 3000 },
+    )
+    .catch(() => {})
+  current = await state()
+  assert.equal(current.chat.open, true, 'an error must not close the panel')
+  assert.equal(current.chat.error, 'busy')
+  await page.unroute('**/api/chat')
+
+  await page.keyboard.press('Escape')
+  await wait(220)
+  current = await state()
+  assert.equal(current.chat.open, false, 'Escape should close the chat')
+  assert(!(await page.locator('#chat').isVisible()))
+  await page.mouse.move(20, 600, { steps: 3 })
+  await wait(320)
+  assert(!(await state()).affordance, 'the offer should disappear with the chat')
+
   // The native window grows with the preference. It must not zoom the camera again.
   await page.setViewportSize({ width: 525, height: 775 })
   await page.addInitScript(() => {
@@ -614,13 +857,34 @@ try {
   assert.deepEqual(errors, [])
   await writeFile(
     `${out}/report.json`,
-    JSON.stringify({ info, framing: { idleBox: { ...idleBox, info: undefined } }, errors }, null, 2),
+    JSON.stringify(
+      {
+        info,
+        framing: { idleBox: { ...idleBox, info: undefined } },
+        zones: coverage.zones.length,
+        gestures: coverage.gestures.length,
+        chat: { side: affordance.side, reply: replyText },
+        errors,
+      },
+      null,
+      2,
+    ),
   )
   console.log(
-    '桌宠自检通过：模型、取景、11 个热区、单击/长按/拖拽、连点不锁帧、双击跳舞、指针环与蓄力环、转身露尾巴、裙摆不穿腿、设置项落盘、表情、视线、菜单、睡眠',
+    '桌宠自检通过：模型、取景、11 个热区与动作覆盖、悬停标签与暖色、按下即时反馈、按住蓄力与就绪、松开波纹、贴点爱心、左右侧反应、连点升阶、腾空无影与挣扎、落地回弹、眨眼静音、拖拽、双击跳舞、转身露尾巴、裙摆不穿腿、设置项落盘、表情、视线、菜单、睡眠、悬停聊天气泡左右翻转、聊天窗口流式回复与语音',
   )
-  console.log(JSON.stringify({ bones: info.bones, clips: info.clips.length, targets: info.targets.length, framing: [idleBox.minY, idleBox.maxY] }))
+  console.log(
+    JSON.stringify({
+      bones: info.bones,
+      clips: info.clips.length,
+      targets: info.targets.length,
+      zones: coverage.zones.length,
+      gestures: coverage.gestures.length,
+      framing: [idleBox.minY, idleBox.maxY],
+    }),
+  )
 } finally {
   await browser.close()
   await server.close()
+  await room.close()
 }
