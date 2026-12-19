@@ -1,6 +1,7 @@
 import { withdrawn, replyWindow, type expressionFor } from '../game/desire.mjs'
 import { motionAccess, stopMotion } from '../game/motion.mjs'
 import { withoutAddress } from '../game/mate.mjs'
+import { endsAgreement } from '../game/agreement.mjs'
 import { records } from './stream'
 import { ListeningReaction } from './listening-reaction'
 import { Acting } from './acting'
@@ -92,7 +93,7 @@ export async function request(
 export async function transcribe(pcm: ArrayBuffer, signal: AbortSignal): Promise<string> {
   return (await (await request('hear', pcm, signal)).json()).text
 }
-type TalkEvent = { motion?: unknown; accepted?: string; proposal?: {id:string;kind:string}; quiet?:boolean; line?: Line; turn?: Turn; private?: boolean; error?: string; offerSave?: boolean; scripted?: boolean }
+type TalkEvent = { motion?: unknown; accepted?: string; proposal?: {id:string;kind:string}; quiet?:boolean; line?: Line; turn?: Turn; receipt?: string; private?: boolean; error?: string; offerSave?: boolean; scripted?: boolean }
 type Invitation = { id: string; kind: string; place: Place; until: number; presented?: Promise<unknown> }
 export class Conversation {
   private active?: AbortController
@@ -116,6 +117,9 @@ export class Conversation {
   private timer?: number
   private invitation?: Invitation
   private sequence = 0
+  private dialogueId = crypto.randomUUID()
+  private dialogueTurn = 0
+  private presented?: Promise<void>
   private stopped = false
   private sharing = false
   private recordEnd = 0
@@ -145,6 +149,11 @@ export class Conversation {
         listener.update(event)
     } : undefined)
   }
+  endSession() {
+    this.cancel()
+    this.closeDialogue()
+    this.closeMic()
+  }
   get dialogueLanguage() {
     return this.language
   }
@@ -159,9 +168,29 @@ export class Conversation {
     this.sharing = enabled
     this.report('mirror', { enabled })
   }
+  private closeDialogue() {
+    if (this.dialogueTurn) {
+      const dialogue = { id: this.dialogueId, turn: this.dialogueTurn }
+      void request('dialogue', { op: 'close', dialogue }, AbortSignal.timeout(3000)).catch(() => {})
+    }
+    this.dialogueId = crypto.randomUUID()
+    this.dialogueTurn = 0
+    this.presented = undefined
+  }
+  private async confirmReply(dialogue: { id: string, turn: number }, receipt: string) {
+    try {
+      const result = await request('dialogue', { op: 'presented', dialogue, receipt }, AbortSignal.timeout(3000))
+      if ((await result.json()).applied) return
+    } catch {
+      // Switch or close wins over older receipt.
+    }
+    if (dialogue.id === this.dialogueId && dialogue.turn === this.dialogueTurn)
+      this.hooks.toast('这次约定没能确认，请再说一次。')
+  }
   setAdult(enabled: boolean) {
     if (enabled === this.adult || enabled && !(this.info.adultMotion && this.info.motion)) return
     this.cancel()
+    this.closeDialogue()
     this.hooks.caption('', '')
     this.body.performance.reset()
     this.body.gesture.reset()
@@ -473,6 +502,7 @@ export class Conversation {
     accent = false,
     cue?: { user: string, place: Place, token: number, sample?: string },
     invitation?: Invitation,
+    onPresented?: () => void,
   ) {
     if (signal.aborted) return
     // A tool only queues this cue. Recheck the room on the playback device.
@@ -513,6 +543,7 @@ export class Conversation {
       }
       // Keep the caption visible for the whole phrase, even on slow devices.
       this.hooks.caption('mate', line.text, 0)
+      onPresented?.()
       // Only mirror what was actually presented, starting with the first
       // clause of a new reply. Do not send the player's words to the editor.
       if (cue && this.shareLines && (accent || cue.sample !== undefined)) {
@@ -578,6 +609,7 @@ export class Conversation {
   }
   async say(text: string, task = this.begin(), voice = false, held = false, heard?: (final: string, reply: string) => boolean) {
     const requestText = withoutAddress(text, this.mateName, voice)
+    const exit = !held && !this.body.holding && !this.adult && endsAgreement(requestText)
     const pending = this.invitation
     this.invitation = undefined
     if (!held && this.adult && stopMotion(requestText)) {
@@ -585,7 +617,8 @@ export class Conversation {
       return
     }
     if (!held && this.body.motion?.active) {
-      if (stopMotion(requestText) || (this.adult && withdrawn(requestText, true)) || /^(?:请|你)?(?:别|不要|放开|先停|松开|我不想|我反悔)/.test(requestText)) {
+      if (exit || stopMotion(requestText) || (this.adult && withdrawn(requestText, true)) || /^(?:请|你)?(?:别|不要|放开|先停|松开|我不想|我反悔)/.test(requestText)) {
+        if (exit) this.closeDialogue()
         this.interrupt()
         return
       }
@@ -593,6 +626,7 @@ export class Conversation {
     }
     const action = !held && this.hooks.action(text, voice)
     if (action) {
+      if (exit) this.closeDialogue()
       if (pending) this.report('dismiss', { invitation: pending.id })
       this.end(task)
       action()
@@ -609,6 +643,8 @@ export class Conversation {
       // A language change applies to the next turn, never halfway through this one.
       const language = this.dialogueLanguage
       if (pending) await pending.presented
+      if (exit) this.presented = undefined
+      else if (this.presented) await this.presented
       const adultSession = this.session && await this.session
       if (signal.aborted || (this.adult && !adultSession)) return
       const context = this.hooks.context(held ? '' : text, voice)
@@ -617,10 +653,12 @@ export class Conversation {
       const propose = !held && this.hooks.motion?.(requestText)
       let proposed = false
       const cue = { user: text, place: context.place, token: this.body.performance.token }
+      const dialogue = adultSession ? undefined : { id: this.dialogueId, turn: ++this.dialogueTurn }
       const response = await request(
         'talk',
         {
           text,
+          dialogue,
           adultSession,
           replyTo: reply?.id,
           touchEnabled: this.body.senses?.enabled,
@@ -640,7 +678,13 @@ export class Conversation {
       let played = Promise.resolve(),
         first = true,
         streaming = true
-      for await (const { line, turn, error, offerSave, scripted, motion, quiet, accepted, proposal, private: transient } of records<TalkEvent>(response)) {
+      let unseen = 0, receipt: string | undefined
+      const acknowledge = () => {
+        if (!dialogue || !receipt || unseen || signal.aborted) return
+        this.presented = this.confirmReply(dialogue, receipt)
+        receipt = undefined
+      }
+      for await (const { line, turn, receipt: ticket, error, offerSave, scripted, motion, quiet, accepted, proposal, private: transient } of records<TalkEvent>(response)) {
         if (error) throw Error(error)
         if (signal.aborted) return
         if (quiet) this.hooks.caption('', '')
@@ -650,6 +694,7 @@ export class Conversation {
           if (!propose(motion, accepted ? reply?.kind : undefined)) this.hooks.toast('现在无法完成这个动作。请留一点空间再试。')
         }
         if (line) {
+          unseen++
           const spoken = { language, ...line }
           const clip = this.prepare(spoken, signal, scripted)
           const accent = first
@@ -658,13 +703,18 @@ export class Conversation {
             ? { ...proposal, place: context.place, until: performance.now() + replyWindow } : undefined
           const repeat = !adultSession && accent && heard?.(text, line.text)
           played = played.then(async () => {
-            await this.read(spoken, clip, signal, accent, repeat ? undefined : cue, invite)
+            await this.read(spoken, clip, signal, accent, repeat ? undefined : cue, invite, () => {
+              unseen--
+              acknowledge()
+            })
             // A slow stream may leave a gap after the last audible sentence.
             // Never let a cancelled reader light up a newer turn.
             if (streaming && !signal.aborted) this.body.waiting = true
           })
         }
         if (turn && !transient && !adultSession) {
+          receipt = ticket
+          acknowledge()
           if (!this.info.recent.some((t) => t.id === turn.id))
             this.info.recent = [...this.info.recent.slice(-11), turn]
           if (offerSave) this.hooks.suggestSave(turn.id)
@@ -765,18 +815,18 @@ export class Conversation {
     // A slower response must never restore a removed star or an erased chat.
     if (state.version < this.info.version) return
     const cleared = state.cleared > this.info.cleared
+    const switched = state.selection && state.selection.residentId !== this.info.selection?.residentId
     // An absent greeting means the nickname may have been withdrawn.
     delete this.info.greetingName
     const previousName = this.mateName
     Object.assign(this.info, state)
-    if (this.adult && (!this.info.adultMotion || !this.info.motion)) this.setAdult(false)
+    if (this.adult && (switched || !this.info.adultMotion || !this.info.motion)) this.setAdult(false)
     if (state.motion === false) this.body.motion?.stop()
     if (!this.info.japaneseVoice) this.language = 'zh'
     if (this.mateStatus && previousName !== this.mateName) this.status(this.mateStatus)
-    if (cleared) {
+    if (cleared || switched) {
       this.last = undefined
-      this.cancel()
-      this.closeMic()
+      this.endSession()
       this.hooks.cleared()
     }
     this.hooks.change()
