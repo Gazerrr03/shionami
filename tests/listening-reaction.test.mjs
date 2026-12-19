@@ -73,7 +73,7 @@ test('only a direct listening request takes the existing let-me-finish path', as
 test('an actual voice gate publishes a reaction before completion without dispatching dialogue', async () => {
   const { createServer } = await import('vite')
   const server = await createServer({ configFile:false, appType:'custom',
-    server:{ middlewareMode:true, watch:null, hmr:false }, optimizeDeps:{ noDiscovery:true } })
+    server:{ middlewareMode:true, watch:null, hmr:false, ws:false }, optimizeDeps:{ noDiscovery:true } })
   try {
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const ready of [false, true]) {

@@ -1,5 +1,6 @@
 import type { SpeechProgress } from './listen.ts'
 import type { DeepSeekPerformance } from '../game/deepseek-performance.ts'
+import type { PerformanceHistory } from '../game/performance-observation.ts'
 import { routePerformance, skipListening } from '../game/performance-router.mjs'
 
 type Cue = { id: string, version: number, status: string }
@@ -25,15 +26,17 @@ function reliable(text: string) {
 export class ListeningReaction {
   private actor: DeepSeekPerformance
   private pool: Cue[]
+  private history?: PerformanceHistory
   private utterance = 0
   private revision = 0
   private previous?: string
   private closed = false
   private seen = new Set<string>()
 
-  constructor(actor: DeepSeekPerformance, pool: Cue[]) {
+  constructor(actor: DeepSeekPerformance, pool: Cue[], history?: PerformanceHistory) {
     this.actor = actor
     this.pool = pool
+    this.history = history
   }
 
   private choose(text: string) {
@@ -49,7 +52,7 @@ export class ListeningReaction {
   }
 
   update(event: SpeechProgress) {
-    if (event.utteranceId < this.utterance) return 'stale'
+    if (this.history?.active === false || event.utteranceId < this.utterance) return 'stale'
     if (event.utteranceId !== this.utterance) {
       this.withdraw()
       this.utterance = event.utteranceId
@@ -74,7 +77,8 @@ export class ListeningReaction {
     const id = choice.skill.id
     if (this.previous && this.previous !== id) this.withdraw()
     if (this.seen.has(id)) return 'hold'
-    const result = this.actor.play(choice, this.actor.token, this.seen.size ? 'correction' : 'fresh')
+    const observation = this.history?.propose('listener', choice.skill)
+    const result = this.actor.play(choice, this.actor.token, this.seen.size ? 'correction' : 'fresh', observation)
     if (result === 'started') {
       this.previous = id
       this.seen.add(id)
@@ -88,7 +92,7 @@ export class ListeningReaction {
     const shown = !this.closed && this.utterance === utteranceId &&
       (this.actor.active === undefined || this.actor.displaying) ? this.previous : undefined
     return (final: string, reply: string) => {
-      if (!shown) return false
+      if (!shown || this.history?.active === false) return false
       const choice = this.choose(final)
       if (!choice || choice.skill.id !== shown) return false
       // A short fragment like “原来” alone cannot veto “原来你还记得”.

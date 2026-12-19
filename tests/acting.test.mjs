@@ -66,7 +66,7 @@ test('a semantic stop leaves the next clause of the same turn playable', async (
 
 test('missing audio onset keeps a timed caption and skips the accent', async () => {
   const { createServer } = await import('vite')
-  const server = await createServer({ configFile:false, server:{ middlewareMode:true, watch:null, hmr:false }, optimizeDeps:{ noDiscovery:true } })
+  const server = await createServer({ configFile:false, server:{ middlewareMode:true, watch:null, hmr:false, ws:false }, optimizeDeps:{ noDiscovery:true } })
   try {
     const { Conversation } = await server.ssrLoadModule('/src/app/conversation.ts')
     for (const fail of [false,true]) {

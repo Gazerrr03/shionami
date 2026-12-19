@@ -208,6 +208,7 @@ async function boot() {
       el('again').hidden = el('lobby').hidden = true
       el('hud').hidden = false
       player.locked = false
+      chat.startSession()
       active = true
       last = performance.now()
       renderer.setAnimationLoop(draw)
@@ -305,6 +306,9 @@ async function boot() {
     chat.audio.stopMusic()
     chat.endSession()
     chat.audio.suspend(true)
+  })
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted && active && !revoked) chat.startSession()
   })
   renderer.domElement.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()

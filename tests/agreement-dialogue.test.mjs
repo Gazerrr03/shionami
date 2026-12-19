@@ -238,8 +238,8 @@ async function client(t, home) {
     performance: new DeepSeekPerformance(), palm: {}, gait: {}, gesture: { release() {}, start() {} },
     acknowledge() {},
   }
-  const chat = new Conversation({ selection: (await home.state()).selection, speech: true, recent: [], mate: { name: '小晴' } }, body, {
-    glance() {}, status() {}, action() {}, change() {}, replyFinished() {}, collect: () => false,
+  const chat = new Conversation({ selection: (await home.state()).selection, version: 1, cleared: 0, speech: true, recent: [], mate: { name: '小晴' } }, body, {
+    glance() {}, status() {}, action() {}, change() {}, cleared() {}, replyFinished() {}, collect: () => false,
     context: () => ({ place: 'room' }), toast: message => errors.push(message),
     caption(speaker, text, ttl) {
       if (speaker === 'mate' && ttl === 0) captions.push(text)
@@ -346,12 +346,54 @@ test('a call keeps the agreement across turns and reconnect clears it', async t 
   assert.match(home.requests.at(-1).messages[0].content, /双方已说定.*嘴角动就算/)
   chat.endSession()
   assert.deepEqual(posted('dialogue').at(-1), { op: 'close', dialogue: before.dialogue })
+  chat.startSession()
   await chat.say('那我开始讲了。')
   const after = posted('talk').at(-1)
   assert.notEqual(after.dialogue.id, before.dialogue.id)
   assert.equal(after.dialogue.turn, 1)
   assert.doesNotMatch(home.requests.at(-1).messages[0].content, /双方已说定|嘴角动就算/)
 })
+
+for (const boundary of ['hangup', 'clear', 'resident']) {
+  test('agreement and sampled smile share a session boundary: ' + boundary, async t => {
+    const home = await game(t)
+    const { chat, posted } = await client(t, home)
+    home.answers.push('我同意。')
+    await chat.say(invite)
+    await chat.say('那我开始讲了。')
+    const old = posted('talk').at(-1).dialogue
+    assert.match(home.requests.at(-1).messages[0].content, /双方已说定.*嘴角动就算/)
+    const event = { kind: 'tentative', utteranceId: 1, revision: 1, audioMs: 2000, text: '我被录取了！' }
+    const listener = chat.listener
+    assert.equal(listener.update(event), 'started')
+    chat.body.performance.step(.25)
+    chat.interrupt()
+    chat.closeMic()
+    assert.equal(chat.recentPerformances().smile, 'corners-raised')
+    assert.equal(posted('dialogue').some(d => d.op === 'close'), false)
+    if (boundary === 'hangup') {
+      chat.endSession()
+      chat.apply({ version: 2, cleared: 1 })
+      assert.equal(chat.listener, listener)
+      chat.startSession()
+    } else if (boundary === 'clear') {
+      chat.apply({ version: 2, cleared: 1 })
+    } else {
+      chat.apply({ version: 2, selection: { residentId: 'another' } })
+    }
+    assert.deepEqual(posted('dialogue').filter(d => d.op === 'close'), [{ op: 'close', dialogue: old }])
+    assert.equal(listener.update({ ...event, utteranceId: 2 }), 'stale')
+    assert.deepEqual(chat.recentPerformances(), { smile: 'unknown', attempts: [] })
+    await chat.say('那我开始讲了。')
+    const fresh = posted('talk').at(-1).dialogue
+    assert.notEqual(fresh.id, old.id)
+    assert.equal(fresh.turn, 1)
+    assert.doesNotMatch(home.requests.at(-1).messages[0].content, /双方已说定|嘴角动就算/)
+    assert.equal(chat.listener.update(event), 'started')
+    chat.body.performance.step(.25)
+    assert.equal(chat.recentPerformances().smile, 'corners-raised')
+  })
+}
 
 test('only a delivered yes to switching removes the old challenge from subsequent model requests', async t => {
   const home = await game(t)
