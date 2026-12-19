@@ -1,4 +1,5 @@
 import { MathUtils, Quaternion, Vector3, type Object3D } from 'three'
+import { finRoll } from './part-arbitration.ts'
 
 type Bones = Record<string, Object3D>
 export type HairCue = { curl?: number, fins?: number, tilt?: number, locks?: number }
@@ -95,7 +96,6 @@ export class HairMotion {
         clamp(-.13 * side + .004 * s * bounce, -.026, .026))
       a['BangEnd' + i].follow(dt, 3.65 + .29 * s, .63, b.pitch * .63, b.roll * 1.31)
     }
-    const flinch = cue.fins ?? 0, angle = cue.tilt ?? 0
     for (const id of ['L', 'R']) {
       const s = id === 'L' ? 1 : -1
       const open = (cue.locks ?? 0) * (1 - pat * .75)
@@ -104,7 +104,7 @@ export class HairMotion {
       const away = clamp(-.04 * run - .03 * bounce - .042 * open - .017 * nod, -.09, .008)
       a['LockTip' + id].follow(dt, 3.25 + .14 * s, .72, away, swing)
       a['Wisp' + id].follow(dt, 2.82 + .23 * s, .53, away * .65 - .022 * run, swing * 1.17 + sway)
-      a['Fin' + id].follow(dt, 4.24, .65, -.018 * nod, s * (.223 * flinch * (1 - pat) - .32 * pat - .037 * bounce) + .097 * angle * (1 - pat))
+      a['Fin' + id].follow(dt, 4.24, .65, -.018 * nod, finRoll(s, cue, pat) - s * .037 * bounce)
     }
     a.Curl.follow(dt, 3.45, .48, -.052 * yaw - .055 * run + 1.3 * sway,
       .24 * pat - .206 * (cue.curl ?? 0) * (1 - pat) + .057 * bounce + .04 * nod)

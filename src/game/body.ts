@@ -9,6 +9,7 @@ import { Gait } from './gait.ts'
 import { Motion } from './motion.ts'
 import { Contact } from './contact.ts'
 import { DeepSeekTouch } from './deepseek-touch.ts'
+import { PartArbitration } from './part-arbitration.ts'
 import { DeepSeek } from './deepseek.ts'
 import { layerFace, DeepSeekPerformance } from './deepseek-performance.ts'
 import type { EventName, Mood } from './home'
@@ -57,6 +58,7 @@ export class Body {
   }
   readonly motion = new Motion(this)
   readonly gesture = new Gesture()
+  private readonly parts = new PartArbitration()
   readonly performance = new DeepSeekPerformance()
   private tilt = new HeadTilt()
   sky?: Stars
@@ -134,6 +136,9 @@ export class Body {
     this.motion.stop(true)
     this.senses.reset()
     this.performance.reset()
+    this.parts.reset()
+    this.mouth = 0
+    this.vowel = .28
     if (this.root instanceof DeepSeek) this.root.hair.reset()
     this.guitar = undefined
     this.stopLooking()
@@ -591,11 +596,9 @@ export class Body {
     const brow = (accent.brow ?? 0)
     b.Fringe.rotation.x = -0.022 * pat - 0.014 * breath - .045 * (accent.curl ?? 0)
     if (t > this.nextBlink + 0.233) this.nextBlink = t + 2.116 + Math.random() * 3.15
-    const blink = Math.max(
-      pat,
-      smoothLids(sip),
-      clamp(1 - Math.abs(t - this.nextBlink - 0.097) * 9.88, 0, 1),
-    )
+    const automatic = clamp(1 - Math.abs(t - this.nextBlink - 0.097) * 9.88, 0, 1)
+    const closure = Math.max(pat, smoothLids(sip))
+    const blink = Math.max(closure, automatic)
     if (t > this.nextLook) {
       this.nextLook = t + 0.491 + Math.random() * 1.57
       this.lookX = (Math.random() - 0.5) * 0.0017
@@ -641,8 +644,10 @@ export class Body {
       )
       iris.position.z = -iris.position.x * (side === 'L' ? -0.34 : 0.34)
     }
-    this.mouth = damp(this.mouth, clamp(this.amplitude, 0, 1), 32, dt)
-    const vowel = (this.vowel = damp(this.vowel, clamp(this.rounding, 0.045, 0.9), 18, dt))
+    const amplitude = Number.isFinite(this.amplitude) ? clamp(this.amplitude, 0, 1) : 0
+    const rounding = Number.isFinite(this.rounding) ? clamp(this.rounding, .045, .9) : .28
+    this.mouth = damp(this.mouth, amplitude, 32, dt)
+    const vowel = (this.vowel = damp(this.vowel, rounding, 18, dt))
     this.shape('Voice', 'aa', this.mouth * (1 - vowel))
     this.shape('Voice', 'oh', this.mouth * vowel)
     const smile = this.happy + (1 - this.happy) * (accent.smile ?? 0)
@@ -652,11 +657,12 @@ export class Body {
       if (still) this.root.hair.reset()
       const legs = Math.max(walking, this.pivot, shift, Number(seated))
       const both = Math.max(legs, rest, this.gesture.amount)
+      const hair = this.parts.hair(accent, pat, this.performance.releasing)
       this.root.animate(
         still ? 0 : dt,
         Math.max(both, wave, this.greeting, this.showing, leftTrack, this.energy),
         Math.max(both, touch, rightTrack, stargazing && this.sky ? this.sky.point : 0),
-        legs, seated, pat, reaction?.hair(accent) ?? accent, this.view === 'rail' || this.view === 'shore',
+        legs, seated, pat, reaction?.hair(hair) ?? hair, this.view === 'rail' || this.view === 'shore',
       )
       this.motion.settle(this.root, dt)
       reaction?.settle()
@@ -665,8 +671,8 @@ export class Body {
       const inner = this.empathy * .81 + this.question * .39
       const tint = this.performance.tint(this.root.emotion, this.motion.adult && !still && !reaction?.active)
       const pose = layerFace({
-        'Blink.L': Math.max(blink, this.motion.eyesClosed, signal('hand', .59),flinch*.75),
-        'Blink.R': Math.max(blink, this.motion.eyesClosed, flinch*.46),
+        'Blink.L': Math.max(closure, this.motion.eyesClosed, signal('hand', .59),flinch*.75),
+        'Blink.R': Math.max(closure, this.motion.eyesClosed, flinch*.46),
         'Brow.Inner.L': inner, 'Brow.Inner.R': inner,
         'Brow.Lift.L': lift + this.question * .5, 'Brow.Lift.R': lift,
         'Lid.Soft.L': this.empathy * .32, 'Lid.Soft.R': this.empathy * .32,
@@ -675,11 +681,11 @@ export class Body {
         LookSide: b.IrisR.position.x * 185, LookDown: Math.max(0, -b.IrisR.position.y * 300),
         Blush: Math.max(tint.z, pat * .83 + this.happy * .16 + this.motion.warmth + feedback*.32),
       }, accent, canLook && !reaction?.active)
-      this.root.face.apply(
-        reaction?.face(pose) ?? pose,
-        this.speaking || this.mouth > 0.002 ? { open: this.mouth, round: vowel } : undefined,
-      )
-    }
+      this.root.face.write(this.parts.face(
+        dt, reaction?.face(pose) ?? pose, automatic,
+        { active: this.speaking || amplitude > .002, open: this.mouth, round: vowel },
+      ))
+    } else this.parts.reset()
     this.costume?.update(dt)
   }
 }
