@@ -11,6 +11,7 @@ export async function* runTurn({
 }) {
   const { tools } = turn
   let steps = 0
+  let complete = false
   const used = new Set()
   const results = new Map()
   const outstanding = () => tools.filter((t) => t.required && !used.has(t.name)).map((t) => t.name)
@@ -53,6 +54,7 @@ export async function* runTurn({
       // rounds until we have a final reply that passes the host's checks.
       if (event.type === 'delta' && !tools.length) yield event.text
       if (event.type !== 'reply') continue
+      complete = event.complete
       if (finish) break
       if (tools.length) {
         if (outstanding().length || !event.complete) break
@@ -71,6 +73,7 @@ export async function* runTurn({
     yield fallback?.(results) ?? '[think]这次没能确认。'
   } finally {
     // The consumer can stop early, e.g. after a speech length limit.
+    if (!complete) trace.incomplete = true
     stop.abort()
   }
 }

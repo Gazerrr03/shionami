@@ -18,6 +18,7 @@ import { mkdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { createDesire, ordinaryConfig, canStart } from './desire.mjs'
 import { decideIntimacy } from './intimacy.mjs'
+import { createAgreements, validDialogue } from './agreements.mjs'
 
 async function read(req, limit) {
   let size = 0
@@ -40,6 +41,7 @@ export function api({
 } = {}) {
   mkdirSync(dirname(statePath), { mode: 0o700, recursive: true })
   const journal = createJournal(statePath)
+  const agreements = createAgreements()
   const studio = expressionStudio(statePath === localFiles.journal ? localFiles.drafts : undefined)
   const readSettings = gameSettings(settingsPath)
   const activeProvider = () => resolveProvider(config, byokPath)
@@ -61,7 +63,13 @@ export function api({
   if (config) warmup().catch(() => console.warn('本地语音预热未完成，使用时会重试'))
   const synth = serial()
   const listen = serial(2)
-  let busy = false
+  let busy
+  function cancelSuperseded() {
+    if (busy?.round && !busy.round.current()) {
+      busy.abort.abort()
+      busy = undefined
+    }
+  }
   const enabled = () => !!activeProvider() && canStart(readSettings().config)
   async function consider(session, token, plan, settings, signal) {
     const guard = AbortSignal.any([signal, plan.controller.signal, AbortSignal.timeout(22_000)])
@@ -129,6 +137,18 @@ export function api({
       }
       const data = JSON.parse((await read(req, 8192)).toString())
       if (!data || typeof data !== 'object' || Array.isArray(data)) return send(400, {})
+      const host = { residentId: publicSelection.residentId, paired }
+      if (path === '/api/dialogue') {
+        if (!validDialogue(data.dialogue)) return send(400, {})
+        if (data.op === 'close') {
+          const applied = agreements.close(host, data.dialogue)
+          if (applied) cancelSuperseded()
+          return send(200, { applied })
+        }
+        if (data.op !== 'presented' || typeof data.receipt !== 'string') return send(400, {})
+        const applied = agreements.presented(host, data.dialogue, data.receipt)
+        return send(200, { applied })
+      }
       if (path === '/api/adult') {
         const { op, token } = data
         if (!enabled()) {
@@ -184,6 +204,7 @@ export function api({
         if (busy) return send(409, {})
         if (!single) {
           journal.forget()
+          agreements.clear()
           studio.clear()
           desire.clear()
         } else if (!journal.remove(data.id)) return send(404, {})
@@ -222,6 +243,7 @@ export function api({
       }
       if (path !== '/api/talk') return send(404, {})
       if (
+        (data.dialogue !== undefined && !validDialogue(data.dialogue)) ||
         ![undefined, 'rest', 'playing'].includes(data.recital) ||
         ![undefined, 'leading', 'waiting', 'paused'].includes(data.stroll) ||
         [data.section, data.companionSection].some(
@@ -232,7 +254,6 @@ export function api({
         )
       )
         return send(400, {})
-      if (busy) return send(409, {})
       const settings = readSettings()
       const privateTurn = data.body?.adult === true
       const token = data.adultSession
@@ -242,15 +263,20 @@ export function api({
       if (!privateTurn && (token !== undefined || data.replyTo !== undefined)) return send(403, {})
       if (privateTurn && (!session || session.paired !== paired || !enabled() || data.body.version !== 1))
         return send(403, {})
-      const valid = () => !abort.signal.aborted && (!session ||
+      const scoped = !session && data.dialogue !== undefined
+      const round = scoped ? agreements.begin(host, data, journal.snapshot().mate.name, !!busy) : undefined
+      if (scoped ? !round : busy) return send(409, {})
+      cancelSuperseded()
+      const valid = () => !abort.signal.aborted && (!round || round.current()) && (!session ||
         (enabled() && settings.revision === readSettings().revision && desire.get(token) === session))
-      busy = true
+      busy ??= { abort, round }
       try {
         res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
         const emit = (payload) => {
           if (valid()) res.write(JSON.stringify(payload) + '\n')
         }
-        const state = () => session ? { ...journal.snapshot(), recent: session.recent.slice() } : journal.snapshot()
+        const state = () => session ? { ...journal.snapshot(), recent: session.recent.slice() }
+          : agreements.context(journal.snapshot(), round)
         const snapshot = state()
         const finish = (text, mood, meta) => {
           if (!valid()) return
@@ -259,9 +285,18 @@ export function api({
             session.recent = [...session.recent.slice(-5), turn]
             emit({ turn, ...meta, private: true, offerSave: false })
           } else {
-            emit({ turn: journal.add(data, text, mood), ...meta })
+            const turn = journal.add(data, text, mood)
+            const modelReply = meta.source === 'model' && !meta.agent.fallback && !meta.agent.expression && !meta.agent.incomplete
+            const receipt = round?.record(turn, modelReply)
+            emit({ turn, receipt, ...meta })
             clock.publish()
           }
+        }
+        if (round?.stopped && (!round.facts.pending || busy.abort !== abort)) {
+          const text = data.language === 'ja' ? 'うん、ここでやめよう。' : '好，我们停下。我在听。'
+          emit({ line: { text, mood: 'soft', language: data.language }, scripted: true })
+          finish(text, 'soft', { source: 'agreement' })
+          return
         }
         if (data.reference !== undefined && !snapshot.saved.some((t) => t.id === data.reference)) {
           emit({ error: 'unstarred' })
@@ -363,7 +398,7 @@ export function api({
             }) + '\n',
           )
       } finally {
-        busy = false
+        if (busy?.abort === abort) busy = undefined
         res.end()
       }
     } catch (err) {

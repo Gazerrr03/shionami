@@ -195,8 +195,7 @@ async function boot() {
     el('fade').classList.remove('on')
     body.palm.stop()
     chat.audio.stopMusic()
-    chat.cancel()
-    chat.closeMic()
+    chat.endSession()
     active = false
     renderer.setAnimationLoop(null)
     chat.audio.suspend(true)
@@ -304,8 +303,7 @@ async function boot() {
   window.addEventListener('pagehide', () => {
     chat.setAdult(false)
     chat.audio.stopMusic()
-    chat.closeMic()
-    chat.cancel()
+    chat.endSession()
     chat.audio.suspend(true)
   })
   renderer.domElement.addEventListener('webglcontextlost', (e) => {

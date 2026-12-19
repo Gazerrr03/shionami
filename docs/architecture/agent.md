@@ -10,6 +10,7 @@ Agent Harness 管理一次互动中模型能看到什么、能请求什么、什
 | --- | --- | --- |
 | 一说话就得到固定回答 | [游戏入口](../../server/api.mjs) 和 [分流](../../server/mate-context.mjs) | 核对会话、权限、输入与预演。命中场景、故事或明确回忆时直接答复，可能根本没走 Pi |
 | 叫错名字，引用了旧事 | [住户与角色](../../server/project.mjs)、[配置](../../server/mate-config.mjs)、[回忆](../../server/recall.mjs) | 角色提供人设，住户提供关系记录。核对引用、记忆上限、选中的历史和覆盖配置 |
+| 忘了这一局的规则，或打断后仍然开局 | [互动约定](agreements.md) | 核对最终听写、双方表态、字幕送达和会话轮次。待确认的改法与生效规则分开读取 |
 | 忘记已开放的能力 | [当轮候选](../../server/mate-context.mjs)、[世界工具](../../server/mate-tools.mjs)、[动作工具](../../server/motion-tool.mjs) | 从本轮输入和实时状态得到候选，再按项目策略与个人设置筛选。可见、可请求、已执行是三种状态 |
 | 模型没答、重复调用或答非所问 | [一轮对话](../../agent/runtime/turn.mjs)、[模型连接](../../server/model.mjs) | 看本轮的模型步数、工具结果、取消和回退。密钥和请求地址由宿主管理 |
 | 字幕正确但声音不对 | [分句](../../server/agent.mjs)、[台词复核](../../server/presence.mjs)、[合成](../../server/speech.mjs)、[播放](../../src/app/conversation.ts) | 核对实际交付的句子、语言、音色、播放和打断。首个模型片段、可朗读首段、首包和开口发生在不同时刻 |
