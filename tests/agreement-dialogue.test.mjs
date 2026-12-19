@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
-import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { defaultMateConfig, spPresets } from '../server/mate-config.mjs'
 import { api } from '../server/api.mjs'
 import { saveByokConfig } from '../server/byok.mjs'
 import { response, call } from './fixtures/pi-stream.mjs'
@@ -15,7 +16,7 @@ const reply = (text, finish) => response([{ content: '[soft]' }, { content: text
 
 // Real HTTP handler, Pi adapter, clause review and journal. Replace only the
 // provider SSE. No startup warm-up, user model settings, saves or fixed port.
-async function game(t) {
+async function game(t, profile) {
   mkdirSync('.work', { recursive: true })
   const dir = mkdtempSync('.work/agreements-')
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -24,7 +25,9 @@ async function game(t) {
   saveByokConfig({ version: 1, activeId: 'stub', profiles: [
     { id: 'stub', name: 'offline', baseUrl: 'https://example.invalid/v1', model: 'stub' },
   ] }, byokPath)
-  const route = api({ statePath, byokPath, config: null })
+  const settingsPath = join(dir, 'profile.json')
+  if (profile) writeFileSync(settingsPath, JSON.stringify(profile))
+  const route = api({ statePath, byokPath, config: null, settingsPath })
   const server = createServer((req, res) => route(req, res, req.url))
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
@@ -384,6 +387,14 @@ for (const boundary of ['hangup', 'clear', 'resident']) {
     assert.deepEqual(posted('dialogue').filter(d => d.op === 'close'), [{ op: 'close', dialogue: old }])
     assert.equal(listener.update({ ...event, utteranceId: 2 }), 'stale')
     assert.deepEqual(chat.recentPerformances(), { smile: 'unknown', attempts: [] })
+    if (boundary === 'resident') {
+      // This server hosts only the original resident. Mismatched clients
+      // must not receive even the original resident's ordinary reply.
+      const foreign = await home.post('talk', { text: '那我开始讲了。',
+        dialogue: { id: crypto.randomUUID(), turn: 1 }, observation: { residentId: 'another' } })
+      assert.equal(foreign.status, 409)
+      chat.apply({ version: 3, selection: (await home.state()).selection })
+    }
     await chat.say('那我开始讲了。')
     const fresh = posted('talk').at(-1).dialogue
     assert.notEqual(fresh.id, old.id)
@@ -437,4 +448,242 @@ test('an exit with an invitation reaches Pi free of the old rules, without autho
     assert.doesNotMatch(JSON.stringify(next.prompts), /憋笑|比谁先笑|嘴角|露齿/)
     assert.equal(await change.show(), false)
   }
+})
+
+// #63. Observe the two actual decision inputs, not the journal or the
+// model's interpretation. No skill is published and the fake actor is silent.
+function decisions(chat) {
+  const speaking = [], listening = []
+  chat.acting.decide = input => {
+    speaking.push(input)
+    return { action: 'none', reason: 'no-match' }
+  }
+  const route = chat.listener.decide
+  chat.listener.decide = (input, pool) => {
+    listening.push(input)
+    return route(input, pool)
+  }
+  chat.audio.play = async (_clip, _signal, onset) => {
+    onset()
+    await new Promise(resolve => setImmediate(resolve))
+  }
+  return { speaking, listening }
+}
+
+test('shared inputs follow delivery, revisions and emitted controls, without treating plans as smiles', async t => {
+  const home = await game(t)
+  const { chat, posted } = await client(t, home)
+  const { speaking, listening } = decisions(chat)
+  const same = '你还真记得啊。'
+  const preview = (revision, text) => chat.listener.update({
+    utteranceId: 1, revision, audioMs: 1800, kind: 'update', text,
+  })
+  const ask = async () => {
+    await chat.say(same)
+    assert.equal(speaking.at(-1).history[0].text, same)
+    return [home.requests.at(-1).messages[0].content, speaking.at(-1).facts]
+  }
+  const [before, first] = await ask()
+  assert.doesNotMatch(before, /双方已说定|实际采样/)
+  assert.equal(first.active, null)
+  assert.equal(first.place, 'room')
+  assert.equal(first.companion, 'room')
+  assert.equal(first.holdingHand, false)
+  home.answers.push('我同意。')
+  await chat.say(invite)
+  assert.equal(speaking.at(-1).facts.active, null)
+  await chat.presented
+  assert.equal(preview(1, '我同意。'), 'listen')
+  assert.equal(preview(2, '我不同意。'), 'listen')
+  assert.equal(preview(1, '我同意。'), 'stale')
+  assert.deepEqual(listening.map(i => [i.text, i.facts.phase, i.facts.revision]),
+    [['我同意。', 'tentative', 1], ['我不同意。', 'tentative', 2]])
+  assert.equal(listening[1].facts.active.terms.rule, '嘴角动就算')
+  assert.equal(listening[1].facts.memory, undefined)
+  assert.equal(posted('talk').length, 2)
+  const proposal = chat.performances.propose('listener', { id: 'pretend-smile', version: 1 })
+  proposal.start()
+  const [agreed, plan] = await ask()
+  assert.match(agreed, /双方已说定.*嘴角动就算/)
+  assert.doesNotMatch(agreed, /实际采样/)
+  assert.equal(plan.observed, 'unknown')
+  assert.deepEqual(plan.active, listening[1].facts.active)
+  assert.equal(preview(3, '我被录取了！'), 'started')
+  chat.body.performance.step(.25)
+  const [after, actual] = await ask()
+  assert.match(after, /实际采样到你的嘴角上扬/)
+  assert.equal(actual.observed, 'corners-raised')
+  assert.doesNotMatch(JSON.stringify(home.requests), /pretend-smile|attemptId|utteranceId|我被录取了/)
+  home.answers.push('我同意。')
+  await chat.say('行，那咱们换个玩法吧。')
+  assert.deepEqual(speaking.at(-1).facts.active, plan.active)
+  await chat.presented
+  preview(4, same)
+  assert.equal(listening.at(-1).facts.active, null)
+  const [changed, ended] = await ask()
+  assert.doesNotMatch(changed, /嘴角动就算|双方已说定/)
+  assert.equal(ended.active, null)
+})
+
+test('granted recall precedes presentation, interruption hides the unsaid suffix, withdrawal wins over queued audio', { timeout: 12000 }, async t => {
+  const home = await game(t)
+  const seed = await home.session()('我喜欢蓝色咖啡杯，私藏甲，帮我摇一下风铃。', '只在档案里的回答。')
+  const id = seed.last.turn.id
+  await home.post('star', { id, value: true })
+  await home.post('moment', { action: 'pick' })
+  const { chat, captions, posted } = await client(t, home)
+  Object.assign(chat.info, await home.state(), { speech: true, chineseVoice: true })
+  const { speaking } = decisions(chat)
+  const same = '小屋里的咖啡杯，你还真记得啊。'
+  const blocked = Promise.withResolvers(), later = Promise.withResolvers(), recorded = Promise.withResolvers()
+  chat.hooks.change = () => recorded.resolve()
+  const play = chat.audio.play
+  chat.audio.play = async (...args) => {
+    if (captions.length) {
+      blocked.resolve()
+      await later.promise
+    }
+    await play(...args)
+  }
+  home.answers.push('嗯，我记得。还有那盏橙灯。')
+  const pending = chat.say(same)
+  await Promise.all([blocked.promise, recorded.promise])
+  assert.deepEqual(captions, ['嗯，我记得。'])
+  assert.equal(speaking.length, 1)
+  const { facts } = speaking[0]
+  const request = home.requests.at(-1)
+  assert.match(request.messages[0].content, /私藏甲/)
+  assert.match(request.messages[0].content, /鲸鱼小包/)
+  assert.equal(request.tools, undefined)
+  assert.equal(facts.story, 'bag')
+  assert.equal(facts.memory.saved, 1)
+  assert.equal(facts.presentedClauses, 1)
+  assert.equal(facts.heard, 'unknown')
+  assert.doesNotMatch(JSON.stringify([speaking, chat.acting.trace]), /私藏甲|只在档案|橙灯|摇一下风铃|receipt|residentId/)
+  chat.interrupt()
+  later.resolve()
+  await pending
+  assert.equal(speaking.length, 1)
+  chat.audio.play = play
+  await chat.say(same)
+  assert.doesNotMatch(JSON.stringify(home.requests.at(-1)), /橙灯/)
+  assert.equal(posted('talk').at(-1).observation.presentedTurn, undefined)
+  const queued = Promise.withResolvers(), resume = Promise.withResolvers()
+  chat.audio.play = async (...args) => {
+    queued.resolve()
+    await resume.promise
+    await play(...args)
+  }
+  const next = chat.say(same)
+  await queued.promise
+  assert.equal(chat.facts.current(chat.performances).presentedClauses, 0)
+  assert.equal(chat.facts.current(chat.performances).memory.saved, 1)
+  await chat.memory(id, false)
+  resume.resolve()
+  await next
+  assert.equal(chat.facts.current(chat.performances), undefined)
+  assert.equal(speaking.length, 2)
+  chat.audio.play = play
+  await chat.say(same)
+  assert.equal(speaking.at(-1).facts.memory.saved, 0)
+  assert.equal(speaking.at(-1).facts.story, 'bag')
+  assert.doesNotMatch(home.requests.at(-1).messages[0].content, /私藏甲/)
+  assert.match(JSON.stringify(home.requests.at(-1).messages.slice(1)), /私藏甲/) // independently recent
+  await chat.erase({ id })
+  await chat.say(same)
+  assert.doesNotMatch(JSON.stringify(home.requests.at(-1)), /私藏甲|橙灯/)
+  assert.equal(speaking.at(-1).facts.memory.saved, 0)
+})
+
+test('card, explicit lookup and required tool keep distinct scopes on both real paths', async t => {
+  const home = await game(t)
+  const seed = home.session()
+  const a = (await seed('我喜欢蓝色咖啡杯。')).last.turn.id
+  const b = (await seed('我喜欢红色咖啡杯。')).last.turn.id
+  for (const id of [a,b]) await home.post('star', { id, value: true })
+  const { chat } = await client(t, home)
+  const { speaking } = decisions(chat)
+  chat.hooks.context = () => ({ place: 'room', reference: a })
+  await chat.say('还记得我喜欢的咖啡杯吗？')
+  assert.deepEqual(speaking.at(-1).facts.memory, { route: 'card' })
+  assert.match(JSON.stringify(home.requests.at(-1)), /蓝色咖啡杯/)
+  assert.doesNotMatch(JSON.stringify(home.requests.at(-1)), /红色咖啡杯/)
+  chat.hooks.context = () => ({ place: 'room' })
+  await chat.say('还记得我喜欢的咖啡杯吗？')
+  assert.deepEqual(speaking.at(-1).facts.memory, { route: 'explicit', selected: 'recent' })
+  home.answers.push(() => call('read_clock', 'clock'), body => reply(body.messages.at(-1).content))
+  await chat.say('现在几点了？')
+  assert.deepEqual(speaking.at(-1).facts.memory, { route: 'direct' })
+  assert.doesNotMatch(JSON.stringify(home.requests.slice(-2)), /咖啡杯/)
+  assert.doesNotMatch(JSON.stringify(speaking.map(i => i.facts)), /咖啡杯|蓝色|红色/)
+})
+
+test('private session rejects ordinary observations and cannot read ordinary notes, stars or rules', async t => {
+  const profile = structuredClone(defaultMateConfig)
+  profile.profile = 'adult-romance'
+  profile.systemPrompt = spPresets.find(p => p.id === profile.profile).systemPrompt
+  profile.memory.notes = [{ enabled: true, text: '常驻乙' }]
+  const home = await game(t, profile)
+  const say = home.session()
+  const star = await say('我喜欢蓝色咖啡杯，私藏甲。')
+  await home.post('star', { id: star.last.turn.id, value: true })
+  const agreed = await say(invite, '我同意。')
+  assert.ok(await agreed.show())
+  const { token } = await (await home.post('adult', { op: 'open', confirm: true })).json()
+  assert.ok(token)
+  const data = {
+    text: '聊聊咖啡杯吧。', body: { version: 1, adult: true, free: true, distance: 1.4 },
+    adultSession: token, dialogue: agreed.dialogue,
+    observation: { residentId: (await home.state()).selection.residentId, observed: 'corners-raised' },
+  }
+  const count = home.requests.length
+  const res = await home.post('talk', data)
+  const records = (await res.text()).trim().split('\n').map(s => JSON.parse(s))
+  assert.equal(records.at(-1).private, true)
+  assert.ok(records.every(r => !r.facts))
+  assert.ok(home.requests.length > count)
+  assert.doesNotMatch(JSON.stringify(home.requests.slice(count)), /私藏甲|常驻乙|实际采样|双方已说定/)
+  assert.equal((await home.post('adult', { op: 'close', token })).status, 200)
+  assert.doesNotMatch(JSON.stringify((await home.state()).recent), /聊聊咖啡杯/)
+})
+
+test('a late receipt after removal cannot reopen a challenge, and no actor is needed to chat', async t => {
+  const home = await game(t)
+  const say = home.session()
+  const pending = await say(invite, '我同意。')
+  assert.equal((await home.post('remove', { id: pending.last.turn.id, confirm: true })).status, 200)
+  assert.equal(await pending.show(), false)
+  const { chat } = await client(t, home)
+  chat.actingEnabled = false
+  chat.acting.decide = () => assert.fail('disabled actor')
+  await chat.say('你还真记得啊。')
+  assert.doesNotMatch(JSON.stringify(home.requests.at(-1)), /嘴角动就算|双方已说定|实际采样/)
+  assert.equal(chat.info.recent.at(-1).text, '我在听。')
+  assert.deepEqual(chat.acting.trace, [])
+})
+
+test('revoking a saved source cancels a pending Pi answer before it can publish a line or a receipt', { timeout: 8000 }, async t => {
+  const home = await game(t)
+  const say = home.session()
+  const seed = await say('我喜欢蓝色咖啡杯。')
+  const id = seed.last.turn.id
+  await home.post('star', { id, value: true })
+  const started = Promise.withResolvers(), finish = Promise.withResolvers()
+  const residentId = (await home.state()).selection.residentId
+  const waiting = say('聊聊咖啡杯。', async (_, signal) => {
+    started.resolve(signal)
+    await finish.promise
+    return reply(invite)
+  }, { observation: { residentId, observed: 'unknown' } })
+  const signal = await started.promise
+  try {
+    await home.post('star', { id, value: false })
+    assert.ok(signal.aborted)
+  } finally {
+    finish.resolve()
+  }
+  const { records } = await waiting
+  assert.equal(records.length, 1)
+  assert.equal(records[0].facts.memory.saved, 1)
+  assert.equal((await home.state()).recent.length, 1)
 })

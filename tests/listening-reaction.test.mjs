@@ -118,3 +118,15 @@ test('a correction made during a fade is also cancellable without another ASR up
   assert.deepEqual(actor.step(.2),{})
   assert.deepEqual(actor.step(.2),{})
 })
+
+test('a handoff captured before correction or reset cannot suppress a later reply', () => {
+  for (const reason of ['update', 'resume', 'empty', 'reset', 'finish']) {
+    const { actor, listener, event } = rehearsal()
+    event(good)
+    actor.step(.25)
+    const heard = listener.handoff(1)
+    if (reason === 'update') event(bad, 2)
+    else listener.update({ kind: 'revoke', utteranceId: 1, revision: 1, reason })
+    assert.equal(heard(good, '真替你开心'), reason === 'finish', reason)
+  }
+})

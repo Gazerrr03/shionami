@@ -1,8 +1,9 @@
 import { localFiles, publicSelection } from './project.mjs'
 import { dirname } from 'node:path'
-import { clauses, createJournal, messages } from './agent.mjs'
+import { clauses, createJournal, messages, roomFacts } from './agent.mjs'
 import { provider, startModel, streamText } from './model.mjs'
-import { mateLoop } from './loop.mjs'
+import { dialoguePlan } from './loop.mjs'
+import { observation, selectedMemory } from './decision-facts.mjs'
 import { expressionStudio } from './expression-studio.mjs'
 import { hasRecognizer, recognize, synthesize, warmup, warmJapanese, wav, pace, preset } from './speech.mjs'
 import { hasChineseVoice, hasJapaneseVoice } from './voices.mjs'
@@ -47,9 +48,10 @@ export function api({
   const activeProvider = () => resolveProvider(config, byokPath)
   const startup = readSettings()
   const clock = changes()
+  let revoked = 0
   const current = () => {
     const state = journal.snapshot()
-    return { ...state, greetingName: greetingName(state), ...clock.state(), hasDrafts: studio.hasDrafts }
+    return { ...state, greetingName: greetingName(state), ...clock.state(), revoked, hasDrafts: studio.hasDrafts }
   }
   if (config?.local) {
     config.ready = startModel(config)
@@ -147,7 +149,7 @@ export function api({
         }
         if (data.op !== 'presented' || typeof data.receipt !== 'string') return send(400, {})
         const applied = agreements.presented(host, data.dialogue, data.receipt)
-        return send(200, { applied })
+        return send(200, { applied, active: applied ? agreements.active(host, data.dialogue) : undefined })
       }
       if (path === '/api/adult') {
         const { op, token } = data
@@ -191,7 +193,12 @@ export function api({
         return send(200, current())
       }
       if (path === '/api/star' && typeof data.id === 'string' && typeof data.value === 'boolean') {
+        const withdrawn = !data.value && journal.snapshot().saved.some(t => t.id === data.id)
         journal.star(data.id, data.value === true)
+        if (withdrawn) {
+          revoked = clock.state().version + 1
+          if (busy?.usesSaved) busy.abort.abort()
+        }
         clock.publish()
         return send(200, current())
       }
@@ -204,10 +211,10 @@ export function api({
         if (busy) return send(409, {})
         if (!single) {
           journal.forget()
-          agreements.clear()
           studio.clear()
           desire.clear()
         } else if (!journal.remove(data.id)) return send(404, {})
+        agreements.clear()
         clock.publish(true)
         return send(200, current())
       }
@@ -264,6 +271,9 @@ export function api({
       if (privateTurn && (!session || session.paired !== paired || !enabled() || data.body.version !== 1))
         return send(403, {})
       const scoped = !session && data.dialogue !== undefined
+      const observed = scoped ? observation(host, data) : undefined
+      if (scoped && data.observation && !observed) return send(409, {})
+      if (!observed) delete data.observation
       const round = scoped ? agreements.begin(host, data, journal.snapshot().mate.name, !!busy) : undefined
       if (scoped ? !round : busy) return send(409, {})
       cancelSuperseded()
@@ -275,9 +285,16 @@ export function api({
         const emit = (payload) => {
           if (valid()) res.write(JSON.stringify(payload) + '\n')
         }
-        const state = () => session ? { ...journal.snapshot(), recent: session.recent.slice() }
-          : agreements.context(journal.snapshot(), round)
+        const state = () => session ? { ...journal.snapshot(), saved: [], recent: session.recent.slice() }
+          : { ...agreements.context(journal.snapshot(), round), observed }
         const snapshot = state()
+        const share = memory => {
+          if (!observed) return
+          emit({ facts: {
+            residentId: host.residentId, dialogue: { id: data.dialogue.id, turn: data.dialogue.turn }, revoked,
+            active: snapshot.agreement?.active ?? null, story: snapshot.story, room: roomFacts(data), memory,
+          } })
+        }
         const finish = (text, mood, meta) => {
           if (!valid()) return
           if (session) {
@@ -294,6 +311,7 @@ export function api({
         }
         if (round?.stopped && (!round.facts.pending || busy.abort !== abort)) {
           const text = data.language === 'ja' ? 'うん、ここでやめよう。' : '好，我们停下。我在听。'
+          share({ route: 'scene' })
           emit({ line: { text, mood: 'soft', language: data.language }, scripted: true })
           finish(text, 'soft', { source: 'agreement' })
           return
@@ -330,8 +348,10 @@ export function api({
         if (response?.effect) data.affect = response.effect
         if (session && (!response.effect || response.effect.tone === '平静'))
           profile = { ...profile, systemPrompt: ordinaryConfig(profile).systemPrompt }
-        const scripted = scriptedReply(data, snapshot, journal.moments, profile)
+        if (session) profile = { ...profile, memory: { ...profile.memory, notes: [] } }
+        const scripted = scriptedReply(data, snapshot, session ? [] : journal.moments, profile)
         if (scripted) {
+          share(selectedMemory(scripted, data, profile))
           const { matched, source } = scripted
           if (session && matched.offerSave) {
             const text = data.language === 'ja' ? '今の会話は保存しないよ。' : '本次是私密对话，不会加入收藏。'
@@ -348,10 +368,14 @@ export function api({
         // Overlap the first Japanese load with the model's reply.
         if (japanese && data.muted !== true)
           warmJapanese()?.catch(() => console.warn('日语音色预热失败，播放时会重试'))
-        const { recent } = snapshot
+        const plan = dialoguePlan(data, state, profile, session ? undefined : studio)
+        const memory = selectedMemory(plan, data, profile)
+        busy.usesSaved = !!memory.saved || memory.route === 'card'
+        share(memory)
+        const recent = plan.memory?.recentTurns ? snapshot.recent.slice(-plan.memory.recentTurns) : []
         const agent = { runtime: 'pi', steps: 0, tools: [], configRevision: settings.revision }
-        const stream = mateLoop(
-          activeProvider(), data, state, abort.signal, agent, profile, session ? undefined : studio,
+        const stream = plan.run(
+          activeProvider(), abort.signal, agent,
           steps => {
             const current = readSettings().config
             if (abort.signal.aborted || !current.skills.compose_motion.enabled) return

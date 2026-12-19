@@ -105,7 +105,8 @@ export function relevant(query, items) {
     .map((m) => m.turn)
 }
 
-export function recall(input, { saved, recent, story, mate }, moments = []) {
+export function recall(input, { saved, recent, story, mate }, moments = [], selected = () => {}) {
+  const source = turn => selected(recent.includes(turn) ? 'recent' : 'saved')
   const text = words(withoutAddress(input.text, mate?.name, input.voice))
   const answer = (text, mood = 'soft') => ({ text, mood })
   if (/记忆怎么|怎么记住|记忆能保存|记忆多久|会保存.{0,6}对话/.test(text)) {
@@ -121,6 +122,7 @@ export function recall(input, { saved, recent, story, mate }, moments = []) {
       (t) => !/[?？]$/.test(t.user) && !/你知道|你觉得|你说|请记住|我是不是|没用|废物/.test(t.user),
     )
     if (!prior) return answer('你心里具体在想什么，我还不知道。', 'think')
+    source(prior)
     const quote = Array.from(prior.user).slice(0, 34).join('')
     return answer(
       '你刚才说「' +
@@ -133,16 +135,19 @@ export function recall(input, { saved, recent, story, mate }, moments = []) {
   if (nameQuery.test(text)) {
     const intro = lastName({ saved, recent })
     const name = playerName(intro)
+    if (name) source(intro)
     return name ? answer('你说过，可以叫你' + name + '。', 'smile') : missing()
   }
   if (
     /^(刚才|你|刚刚|也|刚才的)*(看到|看见|注意到)(了)?(那颗|刚才的|刚刚的)?流星(了)?(吗|没|没有|了吗)?$/.test(
       text,
     )
-  )
+  ) {
+    if (moments.includes('stars')) selected('episode')
     return moments.includes('stars')
       ? answer(episodes.stars[0], 'smile')
       : answer('我还没看到。我们可以一起等一会儿。')
+  }
   if (!recalled.test(text)) return null
   if (
     /我们|海玻璃|一起|风铃|做过|牵.{0,4}手|握.{0,4}手|流星|给我弹|给窗留一条缝|散步|走到海边/.test(
@@ -155,12 +160,16 @@ export function recall(input, { saved, recent, story, mate }, moments = []) {
     const glass = /海玻璃|海边|捡|风铃|沙滩/.test(text)
     const general = /一起做过|我们(以前|上次)(都|还)?做|我们(一起)?经历|我们.{0,4}发生过/.test(text)
     if (/海玻璃|捡到/.test(text) || (!specific && (glass || general))) {
+      if (story === 'chime' || story === 'bag') selected('home')
       if (story === 'chime')
         return answer('记得。一起捡到的那颗蓝色海玻璃，还挂在阳台的风铃上。', 'smile')
       if (story === 'bag') return answer('在海边捡到的那颗蓝色玻璃，还在我的鲸鱼包上。', 'smile')
     }
     const key = specific || (general ? last.at(-1) : undefined)
-    if (key && last.includes(key)) return answer(episodes[key][0], 'smile')
+    if (key && last.includes(key)) {
+      selected('episode')
+      return answer(episodes[key][0], 'smile')
+    }
     if (general) return answer('我还没有记下那段经历。你愿意提醒我一下吗？')
     return missing()
   }
@@ -169,6 +178,7 @@ export function recall(input, { saved, recent, story, mate }, moments = []) {
   if (!hit && /记住了什么|之前说过什么/.test(text)) hit = saved.at(-1)
   if (!hit && /还记得我[吗嘛]?$/.test(text)) hit = saved.findLast((t) => facts.test(t.user))
   if (!hit) return missing()
+  source(hit)
   const quote = Array.from(hit.user.replace(/\s+/g, ' ')).slice(0, 43).join('')
   return answer('我记得你说过，「' + quote + (hit.user.length > quote.length ? '…' : '') + '」', 'smile')
 }

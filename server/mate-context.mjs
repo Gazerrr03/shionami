@@ -18,8 +18,10 @@ export function scriptedReply(input, state, moments = [], config = defaultMateCo
   if (scene) return { source: 'scene', matched: scene }
   if (state.agreement && !input.reference && !input.held && /怎么比|什么规则|规则是什么|什么暗号|暗号是什么/.test(input.text))
     return null
-  const matched = recall(input, state, moments)
-  return matched ? { source: 'recall', matched } : null
+  if (input.reference) return null
+  let selected
+  const matched = recall(input, state, moments, source => { selected = source })
+  return matched ? { source: 'recall', matched, selected } : null
 }
 
 export function selectionPrompt(name, required, constraint = '') {
@@ -42,6 +44,9 @@ export function prepareTurn(input, state, config = defaultMateConfig, snapshot =
     skills: activatedSkills(config, input),
     instructions: [
       agreement,
+      state.observed === 'corners-raised'
+        ? '本次对话近30秒内，系统实际采样到你的嘴角上扬。这不能证明你想笑、玩家看到了或谁赢了。'
+        : state.observed === 'changed' && '本次对话近30秒内，系统采样到你的表情变化，是否笑过未知。',
       state.declinedAgreement && '玩家刚拒绝了你提出的玩法或改法。尊重这个决定，不要再劝。',
       motion.context,
       motion.tool && '动作由游戏执行，回复只写表情和台词，不输出动作、参数或代号。',

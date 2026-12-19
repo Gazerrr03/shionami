@@ -14,6 +14,7 @@ function key({ residentId, paired }, dialogue) {
 export function createAgreements() {
   const sessions = new Map()
   const history = new WeakMap()
+  const delivery = new WeakMap()
 
   function begin(host, input, name, busy = false) {
     const { dialogue } = input
@@ -26,6 +27,10 @@ export function createAgreements() {
     const stopped = ordinary && !!(before.active || before.pending || last?.receipt || last?.stopped) &&
       endsAgreement(text)
     if (busy && !stopped) return
+    // New clients piggyback the previous fully presented turn. A journal
+    // entry on its own proves generation, including after an interruption.
+    if (last?.delivery && input.observation?.presentedTurn === last.turn)
+      last.delivery.shown = true
     const facts = ordinary ? negotiate(before, 'player', text, dialogue.turn) : before
     const declined = !stopped && before.pending?.by === 'mate' && !facts.pending && facts.active === before.active
     const slot = { turn: dialogue.turn, facts, stopped }
@@ -40,6 +45,10 @@ export function createAgreements() {
       record(turn, fromModel) {
         if (recorded || !current()) return
         recorded = true
+        if (input.observation) {
+          slot.delivery = { shown: false }
+          delivery.set(turn, slot.delivery)
+        }
         const next = ordinary && (!stopped || facts.pending) && !declined && fromModel
           ? negotiate(facts, 'mate', turn.text, slot.turn)
           : facts
@@ -57,6 +66,7 @@ export function createAgreements() {
     const slot = sessions.get(key(host, dialogue))
     if (!slot?.receipt || slot.receipt !== receipt || slot.turn !== dialogue.turn) return false
     slot.facts = slot.next
+    if (slot.delivery) slot.delivery.shown = true
     delete slot.receipt
     delete slot.next
     return true
@@ -73,13 +83,17 @@ export function createAgreements() {
     const facts = round?.facts
     return {
       ...snapshot,
-      recent: snapshot.recent.filter(t => !history.has(t) || history.get(t) === facts),
+      recent: snapshot.recent.filter(t => delivery.get(t)?.shown !== false && (!history.has(t) || history.get(t) === facts)),
       agreement: facts?.active || facts?.pending ? structuredClone(facts) : undefined,
       declinedAgreement: !!facts && round.declined,
     }
   }
 
-  return { begin, presented, close, context, clear: () => sessions.clear() }
+  function active(host, dialogue) {
+    return structuredClone(sessions.get(key(host, dialogue))?.facts.active ?? null)
+  }
+
+  return { begin, presented, active, close, context, clear: () => sessions.clear() }
 }
 
 function describe({ terms }) {

@@ -6,21 +6,35 @@ import { agreementNote } from './agreements.mjs'
 
 // Game bindings. The harness sees this turn's capabilities and transport,
 // never the journal, credentials, device or studio workspace.
-export async function* mateLoop(config, input, snapshot, signal, trace, settingsSnapshot, studio, onMotion) {
+export function mateLoop(config, input, snapshot, signal, trace, settingsSnapshot, studio, onMotion) {
+  return dialoguePlan(input, snapshot, settingsSnapshot, studio).run(config, signal, trace, onMotion)
+}
+
+// Select once. Speech review and the local actor can inspect this selection
+// before streaming starts, without waiting for model output or a second lookup.
+export function dialoguePlan(input, snapshot, settingsSnapshot, studio) {
+  const state = snapshot()
+  const author = studio?.prepare(input, state.mate.name)
+  const turn = author
+    ? { tools: [author.tool], prompt: [{ role: 'system', content: author.prompt }, { role: 'user', content: input.text }] }
+    : prepareTurn(input, state, settingsSnapshot, snapshot)
+  return {
+    memory: turn.memory,
+    direct: !!turn.selection,
+    run: (config, signal, trace, onMotion) => run(config, input, state, turn, author, signal, trace, onMotion),
+  }
+}
+
+async function* run(config, input, state, turn, author, signal, trace, onMotion) {
   if (!config) throw new Error('unconfigured')
   if (config.local) await config.ready
   signal.throwIfAborted()
-  const state = snapshot()
-  const author = studio?.prepare(input, state.mate.name)
   if (author?.immediate) {
     trace.expression = { kind: 'missing' }
     signal.throwIfAborted()
     yield '[soft]' + author.immediate
     return
   }
-  const turn = author
-    ? { tools: [author.tool], prompt: [{ role: 'system', content: author.prompt }, { role: 'user', content: input.text }] }
-    : prepareTurn(input, state, settingsSnapshot, snapshot)
   const motion = turn.tools.find((t) => t.name === 'compose_motion')
   // Local Qwen sometimes writes stage directions in a speech tag. Ask it
   // for a structured choice on social turns. Empty steps explicitly opt out.

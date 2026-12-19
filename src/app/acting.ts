@@ -29,8 +29,12 @@ export class Acting {
     this.now = now
   }
 
-  cancel(hard = false) {
+  invalidate() {
     this.window++
+  }
+
+  cancel(hard = false) {
+    this.invalidate()
     if (hard) {
       this.actor.reset()
       this.last = undefined
