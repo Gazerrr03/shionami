@@ -16,6 +16,7 @@
 | Q–V · 分机位评审 | 眼神、面部几何、材质、领肩和礼服的 75 组同机位对照 | [记录](atelier-QV/study.md) · [预览](atelier-QV/index.html) |
 | Z2 · 披风布料 | 22 × 33 模拟点，对照 Z1 检查肩部折返、下摆和受风回弹 | [记录](mantle-Z2/study.md) · [预览](mantle-Z2/index.html) |
 | Z3 · 礼服分层 | 腰带、双翻领、肩章和贴肩发束分层，补 32 个状态的蒙皮检查 | [记录](wardrobe-Z3/study.md) · [预览](wardrobe-Z3/index.html) |
+| Z6 · 连续外套 | 门襟、肩背和双袖共用连续网格，支持整件显隐、布线与抬臂检查 | [记录](studies/wardrobe-Z6/study.md) · [预览](studies/wardrobe-Z6/index.html) · [单件外套](studies/wardrobe-Z6/Silver-Coat-Z6.glb) |
 
 这些版本仍是本机评审稿。网页的实时描线、风动和转面联动只在预览器中计算，独立 GLB 保留蒙皮、材质和形态键。
 
