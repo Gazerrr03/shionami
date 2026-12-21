@@ -1,0 +1,39 @@
+{
+  "Q": {
+    "weightedVertices": 476073,
+    "meshes": 321,
+    "bones": 22,
+    "packed": 7
+  },
+  "R": {
+    "weightedVertices": 476073,
+    "meshes": 321,
+    "bones": 22,
+    "packed": 7
+  },
+  "S": {
+    "weightedVertices": 476073,
+    "meshes": 321,
+    "bones": 22,
+    "packed": 7
+  },
+  "T": {
+    "weightedVertices": 488285,
+    "meshes": 342,
+    "bones": 22,
+    "packed": 7
+  },
+  "U": {
+    "weightedVertices": 506505,
+    "meshes": 369,
+    "bones": 22,
+    "packed": 7
+  },
+  "V": {
+    "weightedVertices": 506505,
+    "meshes": 369,
+    "bones": 22,
+    "packed": 7,
+    "driverTrials": 27
+  }
+}

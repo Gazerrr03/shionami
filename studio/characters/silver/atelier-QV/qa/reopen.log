@@ -1,0 +1,15 @@
+00:01.413  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/atelier-QV/review/Silver-Q.blend"
+Q {'weightedVertices': 476073, 'meshes': 321, 'bones': 22, 'packed': 7}
+00:01.911  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/atelier-QV/review/Silver-R.blend"
+R {'weightedVertices': 476073, 'meshes': 321, 'bones': 22, 'packed': 7}
+00:02.463  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/atelier-QV/review/Silver-S.blend"
+S {'weightedVertices': 476073, 'meshes': 321, 'bones': 22, 'packed': 7}
+00:03.000  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/atelier-QV/review/Silver-T.blend"
+T {'weightedVertices': 488285, 'meshes': 342, 'bones': 22, 'packed': 7}
+00:03.546  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/atelier-QV/review/Silver-U.blend"
+U {'weightedVertices': 506505, 'meshes': 369, 'bones': 22, 'packed': 7}
+00:04.160  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/atelier-QV/review/Silver-V.blend"
+V {'weightedVertices': 506505, 'meshes': 369, 'bones': 22, 'packed': 7}
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

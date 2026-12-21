@@ -1,0 +1,104 @@
+{
+ "front": {
+  "P": {
+   "rgb24": 24.72,
+   "maskIoU": 93.41,
+   "collar": 27.28,
+   "waist": 22.62,
+   "legs": 17.04,
+   "shoes": 33.27
+  },
+  "T": {
+   "rgb24": 24.82,
+   "maskIoU": 93.41,
+   "collar": 26.88,
+   "waist": 22.31,
+   "legs": 17.92,
+   "shoes": 33.27
+  },
+  "U": {
+   "rgb24": 39.89,
+   "maskIoU": 93.36,
+   "collar": 33.97,
+   "waist": 30.89,
+   "legs": 48.25,
+   "shoes": 42.49
+  },
+  "V": {
+   "rgb24": 39.89,
+   "maskIoU": 93.36,
+   "collar": 33.97,
+   "waist": 30.89,
+   "legs": 48.25,
+   "shoes": 42.49
+  }
+ },
+ "left": {
+  "P": {
+   "rgb24": 16.26,
+   "maskIoU": 86.18,
+   "collar": 18.72,
+   "waist": 17.46,
+   "legs": 8.88,
+   "shoes": 11.95
+  },
+  "T": {
+   "rgb24": 16.3,
+   "maskIoU": 86.18,
+   "collar": 18.76,
+   "waist": 17.54,
+   "legs": 8.88,
+   "shoes": 11.95
+  },
+  "U": {
+   "rgb24": 36.2,
+   "maskIoU": 86.16,
+   "collar": 27.81,
+   "waist": 34.92,
+   "legs": 34.49,
+   "shoes": 50.08
+  },
+  "V": {
+   "rgb24": 36.2,
+   "maskIoU": 86.16,
+   "collar": 27.81,
+   "waist": 34.92,
+   "legs": 34.49,
+   "shoes": 50.08
+  }
+ },
+ "back": {
+  "P": {
+   "rgb24": 27.54,
+   "maskIoU": 93.08,
+   "collar": 36.06,
+   "waist": 35.6,
+   "legs": 16.93,
+   "shoes": 13.36
+  },
+  "T": {
+   "rgb24": 27.54,
+   "maskIoU": 93.07,
+   "collar": 36.1,
+   "waist": 35.6,
+   "legs": 16.93,
+   "shoes": 13.36
+  },
+  "U": {
+   "rgb24": 40.63,
+   "maskIoU": 93.06,
+   "collar": 51.92,
+   "waist": 41.45,
+   "legs": 30.63,
+   "shoes": 45.4
+  },
+  "V": {
+   "rgb24": 40.63,
+   "maskIoU": 93.06,
+   "collar": 51.92,
+   "waist": 41.45,
+   "legs": 30.63,
+   "shoes": 45.4
+  }
+ }
+}

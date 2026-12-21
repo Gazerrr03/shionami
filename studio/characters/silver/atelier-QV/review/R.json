@@ -1,0 +1,20 @@
+{
+  "stage": "R",
+  "keys": 37,
+  "layers": {
+    "core": 8,
+    "hands": 18,
+    "foot": 40,
+    "head": 39,
+    "wear": 107,
+    "tails": 7,
+    "cape": 15,
+    "coif": 14,
+    "bangs": 12,
+    "flow": 61
+  },
+  "hair": "b4242b7ff156f090d940e758d6c882e2ac2f6aaad67c5958e596a70d7d3f49bb",
+  "head": "d79d07695931a4e01c18989f07d99c20fb7d5bf32cad51ec9b34604a84099bf9",
+  "rig": 22,
+  "total": 321
+}

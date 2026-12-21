@@ -1,0 +1,144 @@
+{
+  "P": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 321,
+    "glbVertices": 479049,
+    "primitivesWithMorphs": 37,
+    "morphs": 165,
+    "materials": 54,
+    "keys": [
+      "Down",
+      "Profile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "c861eed39fd0db3946780cb83c74febec9ed0f7f4c91189297aa0bacea1d2113"
+  },
+  "Q": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 321,
+    "glbVertices": 479049,
+    "primitivesWithMorphs": 37,
+    "morphs": 165,
+    "materials": 54,
+    "keys": [
+      "Down",
+      "Profile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "bd9489faf1802e146a499ecfc711caaaf083305985ea7480c06e81011927a1a4"
+  },
+  "R": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 321,
+    "glbVertices": 479049,
+    "primitivesWithMorphs": 37,
+    "morphs": 165,
+    "materials": 54,
+    "keys": [
+      "Down",
+      "Profile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "f77aec2f77995b75c7314c3d75c927596b6dfc1a450354366cdf6fd0ed708449"
+  },
+  "S": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 321,
+    "glbVertices": 479049,
+    "primitivesWithMorphs": 37,
+    "morphs": 165,
+    "materials": 54,
+    "keys": [
+      "Down",
+      "Profile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "25ff7e1ba836a51b037912d35435f61a2250b4bd61fa04eec1d345c099cf3985"
+  },
+  "T": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 342,
+    "glbVertices": 491261,
+    "primitivesWithMorphs": 37,
+    "morphs": 165,
+    "materials": 61,
+    "keys": [
+      "Down",
+      "Profile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "5602819548868c69be19c3c9fa2db1c6afa9a68638d332c049a90638a80a0179"
+  },
+  "U": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 369,
+    "glbVertices": 509481,
+    "primitivesWithMorphs": 37,
+    "morphs": 165,
+    "materials": 63,
+    "keys": [
+      "Down",
+      "Profile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "13607b24bbeec0a7a4264d6e360af90888ede7a07140faf31daac7128691a096"
+  },
+  "V": {
+    "hairMeshCount": 87,
+    "hairBuffersIdenticalToP": true,
+    "skinnedNodes": 369,
+    "glbVertices": 509481,
+    "primitivesWithMorphs": 37,
+    "morphs": 277,
+    "materials": 63,
+    "keys": [
+      "BlinkL",
+      "BlinkProfile",
+      "BlinkR",
+      "Concern",
+      "Down",
+      "LookDown",
+      "LookLeft",
+      "LookRight",
+      "LookUp",
+      "Profile",
+      "Smile",
+      "TurnMinus",
+      "TurnPlus",
+      "Up",
+      "YawMinus",
+      "YawPlus"
+    ],
+    "sha256": "538e761d22997f8fa66a14820e980d550472d0613a752daee7274c59ac6323a8"
+  }
+}

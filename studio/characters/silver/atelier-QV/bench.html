@@ -1,0 +1,152 @@
+<!doctype html><meta charset=utf-8><link rel="icon" href="data:,"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><script type=module>
+import * as T from 'three';
+import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+import {prepare,createWash,pose,frame,poses,layers,illuminate} from './core.js';
+import {keyLight,gloss} from './silk.js';
+const q=new URLSearchParams(location.search);
+if(q.has('light'))keyLight.value=Number(q.get('light'));
+if(q.has('gloss'))gloss.value=Number(q.get('gloss'));
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+const wash=createWash(renderer);
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,.55,-.55,.01,16);
+illuminate(scene);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+import {mount,clay,crop,keepFront} from './guide.js';
+const file=q.get("file"),key=file.split('-').at(-1),test=false,grey=false,wig=null,stable=true,ceramic=clay();
+const model=(await new GLTFLoader().loadAsync(file+'.glb')).scene;
+if(stable)model.traverse(o=>{if(o.material?.userData.silverK)o.material.userData.coverage=true});
+prepare(model,true);scene.add(model);
+const eyes=[];model.traverse(o=>{if(o.morphTargetDictionary)eyes.push(o);if(o.material?.isMeshBasicMaterial)o.material.toneMapped=false});
+document.body.appendChild(renderer.domElement);
+const clean=true;
+const hair=[];
+model.traverse(o=>{
+ if(!o.isMesh||!['bangs','coif','flow'].includes(o.userData.part))return;
+ const plain=o.material.clone();
+ if(o.material.userData.directionalSilk||o.material.userData.cleanSilk||o.material.userData.silverK)plain.onBeforeCompile=()=>{};
+ const neutral=new T.MeshBasicMaterial({color:0xc5c7e7,side:T.DoubleSide,toneMapped:false});
+ const fine=/Fine|Quill|Comb|Flyaway|Temple_wisp|Filament|Crest|Feather|Crossing|Lower_trace/.test(o.name);
+ hair.push({o,base:o.material,plain,neutral,fine});
+});
+window.pick=(samples)=>{
+ const ray=new T.Raycaster();
+ return samples.map(([x,y])=>{
+   ray.setFromCamera(new T.Vector2(x/520-1,1-y/620),camera);
+   const path=ray.intersectObjects(hair.map(({o})=>o),false).filter(k=>k.object.visible);
+   return [x,y,...path.slice(0,5).map(k=>k.object.name.split('_')[2]+'@'+ k.face.a + ':'+ ((k.distance-path[0].distance)*4240).toFixed(1))];
+ });
+};
+import {faceRig} from './dynamics.js';
+import {makeMotion} from './physics.js';
+const drive=faceRig(model),sim=key==='V'?makeMotion(model):null;
+window.sim=sim;
+window.liveControl=null;
+window.inspectMode=q.get('mode')||'all';
+window.shot=(angle,part,scale,ink)=>{
+ const w=part==='full'?432:part==='eyes'?780:part==='collar'?780:520,h=part==='full'?1024:part==='eyes'?300:620;
+ renderer.setSize(w*scale,h*scale,false);
+ frame(camera,angle,part,w/h);layers(model,part);pose(eyes,...poses[angle]);
+ if(window.liveControl)drive(window.liveControl,poses[angle][0]);
+ const mode=window.inspectMode;
+ for(const {o,plain,base,neutral,fine} of hair){
+   if(test&&!(key==='Mix'&&keepFront(o))){o.visible=false;continue}
+   if(grey||mode==='clay'){o.material=ceramic;continue}
+   o.material=mode==='raw'?plain:mode==='flat'?neutral:base;
+   if(mode==='major'&&fine)o.visible=false;
+   if(mode.startsWith('minus') && mode.slice(5).split('-').includes(o.name.split('_')[2]))o.visible=false;
+ }
+ gloss.value=mode==='matte'?0:Number(q.get('gloss')??1);
+ if(wig)wig.visible=!['clear','collar','fringe'].includes(part);
+ if(wig)wig.studyMaterial(grey||mode==='clay');
+ const veil=!grey&&mode!=="clay"&&mode!=='veilOff'&&part!=='locks';
+ if(ink && mode!=='unlined')wash(scene,camera,veil,true,!clean&&!['clear','eyes','collar'].includes(part),clean&&!['clear','eyes','collar'].includes(part),stable);else renderer.render(scene,camera);
+ return renderer.domElement.toDataURL().split(',')[1];
+};
+// Object-ID pass. Black writes depth as usual. Red and green only mark iris geometry.
+window.visibility=(angle,state=null)=>{
+ const prev=new Map(),mat=[0,0xff0000,0x00ff00].map(color=>new T.MeshBasicMaterial({color,toneMapped:false,side:T.DoubleSide}));
+ const background=scene.background;scene.background=new T.Color(0);
+ const w=1040,h=1240;
+ renderer.setSize(w,h,false);frame(camera,angle,'head',w/h);layers(model,'head');pose(eyes,...poses[angle]);
+ if(state)drive(state,poses[angle][0]);
+ const found=[];
+ scene.traverse(o=>{
+   if(!o.isMesh)return;
+   prev.set(o,[o.material,o.visible]);
+   const iris=o.name.startsWith('Iris');
+   if(iris)found.push(o.name);
+   o.material=mat[iris ? (o.name.endsWith('L')?1:2):0];
+ });
+ const target=new T.WebGLRenderTarget(w,h),data=new Uint8Array(4*w*h);
+ function tally(show){
+   if(wig)wig.visible=show;
+   for(const {o} of hair)o.visible=show&&(!test||key==='Mix'&&keepFront(o));
+   renderer.setRenderTarget(target);
+   renderer.render(scene,camera);
+   renderer.readRenderTargetPixels(target,0,0,w,h,data);
+   const sums=[[0,0,0],[0,0,0]];
+   for(let n=0;n<data.length;n+=4){
+     let i=data[n]>127?1:data[n+1]>127?0:-1;if(i===-1)continue;
+     sums[i][0]++;sums[i][1]+=(n/4%w+.5)/2;sums[i][2]+=(h-.5-Math.floor(n/4/w))/2;
+   }
+   return sums.map(([n,x,y])=>[n,n?+(x/n).toFixed(2):null,n?+(y/n).toFixed(2):null]);
+ }
+ const bare=tally(false),worn=tally(true);
+ renderer.setRenderTarget(null);target.dispose();scene.background=background;
+ for(const [o,[m,v]] of prev){o.material=m;o.visible=v}
+ mat.forEach(m=>m.dispose());
+ return {found,bare,worn,blocked:worn.map((n,i)=>bare[i][0]?+(100-100*n[0]/bare[i][0]).toFixed(2):null)};
+};
+
+window.sampleRays=(a,samples)=>{
+ frame(camera,a,"head",520/620);layers(model,"head");pose(eyes,...poses[a]);scene.updateMatrixWorld(true);
+ const ray=new T.Raycaster(),parts=[];model.traverseVisible(o=>{if(o.isMesh)parts.push(o)});
+ return samples.map(([x,y])=>{
+   ray.setFromCamera(new T.Vector2(x/260-1,1-y/310),camera);
+   const path=ray.intersectObjects(parts,false);
+   const seen=new Set();
+   return [x,y,...path.filter(r=>{if(seen.has(r.object.name))return false;seen.add(r.object.name);return true}).slice(0,7).map(r=>(r.object.userData.guide||r.object.name.split('_')[2]||r.object.name.slice(0,5))+'@'+(r.point.z*4240).toFixed(0))];
+ });
+}
+window.regions=(a,s,palette=false)=>{
+ renderer.setSize(520*s,620*s,false);frame(camera,a,"head",520/620);layers(model,"head");pose(eyes,...poses[a]);
+ const ids={},old=new Map();const mk=n=>new T.MeshBasicMaterial({color:n,toneMapped:false,side:T.DoubleSide}),black=mk(0);
+ model.traverse(o=>{
+  if(!o.isMesh)return;
+  old.set(o,o.material);
+  const id=hair.findIndex(r=>r.o===o);
+  if(id<0){o.material=black;return}
+  const code=id+1;
+  ids[code]=[o.userData.guide||'',o.name,o.userData.part];
+  o.material=mk(palette?new T.Color().setHSL((code*.381966)%1,.44,.61):code<<16|code<<8|code);
+ });
+ renderer.render(scene,camera);
+ for(const [o,m] of old)o.material=m;
+ return [renderer.domElement.toDataURL().split(',')[1],ids];
+};
+// Numeric calibration pass. Store only which atlas cell is visible at each sample.
+window.address=(a)=>{
+  const w=520,h=620;
+  frame(camera,a,'head',w/h);layers(model,'head');pose(eyes,...poses[a]);
+  const old=new Map(),black=new T.MeshBasicMaterial({color:0,side:T.DoubleSide,toneMapped:false});
+  const surface=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,toneMapped:false});
+  surface.onBeforeCompile=s=>{
+    s.vertexShader='varying vec2 lookup;\n'+s.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n lookup=uv;');
+    s.fragmentShader='varying vec2 lookup;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+      vec2 r=floor(lookup*4096.);
+      gl_FragColor=vec4(mod(r.x,256.),mod(r.y,256.),floor(r.x/256.)+floor(r.y/256.)*16.,255.)/255.;`);
+  };
+  model.traverse(o=>{if(o.isMesh){old.set(o,o.material);o.material=o.material.userData.silverK?surface:black}});
+  const target=new T.WebGLRenderTarget(w,h),data=new Uint8Array(4*w*h);
+  renderer.setRenderTarget(target);renderer.render(scene,camera);
+  renderer.readRenderTargetPixels(target,0,0,w,h,data);renderer.setRenderTarget(null);
+  target.dispose(); for(const [o,m] of old)o.material=m;surface.dispose();black.dispose();
+  return data.toBase64();
+}
+</script>
+
+
+
+
+
+

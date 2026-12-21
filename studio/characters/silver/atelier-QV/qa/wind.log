@@ -1,0 +1,73 @@
+Gust full front
+Gust full quarter
+Gust full check
+Gust full sixty
+Gust full left
+Gust full minus45
+Gust full other
+Gust full back
+Gust full top
+Gust full away
+Return full front
+Return full quarter
+Return full check
+Return full sixty
+Return full left
+Return full minus45
+Return full other
+Return full back
+Return full top
+Return full away
+[
+  { flow: 0, coif: 0, cape: 0, tails: 0, cravat: 0 },
+  {
+    flow: 0.024577191641721768,
+    coif: 0.004984410370071256,
+    cape: 0.017443003238470634,
+    tails: 0.017926313923110827,
+    cravat: 0.006099646613240883
+  },
+  {
+    flow: 0.03961637607178672,
+    coif: 0.008048831722558355,
+    cape: 0.01812079514955373,
+    tails: 0.020743146555952593,
+    cravat: 0.005003277509226959
+  },
+  {
+    flow: 0.04137005462150849,
+    coif: 0.008411003441112334,
+    cape: 0.010958811668401175,
+    tails: 0.008640281679984914,
+    cravat: 0.0021887095467966497
+  },
+  {
+    flow: 0.015391447619964633,
+    coif: 0.0031203536522641834,
+    cape: 0.003141759786235388,
+    tails: 0.0011397581662486568,
+    cravat: 0.000485117470199344
+  },
+  {
+    flow: 0.0009225168682386449,
+    coif: 0.00018885329213042744,
+    cape: 0.00004330310532639091,
+    tails: 0.000029681381311272544,
+    cravat: 0.000005295755341397155
+  },
+  {
+    flow: 0.000020727623684957212,
+    coif: 0.00000425244498364951,
+    cape: 7.998537478440958e-8,
+    tails: 1.4994004217906374e-7,
+    cravat: 3.732559164492739e-9
+  },
+  {
+    flow: 1.862645149230957e-9,
+    coif: 0,
+    cape: 0,
+    tails: 0,
+    cravat: 1.1270924749426818e-14
+  },
+  { flow: 0, coif: 0, cape: 0, tails: 0, cravat: 0 }
+]
