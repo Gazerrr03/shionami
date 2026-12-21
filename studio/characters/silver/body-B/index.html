@@ -1,0 +1,158 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叶瑄 · 白银骑士 ｜ 细化 B</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}html{background:#f3f5fa;color:#272d49;font:14px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}body{max-width:1540px;margin:auto;padding:0 3vw 32px}header,nav,.bar,footer,.inline,.switch,.switches,.strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar,footer,.strip{justify-content:space-between}header{padding:20px 0}h1{font:600 24px/1.4 "Songti SC",serif;letter-spacing:.05em;margin:2px 0 0}h1 span{color:#67698c;font-size:18px;font-weight:400;margin-left:15px}small{letter-spacing:.18em;font-size:10px;color:#6a7191;font-weight:650}.mark{border:1px solid #bec6dd;color:#6c6b98;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#dce2f2);transform:rotate(45deg);width:34px;height:34px;font:23px Georgia;margin:0 9px}.mark i{font-style:normal;transform:rotate(-45deg)}
+a{color:#535781;text-decoration:none}a:hover{text-decoration:underline}nav{font-size:13px;gap:19px}.button{background:white;border:1px solid #d3d8e8;border-radius:7px;padding:6px 13px}main{border-radius:14px;background:white;border:1px solid #dce1ee;overflow:hidden}
+.bar,footer{padding:11px 16px;gap:10px}.bar{border-bottom:1px solid #e8eaf1}.switch{background:#f0f2f8;border-radius:9px;gap:2px;padding:3px;flex-wrap:nowrap}
+button{background:none;font:inherit;border:none;color:#616583;padding:6px 13px;cursor:pointer;border-radius:6px;line-height:1.45;white-space:nowrap}button:hover{color:#272b4e;background:#e9ebf7}button[aria-pressed=true]{color:#353865;background:white;box-shadow:0 1px 5px #43476623;font-weight:600}
+[hidden]{display:none!important}#sheet,#space{height:clamp(425px,calc(100dvh - 290px),970px);min-width:0}#sheet{overflow:auto;display:flex;justify-content:center}#sheet a{display:flex;max-width:100%;min-width:0}#sheet img{object-fit:contain;width:100%;height:100%;display:block}#space{position:relative;background:radial-gradient(ellipse at 50% 45%,#f1f4fa,#d2d9eb)}canvas{width:100%;height:100%;display:block;touch-action:none}#loading{position:absolute;inset:40% 10% auto;text-align:center;pointer-events:none}#yaw{position:absolute;left:20px;bottom:12px;color:#646c89}
+footer{border-top:1px solid #e8eaf1;color:#646986;font-size:13px;min-height:52px}.strip{padding:14px 2px;color:#636985;font-size:13px}.strip div{display:flex;gap:18px}.strip b{color:#3c4569;font-weight:600}.switches{justify-content:flex-end}input{accent-color:#635c9b}label{display:inline-flex;align-items:center;gap:4px}#note{max-width:90ch}p{margin:0}#reset{background:#f1f2f8}#err{padding:20px;color:#912e3e}
+@media(max-width:850px){#sheet{height:auto}#sheet img{height:auto}#space{height:clamp(410px,calc(100dvh - 280px),760px)}header{padding:13px 0}.bar,footer{padding:10px 12px}button{padding:6px 10px}nav{gap:12px}h1{font-size:21px}.mark{width:28px;height:28px}.strip,.strip div{gap:9px;flex-wrap:wrap}}
+@media(max-width:575px){.bar{padding:9px}.bar button{font-size:13px;padding:6px 9px}.strip{font-size:12px}nav{font-size:12px}#sheet{justify-content:start}#sheet a{flex:0 0 162%;max-width:none}footer{font-size:12px}#space{height:clamp(400px,calc(100dvh - 324px),670px)}}
+
+/* Layer controls stay clear of the silhouette, even in a narrow preview pane. */
+#space{background:radial-gradient(ellipse at 50% 41%,#f8f9fd 0,#e7ecf7 48%,#d6deed 100%);isolation:isolate}
+#space canvas{position:absolute;inset:0;z-index:0;cursor:grab}
+#space canvas:active{cursor:grabbing}
+#loading,#yaw{z-index:1;pointer-events:none}
+#layers{position:absolute;z-index:2;left:20px;top:20px;width:168px;padding:13px 15px 9px;background:#ffffffed;border:1px solid #fff;border-radius:13px;box-shadow:0 5px 22px #3745680b}
+#layers h2{font-size:12px;margin:0 0 6px;letter-spacing:.08em;color:#717899;font-weight:600}
+#layers label{display:flex;justify-content:space-between;gap:6px;min-height:41px;font-size:14px;color:#2f3854;cursor:pointer;user-select:none}
+#layers label+label{border-top:1px solid #e8eaf2}
+#layers input{appearance:none;-webkit-appearance:none;cursor:pointer;margin:0 0 0 auto;width:33px;height:19px;border-radius:12px;background:#a4acc0;padding:3px;transition:background .14s;flex-shrink:0}
+#layers input:before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:white;box-shadow:0 1px 2px #2632563d;transition:transform .14s}
+#layers input:checked{background:#625e94}
+#layers input:checked:before{transform:translateX(14px)}
+#layers input:focus-visible{outline:2px solid #403777;outline-offset:3px}
+#layers em{font:600 10px system-ui;letter-spacing:.04em;color:#676593;background:#efeff8;padding:2px 5px;border-radius:5px}
+#layers label:hover{color:#574691}
+#yaw{font:500 13px system-ui;padding:5px 10px;background:#ffffffbf;border-radius:7px}
+#tools{gap:14px}
+#note{font-size:13px}
+#stage{position:relative}#space canvas{touch-action:none}
+@media(max-width:820px){
+  #layers{position:static;display:grid;grid-template-columns:repeat(4,1fr);background:#f8f9fd;width:auto;box-shadow:none;border-radius:0;padding:0 8px;border:0;border-bottom:1px solid #dce1f1}
+  #layers h2,#layers em{display:none}
+  #layers label{justify-content:center;min-height:44px;gap:9px}
+  #layers label+label{border-top:none}
+  #layers input{margin:0}
+  #space{height:clamp(385px,calc(100dvh - 352px),785px)}
+  #yaw{bottom:9px;left:11px}
+}
+@media(max-width:575px){
+  #space{height:clamp(335px,calc(100dvh - 403px),720px)}
+  #layers{padding:0 3px}
+  #layers label{gap:5px;font-size:13px}
+  #note{font-size:12px}
+  header{gap:7px}
+  .bar{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){#layers input,#layers input:before{transition:none}}
+
+header{padding:15px 0}.bar{gap:8px}.bar button{padding:6px 11px}
+#focus{background:transparent;padding:0}
+#focus button{font-size:13px;padding:5px 10px}
+#focus button[aria-pressed=true]{background:#ecebf7;box-shadow:none}
+#motion{gap:7px}#wind{cursor:pointer}#push{color:#554e8d;background:#f0eff9}
+#metrics{font-size:13px;color:#606787}#metrics strong{font-weight:600;color:#454977}
+#note{font-size:12px}footer{min-height:54px}#reset{padding:5px 9px}
+.strip{padding-top:10px}
+@media(max-width:1060px){.bar button{font-size:13px;padding:6px 8px}.bar{padding:9px}#layers{width:142px;left:14px;top:14px}#tools{gap:6px}}
+@media(max-width:820px){#layers{width:auto}.bar{justify-content:center;gap:6px 10px}#note{display:none}.strip{justify-content:center;text-align:center}#space{height:clamp(352px,calc(100dvh - 334px),800px)}nav{gap:10px}footer{padding:7px 9px}}
+@media(max-width:575px){#space{height:clamp(329px,calc(100dvh - 399px),708px)}#metrics{font-size:12px}#focus{width:100%;justify-content:space-between}header{justify-content:center}#angle{order:3}.bar button{padding:5px 8px}footer{justify-content:center}#tools button,#focus button{padding:5px 7px}#tools{gap:5px}.strip p{font-size:11px}}
+@media(max-width: 1140px){#tools{gap:7px}#note:empty{display:none}}@media(max-width:575px){#motion,#tools{gap:4px}#tools button{padding:5px}#tools label{gap:2px}#tools label input{margin:3px 1px}}
+</style></head><body>
+<header><div class="inline"><span class="mark"><i>♠</i></span><div><small>SILVER　 /　 BODY B　 ·　 V08</small><h1>叶瑄 · 白银骑士<span>分件细化</span></h1></div></div>
+<nav><a href="study.md" target="_blank">制作记录</a><a download href="review/Silver-DRESS-B.glb">整装 B ↓</a><a class="button" download href="review/Silver-Body-B.blend">Blender 工程 ↓</a></nav></header>
+<main><div class="bar">
+<div class="switch" id="tabs"><button data-v="view">3D 查看</button><button data-v="study">原画对照</button><button data-v="detail">局部</button><button data-v="views">三视图</button><button data-v="test">试弯</button></div>
+<div class="switch" id="version" hidden><button data-v="A">身体 A</button><button data-v="B">细化 B</button></div>
+<div class="switch" id="outfit" hidden><button data-v="FIT">贴身体型</button><button data-v="SUIT">礼服</button><button data-v="DRESS">整装</button></div>
+<div class="switch" id="angle"><button data-v="front">正面</button><button data-v="check">斜侧</button><button data-v="left">左侧</button><button data-v="back">背面</button></div></div>
+<div id="sheet" hidden><a id="link" target="_blank"><img id="image" alt="白银骑士正面对照"></a></div>
+<div id="stage" hidden>
+<div id="layers" role="group" aria-label="部件显示">
+  <h2>部件显示</h2>
+  <label>头发 <input id="hair" type="checkbox" role="switch" checked></label>
+  <label>礼服<input id="dress" type="checkbox" role="switch" checked></label>
+  <label>披风<input id="cape" type="checkbox" role="switch" checked></label>
+  <label>后摆<input id="tails" type="checkbox" role="switch" checked></label>
+</div>
+<div id="space"><div id="loading" role="status">正在加载两个版本的模型与骨架…</div><div id="yaw"></div></div>
+</div>
+<footer>
+<div id="focus" class="switch">
+  <button data-v="whole">全身</button><button data-v="hair">发束</button><button data-v="chest">胸饰</button><button data-v="belt">腰链</button><button data-v="boots">靴筒</button>
+</div>
+<div id="contrast" class="switch" hidden><button data-v="study">原画与模型</button><button data-v="errors">误差分布</button></div><p id="note"></p><a id="large" target="_blank">查看原尺寸 ↗</a>
+<div id="tools" hidden class="inline">
+  <span id="motion" class="inline"><label><input id="ink" type="checkbox" checked>描线</label><label><input id="wind" type="checkbox">微风</label><button id="push">加阵风</button></span>
+  <label><input id="bones" type="checkbox">显示骨架</label><button id="reset" title="保留部件，回到全身">视角复位</button>
+</div></footer></main>
+<div class="strip"><div id="metrics"></div><p id="caption"></p></div>
+<script type="module">
+const $=id=>document.getElementById(id), query=new URLSearchParams(location.search);
+const controls=[...$('layers').querySelectorAll('input')];
+const state={contrast:query.get('view')==='errors'?'errors':'study',outfit:query.get('outfit')||'DRESS',tabs:({errors:'study',study:'study',detail:'detail',views:'views',test:'test'}[query.get('view')]||'view'),
+  angle:query.get('angle')||'front',version:query.get('v')||'B',focus:query.get('focus')||'whole'};
+for(const key of ['angle','version','focus','outfit'])if(![...$(key).children].some(b=>b.dataset.v===state[key]))state[key]=({angle:'front',version:'B',focus:'whole',outfit:'DRESS'})[key];
+for(const input of controls)input.checked=query.get(input.id)!=='0';
+let viewer,loading=false,metrics;
+function renderModel(reset=false){
+  if(state.tabs!=='view')return;
+  if(viewer){
+    viewer.show(Object.fromEntries(controls.map(i=>[i.id,i.checked])),state.angle,reset,state.version,state.focus);
+    return;
+  }
+  if(loading)return;
+  loading=true;
+  import('./viewer.js').then(m=>m.create()).then(model=>{viewer=model;renderModel(true)}).catch(e=>{
+    $('loading').textContent='无法载入模型，请查看原画对照或刷新重试。';console.error(e)
+  });
+}
+function caption(){
+  const stat=state.tabs==='study'&&metrics?.[state.angle];
+  if(stat){
+    $('metrics').innerHTML='<span>前景 IoU　<strong>'+stat.A.directAlphaIoU+'% → '+stat.B.directAlphaIoU+'%</strong></span><span>颜色达标　<strong>'+stat.A.rgb24+'% → '+stat.B.rgb24+'%</strong></span>';
+    $('caption').textContent='前景并集内比较，同位置每个 RGB 通道误差不超过 24。';
+  }else{
+    $('metrics').textContent=state.tabs==='view'?'拖动旋转 · 滚轮缩放 · 右键平移':'点击图像可放大查看';
+    $('caption').textContent=state.tabs==='view'?(state.version==='B'?'描线随视角变化。关闭微风，发束和披挂回到原位。':'身体 A 基线 · V08 完整发型'):'Blender 正交相机 · 静态整装对齐以原画 01 和膝部 02 为准。';
+  }
+}
+function display(reset=false){
+  const tab=state.tabs,view=tab==='view',study=tab==='study';
+  if(study&&state.angle==='check')state.angle='front';
+  for(const id of ['tabs','angle','version','focus','contrast','outfit'])for(const b of $(id).children)b.setAttribute('aria-pressed',String(state[id]===b.dataset.v));
+  $('version').hidden=$('focus').hidden=$('tools').hidden=$('stage').hidden=$('space').hidden=!view;
+  $('motion').hidden=state.version!=='B';$('angle').hidden=!view&&!study;
+  $('angle').children[1].hidden=!view;
+  $('outfit').hidden=tab!=='views';$('contrast').hidden=!study;
+  $('sheet').hidden=$('large').hidden=view;
+  const notes={study:state.contrast==='errors'?'粉红为模型缺失，靛蓝为外溢。橙色越深，颜色差得越远。':'按发顶、脚底和中轴等比对齐。',detail:'领巾与胸针、腰封与链饰、靴筒与金边。',views:'各组均保留完整发型，原画 01 配 02 的膝位。',test:'左肘屈曲 44°，左膝屈曲 35°。',view:''};
+  $('note').textContent=notes[tab];
+  if(view)renderModel(reset);
+  else{
+    const file=study?(state.contrast==='errors'?'Errors-':'Study-')+state.angle:({views:state.outfit+'-Three',detail:'Details',test:'Test'})[tab];
+    $('large').href=$('link').href=$('image').src='review/'+file+'.png';
+    $('image').alt=notes[tab];$('sheet').scrollLeft=0;
+  }
+  caption();
+  const params=new URLSearchParams({view:view?'3d':study?state.contrast:tab,angle:state.angle});
+  if(tab==='views')params.set('outfit',state.outfit);
+  if(state.version==='A')params.set('v','A');
+  if(state.focus!=='whole')params.set('focus',state.focus);
+  for(const i of controls)if(!i.checked)params.set(i.id,'0');
+  history.replaceState(null,'','?'+params);
+}
+for(const id of ['tabs','angle','version','focus','contrast','outfit'])$(id).onclick=e=>{
+  if(!e.target.dataset.v)return;
+  state[id]=e.target.dataset.v;display(id!=='version');
+};
+$('layers').onchange=()=>display(false);
+$('reset').onclick=()=>{state.focus='whole';display(true)};
+display(true);
+fetch('review/metrics.json').then(r=>r.json()).then(d=>{metrics=d;caption()});
+</script></body></html>

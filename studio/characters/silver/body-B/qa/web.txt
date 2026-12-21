@@ -1,0 +1,29 @@
+Initial state {
+  bangs: 19,
+  coif: 25,
+  flow: 70,
+  cape: 15,
+  head: 35,
+  wear: 114,
+  foot: 40,
+  tails: 7,
+  core: 8,
+  hands: 18
+} [ 1, 1, 1, 1 ] 36° 1 [ 'd15f453c-6635-45ea-aa1b-5284c676f13d' ]
+motion {
+  moves: {
+    bangs: 0,
+    coif: 5.687309509787543,
+    flow: 25.677134442665405,
+    cape: 15.201950700328897,
+    head: 0,
+    wear: 0,
+    foot: 0,
+    tails: 21.417781278979408,
+    core: 0,
+    hands: 0
+  },
+  pins: 0
+}
+Checked 16 combinations. Exactly three GLB requests, one shared skeleton.
+PASS: links, angles, reset, overlay, static tabs, 390 / 692 / 1080 px

@@ -1,0 +1,32 @@
+{
+  "result": {
+    "moves": {
+      "bangs": 0,
+      "coif": 5.687309509787543,
+      "flow": 25.677134442665405,
+      "cape": 15.201950700328897,
+      "head": 0,
+      "wear": 0,
+      "foot": 0,
+      "tails": 21.417781278979408,
+      "core": 0,
+      "hands": 0
+    },
+    "pins": 0
+  },
+  "reset": {
+    "moves": {
+      "bangs": 0,
+      "coif": 0,
+      "flow": 0,
+      "cape": 0,
+      "head": 0,
+      "wear": 0,
+      "foot": 0,
+      "tails": 0,
+      "core": 0,
+      "hands": 0
+    },
+    "pins": 0
+  }
+}

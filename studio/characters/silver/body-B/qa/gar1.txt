@@ -1,0 +1,22 @@
+00:00.905  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/source/Silver-Body-A.blend"
+Traceback (most recent call last):
+  File "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/build.py", line 55, in <module>
+    if not early:run('costume')
+                 ~~~^^^^^^^^^^^
+  File "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/build.py", line 16, in run
+    def run(key):exec(compile(Path(key+'.py').read_text(),key+'.py','exec'),globals())
+                 ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "costume.py", line 134, in <module>
+    placed('wear','Lapels | vent','Shadow',front,[(s*x,t,w) for x,t,w in [(57,274,.3),(69,299,1.4),(56,335,1.7),(49,362,1.25),(59,399,.45)]],off=1.04,steps=8)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "costume.py", line 52, in placed
+    x,t=row[:2];d=front(x,t,off,sign=sign)
+                  ~~~~~^^^^^^^^^^^^^^^^^^^
+  File "costume.py", line 23, in front
+    raise ValueError((names,x,t))
+ValueError: (('Jacket | side panel.R', 'Jacket | fitted ribcage'), -67.4765625, 291.390625)
+
+Error: script failed, file: 'build.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

@@ -1,0 +1,16 @@
+00:00.893  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/source/Silver-Body-A.blend"
+Traceback (most recent call last):
+  File "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/build.py", line 58, in <module>
+    if not ob.modifiers.get('Silver | FK'):assign(ob)
+                                           ~~~~~~^^^^
+  File "<string>", line 54, in assign
+  File "<string>", line 27, in blend
+  File "costume.py", line 19, in front
+    v,normal,i,l=tree.ray_cast(Vector((x,-250*sign,t)),Vector((0,sign,0)),510)
+                               ~~~~~~^^^^^^^^^^^^^^^^^
+TypeError: mathutils.Vector(): sequence index 0 expected a number, found 'str' type, 
+
+Error: script failed, file: 'build.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

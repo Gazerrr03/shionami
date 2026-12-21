@@ -1,0 +1,43 @@
+
+> shionami@0.1.0 project:check
+> python3 scripts/release.py --check --target studio
+
+{
+  "target": "studio",
+  "files": 522,
+  "errors": [],
+  "models": [
+    {
+      "file": "public/models/quest3/deepseek.glb",
+      "meshes": 10,
+      "warnings": 0
+    },
+    {
+      "file": "public/models/quest3/kagurazaka.glb",
+      "meshes": 16,
+      "warnings": 0
+    }
+  ],
+  "activeResident": "resident-01",
+  "scene": "seaside-home",
+  "localVoices": [
+    {
+      "mateId": "whale-01",
+      "language": "zh",
+      "voiceId": "whale-zh-v1",
+      "source": "bundled",
+      "reference": true,
+      "model": true,
+      "ready": true
+    },
+    {
+      "mateId": "whale-01",
+      "language": "ja",
+      "voiceId": "whale-ja-v1",
+      "source": "bundled",
+      "reference": true,
+      "model": false,
+      "ready": false
+    }
+  ]
+}

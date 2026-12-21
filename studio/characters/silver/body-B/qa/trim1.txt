@@ -1,0 +1,9 @@
+00:00.865  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/source/Silver-Body-A.blend"
+B {'head': '69611f261367dda7e116782efc8698d7a51589424a578d12c4cb7fc848e83811', 'locked': '1e5bcb17e4c64a7a3487d4d6dbd3ffbba9f3c3c45c7acd8764af8fbd59882d01', 'source': '1ea016656a966731e2c44ea1e32ce0d23bb6284d2c07645b35832383209d2a6a', 'hair': '9a379c7eb5a01284acc94b6aa1508e5ec5b52254e4ce5469906fa528a7e109c6', 'layers': {'core': 6, 'hands': 18, 'foot': 40, 'head': 35, 'wear': 105, 'tails': 7, 'cape': 15, 'coif': 25, 'bangs': 19, 'flow': 65}}
+00:02.713  render           | Saved: '/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/qa/DRESS-front.png'
+00:02.814  render           | Saved: '/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/qa/DRESS-left.png'
+00:02.882  render           | Saved: '/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/qa/DRESS-back.png'
+00:02.956  render           | Saved: '/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/qa/DRESS-check.png'
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

@@ -1,0 +1,6 @@
+00:00.901  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/source/Silver-Body-A.blend"
+B {'head': '69611f261367dda7e116782efc8698d7a51589424a578d12c4cb7fc848e83811', 'locked': '1e5bcb17e4c64a7a3487d4d6dbd3ffbba9f3c3c45c7acd8764af8fbd59882d01', 'source': '1ea016656a966731e2c44ea1e32ce0d23bb6284d2c07645b35832383209d2a6a', 'hair': '7949bf72a35bee549b6fb2456802a60b6be870471ba49ac816afd65a9c80caa7', 'layers': {'core': 6, 'hands': 18, 'foot': 40, 'head': 35, 'wear': 108, 'tails': 7, 'cape': 15, 'coif': 25, 'bangs': 19, 'flow': 65}}
+Info: Saved as "Silver-Body-B.blend"
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

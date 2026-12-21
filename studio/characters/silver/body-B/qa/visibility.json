@@ -1,0 +1,207 @@
+{
+  "combinations": [
+    {
+      "mask": 15,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "cape": 15,
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "tails": 7,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 14,
+      "parts": {
+        "cape": 15,
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "tails": 7,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 12,
+      "parts": {
+        "cape": 15,
+        "head": 35,
+        "tails": 7,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 13,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "cape": 15,
+        "head": 35,
+        "tails": 7,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 9,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "head": 35,
+        "tails": 7,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 8,
+      "parts": {
+        "head": 35,
+        "tails": 7,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 10,
+      "parts": {
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "tails": 7,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 11,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "tails": 7,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 3,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 2,
+      "parts": {
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 0,
+      "parts": {
+        "head": 35,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 1,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "head": 35,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 5,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "cape": 15,
+        "head": 35,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 4,
+      "parts": {
+        "cape": 15,
+        "head": 35,
+        "hands": 18,
+        "base": 1
+      },
+      "calls": 1
+    },
+    {
+      "mask": 6,
+      "parts": {
+        "cape": 15,
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    },
+    {
+      "mask": 7,
+      "parts": {
+        "bangs": 19,
+        "coif": 25,
+        "flow": 70,
+        "cape": 15,
+        "head": 35,
+        "wear": 114,
+        "foot": 40,
+        "core": 8,
+        "hands": 18
+      },
+      "calls": 1
+    }
+  ],
+  "staticTabs": true,
+  "bodyLink": true,
+  "errors": []
+}

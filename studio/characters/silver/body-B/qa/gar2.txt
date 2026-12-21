@@ -1,0 +1,11 @@
+00:00.660  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/source/Silver-Body-A.blend"
+Traceback (most recent call last):
+  File "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/body-B/build.py", line 60, in <module>
+    assert fingerprint(protected)==start and fingerprint()==checks['head']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Error: script failed, file: 'build.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit
