@@ -1,0 +1,33 @@
+start {
+  flow: 61,
+  bangs: 12,
+  coif: 14,
+  cape: 15,
+  head: 39,
+  wear: 107,
+  foot: 40,
+  tails: 7,
+  core: 8,
+  hands: 18
+} 转角 180°　俯仰 0° 1
+minus 72
+details 15
+rear 47
+roots 15
+core 15
+fine 23
+front 6
+ear 6
+tips 3
+all 87
+wind {
+  guides: 59,
+  root: 0,
+  tip: 0.04020559787750244,
+  reset: 0,
+  all: 0.04020559787750244,
+  frames: 240,
+  samples: 60
+}
+overflow 0
+Verified O and P, 4 switches, isolated tiers, wind, comparison controls, sheets and mobile viewport

@@ -1,0 +1,14 @@
+[
+  'Iris_|_coreL',
+  'Iris_|_coreR',
+  'Iris_|_limbusL',
+  'Iris_|_limbusR',
+  'Iris_|_stromaL',
+  'Iris_|_stromaR'
+]
+O front [ 2473, 2622 ] [ 2473, 2622 ] [ 0, 0 ]
+O quarter [ 1663, 2454 ] [ 1663, 2454 ] [ 0, 0 ]
+O left [ 0, 800 ] [ 0, 800 ] [ null, 0 ]
+P front [ 2473, 2622 ] [ 2473, 2622 ] [ 0, 0 ]
+P quarter [ 1663, 2454 ] [ 1663, 2454 ] [ 0, 0 ]
+P left [ 0, 800 ] [ 0, 800 ] [ null, 0 ]

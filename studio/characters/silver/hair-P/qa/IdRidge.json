@@ -1,0 +1,437 @@
+{
+ "1": [
+  "i00",
+  "I_·_00_·_Root_lining_L",
+  "flow"
+ ],
+ "2": [
+  "i01",
+  "I_·_01_·_Neck_shadow_L",
+  "flow"
+ ],
+ "3": [
+  "i02",
+  "I_·_02_·_Inward_point_L",
+  "flow"
+ ],
+ "4": [
+  "i03",
+  "I_·_03_·_Outer_fall_L",
+  "flow"
+ ],
+ "5": [
+  "i04",
+  "I_·_04_·_Low_sweep_L",
+  "flow"
+ ],
+ "6": [
+  "i05",
+  "I_·_05_·_Root_lining_R",
+  "flow"
+ ],
+ "7": [
+  "i06",
+  "I_·_06_·_Neck_shadow_R",
+  "flow"
+ ],
+ "8": [
+  "i07",
+  "I_·_07_·_Inward_point_R",
+  "flow"
+ ],
+ "9": [
+  "i08",
+  "I_·_08_·_Outer_fall_R",
+  "flow"
+ ],
+ "10": [
+  "i09",
+  "I_·_09_·_Low_sweep_R",
+  "flow"
+ ],
+ "11": [
+  "i10",
+  "I_·_10_·_Part",
+  "flow"
+ ],
+ "12": [
+  "i11",
+  "I_·_11_·_Pearl_left",
+  "flow"
+ ],
+ "13": [
+  "i12",
+  "I_·_12_·_Pearl_right",
+  "flow"
+ ],
+ "14": [
+  "i13",
+  "I_·_13_·_Sweep_left",
+  "flow"
+ ],
+ "15": [
+  "i14",
+  "I_·_14_·_Sweep_right",
+  "flow"
+ ],
+ "16": [
+  "i15",
+  "I_·_15_·_Temple_left",
+  "flow"
+ ],
+ "17": [
+  "i16",
+  "I_·_16_·_Temple_right",
+  "flow"
+ ],
+ "18": [
+  "i17",
+  "I_·_17_·_Core_fall",
+  "flow"
+ ],
+ "19": [
+  "i18",
+  "I_·_18_·_Spear_left",
+  "flow"
+ ],
+ "20": [
+  "i19",
+  "I_·_19_·_Spear_right",
+  "flow"
+ ],
+ "21": [
+  "i20",
+  "I_·_20_·_Inner_light",
+  "flow"
+ ],
+ "22": [
+  "i21",
+  "I_·_21_·_Inner_dark",
+  "flow"
+ ],
+ "23": [
+  "i22",
+  "I_·_22_·_Underside_left",
+  "flow"
+ ],
+ "24": [
+  "i23",
+  "I_·_23_·_Underside_right",
+  "flow"
+ ],
+ "25": [
+  "i24",
+  "I_·_24_·_Floating_left",
+  "flow"
+ ],
+ "26": [
+  "i25",
+  "I_·_25_·_Floating_right",
+  "flow"
+ ],
+ "27": [
+  "i26",
+  "I_·_26_·_Wing_left",
+  "flow"
+ ],
+ "28": [
+  "i27",
+  "I_·_27_·_Wing_right",
+  "flow"
+ ],
+ "29": [
+  "i28",
+  "I_·_28_·_Outer_left_trace",
+  "flow"
+ ],
+ "30": [
+  "i29",
+  "I_·_29_·_Outer_right_trace",
+  "flow"
+ ],
+ "31": [
+  "i30",
+  "I_·_30_·_Left_arc",
+  "flow"
+ ],
+ "32": [
+  "i31",
+  "I_·_31_·_Right_arc",
+  "flow"
+ ],
+ "33": [
+  "i32",
+  "I_·_32_·_Lower_left_light",
+  "flow"
+ ],
+ "34": [
+  "i33",
+  "I_·_33_·_Lower_tip",
+  "flow"
+ ],
+ "35": [
+  "i34",
+  "I_·_34_·_Plume_right",
+  "flow"
+ ],
+ "36": [
+  "i35",
+  "I_·_35_·_Return_left",
+  "flow"
+ ],
+ "37": [
+  "i36",
+  "I_·_36_·_Return_right",
+  "flow"
+ ],
+ "38": [
+  "i37",
+  "I_·_37_·_Last_strand",
+  "flow"
+ ],
+ "39": [
+  "i38",
+  "I_·_38_·_Side_join_L",
+  "flow"
+ ],
+ "40": [
+  "i39",
+  "I_·_39_·_Side_join_R",
+  "flow"
+ ],
+ "41": [
+  "i40",
+  "I_·_40_·_Skirt_L",
+  "flow"
+ ],
+ "42": [
+  "i41",
+  "I_·_41_·_Arc_light_L",
+  "flow"
+ ],
+ "43": [
+  "i42",
+  "I_·_42_·_Skirt_R",
+  "flow"
+ ],
+ "44": [
+  "i43",
+  "I_·_43_·_Arc_light_R",
+  "flow"
+ ],
+ "45": [
+  "j00",
+  "J_·_00_·_Temple_light",
+  "bangs"
+ ],
+ "46": [
+  "j01",
+  "J_·_01_·_Feather",
+  "bangs"
+ ],
+ "47": [
+  "j02",
+  "J_·_02_·_Side_wisp",
+  "bangs"
+ ],
+ "48": [
+  "j03",
+  "J_·_03_·_Parting",
+  "bangs"
+ ],
+ "49": [
+  "j04",
+  "J_·_04_·_At_ear",
+  "flow"
+ ],
+ "50": [
+  "j05",
+  "J_·_05_·_Silk_at_temple",
+  "flow"
+ ],
+ "51": [
+  "j06",
+  "J_·_06_·_Behind_right_ear",
+  "flow"
+ ],
+ "52": [
+  "j07",
+  "J_·_07_·_Back_curl_right",
+  "flow"
+ ],
+ "53": [
+  "j08",
+  "J_·_08_·_Nape_left",
+  "flow"
+ ],
+ "54": [
+  "j09",
+  "J_·_09_·_Nape_right",
+  "flow"
+ ],
+ "55": [
+  "j10",
+  "J_·_10_·_Trailing_left",
+  "flow"
+ ],
+ "56": [
+  "j11",
+  "J_·_11_·_Loop",
+  "flow"
+ ],
+ "57": [
+  "j12",
+  "J_·_12_·_Last_glint",
+  "flow"
+ ],
+ "58": [
+  "j13",
+  "J_·_13_·_Raised_temple",
+  "bangs"
+ ],
+ "59": [
+  "j14",
+  "J_·_14_·_Left_escape",
+  "bangs"
+ ],
+ "60": [
+  "",
+  "08_·_01_·_Cross_fringe",
+  "bangs"
+ ],
+ "61": [
+  "",
+  "08_·_03_·_Under_sweep",
+  "bangs"
+ ],
+ "62": [
+  "",
+  "08_·_05_·_Curve_at_cheek",
+  "bangs"
+ ],
+ "63": [
+  "",
+  "08_·_06_·_Deep_bank",
+  "coif"
+ ],
+ "64": [
+  "",
+  "08_·_07_·_Left_shadow",
+  "bangs"
+ ],
+ "65": [
+  "",
+  "08_·_08_·_Left_bank",
+  "bangs"
+ ],
+ "66": [
+  "",
+  "08_·_09_·_Common_root",
+  "coif"
+ ],
+ "67": [
+  "",
+  "08_·_10_·_Flying_edge",
+  "coif"
+ ],
+ "68": [
+  "",
+  "08_·_11_·_Lift",
+  "coif"
+ ],
+ "69": [
+  "",
+  "08_·_12_·_Part_shadow",
+  "coif"
+ ],
+ "70": [
+  "",
+  "08_·_18_·_Temple_fold",
+  "coif"
+ ],
+ "71": [
+  "",
+  "08_·_19_·_Second_sweep",
+  "bangs"
+ ],
+ "72": [
+  "",
+  "08_·_20_·_Part_return",
+  "coif"
+ ],
+ "73": [
+  "",
+  "08_·_22_·_Low_left_wing",
+  "coif"
+ ],
+ "74": [
+  "",
+  "08_·_24_·_Behind_the_ear",
+  "coif"
+ ],
+ "75": [
+  "",
+  "08_·_32_·_OcciputL",
+  "coif"
+ ],
+ "76": [
+  "",
+  "08_·_32_·_OcciputR",
+  "coif"
+ ],
+ "77": [
+  "",
+  "08_·_33_·_ReturnL",
+  "coif"
+ ],
+ "78": [
+  "",
+  "08_·_33_·_ReturnR",
+  "coif"
+ ],
+ "79": [
+  "",
+  "08_·_34_·_Combed_behind_earL",
+  "flow"
+ ],
+ "80": [
+  "",
+  "08_·_34_·_Combed_behind_earR",
+  "flow"
+ ],
+ "81": [
+  "",
+  "08_·_35_·_Outward_curlL",
+  "flow"
+ ],
+ "82": [
+  "",
+  "08_·_35_·_Outward_curlR",
+  "flow"
+ ],
+ "83": [
+  "",
+  "08_·_37_·_Nape_crescentL",
+  "flow"
+ ],
+ "84": [
+  "",
+  "08_·_37_·_Nape_crescentR",
+  "flow"
+ ],
+ "85": [
+  "",
+  "08_·_Underpart",
+  "coif"
+ ],
+ "86": [
+  "",
+  "B_|_Lapel_silk",
+  "flow"
+ ],
+ "87": [
+  "",
+  "B_|_Lapel_thread",
+  "flow"
+ ]
+}

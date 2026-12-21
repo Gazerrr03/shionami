@@ -1,0 +1,142 @@
+{
+  "front": {
+    "O": {
+      "reentry_rows": 10,
+      "crown_holes_px": 0.0,
+      "top": 1.98,
+      "screen_left": 1.86,
+      "screen_right": 3.2
+    },
+    "Ridge": {
+      "reentry_rows": 11,
+      "crown_holes_px": 0.5,
+      "top": 1.78,
+      "screen_left": 1.9,
+      "screen_right": 3.2
+    }
+  },
+  "quarter": {
+    "O": {
+      "reentry_rows": 57,
+      "crown_holes_px": 0.0,
+      "top": 5.4,
+      "screen_left": 4.96,
+      "screen_right": 28.9
+    },
+    "Ridge": {
+      "reentry_rows": 54,
+      "crown_holes_px": 0.0,
+      "top": 4.48,
+      "screen_left": 4.79,
+      "screen_right": 28.56
+    }
+  },
+  "left": {
+    "O": {
+      "reentry_rows": 23,
+      "crown_holes_px": 0.0,
+      "top": 8.52,
+      "screen_left": 17.16,
+      "screen_right": 8.19
+    },
+    "Ridge": {
+      "reentry_rows": 21,
+      "crown_holes_px": 0.0,
+      "top": 8.3,
+      "screen_left": 17.16,
+      "screen_right": 8.11
+    }
+  },
+  "other": {
+    "O": {
+      "reentry_rows": 163,
+      "crown_holes_px": 0.0,
+      "visible_35R_patch_px": 1.0
+    },
+    "Ridge": {
+      "reentry_rows": 165,
+      "crown_holes_px": 0.0,
+      "visible_35R_patch_px": 0.75
+    }
+  },
+  "minus30": {
+    "O": {
+      "reentry_rows": 197,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 200,
+      "crown_holes_px": 0.0
+    }
+  },
+  "above": {
+    "O": {
+      "reentry_rows": 40,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 37,
+      "crown_holes_px": 0.0
+    }
+  },
+  "over": {
+    "O": {
+      "reentry_rows": 162,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 197,
+      "crown_holes_px": 0.0
+    }
+  },
+  "highR": {
+    "O": {
+      "reentry_rows": 114,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 121,
+      "crown_holes_px": 0.0
+    }
+  },
+  "highL": {
+    "O": {
+      "reentry_rows": 48,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 26,
+      "crown_holes_px": 23.25
+    }
+  },
+  "side": {
+    "O": {
+      "reentry_rows": 164,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 124,
+      "crown_holes_px": 0.0
+    }
+  },
+  "yaw72": {
+    "O": {
+      "reentry_rows": 57,
+      "crown_holes_px": 0.5
+    },
+    "Ridge": {
+      "reentry_rows": 69,
+      "crown_holes_px": 0.0
+    }
+  },
+  "minus60": {
+    "O": {
+      "reentry_rows": 176,
+      "crown_holes_px": 0.0
+    },
+    "Ridge": {
+      "reentry_rows": 182,
+      "crown_holes_px": 0.0
+    }
+  }
+}

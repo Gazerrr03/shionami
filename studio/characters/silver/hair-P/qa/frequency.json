@@ -1,0 +1,200 @@
+{
+  "HiO": {
+    "screen_left": {
+      "n": 49974,
+      "luma": 230.94797,
+      "std": 25.38166,
+      "fine": 4.50829,
+      "medium": 9.57111,
+      "bright": 0.56019,
+      "sharp": 0.28265,
+      "contrast": 0.01952
+    },
+    "screen_right": {
+      "n": 67899,
+      "luma": 210.8616,
+      "std": 22.85226,
+      "fine": 4.49015,
+      "medium": 8.91232,
+      "bright": 0.08212,
+      "sharp": 0.26928,
+      "contrast": 0.02129
+    }
+  },
+  "HiP": {
+    "screen_left": {
+      "n": 51123,
+      "luma": 221.52206,
+      "std": 24.96495,
+      "fine": 4.82912,
+      "medium": 10.16545,
+      "bright": 0.30341,
+      "sharp": 0.30196,
+      "contrast": 0.0218
+    },
+    "screen_right": {
+      "n": 69805,
+      "luma": 216.97126,
+      "std": 20.31761,
+      "fine": 4.58097,
+      "medium": 7.46914,
+      "bright": 0.11839,
+      "sharp": 0.29181,
+      "contrast": 0.02111
+    }
+  },
+  "Only": {
+    "screen_left": {
+      "n": 49974,
+      "luma": 221.04788,
+      "std": 25.11749,
+      "fine": 4.84478,
+      "medium": 9.95995,
+      "bright": 0.30148,
+      "sharp": 0.30404,
+      "contrast": 0.02192
+    },
+    "screen_right": {
+      "n": 67899,
+      "luma": 216.49635,
+      "std": 20.52816,
+      "fine": 4.61678,
+      "medium": 7.69999,
+      "bright": 0.11407,
+      "sharp": 0.29413,
+      "contrast": 0.02132
+    }
+  },
+  "RawO": {
+    "screen_left": {
+      "n": 49974,
+      "luma": 223.07064,
+      "std": 21.58285,
+      "fine": 3.99531,
+      "medium": 8.17652,
+      "bright": 0.1165,
+      "sharp": 0.23258,
+      "contrast": 0.01791
+    },
+    "screen_right": {
+      "n": 67899,
+      "luma": 210.53605,
+      "std": 18.29383,
+      "fine": 3.4107,
+      "medium": 7.65516,
+      "bright": 0.01133,
+      "sharp": 0.17959,
+      "contrast": 0.0162
+    }
+  },
+  "RawP": {
+    "screen_left": {
+      "n": 51123,
+      "luma": 214.76603,
+      "std": 21.22365,
+      "fine": 4.44492,
+      "medium": 9.19422,
+      "bright": 0.11073,
+      "sharp": 0.28251,
+      "contrast": 0.0207
+    },
+    "screen_right": {
+      "n": 69805,
+      "luma": 215.31736,
+      "std": 14.713,
+      "fine": 3.40166,
+      "medium": 6.13574,
+      "bright": 0.01589,
+      "sharp": 0.19026,
+      "contrast": 0.0158
+    }
+  },
+  "WestO": {
+    "screen_left": {
+      "n": 49974,
+      "luma": 229.58905,
+      "std": 27.24959,
+      "fine": 4.60616,
+      "medium": 9.82209,
+      "bright": 0.55785,
+      "sharp": 0.29067,
+      "contrast": 0.02006
+    },
+    "screen_right": {
+      "n": 67899,
+      "luma": 205.72066,
+      "std": 23.42583,
+      "fine": 4.73226,
+      "medium": 9.06715,
+      "bright": 0.06065,
+      "sharp": 0.28712,
+      "contrast": 0.023
+    }
+  },
+  "WestP": {
+    "screen_left": {
+      "n": 51123,
+      "luma": 220.07984,
+      "std": 26.05828,
+      "fine": 5.08141,
+      "medium": 10.36858,
+      "bright": 0.28336,
+      "sharp": 0.32404,
+      "contrast": 0.02309
+    },
+    "screen_right": {
+      "n": 69805,
+      "luma": 212.16918,
+      "std": 21.19493,
+      "fine": 4.92653,
+      "medium": 7.83545,
+      "bright": 0.08797,
+      "sharp": 0.31761,
+      "contrast": 0.02322
+    }
+  },
+  "EastO": {
+    "screen_left": {
+      "n": 49974,
+      "luma": 228.4517,
+      "std": 25.44427,
+      "fine": 4.91902,
+      "medium": 10.01341,
+      "bright": 0.44581,
+      "sharp": 0.28513,
+      "contrast": 0.02153
+    },
+    "screen_right": {
+      "n": 67899,
+      "luma": 221.43857,
+      "std": 22.31425,
+      "fine": 3.72604,
+      "medium": 9.15529,
+      "bright": 0.16691,
+      "sharp": 0.20181,
+      "contrast": 0.01683
+    }
+  },
+  "EastP": {
+    "screen_left": {
+      "n": 51123,
+      "luma": 217.1146,
+      "std": 26.69939,
+      "fine": 5.20718,
+      "medium": 10.70973,
+      "bright": 0.23676,
+      "sharp": 0.33208,
+      "contrast": 0.02398
+    },
+    "screen_right": {
+      "n": 69805,
+      "luma": 226.78271,
+      "std": 16.46133,
+      "fine": 3.77279,
+      "medium": 7.30945,
+      "bright": 0.21395,
+      "sharp": 0.21689,
+      "contrast": 0.01664
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "counts": {
+    "primitives": 322,
+    "targets": 165,
+    "vertices": 479049,
+    "triangles": 950304,
+    "bindings": 322
+  },
+  "previousCounts": {
+    "primitives": 322,
+    "targets": 165,
+    "vertices": 479049,
+    "triangles": 950304,
+    "bindings": 322
+  },
+  "targetNamesChanged": [],
+  "sameNodes": 344,
+  "sameBindings": 1,
+  "changes": {
+    "_FLOW": 21,
+    "NORMAL": 21,
+    "POSITION": 21,
+    "targets": 1,
+    "TEXCOORD_0": 8,
+    "indices": 1
+  }
+}

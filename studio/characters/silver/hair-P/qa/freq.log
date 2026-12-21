@@ -1,0 +1,9 @@
+HiO screen_left luma=230.948,std=25.382,fine=4.508,medium=9.571,bright=0.560,sharp=0.283,contrast=0.020 screen_right luma=210.862,std=22.852,fine=4.490,medium=8.912,bright=0.082,sharp=0.269,contrast=0.021
+HiP screen_left luma=221.522,std=24.965,fine=4.829,medium=10.165,bright=0.303,sharp=0.302,contrast=0.022 screen_right luma=216.971,std=20.318,fine=4.581,medium=7.469,bright=0.118,sharp=0.292,contrast=0.021
+Only screen_left luma=221.048,std=25.117,fine=4.845,medium=9.960,bright=0.301,sharp=0.304,contrast=0.022 screen_right luma=216.496,std=20.528,fine=4.617,medium=7.700,bright=0.114,sharp=0.294,contrast=0.021
+RawO screen_left luma=223.071,std=21.583,fine=3.995,medium=8.177,bright=0.117,sharp=0.233,contrast=0.018 screen_right luma=210.536,std=18.294,fine=3.411,medium=7.655,bright=0.011,sharp=0.180,contrast=0.016
+RawP screen_left luma=214.766,std=21.224,fine=4.445,medium=9.194,bright=0.111,sharp=0.283,contrast=0.021 screen_right luma=215.317,std=14.713,fine=3.402,medium=6.136,bright=0.016,sharp=0.190,contrast=0.016
+WestO screen_left luma=229.589,std=27.250,fine=4.606,medium=9.822,bright=0.558,sharp=0.291,contrast=0.020 screen_right luma=205.721,std=23.426,fine=4.732,medium=9.067,bright=0.061,sharp=0.287,contrast=0.023
+WestP screen_left luma=220.080,std=26.058,fine=5.081,medium=10.369,bright=0.283,sharp=0.324,contrast=0.023 screen_right luma=212.169,std=21.195,fine=4.927,medium=7.835,bright=0.088,sharp=0.318,contrast=0.023
+EastO screen_left luma=228.452,std=25.444,fine=4.919,medium=10.013,bright=0.446,sharp=0.285,contrast=0.022 screen_right luma=221.439,std=22.314,fine=3.726,medium=9.155,bright=0.167,sharp=0.202,contrast=0.017
+EastP screen_left luma=217.115,std=26.699,fine=5.207,medium=10.710,bright=0.237,sharp=0.332,contrast=0.024 screen_right luma=226.783,std=16.461,fine=3.773,medium=7.309,bright=0.214,sharp=0.217,contrast=0.017

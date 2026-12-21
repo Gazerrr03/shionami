@@ -1,0 +1,801 @@
+00:00.873  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/hair-P/source/Silver-Portrait-O.blend"
+Verified O base and atlas. Remade ['06', '10', '11', '18', '20', '05', 'i38', 'i39', 'i15', 'i16', 'j00', 'j04']
+EXPORTING DRESS 321 86
+INFO Draco is available, use library at /Applications/Blender.app/Contents/Resources/lib/libbf_intern_draco_bridge.dylib
+INFO MeshOptimizer is available, use library at /Applications/Blender.app/Contents/Resources/lib/libbf_intern_meshopt_bridge.dylib
+15:57:02 | INFO: Starting glTF 2.0 export
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | WARNING: Armature must be the parent of skinned meshArmature is selected by its name, but may be false in case of instances
+15:57:02 | INFO: Extracting primitive: I · 00 · Root lining L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 01 · Neck shadow L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 02 · Inward point L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 03 · Outer fall L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 04 · Low sweep L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 05 · Root lining R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 06 · Neck shadow R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 07 · Inward point R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 08 · Outer fall R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 09 · Low sweep R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 10 · Part
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 11 · Pearl left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 12 · Pearl right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 13 · Sweep left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 14 · Sweep right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 15 · Temple left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 16 · Temple right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 17 · Core fall
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 18 · Spear left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 19 · Spear right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 20 · Inner light
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 21 · Inner dark
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 22 · Underside left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 23 · Underside right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 24 · Floating left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 25 · Floating right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 26 · Wing left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 27 · Wing right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 28 · Outer left trace
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 29 · Outer right trace
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 30 · Left arc
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 31 · Right arc
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 32 · Lower left light
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 33 · Lower tip
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 34 · Plume right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 35 · Return left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 36 · Return right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 37 · Last strand
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 38 · Side join L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 39 · Side join R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 40 · Skirt L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 41 · Arc light L
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 42 · Skirt R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: I · 43 · Arc light R
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 00 · Temple light
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 01 · Feather
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 02 · Side wisp
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 03 · Parting
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 04 · At ear
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 05 · Silk at temple
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 06 · Behind right ear
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 07 · Back curl right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 08 · Nape left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 09 · Nape right
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 10 · Trailing left
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 11 · Loop
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 12 · Last glint
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 13 · Raised temple
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: J · 14 · Left escape
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:02 | INFO: Primitives created: 1
+15:57:02 | INFO: Extracting primitive: 08 · 01 · Cross fringe
+15:57:02 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 03 · Under sweep
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 05 · Curve at cheek
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 06 · Deep bank
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 07 · Left shadow
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 08 · Left bank
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 09 · Common root
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 10 · Flying edge
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 11 · Lift
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 12 · Part shadow
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 18 · Temple fold
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 19 · Second sweep
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 20 · Part return
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 22 · Low left wing
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 24 · Behind the ear
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 32 · Occiput.L
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 32 · Occiput.R
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 33 · Return.L
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 33 · Return.R
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 34 · Combed behind ear.L
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 34 · Combed behind ear.R
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 35 · Outward curl.L
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 35 · Outward curl.R
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 37 · Nape crescent.L
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · 37 · Nape crescent.R
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: 08 · Underpart
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Aiguillette | crest | Beading
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Aiguillette | crest | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Aiguillette | crest | jewel
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Aiguillette | crest | Mirror
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Aiguillette | shoulder cord
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Aiguillette | shoulder cord.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Antihelix.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Antihelix.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: B | Lapel silk
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: B | Lapel thread
+15:57:03 | WARNING: The active Vertex Color will not be exported, as it is not used in the node tree of the material
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | articulated chain | Ink
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | articulated chain | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | cross strap
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | cross strap.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | drop | Ink
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | keeper
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | keeper finials | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | keeper.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | post | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | sash edge | Carmine
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | sash edge | Enamel
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | setting | Beading
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | setting | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | setting | jewel
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | setting | jewel.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | setting | jewel.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | setting | Mirror
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | tassel
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | tassel.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | tassel.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Belt | toggle | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | acanthus | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | acanthus | Thistle
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | Beading
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | jewel
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | jewel.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | jewel.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | jewel.003
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | accent | Mirror
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | braid.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | braid.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | braid.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | braid.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | diagonal piping.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | diagonal piping.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | diagonal piping.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | diagonal piping.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | faceted stem.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | faceted stem.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | faceted stem.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | faceted stem.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | fitted last.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | fitted last.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | folded cuff.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | folded cuff.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | heel.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | heel.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | inset | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | outsole.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | outsole.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | reverse | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | reverse | Thistle
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | silver crest | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | toe piping.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | toe piping.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | toe piping.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | toe piping.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Boot | welt | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | blade.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | blade.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | blade.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | blade.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | crest | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | eyelet | Ink
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | flute | Mirror
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Bracer | lace | Beading
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Brooch | spade.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Brow.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Brow.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Buckle | cross mount | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Buckle | cross rim | Mirror
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Buckle | seal frame | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Buckle | seal gleam | Mirror
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Buckle | vermilion heart
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cape | hem
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cape | opening
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cape | shoulder drape
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Clasp | bevel glint
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Clasp | faceted inset
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Clasp | pointed gold rim
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | border.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | border.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | inner turn | Hem
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | satin piping | Beading
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | split panel.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | split panel.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Coattail | turned seam | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Collar | folded lawn
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Collar | midnight satin
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cravat | ribbon.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cravat | ribbon.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | button | Champagne
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | damask | Beading
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | damask | Ink
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | fleur | Thistle
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | leaf | Platinum
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | piping.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | piping.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | piping.L.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | piping.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | piping.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | piping.R.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | rolled silk.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Cuff | rolled silk.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Ear.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Ear.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Eye | almond.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Eye | almond.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Eye | bounce.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Eye | bounce.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Eye | pin light.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Eye | pin light.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Gauntlet | forearm.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Gauntlet | forearm.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Gauntlet | rim.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Gauntlet | rim.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 2.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 2.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 3.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 3.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 4.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 4.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 5.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | digit 5.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | palm.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | palm.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | stitching.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | stitching.L.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | stitching.L.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | stitching.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | stitching.R.001
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | stitching.R.002
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | thumb.L
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Glove | thumb.R
+15:57:03 | INFO: Primitives created: 1
+15:57:03 | INFO: Extracting primitive: Head | integrated nose and lips
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Helix.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Helix.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | bosses | Champagne
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | bosses | Mirror
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | filigree | Ink
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | lapel cords | Champagne
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | lapel cords | Thistle
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | Beading
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | Champagne
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | jewel
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | jewel.001
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | jewel.002
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | jewel.003
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | marquise | Mirror
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | pendant | Ink
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | pendant | Mirror
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | pendant | Platinum
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Insignia | watch loop | Champagne
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Iris | core.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Iris | core.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Iris | limbus.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Iris | limbus.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Iris | stroma.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Iris | stroma.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | bright hem.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | bright hem.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | double band | Mirror
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | double band | Platinum
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | lining.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | lining.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | pendant
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | pendant.001
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | pendant.002
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | rolled hem
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | rolled hem.001
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | rolled hem.002
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | ruffle 0
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | ruffle 1
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jabot | ruffle 2
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jacket | dart.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jacket | dart.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jacket | fitted ribcage
+15:57:04 | INFO: Primitives created: 2
+15:57:04 | INFO: Extracting primitive: Jacket | side panel.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jacket | side panel.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Jacket | waist seam | Thistle
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | champagne fillet | Champagne
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | dress border | Ink
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | inner light | Mirror
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | narrow braid.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | narrow braid.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | outer roll.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | outer roll.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lapels | vent | Shadow
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | corner.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | corner.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | raven.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | raven.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | silk.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | silk.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | taper.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lash | taper.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lip | rest
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lower lid.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Lower lid.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Mantle | braided links | Ink
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Mantle | braided links | Platinum
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Mantle | corded edge | Platinum
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Mantle | lining | Shadow
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Mantle | seam | Beading
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Mantle | shoulder cap
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Neck | column
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Nostril.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Nostril.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Palpebral fold.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Palpebral fold.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Shoulder | braid.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Shoulder | braid.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Sleeve | deltoid.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Sleeve | deltoid.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Sleeve | gathered elbow.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Sleeve | gathered elbow.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Toe | shield.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Toe | shield.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Trousers | fold edge | Shadow
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Trousers | press | Platinum
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Trousers | shared saddle and knees
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Upper lid.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Upper lid.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Wrist | welt.L
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Extracting primitive: Wrist | welt.R
+15:57:04 | INFO: Primitives created: 1
+15:57:04 | INFO: Finished glTF 2.0 export in 1.7892169952392578 s
+
+Pearl GLB 86 7
+DRESS 321 1 22 54
+VERIFIED DRESS
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

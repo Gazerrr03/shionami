@@ -1,0 +1,13 @@
+Counter({'triangles': 950304, 'vertices': 479049, 'primitives': 322, 'bindings': 322, 'targets': 165}) Counter({'triangles': 950304, 'vertices': 479049, 'primitives': 322, 'bindings': 322, 'targets': 165}) same names True same inverse binds True same nodes True
+('08 · 06 · Deep bank', 0) TEXCOORD_0
+('08 · 08 · Left bank', 0) TEXCOORD_0
+('08 · 09 · Common root', 0) TEXCOORD_0
+('08 · 10 · Flying edge', 0) TEXCOORD_0
+('08 · 11 · Lift', 0) TEXCOORD_0
+('08 · 18 · Temple fold', 0) TEXCOORD_0
+('08 · 20 · Part return', 0) TEXCOORD_0
+('08 · 22 · Low left wing', 0) TEXCOORD_0
+Changes in mesh buffers Counter({'_FLOW': 21, 'NORMAL': 21, 'POSITION': 21, 'TEXCOORD_0': 8, 'targets': 1, 'indices': 1})
+Protected 08 · 01 · Cross fringe
+Protected 08 · 03 · Under sweep
+Protected 08 · 19 · Second sweep

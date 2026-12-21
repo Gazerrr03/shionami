@@ -1,0 +1,176 @@
+00:03.235  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/hair-P/source/Silver-Portrait-O.blend"
+06 120 65 08 · 06 · Deep bank False  [[280, -13, 61], [97, 39, 265], [171, 112, 487]]
+09 112 81 08 · 09 · Common root False  [[288, 18, 58], [451, -67, 326], [431, 73, 576]]
+10 96 57 08 · 10 · Flying edge False  [[254, -27, 53], [58, 48, 237], [97, 98, 466]]
+11 96 65 08 · 11 · Lift False  [[307, 11, 63], [138, 113, 130], [101, 143, 391]]
+12 64 37 08 · 12 · Part shadow False  [[175, 114, 175], [247, 85, 87], [349, 62, 109]]
+18 96 57 08 · 18 · Temple fold False  [[293, 42, 64], [423, 26, 233], [381, 87, 426]]
+20 96 57 08 · 20 · Part return False  [[304, -29, 59], [102, -15, 183], [138, 98, 443]]
+22 64 55 08 · 22 · Low left wing False  [[142, 103, 117], [74, 136, 291], [135, 122, 471]]
+24 56 57 08 · 24 · Behind the ear False  [[371, -37, 133], [456, -89, 343], [461, -131, 572]]
+03 96 50 08 · 03 · Under sweep False Basis YawPlus YawMinus Profile [[228, 93, 66], [326, 169, 234], [393, 87, 354]]
+05 128 73 08 · 05 · Curve at cheek False Basis YawPlus YawMinus Profile [[201, 72, 78], [401, 111, 259], [337, 121, 481]]
+07 64 36 08 · 07 · Left shadow False Basis YawPlus YawMinus [[185, 116, 122], [135, 125, 318], [198, 140, 476]]
+08 128 82 08 · 08 · Left bank False  [[313, 53, 67], [117, 143, 255], [203, 117, 508]]
+01 112 81 08 · 01 · Cross fringe False Basis Profile YawPlus YawMinus TurnPlus TurnMinus [[187, 81, 85], [308, 178, 378], [422, 6, 409]]
+19 80 61 08 · 19 · Second sweep False Basis Profile YawPlus YawMinus TurnPlus TurnMinus [[156, 155, 174], [215, 210, 323], [344, 153, 419]]
+34.R 96 99 08 · 34 · Combed behind ear.R False  [[298, 21, 57], [109, 63, 642], [-202, 14, 1090]]
+35.R 96 78 08 · 35 · Outward curl.R False  [[301, -27, 62], [100, -132, 322], [12, -181, 619]]
+37.R 72 50 08 · 37 · Nape crescent.R False  [[151, -145, 308], [134, -162, 662], [17, -269, 1001]]
+34.L 96 99 08 · 34 · Combed behind ear.L False  [[296, 19, 55], [418, 82, 657], [512, 293, 1573]]
+35.L 96 78 08 · 35 · Outward curl.L False  [[298, -27, 55], [440, -124, 342], [516, -181, 619]]
+37.L 72 50 08 · 37 · Nape crescent.L False  [[358, -145, 309], [394, -162, 662], [511, -269, 1001]]
+B | Lapel silk 24 109 B | Lapel silk False  [[388, -79, 431], [375, 291, 1163], [529, 258, 1553]]
+B | Lapel thread 10 64 B | Lapel thread False  [[397, 48, 667], [361, 304, 1280], [512, 285, 1623]]
+i38 18 84 I · 38 · Side join L False  [[315, -24, 46], [445, -133, 310], [486, -341, 877]]
+i39 18 84 I · 39 · Side join R False  [[211, -24, 46], [81, -133, 310], [40, -288, 877]]
+i00 12 157 I · 00 · Root lining L False  [[275, -60, 43], [354, -268, 814], [390, -423, 2667]]
+i01 12 130 I · 01 · Neck shadow L False  [[324, -152, 108], [425, -310, 966], [477, -496, 2523]]
+i02 12 117 I · 02 · Inward point L False  [[284, -224, 313], [314, -405, 1422], [259, -410, 2833]]
+i05 12 163 I · 05 · Root lining R False  [[251, -60, 43], [169, -274, 853], [232, -382, 2793]]
+i06 12 134 I · 06 · Neck shadow R False  [[202, -152, 108], [97, -288, 1020], [84, -422, 2558]]
+i07 12 120 I · 07 · Inward point R False  [[242, -224, 313], [214, -415, 1476], [346, -379, 2946]]
+i03 14 99 I · 03 · Outer fall L False  [[355, -213, 418], [486, -465, 1369], [525, -523, 2593]]
+i04 14 97 I · 04 · Low sweep L False  [[294, -239, 501], [344, -475, 1557], [298, -501, 2745]]
+i08 14 105 I · 08 · Outer fall R False  [[171, -213, 418], [31, -416, 1449], [180, -470, 2689]]
+i09 14 104 I · 09 · Low sweep R False  [[232, -239, 501], [164, -495, 1664], [224, -442, 2815]]
+i17 16 89 I · 17 · Core fall False  [[254, -233, 449], [267, -448, 1342], [342, -571, 2370]]
+i18 16 102 I · 18 · Spear left False  [[385, -212, 357], [394, -459, 1315], [267, -569, 2610]]
+i19 16 94 I · 19 · Spear right False  [[132, -239, 580], [106, -514, 1649], [302, -486, 2811]]
+i20 16 75 I · 20 · Inner light False  [[368, -221, 479], [307, -454, 1261], [206, -593, 2173]]
+i21 16 78 I · 21 · Inner dark False  [[128, -238, 580], [218, -480, 1422], [206, -572, 2370]]
+i10 22 100 I · 10 · Part False  [[250, -16, 34], [260, -247, 321], [267, -433, 1147]]
+i11 18 109 I · 11 · Pearl left False  [[259, -31, 35], [320, -246, 354], [241, -482, 1318]]
+i12 18 116 I · 12 · Pearl right False  [[250, -19, 34], [193, -247, 409], [315, -515, 1553]]
+i13 18 126 I · 13 · Sweep left False  [[259, -45, 36], [350, -237, 466], [206, -563, 1807]]
+i14 18 134 I · 14 · Sweep right False  [[246, -43, 36], [178, -256, 526], [276, -573, 1990]]
+i15 16 129 I · 15 · Temple left False  [[276, -57, 40], [398, -207, 507], [582, -518, 1946]]
+i16 16 133 I · 16 · Temple right False  [[232, -59, 40], [132, -240, 571], [-8, -524, 2086]]
+i22 12 81 I · 22 · Underside left False  [[420, -246, 645], [491, -561, 1557], [246, -605, 2606]]
+i23 14 87 I · 23 · Underside right False  [[145, -248, 553], [34, -501, 1530], [215, -606, 2614]]
+i24 12 84 I · 24 · Floating left False  [[407, -243, 649], [595, -551, 1588], [477, -544, 2580]]
+i25 12 86 I · 25 · Floating right False  [[136, -201, 527], [-65, -413, 1483], [62, -517, 2601]]
+i40 16 103 I · 40 · Skirt L False  [[429, -175, 501], [582, -599, 1583], [307, -415, 2737]]
+i42 16 103 I · 42 · Skirt R False  [[97, -175, 501], [-56, -582, 1583], [246, -441, 2628]]
+i26 10 40 I · 26 · Wing left False  [[442, -241, 702], [609, -561, 1583], [634, -477, 2449]]
+i27 10 40 I · 27 · Wing right False  [[141, -224, 580], [-78, -355, 1315], [-69, -481, 2243]]
+i28 8 37 I · 28 · Outer left trace False  [[516, -494, 1357], [647, -423, 2221], [748, -281, 3012]]
+i29 8 30 I · 29 · Outer right trace False  [[67, -301, 824], [-79, -439, 1530], [-99, -463, 2173]]
+i30 12 28 I · 30 · Left arc False  [[403, -286, 671], [468, -471, 1207], [211, -578, 1759]]
+i31 12 26 I · 31 · Right arc False  [[110, -243, 601], [13, -388, 1046], [289, -552, 1553]]
+i32 12 22 I · 32 · Lower left light False  [[429, -448, 1187], [417, -563, 1691], [250, -599, 2108]]
+i33 12 22 I · 33 · Lower tip False  [[93, -432, 1152], [115, -545, 1619], [337, -594, 1994]]
+i34 10 20 I · 34 · Plume right False  [[53, -500, 1510], [53, -570, 2013], [298, -622, 2366]]
+i35 10 20 I · 35 · Return left False  [[499, -573, 1763], [520, -564, 2244], [281, -570, 2614]]
+i36 10 26 I · 36 · Return right False  [[10, -505, 1566], [8, -571, 2183], [320, -559, 2750]]
+i37 10 21 I · 37 · Last strand False  [[93, -555, 2046], [129, -579, 2428], [398, -443, 2785]]
+i41 10 45 I · 41 · Arc light L False  [[442, -236, 641], [591, -605, 1530], [512, -489, 2462]]
+i43 10 45 I · 43 · Arc light R False  [[84, -236, 641], [-65, -602, 1530], [14, -489, 2462]]
+32.R 96 71 08 · 32 · Occiput.R False  [[267, -6, 50], [190, -194, 546], [183, -360, 1322]]
+33.R 96 71 08 · 33 · Return.R False  [[289, -38, 54], [118, -146, 501], [15, -322, 1150]]
+32.L 96 71 08 · 32 · Occiput.L False  [[279, -6, 50], [338, -195, 551], [344, -360, 1323]]
+33.L 96 71 08 · 33 · Return.L False  [[289, -38, 54], [410, -146, 518], [514, -322, 1150]]
+j00 14 57 J · 00 · Temple light False  [[318, 132, 104], [408, 131, 252], [371, 92, 425]]
+j01 14 57 J · 01 · Feather False  [[149, 155, 162], [106, 173, 310], [163, 144, 447]]
+j02 14 57 J · 02 · Side wisp False  [[146, 100, 149], [79, 156, 320], [183, 128, 491]]
+j03 14 57 J · 03 · Parting False  [[311, 62, 74], [188, 157, 101], [113, 174, 232]]
+j13 14 57 J · 13 · Raised temple False  [[211, 99, 77], [98, 165, 267], [172, 134, 487]]
+j14 14 57 J · 14 · Left escape False  [[101, 90, 177], [56, 116, 324], [103, 110, 470]]
+j04 14 57 J · 04 · At ear False  [[295, 53, 74], [438, 65, 226], [377, 80, 423]]
+j05 14 57 J · 05 · Silk at temple False  [[400, -73, 198], [445, -97, 333], [418, -74, 476]]
+j06 14 57 J · 06 · Behind right ear False  [[397, -62, 337], [394, -23, 515], [435, 84, 658]]
+j07 14 57 J · 07 · Back curl right False  [[405, -114, 330], [428, -104, 503], [514, -168, 619]]
+j08 14 57 J · 08 · Nape left False  [[159, -82, 348], [149, -78, 488], [124, -34, 618]]
+j09 14 57 J · 09 · Nape right False  [[365, -127, 365], [371, -114, 506], [405, -43, 620]]
+j10 10 57 J · 10 · Trailing left False  [[508, -559, 1911], [532, -611, 2447], [254, -402, 2820]]
+j11 10 57 J · 11 · Loop False  [[75, -563, 1933], [32, -605, 2418], [328, -489, 2780]]
+j12 10 57 J · 12 · Last glint False  [[171, -528, 2047], [140, -621, 2523], [346, -441, 2911]]
+06 uv [3596 3086] [4084 4082] Clay · Fibre platinum
+09 uv [2572 3086] [3060 4082] Clay · Fibre snow J
+10 uv [  12 2062] [ 500 3058] Clay · Fibre snow
+11 uv [2060 3086] [2548 4082] Clay · Fibre G silk
+12 uv [2828 1038] [3060 2034] Clay · Fibre platinum
+18 uv [3084 3086] [3572 4082] Clay · Fibre G silk
+20 uv [1036 2062] [1524 3058] Clay · Fibre snow
+22 uv [ 524 2062] [1012 3058] Clay · Fibre snow J
+24 uv [3084 1038] [3316 2034] Clay · Fibre snow
+03 uv [ 524 3086] [1012 4082] Clay · Fibre G silk
+05 uv [1036 3086] [1524 4082] Clay · Fibre G silk
+07 uv [ 12 526] [ 116 1010] Clay · Fibre platinum
+08 uv [1548 3086] [2036 4082] Clay · Fibre G silk
+01 uv [  12 3086] [ 500 4082] Clay · Fibre G silk
+19 uv [3340 1038] [3572 2034] Clay · Fibre snow J
+34.R uv [2060 2062] [2548 3058] Clay · Fibre snow J
+35.R uv [3084 2062] [3572 3058] Clay · Fibre snow J
+37.R uv [3852 1038] [4084 2034] Clay · Fibre platinum J
+34.L uv [1548 2062] [2036 3058] Clay · Fibre snow J
+35.L uv [2572 2062] [3060 3058] Clay · Fibre snow J
+37.L uv [3596 1038] [3828 2034] Clay · Fibre platinum J
+B | Lapel silk uv [652 526] [ 756 1010] Clay · Fibre lengths
+B | Lapel thread uv [780 526] [ 884 1010] Clay · Fibre lengths
+i38 uv [  12 1038] [ 244 2034] Clay · Fibre I silver
+i39 uv [ 268 1038] [ 500 2034] Clay · Fibre I silver
+i00 uv [908 526] [1012 1010] Clay · Fibre I silver
+i01 uv [1036  526] [1140 1010] Clay · Fibre I silver
+i02 uv [1164  526] [1268 1010] Clay · Fibre I silver
+i05 uv [1548  526] [1652 1010] Clay · Fibre I silver
+i06 uv [1676  526] [1780 1010] Clay · Fibre I silver
+i07 uv [1804  526] [1908 1010] Clay · Fibre I silver
+i03 uv [1292  526] [1396 1010] Clay · Fibre I silver
+i04 uv [1420  526] [1524 1010] Clay · Fibre I silver
+i08 uv [1932  526] [2036 1010] Clay · Fibre I silver
+i09 uv [2060  526] [2164 1010] Clay · Fibre I silver
+i17 uv [2188  526] [2292 1010] Clay · Fibre I silver
+i18 uv [2316  526] [2420 1010] Clay · Fibre I silver
+i19 uv [2444  526] [2548 1010] Clay · Fibre I silver
+i20 uv [2572  526] [2676 1010] Clay · Fibre I silver
+i21 uv [2700  526] [2804 1010] Clay · Fibre I silver
+i10 uv [3596 2062] [4084 3058] Clay · Fibre I silver
+i11 uv [ 524 1038] [ 756 2034] Clay · Fibre I silver
+i12 uv [ 780 1038] [1012 2034] Clay · Fibre I silver
+i13 uv [1036 1038] [1268 2034] Clay · Fibre I silver
+i14 uv [1292 1038] [1524 2034] Clay · Fibre I silver
+i15 uv [1548 1038] [1780 2034] Clay · Fibre I silver
+i16 uv [1804 1038] [2036 2034] Clay · Fibre I silver
+i22 uv [2828  526] [2932 1010] Clay · Fibre I silver
+i23 uv [2956  526] [3060 1010] Clay · Fibre I silver
+i24 uv [3084  526] [3188 1010] Clay · Fibre I silver
+i25 uv [3212  526] [3316 1010] Clay · Fibre I silver
+i40 uv [780  14] [884 498] Clay · Fibre I silver
+i42 uv [1036   14] [1140  498] Clay · Fibre I silver
+i26 uv [3340  526] [3444 1010] Clay · Fibre I silver
+i27 uv [3468  526] [3572 1010] Clay · Fibre I silver
+i28 uv [3596  526] [3700 1010] Clay · Fibre I silver
+i29 uv [3724  526] [3828 1010] Clay · Fibre I silver
+i30 uv [3852  526] [3956 1010] Clay · Fibre I silver
+i31 uv [3980  526] [4084 1010] Clay · Fibre I silver
+i32 uv [12 14] [116 498] Clay · Fibre I silver
+i33 uv [140  14] [244 498] Clay · Fibre I silver
+i34 uv [268  14] [372 498] Clay · Fibre I silver
+i35 uv [396  14] [500 498] Clay · Fibre I silver
+i36 uv [524  14] [628 498] Clay · Fibre I silver
+i37 uv [652  14] [756 498] Clay · Fibre I silver
+i41 uv [908  14] [1012  498] Clay · Fibre I silver
+i43 uv [1164   14] [1268  498] Clay · Fibre I silver
+32.R uv [268 526] [ 372 1010] Clay · Fibre platinum
+33.R uv [524 526] [ 628 1010] Clay · Fibre platinum
+32.L uv [140 526] [ 244 1010] Clay · Fibre platinum
+33.L uv [396 526] [ 500 1010] Clay · Fibre platinum
+j00 uv [2060 1038] [2292 2034] Clay · Fibre G silk
+j01 uv [1292   14] [1396  498] Clay · Fibre G silk
+j02 uv [1420   14] [1524  498] Clay · Fibre G silk
+j03 uv [1548   14] [1652  498] Clay · Fibre G silk
+j13 uv [2572 1038] [2804 2034] Clay · Fibre G silk
+j14 uv [2700   14] [2804  498] Clay · Fibre G silk
+j04 uv [2316 1038] [2548 2034] Clay · Fibre G silk
+j05 uv [1676   14] [1780  498] Clay · Fibre G silk
+j06 uv [1804   14] [1908  498] Clay · Fibre G silk
+j07 uv [1932   14] [2036  498] Clay · Fibre G silk
+j08 uv [2060   14] [2164  498] Clay · Fibre G silk
+j09 uv [2188   14] [2292  498] Clay · Fibre G silk
+j10 uv [2316   14] [2420  498] Clay · Fibre G silk
+j11 uv [2444   14] [2548  498] Clay · Fibre G silk
+j12 uv [2572   14] [2676  498] Clay · Fibre G silk
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

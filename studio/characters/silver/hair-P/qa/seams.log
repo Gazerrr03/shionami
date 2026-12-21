@@ -1,0 +1,4 @@
+front O {'mean_abs_px': 1.3, 'median_abs_px': 0.5, 'worst_px': 6.5, 'within_4px': 26, 'mean_abs_left_right_px': [1.86, 0.75], 'max_turn_left_right_deg': [8.1, 5.7], 'max_turn_y': [213, 296]}
+front P {'mean_abs_px': 1.3, 'median_abs_px': 0.5, 'worst_px': 6.5, 'within_4px': 26, 'mean_abs_left_right_px': [1.86, 0.75], 'max_turn_left_right_deg': [8.1, 5.7], 'max_turn_y': [213, 296]}
+quarter O {'mean_abs_px': 2.61, 'median_abs_px': 2.0, 'worst_px': 14.5, 'within_4px': 23, 'mean_abs_left_right_px': [3.39, 1.82], 'max_turn_left_right_deg': [9.5, 8.0], 'max_turn_y': [199, 311]}
+quarter P {'mean_abs_px': 2.61, 'median_abs_px': 2.0, 'worst_px': 14.5, 'within_4px': 23, 'mean_abs_left_right_px': [3.39, 1.82], 'max_turn_left_right_deg': [9.5, 8.0], 'max_turn_y': [199, 311]}

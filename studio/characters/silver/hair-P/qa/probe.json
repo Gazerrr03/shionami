@@ -1,0 +1,58 @@
+{
+  "head": "afc81cabda02a9d4db223bee0affd5844a5644cebbdd12c6006e66f5348c02fa",
+  "protected": "c6304115e2eb64fc1ce0340a69c2f97a66e8245aac7becaff406dadf07791bcf",
+  "layers": {
+    "core": 8,
+    "hands": 18,
+    "foot": 40,
+    "head": 39,
+    "wear": 107,
+    "tails": 7,
+    "cape": 15,
+    "coif": 14,
+    "bangs": 12,
+    "flow": 61
+  },
+  "keys": 37,
+  "palette": "bdfa2ec78dd107a1658fe9065620635459638e576be96888c5d02caa552987e4",
+  "materials": 7,
+  "locks": 86,
+  "uvProof": {
+    "06": "74ca4ee255befbc4d190f6795cdd593c5e57ac7e482c5289c925cb4583438813",
+    "09": "240ae9f72e0511c68fbd28cd698e22e4bbedaa7140774d3eb54b9307c35d6171",
+    "10": "1121d230e57f1bc80fa813cfd5f7b4e51af7686a802ed0cbc51269d025f0d0a7",
+    "11": "5e46e71a8df9263d0e5aca618e29737ab1cfb349163ba620de69b34a2abf4dd4",
+    "18": "e49eb2a64bcf4bf647747115e3dd724a0f7c76d5360e3b995728fc25f15e9666",
+    "20": "1f0102826866db50f7f5d08b461527b0e4e1b0aed37b653ba699bec1e0139350",
+    "22": "c10875884d8454ca61a2231b5d29438bd29d1294d365aee71335e6dd559e22e0",
+    "08": "bba3a289d9080cf1f7d1580125883394043b36a153466337d685c53761defc3b"
+  },
+  "parent": "22c122390165bdfc1dbd999d9e8f0daaf40e08891a46564ec3dccebe346a9f7a",
+  "hair": "b4242b7ff156f090d940e758d6c882e2ac2f6aaad67c5958e596a70d7d3f49bb",
+  "edited": [
+    "06",
+    "10",
+    "11",
+    "18",
+    "20",
+    "05",
+    "34.R",
+    "i38",
+    "i39",
+    "i10",
+    "i11",
+    "i12",
+    "i13",
+    "i14",
+    "i15",
+    "i16",
+    "32.R",
+    "32.L",
+    "33.L",
+    "j00",
+    "j04"
+  ],
+  "options": [
+    "probe"
+  ]
+}
