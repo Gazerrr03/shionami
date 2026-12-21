@@ -4,6 +4,21 @@
 
 [面部制作计划与选型记录](FACE-PLAN.md) · [Blender 母版](YeXuan.blend) · [四视图](reference/Turnaround.png) · [眉眼近景](reference/Eyes.png) · [基线测量脚本](baseline.py)
 
+## 近期研究版本
+
+从 15、16C-3 继续，最近依次完成身体、肖像、头发、头部到衣装的分阶段研究。每一版保留独立工程、对照图和复现记录，未替换游戏中的澪。
+
+| 版本 | 本轮关注 | 记录与预览 |
+| --- | --- | --- |
+| B · 身体细化 | 在 A 的体型上补长发、礼服、披风和后摆，三面轮廓重合超过 95% | [记录](body-B/study.md) · [预览](body-B/index.html) |
+| F · 肖像与发丝 | 重绘刘海贴图，去掉随机尖角和密集细丝，保留 E 与来源 | [记录](portrait-F/study.md) · [预览](portrait-F/index.html) |
+| P · 鬓发与发根 | 减薄鬓发、重排九束发根，并重画笔触与耳前留白 | [记录](hair-P/study.md) · [预览](hair-P/index.html) |
+| Q–V · 分机位评审 | 眼神、面部几何、材质、领肩和礼服的 75 组同机位对照 | [记录](atelier-QV/study.md) · [预览](atelier-QV/index.html) |
+| Z2 · 披风布料 | 22 × 33 模拟点，对照 Z1 检查肩部折返、下摆和受风回弹 | [记录](mantle-Z2/study.md) · [预览](mantle-Z2/index.html) |
+| Z3 · 礼服分层 | 腰带、双翻领、肩章和贴肩发束分层，补 32 个状态的蒙皮检查 | [记录](wardrobe-Z3/study.md) · [预览](wardrobe-Z3/index.html) |
+
+这些版本仍是本机评审稿。网页的实时描线、风动和转面联动只在预览器中计算，独立 GLB 保留蒙皮、材质和形态键。
+
 ## 白银 16C-3 · 脸型与长睫
 
 [Blender 工程](face-16c3/Silver-16C3.blend) · [离线对照与试调](face-16c3/index.html) · [参考图与出处](reference/face-16c3/README.md) · [侧转 38°](face-16c3/quarter.jpg)
