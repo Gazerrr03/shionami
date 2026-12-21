@@ -1,0 +1,66 @@
+qa/film.swift:21:13: warning: 'AVAssetWriterInputPixelBufferAdaptor' was deprecated in macOS 27.0: Use AVAssetWriter.inputPixelBufferReceiver(for:pixelBufferAttributes:) instead [#DeprecatedDeclaration]
+19 | let input=AVAssetWriterInput(mediaType:.video,outputSettings:[AVVideoCodecKey: AVVideoCodecType.h264,AVVideoWidthKey:w,AVVideoHeightKey:h,AVVideoCompressionPropertiesKey:[AVVideoAverageBitRateKey:6300000,AVVideoProfileLevelKey:AVVideoProfileLevelH264HighAutoLevel]])
+20 | let type=kCVPixelFormatType_32BGRA
+21 | let adaptor=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:input,sourcePixelBufferAttributes:[kCVPixelBufferPixelFormatTypeKey as String:type,kCVPixelBufferWidthKey as String:w,kCVPixelBufferHeightKey as String:h])
+   |             `- warning: 'AVAssetWriterInputPixelBufferAdaptor' was deprecated in macOS 27.0: Use AVAssetWriter.inputPixelBufferReceiver(for:pixelBufferAttributes:) instead [#DeprecatedDeclaration]
+22 | writer.add(input)
+23 | guard writer.startWriting() else{fatalError("\(String(describing:writer.error))")}
+
+qa/film.swift:22:8: warning: 'add' was deprecated in macOS 27.0: Use the appropriate AVAssetWriter.inputReceiver(for:...) overload for your input and optional adaptor instead [#DeprecatedDeclaration]
+20 | let type=kCVPixelFormatType_32BGRA
+21 | let adaptor=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:input,sourcePixelBufferAttributes:[kCVPixelBufferPixelFormatTypeKey as String:type,kCVPixelBufferWidthKey as String:w,kCVPixelBufferHeightKey as String:h])
+22 | writer.add(input)
+   |        `- warning: 'add' was deprecated in macOS 27.0: Use the appropriate AVAssetWriter.inputReceiver(for:...) overload for your input and optional adaptor instead [#DeprecatedDeclaration]
+23 | guard writer.startWriting() else{fatalError("\(String(describing:writer.error))")}
+24 | writer.startSession(atSourceTime:.zero)
+
+qa/film.swift:23:14: warning: 'startWriting()' was deprecated in macOS 27.0: Use start() instead [#DeprecatedDeclaration]
+21 | let adaptor=AVAssetWriterInputPixelBufferAdaptor(assetWriterInput:input,sourcePixelBufferAttributes:[kCVPixelBufferPixelFormatTypeKey as String:type,kCVPixelBufferWidthKey as String:w,kCVPixelBufferHeightKey as String:h])
+22 | writer.add(input)
+23 | guard writer.startWriting() else{fatalError("\(String(describing:writer.error))")}
+   |              `- warning: 'startWriting()' was deprecated in macOS 27.0: Use start() instead [#DeprecatedDeclaration]
+24 | writer.startSession(atSourceTime:.zero)
+25 | let labels=["重力下落","顺风展开","逆风回摆"]
+
+qa/film.swift:28:18: warning: 'isReadyForMoreMediaData' was deprecated in macOS 27.0: Use the input receiver's async append(...) method instead [#DeprecatedDeclaration]
+26 | for t in 0..<192 {
+27 |  autoreleasepool {
+28 |     while !input.isReadyForMoreMediaData {if writer.status == .failed {fatalError("\(String(describing:writer.error))")};Thread.sleep(forTimeInterval:0.004)}
+   |                  `- warning: 'isReadyForMoreMediaData' was deprecated in macOS 27.0: Use the input receiver's async append(...) method instead [#DeprecatedDeclaration]
+29 |     var pix:CVPixelBuffer?
+30 |     CVPixelBufferPoolCreatePixelBuffer(nil,adaptor.pixelBufferPool!,&pix)
+
+qa/film.swift:69:10: warning: 'duration' was deprecated in macOS 13.0: Use load(.duration) instead [#DeprecatedDeclaration]
+67 | guard writer.status == .completed else{fatalError("\(String(describing:writer.error))")}
+68 | let av=AVURLAsset(url:url),sample=AVAssetImageGenerator(asset:av)
+69 | print(av.duration.seconds,av.tracks(withMediaType:.video)[0].nominalFrameRate)
+   |          `- warning: 'duration' was deprecated in macOS 13.0: Use load(.duration) instead [#DeprecatedDeclaration]
+70 | let frame=try sample.copyCGImage(at:CMTime(value:80,timescale:24),actualTime:nil)
+71 | try NSBitmapImageRep(cgImage:frame).representation(using:.png,properties:[:])!.write(to:root.appendingPathComponent("qa/mp4.png"))
+
+qa/film.swift:69:30: warning: 'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead [#DeprecatedDeclaration]
+67 | guard writer.status == .completed else{fatalError("\(String(describing:writer.error))")}
+68 | let av=AVURLAsset(url:url),sample=AVAssetImageGenerator(asset:av)
+69 | print(av.duration.seconds,av.tracks(withMediaType:.video)[0].nominalFrameRate)
+   |                              `- warning: 'tracks(withMediaType:)' was deprecated in macOS 13.0: Use loadTracks(withMediaType:) instead [#DeprecatedDeclaration]
+70 | let frame=try sample.copyCGImage(at:CMTime(value:80,timescale:24),actualTime:nil)
+71 | try NSBitmapImageRep(cgImage:frame).representation(using:.png,properties:[:])!.write(to:root.appendingPathComponent("qa/mp4.png"))
+
+qa/film.swift:69:62: warning: 'nominalFrameRate' was deprecated in macOS 13.0: Use load(.nominalFrameRate) instead [#DeprecatedDeclaration]
+67 | guard writer.status == .completed else{fatalError("\(String(describing:writer.error))")}
+68 | let av=AVURLAsset(url:url),sample=AVAssetImageGenerator(asset:av)
+69 | print(av.duration.seconds,av.tracks(withMediaType:.video)[0].nominalFrameRate)
+   |                                                              `- warning: 'nominalFrameRate' was deprecated in macOS 13.0: Use load(.nominalFrameRate) instead [#DeprecatedDeclaration]
+70 | let frame=try sample.copyCGImage(at:CMTime(value:80,timescale:24),actualTime:nil)
+71 | try NSBitmapImageRep(cgImage:frame).representation(using:.png,properties:[:])!.write(to:root.appendingPathComponent("qa/mp4.png"))
+
+qa/film.swift:70:22: warning: 'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]
+68 | let av=AVURLAsset(url:url),sample=AVAssetImageGenerator(asset:av)
+69 | print(av.duration.seconds,av.tracks(withMediaType:.video)[0].nominalFrameRate)
+70 | let frame=try sample.copyCGImage(at:CMTime(value:80,timescale:24),actualTime:nil)
+   |                      `- warning: 'copyCGImage(at:actualTime:)' was deprecated in macOS 15.0: Use generateCGImageAsynchronouslyForTime:completionHandler: instead [#DeprecatedDeclaration]
+71 | try NSBitmapImageRep(cgImage:frame).representation(using:.png,properties:[:])!.write(to:root.appendingPathComponent("qa/mp4.png"))
+72 | 
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+8.0 24.0

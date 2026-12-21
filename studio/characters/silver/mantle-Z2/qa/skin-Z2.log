@@ -1,0 +1,31 @@
+52 [
+  'Z1_·_Clasp_|_backing',
+  'Z1_·_Clasp_|_backing001',
+  'Z1_·_Clasp_|_fine_gold',
+  'Z1_·_Clasp_|_fine_gold001',
+  'Z1_·_Clasp_|_inlay',
+  'Z1_·_Clasp_|_inlay001',
+  'Z1_·_Clasp_|_light',
+  'Z1_·_Clasp_|_light001',
+  'Z1_·_Mantle_|_bound_selvedge',
+  'Z1_·_Mantle_|_bright_turn',
+  'Z1_·_Mantle_|_fold_and_underside',
+  'Z1_·_Mantle_|_folded_bias',
+  'Z1_·_Mantle_|_top_stitch',
+  'Z1_·_Mantle_|_upper_welt',
+  'Z1_·_Shoulder_|_chased_edge',
+  'Z1_·_Shoulder_|_lilac_turn',
+  'Z1_·_Shoulder_|_silver_thread',
+  'Z1_·_Shoulder_|_suspended_ribbon_0',
+  'Z1_·_Shoulder_|_suspended_ribbon_1'
+]
+PASS
+0 {} {'guard': 28.889, 'cuff': 11.2589, 'hand': 54.4111, 'sleeve': 2.1181}
+23 {} {'guard': 27.2695, 'cuff': 14.7606, 'hand': 53.7621, 'sleeve': 2.2419}
+42 {} {'guard': 28.5017, 'cuff': 12.0333, 'hand': 53.9617, 'sleeve': 2.1046}
+-23 {} {'guard': 29.4782, 'cuff': 9.882, 'hand': 55.9705, 'sleeve': 1.7149}
+-42 {} {'guard': 28.9953, 'cuff': 11.1797, 'hand': 54.7711, 'sleeve': 2.0456}
+PASS 19 33 59
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

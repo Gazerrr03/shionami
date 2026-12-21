@@ -1,0 +1,16 @@
+{
+  "topology": {
+    "euler": 2,
+    "bodyCount": 1,
+    "boundary": 0,
+    "windingMismatch": 0,
+    "tunnels": 0
+  },
+  "intersections": {},
+  "rest": "0cec13cd34186b8892257bc239540c6e1035e6c1b6ba5a938952a16643ea1c4c",
+  "cape": "dcf0a226067b9fcac8f28dc92a6211e1366c7b7be07eabf67313cf22388f0cbc",
+  "vertices": 43874,
+  "meshes": 19,
+  "bones": 22,
+  "images": 8
+}
