@@ -1,0 +1,291 @@
+import {finishClean} from './clean.js';
+import {finishSilk} from './silk.js';
+import {makeMotion} from './physics.js';
+import * as T from 'three';
+import {OrbitControls} from './vendor/controls/OrbitControls.js';
+import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+
+// FIT was exported for shoulder inspection and contains a cropped hair copy.
+// Take only the body from it. Keep the face, hands, all of V08 and the rig in DRESS.
+export function assemble(dress, fit, expected) {
+  const groups = {hair: [], dress: [], cape: [], tails: []};
+  const layerFor = {
+    coif: 'hair', bangs: 'hair', flow: 'hair',
+    core: 'dress', wear: 'dress', foot: 'dress',
+    cape: 'cape', tails: 'tails'
+  };
+  const eyes = [];
+  let rig;
+  dress.traverse(o => {
+    // Some GLB nodes (notably the two-material jacket) are groups of primitives.
+    const part = o.userData.part;
+    if (part === 'cut' || part === 'base') throw Error('Unexpected duplicate in DRESS: '+o.name);
+    const layer = layerFor[part];
+    if (layer) groups[layer].push(o);
+    if (!o.isMesh) return;
+    if (o.isSkinnedMesh) rig ??= o.skeleton;
+    if (o.morphTargetDictionary) eyes.push(o);
+    if (o.material.isMeshBasicMaterial) o.material.toneMapped = false;
+  });
+  const [base, duplicate] = fit.getObjectsByProperty('isSkinnedMesh', true)
+    .filter(o => o.userData.part === 'base');
+  if (!base || duplicate || rig?.bones.length !== 22 ||
+      base.skeleton.bones.length !== rig.bones.length ||
+      rig.bones.some((b,i) => b.name !== base.skeleton.bones[i].name ||
+        !rig.boneInverses[i].equals(base.skeleton.boneInverses[i]))) {
+    throw Error('Body and clothing bind poses differ');
+  }
+  for (const [id, count] of Object.entries(expected)) {
+    if (groups[id].length !== count) throw Error('Missing or duplicate parts in '+id+' ('+groups[id].length+')');
+  }
+  // The two exports have identical bind matrices. Use one shared skeleton.
+  base.bind(rig, base.bindMatrix);
+  dress.attach(base);
+  function showParts(flags) {
+    for (const [id, nodes] of Object.entries(groups)) {
+      for (const node of nodes) node.visible = flags[id];
+    }
+    base.visible = !flags.dress;
+  }
+  return {eyes, showParts,model:dress};
+}
+
+// An ink wash at depth discontinuities. Orthographic z is linear in camera space.
+// The screen pass never reads a reference image and uses the same positions as skinning.
+export function prepare(model,fine=true){
+  const isC=!!model.getObjectsByProperty('isMesh',true).find(o=>o.material?.name==='C · Porcelain');
+  if(!isC)return;
+  const seen=new Set();
+  model.traverse(o=>{
+    if(!o.isMesh)return;
+    if(o.userData.part==='head')o.layers.enable(2);
+    if(o.userData.part==='head' && /^Brow/.test(o.name))o.layers.enable(3);
+    const mat=o.material;
+    if(seen.has(mat))return;
+    seen.add(mat);
+    const hair=mat.name.startsWith('Clay · Fibre '), skin=mat.name==='C · Porcelain',ear=mat.name==='C · Ear', nose=mat.name==='C · Nose',lip=mat.name==='C · Rose';
+    if(mat.userData.cleanSilk){finishClean(mat);return;}
+    if(mat.userData.directionalSilk){finishSilk(mat);return;}
+    if(!(hair||skin||ear||nose||lip))return;
+    mat.customProgramCacheKey=()=>mat.name+(fine?' / D':' / C');
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec2 cFacing; varying vec3 cPos; varying vec3 cNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n cNormal=normalMatrix*normal;cPos=position;cFacing=vec2(normalMatrix[0].z, normalMatrix[2].z);');
+      let response=nose?`
+        float farSide=1.-smoothstep(-.001,.0002,cPos.x*cFacing.x);
+        float fade=smoothstep(.15,.45,abs(cFacing.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.92,.75,.75),.38+fade*(.52*farSide+.12));
+      `:lip?`
+        float fade=smoothstep(.000,.009,abs(cPos.x-.001));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.91,.7,.69),.02+.18*fade);
+      `:hair?`
+        float edge=1.-smoothstep(.02,.31,nv);
+        float roll=smoothstep(.0,.58,nv);
+        diffuseColor.rgb=diffuseColor.rgb*vec3(.924,.95,1.)+vec3(.011,.016,.011)*roll;
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.133,.102,.26),edge*.53);
+      `:`
+        float centre=(1.-smoothstep(.007,.024,abs(cPos.x)))*smoothstep(.884,.9,cPos.y);
+        float edge=(1.-smoothstep(.046,.305-.17*centre,nv))*(1.-.74*centre);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.027,.038),.855*edge);
+        // Draw a taper at the turn of the columella. Coordinates belong to the nose in object space.
+        float forward=smoothstep(.004,.024,cPos.z);
+        float turn=smoothstep(.06,.49,abs(cFacing.x))*smoothstep(.54,.82,cFacing.y);
+        float ht=(1.-cPos.y)*4240.033+25.;
+        float span=smoothstep(414.,431.,ht)*6.84+smoothstep(425.,439.,ht)*1.88;
+        float ridge=cPos.x*4240.033-(.11+(span-.46)*sign(cFacing.x));
+        float weight=smoothstep(363.,381.,ht)*(1.-smoothstep(390.,413.,ht))*.46
+                  +smoothstep(416.,424.,ht)*(1.-smoothstep(436.,442.,ht))*.86;
+        float width=clamp(fwidth(ridge)*.65,.43,1.5);
+        float stroke=1.-smoothstep(.04,.64+width,abs(ridge));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.183,.059,.072),turn*forward*weight*stroke);
+      `;
+      if(fine&&hair)response=`
+        vec3 nn=normalize(cNormal);
+        diffuseColor.rgb/=vec3(.913,.937,.966);
+        float edge=1.-smoothstep(.02,.35,nv);
+        float roll=smoothstep(.0,.56,nv);
+        float ledge=smoothstep(.784,.995,diffuseColor.g);
+        float valley=1.-smoothstep(.28,.74,diffuseColor.g);
+        float shadow=smoothstep(.23,.83,nn.x)*roll;
+        float root=1.-smoothstep(.893,.950,cPos.y);
+        float top=smoothstep(.916,.967,cPos.y);
+        float front=smoothstep(.019,.038,cPos.z)*(1.-top);
+        diffuseColor.rgb=diffuseColor.rgb*vec3(.924,.95,1.)+vec3(.011,.016,.011)*roll;
+        
+        vec3 tone=vec3(.913,.937,.966)-vec3(.041,.038,.023)*valley;
+        tone-=shadow*vec3(.062,.060,.032)+top*vec3(.036,.036,.021);
+        tone+=front*vec3(.015,.022,.012)+root*vec3(.042,.036,.035);
+        diffuseColor.rgb*=mix(tone,vec3(1.,1.,.984),ledge);
+        vec3 mid=vec3(.604,.62,.81);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mid,(1.-ledge)*(.13+.115*front));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.099,.081,.252),edge*.58);
+      `;
+      if(fine&&skin)response=`
+        float height=(1.-cPos.y)*4240.033+25.;
+        float sx=cPos.x*4240.033;
+        float central=1.-smoothstep(18.,67.,abs(sx));
+        float bridge=central*smoothstep(350.,383.,height)*(1.-smoothstep(438.,464.,height));
+        float forward=smoothstep(.011,.027,cPos.z);
+        float front=smoothstep(.14,.70,cFacing.y);
+        float edge=1.-smoothstep(.04,.275,nv);
+        edge*=1.-front*bridge;
+        float temple=smoothstep(294.,334.,height)*(1.-smoothstep(358.,394.,height));
+        edge*=1.-front*temple*.74;
+        float amount=smoothstep(.074,.43,abs(cFacing.x))*smoothstep(.45,.82,cFacing.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.087,.024,.036),.93*edge);
+        // The short mark describes the transition from the dorsum to the columella.
+        float arc=smoothstep(414.,433.,height)*7.42+smoothstep(428.,438.,height)*2.21;
+        float offset=sx-(.39+(arc-1.03)*sign(cFacing.x));
+        float bridgeWash=smoothstep(362.,384.,height)*(1.-smoothstep(391.,416.,height))*.54;
+        float tip=smoothstep(415.,423.,height)*(1.-smoothstep(436.,442.,height))*.91;
+        float width=clamp(fwidth(offset)*.76,.52,1.38);
+        float mark=1.-smoothstep(.04,.58+width,abs(offset));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.148,.040,.051),amount*forward*(bridgeWash+tip)*mark);
+      `;
+      shader.fragmentShader='varying vec2 cFacing; varying vec3 cPos; varying vec3 cNormal;\n'+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n float nv=abs(normalize(cNormal).z);\n'+response);
+    };
+  });
+}
+export function createWash(renderer){
+  const target=new T.WebGLRenderTarget(1,1,{samples:4,depthTexture:new T.DepthTexture(1,1)});
+  const under=new T.WebGLRenderTarget(1,1,{depthTexture:new T.DepthTexture(1,1)});
+  const size=new T.Vector2(), texel=new T.Vector2();
+  const paper=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+    depthWrite:false,depthTest:false,blending:T.NoBlending,toneMapped:false,
+    uniforms:{clean:{value:0},layered:{value:0},fine:{value:0},see:{value:0},dataMap:{value:under.texture},detailDepth:{value:under.depthTexture},colorMap:{value:target.texture},depthMap:{value:target.depthTexture},pixel:{value:texel},weight:{value:1}},
+    vertexShader:`varying vec2 st;
+      void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader:`uniform sampler2D colorMap,depthMap,dataMap,detailDepth;uniform float see,fine,layered,clean;
+      uniform vec2 pixel;
+      uniform float weight;
+      varying vec2 st;
+      void main(){
+        vec4 color=texture2D(colorMap,st);
+        if(color.a<.001){gl_FragColor=vec4(0.);return;}
+        vec2 dx=vec2(pixel.x,0.),dy=vec2(0.,pixel.y);
+        float z=texture2D(depthMap,st).r;
+        vec4 d=vec4(texture2D(depthMap,st+dx).r,texture2D(depthMap,st-dx).r,
+                    texture2D(depthMap,st+dy).r,texture2D(depthMap,st-dy).r);
+        vec4 grad=(d-z)*15.99;
+        float across=max(abs(grad.x+grad.y),abs(grad.z+grad.w));
+        float rim=clamp(1.-color.a,0.,1.);
+        float edge=smoothstep(.002,.012,across);
+        float deepest=max(max(grad.x,grad.y),max(grad.z,grad.w));
+        float strength=mix(.28,.75,smoothstep(.002,.019,deepest));
+        float ink=max(edge*strength,rim);
+        vec3 rgb=color.rgb/max(.001,color.a);
+        rgb=min(vec3(1.),rgb*vec3(1.025,1.024,1.045)+vec3(.013,.01,.019));
+        vec3 tint=vec3(.095,.072,.155)+rgb*.12;
+        if(fine>.5){
+           float skin=smoothstep(.009,.068,rgb.r-rgb.b)*smoothstep(.62,.87,rgb.r);
+           float shade=1.-smoothstep(.006,.021,across);
+           ink*=1.-skin*shade*.99;
+           // At grazing angles only the front surface receives the line.
+           float fringe=smoothstep(.06,.18,rgb.b-rgb.r);
+           tint=mix(tint,vec3(.064,.047,.18),fringe*.56);
+           if(layered>.5){
+             float cool=smoothstep(.008,.092,rgb.b-rgb.r);
+             if(see>.5 && (texture2D(detailDepth,st).r-z)*15.99<.00009)cool=0.;
+             float cut=smoothstep(.00047,.0036,across)*smoothstep(.0001,.0018,deepest);
+             float line=max(ink,cut*.85);
+             ink=mix(ink,min(1.,line*1.52),cool);
+             tint=mix(tint,vec3(.047,.049,.178)+rgb*.045,.86*cool);
+           }
+           tint=mix(tint,vec3(.14,.034,.039),skin*.85);
+           ink=mix(ink,min(1.,ink*1.4),skin*smoothstep(.016,.04,deepest));
+        }
+        rgb=mix(rgb,min(rgb,tint),ink*weight);
+        if(see>.5){
+          vec4 inFace=texture2D(dataMap,st);
+          float gap=(texture2D(detailDepth,st).r-z)*15.99;
+          float pearly=smoothstep(.013,.075,color.b-color.g)*smoothstep(.16,.49,color.b);
+          float core=1.-smoothstep(.13,.56,inFace.g);
+          float pass=smoothstep(.0004,.0025,gap)*(1.-smoothstep(.013,.023,gap));
+          rgb=mix(rgb,inFace.rgb,pass*pearly*inFace.a*core*mix(.42,.245,clean));
+        }
+        gl_FragColor=vec4(rgb,color.a);
+        #include <colorspace_fragment>
+        gl_FragColor.rgb*=color.a;
+      }`
+  }));
+  paper.frustumCulled=false;
+  return (scene,camera,veil=false,isNew=true,layered=false,clean=false)=>{
+    renderer.getDrawingBufferSize(size);
+    target.setSize(size.x,size.y);
+    texel.set(1/size.x,1/size.y);
+    paper.material.uniforms.weight.value=Math.min(.89,.66+.053*camera.zoom);
+    paper.material.uniforms.clean.value=clean?1:0;
+    paper.material.uniforms.layered.value=layered?1:0;
+    paper.material.uniforms.fine.value=isNew?1:0;
+    paper.material.uniforms.see.value=veil?1:0;
+    if(veil){
+      const mask=camera.layers.mask;
+      under.setSize(size.x,size.y);camera.layers.set(clean?3:2);
+      renderer.setRenderTarget(under);renderer.render(scene,camera);camera.layers.mask=mask;
+    }
+    renderer.setRenderTarget(target);renderer.render(scene,camera);
+    renderer.setRenderTarget(null);renderer.render(paper,camera);
+  };
+}
+
+
+export function illuminate(scene){
+scene.add(new T.HemisphereLight(0xf1f6ff,0xe8dce0,1.03));
+  function light(c,w,x,y,z){const l=new T.DirectionalLight(c,w);l.position.set(x,y,z);scene.add(l)}
+  light(0xfff7ef,1.84,-2,3,3.4);light(0xcbd7ff,.66,2,1,2);light(0xd9e2ff,2,1,3,-2);
+}
+export function pose(eyes,yaw,elevation=0){
+  const step=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+  const a=Math.abs(yaw),p=step(a/30)*(1-step((a-30)/42)),q=step((a-51)/39)*(1-step((a-100)/45));
+  for(const o of eyes){
+    const ids=o.morphTargetDictionary,w=o.morphTargetInfluences;
+    if(ids.YawPlus!==undefined){w[ids.YawPlus]=yaw>=0?p:0;w[ids.YawMinus]=yaw<0?p:0;}
+    if(ids.Profile!==undefined)w[ids.Profile]=q;
+    if(ids.Down!==undefined)w[ids.Down]=step(elevation/19)*(1-step((a-51)/35));
+    if(ids.Up!==undefined)w[ids.Up]=step(-elevation/18)*(1-step((a-51)/35));
+    if(ids.TurnPlus!==undefined){
+       const t=step((a-27)/22)*(1-step((a-49)/33));
+       w[ids.TurnPlus]=yaw>=0?t:0;w[ids.TurnMinus]=yaw<0?t:0;
+    }
+  }
+}
+export const poses={
+ yaw15:[15,0],yaw24:[24,0],yaw35:[35,0],yaw52:[52,0],yaw72:[72,0],yawMinus21:[-21,0],yawMinus43:[-43,0],front:[0,0,0,263,120/524,25],quarter:[30,0,-4,223.5,120/522,21.5],left:[90,0,0,250,120/509,35],
+ check:[45,0],top:[24,18],reverse:[-35,0],lower:[-26,-12],side:[62,0],level:[30,0],back:[180,0]
+};
+export function frame(camera,angle,part,aspect){
+  let [yaw,pitch,roll=0,cx=259.5,q=120/524,y0=25]=poses[angle],a=yaw*Math.PI/180,h=pitch*Math.PI/180;
+  const axis=new T.Vector3(Math.sin(a)*Math.cos(h),Math.sin(h),Math.cos(a)*Math.cos(h));
+  const right=new T.Vector3(Math.cos(a),0,-Math.sin(a)),up=axis.clone().cross(right);
+  right.applyAxisAngle(axis,roll*Math.PI/180);up.applyAxisAngle(axis,roll*Math.PI/180);
+  let centre=new T.Vector3(0,(985-14)/971,0).addScaledVector(right,(259.5-cx)*q/971).addScaledVector(up,(y0-309.5)*q/971);
+  let height=620*q/971;
+  if(!poses[angle][2]&&angle!=='front'&&angle!=='left'){
+    centre.set(0,(985-79+9*Math.sin(h))/971,.006);
+    height=151/971;
+  }
+  if(part==='collar'||part==='look'){centre.set(.01,part==='look'?.816:.762,0);height=part==='look'?.384:.265}
+  if(part==='eyes'){centre.addScaledVector(up,-.009);height=.078;}
+  if(part==='whole'){centre.set(0,.50,0);height=1.09}
+  const factor=Math.max(1,.83/aspect);height*=factor;
+  camera.zoom=1;camera.position.copy(centre).addScaledVector(axis,3);camera.up.copy(up);
+  Object.assign(camera,{left:-height*aspect/2,right:height*aspect/2,top:height/2,bottom:-height/2});
+  camera.lookAt(centre);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);return centre;
+}
+export function layers(model,part){
+  const hair=['flow','coif','bangs'];
+  model.traverse(o=>{
+    const p=o.userData.part;
+    if(!p)return;
+    if(part==='clear'||part==='eyes')o.visible=p==='head';
+    else if(part==='locks')o.visible=hair.includes(p);
+    else if(part==='collar')o.visible=!hair.includes(p)&&p!=='head';
+    else if(part==='fringe')o.visible=p==='head'||p==='bangs';
+    else o.visible=p!=='base'&&p!=='cut';
+  })
+}
+
+
+
+
+
+

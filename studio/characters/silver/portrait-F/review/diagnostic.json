@@ -1,0 +1,72 @@
+{
+  "windows": {
+    "forelock": [
+      442,
+      279,
+      529,
+      373
+    ],
+    "ear": [
+      838,
+      843,
+      875,
+      923
+    ],
+    "lash": [
+      431,
+      612,
+      617,
+      693
+    ],
+    "cheek": [
+      676,
+      828,
+      733,
+      874
+    ]
+  },
+  "E": {
+    "forelock": {
+      "pairs": 8091,
+      "jumps_above_3": 138,
+      "peak": 7.5,
+      "p99": 3.78
+    },
+    "ear": {
+      "pairs": 2923,
+      "jumps_above_3": 92,
+      "peak": 6.71,
+      "p99": 4.4
+    },
+    "lash": {
+      "px": 15066,
+      "veil_above_4": 1841
+    },
+    "cheek": {
+      "px": 2622,
+      "veil_above_4": 204
+    }
+  },
+  "F": {
+    "forelock": {
+      "pairs": 8091,
+      "jumps_above_3": 9,
+      "peak": 4.71,
+      "p99": 1.64
+    },
+    "ear": {
+      "pairs": 2923,
+      "jumps_above_3": 0,
+      "peak": 1.93,
+      "p99": 1.0
+    },
+    "lash": {
+      "px": 15066,
+      "veil_above_4": 0
+    },
+    "cheek": {
+      "px": 2622,
+      "veil_above_4": 0
+    }
+  }
+}

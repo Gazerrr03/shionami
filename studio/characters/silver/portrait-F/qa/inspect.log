@@ -1,0 +1,38 @@
+[
+  {
+    "file": "Silver-DRESS-E.glb",
+    "bytes": 50913964,
+    "mesh_definition_triangles": 1131148,
+    "primitives": 350,
+    "non_triangle_primitives": 0,
+    "with_morphs": 47,
+    "with_vertex_colors": 149,
+    "with_uv0": 121,
+    "with_skin_attributes": 350,
+    "skins": 1,
+    "motions": 0,
+    "materials": 54,
+    "images": 7,
+    "external_resources": 0,
+    "vrm_spec": null,
+    "required_extensions": []
+  },
+  {
+    "file": "Silver-DRESS-F.glb",
+    "bytes": 45943424,
+    "mesh_definition_triangles": 1036232,
+    "primitives": 315,
+    "non_triangle_primitives": 0,
+    "with_morphs": 37,
+    "with_vertex_colors": 120,
+    "with_uv0": 92,
+    "with_skin_attributes": 315,
+    "skins": 1,
+    "motions": 0,
+    "materials": 51,
+    "images": 7,
+    "external_resources": 0,
+    "vrm_spec": null,
+    "required_extensions": []
+  }
+]

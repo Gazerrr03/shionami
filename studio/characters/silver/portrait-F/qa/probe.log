@@ -1,0 +1,119 @@
+00:02.113  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/portrait-F/source/Silver-Portrait-E.blend"
+08 · Underpart 7910 [] Clay · haze
+08 · 06 · Deep bank 7802 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Fine 06 · Deep bank 1 1102 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 09 · Common root 9074 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 09 · Common root 1 1222 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 10 · Flying edge 5474 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 10 · Flying edge 1 782 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 11 · Lift 6242 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 11 · Lift 1 922 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 12 · Part shadow 2370 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Fine 12 · Part shadow 1 682 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 15 · Quill 502 [] Clay · glacier
+08 · 16 · Crest 432 [] Clay · glacier
+08 · 18 · Temple fold 5474 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Fine 18 · Temple fold 1 982 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 20 · Part return 5474 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 20 · Part return 1 1002 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 22 · Low left wing 3522 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 24 · Behind the ear 3194 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+E | Flyaway arcs 7520 [('Pearl', 'FLOAT_COLOR', 'POINT')] E · Threads
+08 · 03 · Under sweep 4802 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Fine 03 · Under sweep 1 882 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 03 · Under sweep 2 642 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 05 · Curve at cheek 9346 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 05 · Curve at cheek 1 1202 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 05 · Curve at cheek 2 1022 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 07 · Left shadow 2306 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · 08 · Left bank 10498 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 08 · Left bank 1 1382 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 08 · Left bank 2 1262 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 01 · Cross fringe 9074 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 01 · Cross fringe 1 1322 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 01 · Cross fringe 2 1182 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 13 · Comb 362 [] Clay · platinum
+08 · 14 · Lower trace 432 [] Clay · platinum
+08 · 17 · Crossing 432 [] Clay · platinum
+08 · 19 · Second sweep 4882 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 21 · Cheek underlayer 4098 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 23 · Feather at the part 2298 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Lining 4418 [] Clay · haze
+08 · Veil 00 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 01 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 02 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 03 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 04 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 05 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 06 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 07 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 08 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 09 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 10 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 11 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 12 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 13 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · Veil 14 2210 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · 34 · Combed behind ear.R 9506 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 34 · Combed behind ear.R 1 1262 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 34 · Combed behind ear.R 2 1402 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 35 · Outward curl.R 7490 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 35 · Outward curl.R 1 1382 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 37 · Nape crescent.R 3602 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · 38 · Loose turn.R 4106 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 34 · Combed behind ear.L 9506 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 34 · Combed behind ear.L 1 1262 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 34 · Combed behind ear.L 2 1402 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 35 · Outward curl.L 7490 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 35 · Outward curl.L 1 1382 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 37 · Nape crescent.L 3602 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · 38 · Loose turn.L 4106 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · 36 · Centre fall 9722 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+08 · Fine 36 · Centre fall 1 1242 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · Fine 36 · Centre fall 2 1182 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre snow
+B | Taper 01 2618 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 01.0 822 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 01.1 822 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 02 2618 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 02.0 822 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 03 2330 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 03.0 732 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 03.1 732 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 04 2618 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 04.0 822 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 05 2330 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 05.0 732 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 06 2906 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 06.0 912 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 06.1 912 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 07 3194 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 07.0 1002 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 08 2618 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 08.0 822 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 09 2618 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 09.0 822 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 10 2042 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 10.0 642 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Taper 11 2042 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Filament 11.0 642 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Temple wisp.R 1466 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Nape silk.R 1754 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Loose flick.R 890 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Temple wisp.L 1466 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Nape silk.L 1754 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Loose flick.L 890 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Outer hem wave 1754 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Lapel silk 2618 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Lapel thread 642 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Shoulder drift 462 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Inner fall.R 2330 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+B | Inner fall.L 2330 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre lengths
+08 · 32 · Occiput.R 6818 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · 33 · Return.R 6818 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Fine 33 · Return.R 1 1222 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+08 · 32 · Occiput.L 6818 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · 33 · Return.L 6818 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre platinum
+08 · Fine 33 · Return.L 1 1222 [('Fibre', 'FLOAT_COLOR', 'POINT')] Clay · Fibre glacier
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

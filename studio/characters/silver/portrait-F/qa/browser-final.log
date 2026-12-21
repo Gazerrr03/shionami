@@ -1,0 +1,16 @@
+start {
+  bangs: 6,
+  coif: 14,
+  flow: 60,
+  cape: 15,
+  head: 39,
+  wear: 107,
+  foot: 40,
+  tails: 7,
+  core: 8,
+  hands: 18
+} 转角 30°　俯仰 0° 1
+collar { wear: 107, foot: 40, core: 8, hands: 18 }
+same selection 转角 15°　俯仰 20°
+mobile [ 390, 390, 390 ] 3 []
+OK

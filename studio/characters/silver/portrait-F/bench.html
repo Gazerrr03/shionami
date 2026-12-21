@@ -1,0 +1,56 @@
+<!doctype html><meta charset=utf-8><link rel="icon" href="data:,"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><script type=module>
+import * as T from 'three';
+import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+import {prepare,createWash,pose,frame,poses,layers,illuminate} from './core.js';
+import {keyLight,gloss} from './silk.js';
+const q=new URLSearchParams(location.search);
+if(q.has('light'))keyLight.value=Number(q.get('light'));
+if(q.has('gloss'))gloss.value=Number(q.get('gloss'));
+const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+const wash=createWash(renderer);
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,.55,-.55,.01,16);
+illuminate(scene);
+renderer.toneMapping=T.ACESFilmicToneMapping;
+const model=(await new GLTFLoader().loadAsync(new URLSearchParams(location.search).get("file")+".glb")).scene;
+prepare(model,true);scene.add(model);
+const eyes=[];model.traverse(o=>{if(o.morphTargetDictionary)eyes.push(o);if(o.material?.isMeshBasicMaterial)o.material.toneMapped=false});
+document.body.appendChild(renderer.domElement);
+const clean=q.get('file').endsWith('-F');
+const hair=[];
+model.traverse(o=>{
+ if(!o.isMesh||!['bangs','coif','flow'].includes(o.userData.part))return;
+ const plain=o.material.clone();
+ if(o.material.userData.directionalSilk||o.material.userData.cleanSilk)plain.onBeforeCompile=()=>{};
+ const neutral=new T.MeshBasicMaterial({color:0xc5c7e7,side:T.DoubleSide,toneMapped:false});
+ const fine=/Fine|Quill|Comb|Flyaway|Temple_wisp|Filament|Crest|Feather|Crossing|Lower_trace/.test(o.name);
+ hair.push({o,base:o.material,plain,neutral,fine});
+});
+window.pick=(samples)=>{
+ const ray=new T.Raycaster();
+ return samples.map(([x,y])=>{
+   ray.setFromCamera(new T.Vector2(x/520-1,1-y/620),camera);
+   const path=ray.intersectObjects(hair.map(({o})=>o),false).filter(k=>k.object.visible);
+   return [x,y,...path.slice(0,5).map(k=>k.object.name.split('_')[2]+'@'+ k.face.a + ':'+ ((k.distance-path[0].distance)*4240).toFixed(1))];
+ });
+};
+window.inspectMode='all';
+window.shot=(angle,part,scale,ink)=>{
+ const w=part==='eyes'?780:part==='collar'?780:520,h=part==='eyes'?300:620;
+ renderer.setSize(w*scale,h*scale,false);
+ frame(camera,angle,part,w/h);layers(model,part);pose(eyes,...poses[angle]);
+ const mode=window.inspectMode;
+ for(const {o,plain,base,neutral,fine} of hair){
+   o.material=mode==='raw'?plain:mode==='flat'?neutral:base;
+   if(mode==='major'&&fine)o.visible=false;
+   if(mode.startsWith('minus') && mode.slice(5).split('-').includes(o.name.split('_')[2]))o.visible=false;
+ }
+ gloss.value=mode==='matte'?0:Number(q.get('gloss')??1);
+ const veil=mode!=='veilOff'&&part!=='locks';
+ if(ink && mode!=='unlined')wash(scene,camera,veil,true,!clean&&!['clear','eyes','collar'].includes(part),clean&&!['clear','eyes','collar'].includes(part));else renderer.render(scene,camera);
+ return renderer.domElement.toDataURL().split(',')[1];
+};
+</script>
+
+
+
+
