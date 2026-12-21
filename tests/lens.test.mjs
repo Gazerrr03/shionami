@@ -25,12 +25,25 @@ test('spoken phrases keep their opening, punctuation, and a readable last line',
   assert.deepEqual(wrap('在这里。'), ['在这里。'])
 })
 
-test('a long player transcript has a bounded preview and an explicit ellipsis', () => {
+test('an overflowing regular caption keeps its opening and shows an explicit ellipsis', () => {
   const lines = wrap('刚刚听到' + '潮水'.repeat(160))
   assert.equal(lines.length, 4)
   assert.match(lines[0], /^刚刚听到/)
   assert.match(lines.at(-1), /…$/)
   assert.ok(lines.every(line => measure(line) <= 16.2))
+})
+
+test('the player lens follows the latest speech and replaces corrections within four lines', () => {
+  const prefix = '起初' + '我本来想让闹钟提醒我早起'.repeat(10)
+  for (const end of ['星期三', '更正一下星期五下午三点', '我决定了，去海边看鲸鱼🐳']) {
+    const lines = captionLines(prefix + end, measure, 16.2, true)
+    assert.equal(lines.length, 4)
+    assert.ok(lines.every(line => measure(line) <= 16.2))
+    assert.ok(lines[0].startsWith('…'))
+    assert.ok(lines.join('').endsWith(end))
+    assert.ok(!lines.join('').includes('起初'))
+  }
+  assert.deepEqual(captionLines('早上好', measure, 16.2, true), ['早上好'])
 })
 
 test('fast replies never flash the cloud and reduced motion holds it still', async () => {

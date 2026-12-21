@@ -14,6 +14,7 @@ import { scriptedReply } from './mate-context.mjs'
 import { adultProfile, gameSettings, mateConfigPath } from './mate-config.mjs'
 import { byokConfigPath, resolveProvider } from './byok.mjs'
 import { changes } from './changes.mjs'
+import { previewQueue, hasPreview } from './listen-stream.mjs'
 import { serial } from './serial.mjs'
 import { mkdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
@@ -67,6 +68,7 @@ export function api({
   if (config) warmup().catch(() => console.warn('本地语音预热未完成，使用时会重试'))
   const synth = serial()
   const listen = serial(2)
+  const preview = previewQueue()
   let busy
   function cancelSuperseded() {
     if (busy?.round && !busy.round.current()) {
@@ -116,6 +118,7 @@ export function api({
           motion: !!selected && profile.skills.compose_motion.enabled,
           adultMotion: adultProfile(profile),
           speech: hasRecognizer,
+          streamingSpeech: hasRecognizer && hasPreview,
           chineseVoice: hasChineseVoice,
           japaneseVoice: hasJapaneseVoice,
           ...state,
@@ -127,6 +130,16 @@ export function api({
         return
       }
       if (req.method !== 'POST') return send(405, {})
+      if (path === '/api/hear-preview') {
+        if (!hasRecognizer || !hasPreview) return send(503, {})
+        const raw = await read(req, 32 * 640)
+        const id = req.headers['x-stream']
+        const offset = Number(req.headers['x-frame'])
+        if (!Number.isInteger(offset) || offset < 0 || raw.length % 640 || offset + raw.length / 640 > 1499)
+          return send(400, {})
+        const result = await preview({ id, offset, raw }, abort.signal)
+        return send(result || !raw.length ? 200 : 409, result ?? {})
+      }
       if (path === '/api/hear') {
         if (!hasRecognizer) return send(503, {})
         const raw = await read(req, 16000 * 2 * 35)

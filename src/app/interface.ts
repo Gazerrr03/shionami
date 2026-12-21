@@ -250,7 +250,9 @@ export class Hud implements SheetHost {
       el('caption').classList.toggle('visible', !!text)
       this.speaker = speaker
       el('who').textContent = speaker === 'mate' ? this.chat.mateName : speaker === 'player' ? '你' : ''
-      el('words').textContent = text.length > 84 ? text.slice(0, 81) + '…' : text
+      const words = el('words')
+      words.classList.toggle('player', speaker === 'player')
+      words.textContent = speaker !== 'player' && text.length > 84 ? text.slice(0, 81) + '…' : text
     }
     clearTimeout(this.clearText)
     if (!text || ttl === 0) return

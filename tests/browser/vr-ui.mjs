@@ -29,6 +29,8 @@ try {
     ...info, mate: { name: 'deepseek' }, model: 'fixture', speech: false, chineseVoice: false,
   } }))
   await p.addInitScript(() => {
+    // A previously saved opt-out must still win over the new default.
+    localStorage.setItem('shionami.wrist.captions', '0')
     const fetch = window.fetch, paint = CanvasRenderingContext2D.prototype.fillText
     CanvasRenderingContext2D.prototype.fillText = function (value, ...args) {
       if (this.canvas === window.part('OptInCaption')?.material.map.image) window.ink.push(value)

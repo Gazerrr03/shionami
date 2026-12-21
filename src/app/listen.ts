@@ -1,4 +1,7 @@
 type Recognize = (samples: ArrayBuffer, signal: AbortSignal) => Promise<string>
+export type Preview = (pcm: ArrayBuffer, signal: AbortSignal, offset: number, id?: string) =>
+  Promise<{ id: string; text?: string; decoded?: number }>
+type Stream = { stop: AbortController; sent: number; busy: boolean; id?: string; resumed: number; withdrawn?: string }
 type Reading = { stop: AbortController; result: Promise<string | undefined>; after: number }
 
 type Withdrawal = 'empty' | 'resume' | 'reset' | 'finish'
@@ -50,9 +53,59 @@ export class Utterance {
   private visible?: { text: string; audioMs: number }
   private probe?: AbortController
   private nextProbe = firstProbe
-  constructor(onProgress?: (event: SpeechProgress) => void, shouldProbe?: () => boolean) {
+  private stream?: Stream
+  private failed = false
+  private readonly preview?: Preview
+  constructor(onProgress?: (event: SpeechProgress) => void, shouldProbe?: () => boolean, preview?: Preview) {
+    this.preview = preview
     this.onProgress = onProgress
     this.shouldProbe = shouldProbe ?? (() => !!onProgress)
+  }
+  private closeStream() {
+    const stream = this.stream
+    this.stream = undefined
+    stream?.stop.abort()
+    if (stream?.id) void this.preview?.(new ArrayBuffer(0), AbortSignal.timeout(1000), stream.sent, stream.id).catch(() => {})
+  }
+  // The final PCM doubles as the send queue. Never drop a packet or
+  // start a second request before the previous cursor was acknowledged.
+  private async pump(preview: Preview) {
+    const stream: Stream = this.stream ??= { stop: new AbortController(), sent: 0, busy: false, resumed: 0 }
+    const end = this.frames.length
+    // The in-flight batch is already on its way. Count only unsent audio
+    // against the backlog limit, especially during a cold worker start.
+    const offset = stream.sent
+    const count = end - offset
+    if (count > 32) {
+      this.failed = true
+      this.closeStream()
+      return
+    }
+    // Match decoder boundaries (480 ms, then every 320 ms) after starting
+    // the worker at 160 ms. Re-align after delayed acknowledgements.
+    const target = offset < 8 ? 8 : offset + 16 - (offset - 8) % 16
+    if (stream.busy || end < target) return
+    stream.busy = true
+    const pcm = new Int16Array(count * 320)
+    for (let i = 0; i < count; i++) pcm.set(this.frames[offset + i], i * 320)
+    stream.sent = end
+    try {
+      const result = await preview(pcm.buffer, stream.stop.signal, offset, stream.id)
+      if (stream !== this.stream) return
+      if (!result.id || (stream.id && stream.id !== result.id)) throw Error('lost stream')
+      stream.id = result.id
+      stream.busy = false
+      const decoded = result.decoded ?? end
+      if (result.text && decoded >= stream.resumed && this.silent < breath && this.shouldProbe()) {
+        if (stream.withdrawn?.startsWith(result.text)) return
+        stream.withdrawn = undefined
+        this.publish(result.text, decoded * 20)
+      }
+    } catch {
+      if (stream !== this.stream) return
+      this.failed = true
+      this.closeStream()
+    }
   }
   private emit(audioMs: number, change: Change) {
     try {
@@ -115,6 +168,8 @@ export class Utterance {
     this.clear('reset')
   }
   private clear(reason: 'reset' | 'finish') {
+    this.closeStream()
+    this.failed = false
     this.withdraw(reason)
     if (this.talking) this.utteranceId++
     this.revision = 0
@@ -150,7 +205,14 @@ export class Utterance {
     // At 240 ms this sample is already identical to finish():
     // both trim all but 220 ms of the tail. Only ASR runs on the Mac.
     // Speech resuming invalidates the draft before it reaches a chat turn.
+    if (recognize && this.talking && this.preview && this.onProgress && !this.failed) {
+      if (this.stream || this.shouldProbe()) void this.pump(this.preview)
+    }
     if (resumed) {
+      if (this.stream) {
+        this.stream.resumed = this.frames.length
+        this.stream.withdrawn = this.visible?.text
+      }
       // A 240 ms breath now starts a speculative read. Only a longer pause
       // should move the next scheduled preview, or frequent breaths starve it.
       if (this.reading && longPause) this.nextProbe = Math.max(this.nextProbe, this.frames.length + 50)
@@ -183,6 +245,7 @@ export class Utterance {
       this.shouldProbe() &&
       this.talking &&
       high &&
+      !this.stream &&
       !this.probe &&
       this.frames.length >= this.nextProbe &&
       this.frames.length < maxFrames

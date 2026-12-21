@@ -11,7 +11,7 @@ const words = new Intl.Segmenter('zh', { granularity: 'word' })
 
 // Fit a complete spoken phrase (up to 45 characters). Only very long player
 // transcripts need an ellipsis. Keep punctuation attached and prefer a pause.
-export function captionLines(text: string, measure: (s: string) => number, width: number) {
+export function captionLines(text: string, measure: (s: string) => number, width: number, latest = false) {
   const value = text.trim().replace(/\s+/gu, ' ')
   if (measure(value) <= width) return [value]
   const clusters = Array.from(graphemes.segment(value))
@@ -27,7 +27,7 @@ export function captionLines(text: string, measure: (s: string) => number, width
       lines.push(chars.slice(start).join(''))
       break
     }
-    if (lines.length === 3) {
+    if (!latest && lines.length === 3) {
       let end = start
       const limit = width - measure('…')
       while (end < chars.length && lengths[end + 1] - lengths[start] <= limit) end++
@@ -35,7 +35,7 @@ export function captionLines(text: string, measure: (s: string) => number, width
       lines.push(chars.slice(start, end).join('').trimEnd() + '…')
       break
     }
-    const count = Math.min(4 - lines.length, Math.ceil(left / width))
+    const count = Math.min(latest ? 4 : 4 - lines.length, Math.ceil(left / width))
     const target = left / count
     let best = start + 1, cost = Infinity
     for (let i = start + 1; i < chars.length; i++) {
@@ -57,14 +57,19 @@ export function captionLines(text: string, measure: (s: string) => number, width
     start = best
     if (chars[start] === ' ') start++
   }
-  return lines
+  if (lines.length <= 4) return lines
+  const recent = lines.slice(-4)
+  const first = Array.from(graphemes.segment(recent[0]), s => s.segment)
+  while (first.length && (measure('…' + first.join('')) > width || cannotStart.test(first[0]))) first.shift()
+  recent[0] = '…' + first.join('')
+  return recent
 }
 
 const inset = 64, lineHeight = 70
 
 // Reserve a single four-line canvas. Only the glass edge moves with the
 // content; all lines keep the same pixel density and right-hand anchor.
-function drawCaption(c: Ink, value: string, who: string, accent: string) {
+function drawCaption(c: Ink, value: string, who: string, accent: string, player: boolean) {
   const { width, height } = c.canvas
   const right = width - inset, limit = width - 2 * inset
   c.clearRect(0, 0, width, height)
@@ -73,7 +78,7 @@ function drawCaption(c: Ink, value: string, who: string, accent: string) {
   c.textAlign = 'right'
   c.font = font(54)
   const measure = (s: string) => c.measureText(s).width
-  const lines = captionLines(value, measure, limit)
+  const lines = captionLines(value, measure, limit, player)
   const longest = Math.max(...lines.map(measure))
   c.font = font(39)
   const label = who ? Math.min(limit, measure(who) + 88) : 0
@@ -129,7 +134,7 @@ export function lensCaption(glass: LiquidGlass) {
     line = value
     author = next
     const who = speaker === 'mate' ? name : speaker === 'player' ? '你' : ''
-    const size = drawCaption(sheet.c, value, who, speaker ? colors[speaker] : colors.caption)
+    const size = drawCaption(sheet.c, value, who, speaker ? colors[speaker] : colors.caption, speaker === 'player')
     sheet.extent.set(size.width, size.height)
     sheet.update()
   }

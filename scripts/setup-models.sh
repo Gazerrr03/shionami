@@ -21,6 +21,10 @@ speech() {
     rm "$archive"
   fi
 }
+if [ "${1:-}" = "--streaming" ]; then
+  speech asr-models sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01 b3b309f7ce4a737195fcc6963ea19b0653a7d3401580af5ae0d3e284cbb71f0b model.int8.onnx
+  exit 0
+fi
 if [ "${1:-}" = "--ja" ]; then
   japanese_status() {
     if node --env-file-if-exists=.env scripts/check-voice.mjs ja; then
@@ -74,6 +78,8 @@ if [ "${1:-}" = "--ja" ]; then
 fi
 
 speech asr-models sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03 f3ad1814fea34c407eab0cc3df6f6b625419ac9a60d8aebd8efe772a8e85ef67 model.int8.onnx
+# Keep final recognition usable if only the optional streaming download fails.
+bash scripts/setup-models.sh --streaming || echo '流式字幕模型未安装，将使用分段预览和整句识别。' >&2
 if ! node --env-file-if-exists=.env scripts/check-voice.mjs model; then
   if ! command -v uv >/dev/null; then
     echo "安装本机语音需要 uv。请先安装 uv，再重新打开潮间。" >&2

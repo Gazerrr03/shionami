@@ -213,6 +213,16 @@ nav {
   opacity: 1;
   transition-duration: 0s;
 }
+/* Keep the newest words visible as the recognizer revises the same line.
+   The DOM and the headset still receive the complete transcript. */
+#words.player {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  max-height: 3lh;
+  overflow: hidden;
+  text-wrap: wrap;
+}
 #caption:before {
   content: '';
   position: absolute;

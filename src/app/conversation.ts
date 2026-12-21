@@ -46,6 +46,7 @@ export type Info = {
   model: string | null
   externalProvider?: boolean
   speech: boolean
+  streamingSpeech?: boolean
   chineseVoice?: boolean
   japaneseVoice?: boolean
   hasDrafts?: boolean
@@ -150,36 +151,33 @@ export class Conversation {
     this.actingEnabled = enabled
     const decide = createContextualRouter({ state: this.restraint })
     this.acting = new Acting(body.performance, enabled ? library : () => [], decide as never)
-    // No extra recognition work without a reviewed listening repertoire or an
-    // active gameplay agreement that benefits from mid-utterance restraint.
+    // The repertoire limits reactions. It must never decide whether the
+    // player can see their own words.
     let pool: ReturnType<typeof repertoire> = []
     try { pool = enabled ? library().filter(s => s.speaker === 'listener') : [] }
     catch { pool = [] }
     this.listeningPool = pool
     // Keep the gate's discard-until-quiet protection when switching modes.
     // cancel/reset invalidates its pending transcripts before replacing the listener.
-    const shouldProbe = () =>
-      this.actingEnabled && (
-        this.listeningPool.length > 0 ||
-        (!this.adult && hasSmileAgreement({ facts: this.facts?.listening(this.performances, this.info.story, this.hooks.idle?.().place) }))
-      )
-    this.gate = new Utterance(enabled ? event => {
+    const listening = () => this.live && !this.paused && !this.body.holding
+    this.gate = new Utterance(event => {
       if (event.kind === 'revoke') {
-        if (this.previewingCaption && (event.reason === 'empty' || event.reason === 'reset')) {
-          this.previewingCaption = false
-          this.hooks.caption?.('', '')
-        } else if (event.reason === 'finish') {
-          this.previewingCaption = false
-        }
+        if (event.reason === 'empty' || event.reason === 'reset') this.clearPreview()
+        else if (event.reason === 'finish') this.previewingCaption = false
         this.listener?.update(event)
         return
       }
-      if (this.live && !this.paused && !this.muted && !this.body.holding) {
-        this.previewingCaption = true
-        this.hooks.caption?.('player', event.text, 0)
-        this.listener?.update(event)
-      }
-    } : undefined, shouldProbe)
+      if (!listening()) return
+      this.previewingCaption = true
+      this.hooks.caption('player', event.text, 0)
+      if (!this.listener || this.muted) return
+      if (this.listeningPool.length || (!this.adult && hasSmileAgreement({
+        facts: this.facts.listening(this.performances, this.info.story, this.hooks.idle?.().place),
+      }))) this.listener.update(event)
+    }, listening, info.streamingSpeech ? async (pcm, signal, offset, id) => {
+      const headers = { 'X-Frame': String(offset), ...(id ? { 'X-Stream': id } : {}) }
+      return (await request('hear-preview', pcm, signal, headers)).json()
+    } : undefined)
     this.startSession()
   }
   private createSemanticJudge(): SemanticJudge | undefined {
@@ -429,11 +427,19 @@ export class Conversation {
     this.voice = undefined
     this.audio.stop()
   }
+  // Resume revokes the reaction but leaves the caption until a replacement.
+  // A reset in that gap has no visible gate revision left to revoke.
+  private clearPreview() {
+    if (!this.previewingCaption) return
+    this.previewingCaption = false
+    this.hooks.caption?.('', '')
+  }
   closeMic() {
     this.live = false
     this.capture?.abort()
     this.capture = undefined
     this.gate.reset()
+    this.clearPreview()
     this.audio.close()
     this.body.listening = false
     this.status()
@@ -492,9 +498,14 @@ export class Conversation {
   private async sendVoice() {
     const heard = this.listener?.handoff(this.gate.currentId)
     const reading = this.gate.takeReading()
+    // Keep the last draft on screen through the final read, including
+    // when speech resumed but the replacement preview hasn't arrived.
+    const hadPreview = this.previewingCaption
+    this.previewingCaption = false
     const chunk = this.gate.finish()
     if (!chunk || this.hooks.collect(chunk.buffer)) {
       reading?.stop.abort()
+      if (hadPreview) this.hooks.caption('', '')
       return
     }
     const task = this.begin()
@@ -504,12 +515,16 @@ export class Conversation {
       const text = (await reading?.result) ?? (await transcribe(chunk.buffer, task.signal))
       if (task.signal.aborted) return
       if (!text) {
+        if (hadPreview) this.hooks.caption('', '')
         this.hooks.toast('没听清，请再说一遍')
         return
       }
       await this.say(text, task, true, false, heard)
     } catch {
-      if (!task.signal.aborted) this.hooks.toast('语音识别失败，请重试')
+      if (!task.signal.aborted) {
+        if (hadPreview) this.hooks.caption('', '')
+        this.hooks.toast('语音识别失败，请重试')
+      }
     } finally {
       this.end(task)
     }
@@ -517,6 +532,7 @@ export class Conversation {
   pauseMic(paused: boolean) {
     this.paused = paused
     this.gate.reset()
+    this.clearPreview()
     this.body.listening = false
     if (!this.active) this.status(paused && this.live ? '暂停聆听' : '')
   }
@@ -536,7 +552,10 @@ export class Conversation {
     this.body.mood = 'soft'
     this.acting.cancel()
     this.body.gesture.release()
-    if (!preserveInput) this.gate.cancel()
+    if (!preserveInput) {
+      this.gate.cancel()
+      this.clearPreview()
+    }
     this.greeting = false
     this.echoUntil = preserveInput ? 0 : performance.now() + 181
     this.status()
@@ -718,6 +737,7 @@ export class Conversation {
     }
     const action = !held && this.hooks.action(text, voice)
     if (action) {
+      if (voice) this.hooks.caption('player', text, 5500)
       if (exit) this.closeDialogue()
       if (pending) this.report('dismiss', { invitation: pending.id })
       this.end(task)

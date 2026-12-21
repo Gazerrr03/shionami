@@ -43,11 +43,12 @@ const title = {
   music: '音乐',
   body: '身体互动',
 }
-const read = (key: string) => {
+const read = (key: string, fallback = false) => {
   try {
-    return localStorage.getItem('shionami.wrist.' + key) === '1'
+    const saved = localStorage.getItem('shionami.wrist.' + key)
+    return saved === null ? fallback : saved === '1'
   } catch {
-    return false
+    return fallback
   }
 }
 const save = (key: string, value: boolean) => {
@@ -71,7 +72,7 @@ export function watchMenu(
   const stack: Tab[] = []
   const tab = () => stack.at(-1)
   let onRight = read('right'),
-    captions = read('captions'),
+    captions = read('captions', true),
     pinned = read('pinned')
   let revision = 0,
     selected = '',

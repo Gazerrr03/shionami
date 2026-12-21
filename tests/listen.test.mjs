@@ -209,3 +209,90 @@ test('empty ASR withdraws a stale prefix without closing the turn', async () => 
   assert.deepEqual(events.map(e => e.text ?? e.reason), ['我被录取了','empty','我没被录取'])
   assert.equal(events[2].utteranceId,events[0].utteranceId)
 })
+
+test('stream drains contiguous batches, suppresses late results on resume, keeps full final PCM', async () => {
+  const events = [], packets = []
+  const preview = (pcm, signal, offset, id) => new Promise(resolve => packets.push({ pcm, signal, offset, id, resolve }))
+  const gate = new Utterance(e => events.push(e), undefined, preview)
+  const hear = async () => '修正后的整句'
+  feed(gate, hear, 15)
+  assert.equal(packets.length, 1)
+  packets[0].resolve({ id:'a', text:'最初' })
+  await Promise.resolve()
+  feed(gate, hear, 9)
+  feed(gate, hear, 12, silence)
+  await Promise.resolve()
+  feed(gate, hear, 1)
+  packets[1].resolve({ id:'a', text:'过期' })
+  await Promise.resolve()
+  feed(gate, hear, 3)
+  assert.deepEqual(packets.map(p => [p.offset, p.pcm.byteLength / 640, p.id]), [[0,8,undefined],[8,16,'a'],[24,16,'a']])
+  packets[2].resolve({ id:'a', text:'改口', decoded:39 })
+  await Promise.resolve()
+  assert.deepEqual(events.map(e => e.text ?? e.reason), ['最初','修正后的整句','resume','改口'])
+  assert.equal(events.at(-1).audioMs, 780)
+  assert.equal(gate.takeReading(), undefined)
+  feed(gate, hear, 37, silence)
+  const reading = gate.takeReading()
+  assert.equal(gate.finish().length, 51 * 320)
+  assert.equal(await reading.result, '修正后的整句')
+  assert.ok(packets[3].signal.aborted)
+  assert.equal(packets.at(-1).pcm.byteLength, 0)
+})
+
+test('a slow first acknowledgement does not count already sent audio twice', async () => {
+  const packets = [], events = []
+  const gate = new Utterance(e => events.push(e), undefined, (pcm, signal, offset, id) =>
+    new Promise(resolve => packets.push({ offset, frames: pcm.byteLength / 640, id, signal, resolve })))
+  const hear = async () => '整句'
+  // A short lead-in and a 500 ms cold start. 25 packets are waiting,
+  // not 38. No second request may start before the first reply.
+  feed(gate, hear, 10, silence)
+  feed(gate, hear, 28)
+  assert.equal(packets.length, 1)
+  assert.equal(packets[0].signal.aborted, false)
+  packets[0].resolve({ id: 'first' })
+  await Promise.resolve()
+  feed(gate, hear, 1)
+  assert.deepEqual(packets.map(p => [p.offset, p.frames, p.id]), [[0, 13, undefined], [13, 26, 'first']])
+  packets[1].resolve({ id: 'first', text: '早上好', decoded: 24 })
+  await Promise.resolve()
+  assert.equal(events.at(-1).text, '早上好')
+  gate.reset()
+})
+
+test('stream overload or disconnect falls back once without losing final audio', async () => {
+  for (const stalled of [true, false]) {
+    let requests = 0
+    const events = []
+    const gate = new Utterance(e => events.push(e), undefined, async () => {
+      requests++
+      if (stalled) return new Promise(() => {})
+      throw Error('disconnect')
+    })
+    const hear = async () => '整段'
+    feed(gate, hear, 8)
+    await Promise.resolve()
+    feed(gate, hear, 100)
+    await Promise.resolve()
+    assert.equal(requests, 1)
+    assert.equal(events[0].audioMs, 2000)
+    assert.equal(gate.finish().length, 108 * 320)
+  }
+})
+
+test('reset, cancel and segmented mode invalidate pending stream responses', async () => {
+  for (const action of ['reset','cancel','segment']) {
+    const events = [], pending = []
+    const gate = new Utterance(e => events.push(e), undefined, (pcm, signal) =>
+      new Promise(resolve => pending.push({signal,resolve})))
+    feed(gate, async () => '', 8)
+    if (action === 'segment') feed(gate, undefined, 120)
+    else gate[action]()
+    assert.equal(pending.length, 1)
+    assert.ok(pending[0].signal.aborted)
+    pending[0].resolve({id:'stale',text:'旧句'})
+    await Promise.resolve()
+    assert.deepEqual(events, [])
+  }
+})
