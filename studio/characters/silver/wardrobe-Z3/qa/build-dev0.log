@@ -1,0 +1,19 @@
+00:00.861  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/wardrobe-Z3/review/Silver-Z1.blend"
+trim.py:15: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True
+Traceback (most recent call last):
+  File "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/wardrobe-Z3/tailor.py", line 37, in <module>
+    run('placket')
+    ~~~^^^^^^^^^^^
+  File "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/wardrobe-Z3/tailor.py", line 13, in run
+    def run(name):exec(compile(Path(name+'.py').read_text(),name+'.py','exec'),globals())
+                  ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "placket.py", line 58, in <module>
+    for off,dz,w,mat,k in [(.25,.82,.88,slate),(.04,1.94,.82,gold),(-.42,2.25,.315,gleam),(-.85,2.35,.26,lilac)]:
+        ^^^^^^^^^^^^^^
+ValueError: not enough values to unpack (expected 5, got 4)
+
+Error: script failed, file: 'tailor.py', exiting.
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

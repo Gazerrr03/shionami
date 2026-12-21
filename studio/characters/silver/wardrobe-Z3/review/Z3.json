@@ -1,0 +1,36 @@
+{
+  "stage": "Z3",
+  "keys": 37,
+  "layers": {
+    "core": 11,
+    "hands": 18,
+    "foot": 48,
+    "head": 39,
+    "wear": 210,
+    "tails": 11,
+    "cape": 19,
+    "coif": 14,
+    "bangs": 12,
+    "flow": 61
+  },
+  "hair": "e92dad91e85d425449285265ed3b5706f943ef2bbfeed0f09cfc22ec964773e2",
+  "head": "5f6e03d01d99324545d1cf89d4d4dad43b376d1573dff7a6895190b5beb4f277",
+  "rig": 22,
+  "total": 443,
+  "cape": "dcf0a226067b9fcac8f28dc92a6211e1366c7b7be07eabf67313cf22388f0cbc",
+  "components": {
+    "other": 253,
+    "cuffs": 27,
+    "cravat": 28,
+    "panel": 3,
+    "badge": 19,
+    "chain": 22,
+    "lapel": 26,
+    "epaulet": 14,
+    "belt": 5,
+    "harness": 11,
+    "metal": 25,
+    "tassels": 6,
+    "locks": 4
+  }
+}

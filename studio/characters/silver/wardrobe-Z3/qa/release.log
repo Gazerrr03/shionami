@@ -1,0 +1,9 @@
+
+> shionami@0.1.0 test:release
+> python3 -B -m unittest discover -s tests -p test_release.py
+
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.794s
+
+OK

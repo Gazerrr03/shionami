@@ -1,0 +1,8 @@
+00:00.743  blend            | Read blend: "/Users/bytedance/.codex/worktrees/silver/shionami/.work/silver/wardrobe-Z3/review/Silver-Z1.blend"
+trim.py:15: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.use_nodes=True
+{'stage': 'Z3', 'keys': 37, 'layers': {'core': 11, 'hands': 18, 'foot': 48, 'head': 39, 'wear': 128, 'tails': 11, 'cape': 19, 'coif': 14, 'bangs': 12, 'flow': 61}, 'hair': 'e92dad91e85d425449285265ed3b5706f943ef2bbfeed0f09cfc22ec964773e2', 'head': '5f6e03d01d99324545d1cf89d4d4dad43b376d1573dff7a6895190b5beb4f277', 'rig': 22, 'total': 361, 'cape': 'dcf0a226067b9fcac8f28dc92a6211e1366c7b7be07eabf67313cf22388f0cbc', 'components': {'other': 253, 'cuffs': 19, 'cravat': 28, 'panel': 3, 'badge': 16, 'chain': 9, 'lapel': 26, 'epaulet': 3, 'locks': 4}}
+Info: Saved as "Silver-Z3-static.blend"
+Blender 5.3.1 (hash 6dba84d904e6 built 2026-12-08 01:43:02)
+
+Blender quit

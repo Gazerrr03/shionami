@@ -1,0 +1,312 @@
+{
+  "arm": {
+    "guard": [
+      "Bracer_|_bladeL",
+      "Bracer_|_bladeL001",
+      "Bracer_|_crest_|_Champagne",
+      "Bracer_|_eyelet_|_Ink",
+      "Bracer_|_flute_|_Mirror",
+      "Bracer_|_lace_|_Beading",
+      "Gauntlet_|_forearmL",
+      "Gauntlet_|_rimL",
+      "V_\u00b7_Glove_fold__Gauntlet_|_forearmL"
+    ],
+    "cuff": [
+      "Cuff_|_button_|_Champagne",
+      "Cuff_|_damask_|_Beading",
+      "Cuff_|_damask_|_Ink",
+      "Cuff_|_fleur_|_Thistle",
+      "Cuff_|_leaf_|_Platinum",
+      "Cuff_|_pipingL",
+      "Cuff_|_pipingL001",
+      "Cuff_|_pipingL002",
+      "Cuff_|_rolled_silkL",
+      "Sleeve_|_gathered_elbowL",
+      "V_\u00b7_Glove_edging__Cuff_|_rolled_silkL",
+      "V_\u00b7_Inset_piping__Cuff_|_rolled_silkL",
+      "V_\u00b7_Sprig__Cuff_|_rolled_silkL",
+      "Z3_\u00b7_Cuff_shell001"
+    ],
+    "hand": [
+      "Glove_|_digit_2L",
+      "Glove_|_digit_3L",
+      "Glove_|_digit_4L",
+      "Glove_|_digit_5L",
+      "Glove_|_palmL",
+      "Glove_|_stitchingL",
+      "Glove_|_stitchingL001",
+      "Glove_|_stitchingL002",
+      "Glove_|_thumbL",
+      "Wrist_|_weltL"
+    ],
+    "sleeve": [
+      "Sleeve_|_deltoidL"
+    ]
+  },
+  "cloth": 19,
+  "samples": 59,
+  "hz": 90,
+  "report": {
+    "0": {
+      "collisions": {},
+      "vertexToSurface": {
+        "guard": 28.889,
+        "cuff": 11.2589,
+        "hand": 54.4111,
+        "sleeve": 2.1181
+      }
+    },
+    "1": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "3": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "5": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "7": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "9": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "10": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "11": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "12": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "14": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "16": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "17": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "19": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "21": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "23": {
+      "collisions": {},
+      "vertexToSurface": {
+        "guard": 27.2695,
+        "cuff": 14.7606,
+        "hand": 53.7621,
+        "sleeve": 2.2419
+      }
+    },
+    "25": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "27": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "29": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "31": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "34": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "38": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "42": {
+      "collisions": {},
+      "vertexToSurface": {
+        "guard": 28.5017,
+        "cuff": 12.0333,
+        "hand": 53.9617,
+        "sleeve": 2.1046
+      }
+    },
+    "48": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "55": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "64": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "78": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "92": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "114": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "156": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "210": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-1": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-3": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-5": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-7": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-9": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-10": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-11": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-12": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-14": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-16": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-17": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-19": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-21": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-23": {
+      "collisions": {},
+      "vertexToSurface": {
+        "guard": 29.4782,
+        "cuff": 9.882,
+        "hand": 55.9705,
+        "sleeve": 1.7149
+      }
+    },
+    "-25": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-27": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-29": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-31": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-34": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-38": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-42": {
+      "collisions": {},
+      "vertexToSurface": {
+        "guard": 28.9953,
+        "cuff": 11.1797,
+        "hand": 54.7711,
+        "sleeve": 2.0456
+      }
+    },
+    "-48": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-55": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-64": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-78": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-92": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-114": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-156": {
+      "collisions": {},
+      "vertexToSurface": {}
+    },
+    "-210": {
+      "collisions": {},
+      "vertexToSurface": {}
+    }
+  }
+}

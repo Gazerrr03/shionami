@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>叶瑄 · 白银骑士 ｜ 布料模拟</title><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:14px;color:#292940;background:#f5f5fa;--line:#dedfea;--plum:#544b82;--fade:#73778c}
+*{box-sizing:border-box}body{margin:0}button,select,input,a{font:inherit;color:inherit}button,select,a{cursor:pointer}button,select{border:1px solid transparent;background:transparent;border-radius:7px;padding:7px 11px;line-height:1.3}select{background:white;border-color:var(--line);max-width:100%}button:hover,select:hover{background:#eeedf7}button[aria-pressed=true],.action{color:#fff;background:var(--plum)}button:disabled{opacity:.46;cursor:default}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #cdb376}a{text-decoration:none;color:var(--plum)}a:hover{text-decoration:underline}input{accent-color:var(--plum);margin:0}input[type=range]{width:100%;min-width:0}
+header,nav,.row,footer,.wrap,.switch,.pager,.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding:16px 24px;justify-content:space-between;background:#fff}
+.brand{display:flex;gap:13px;align-items:center}h1{font:600 21px/1.2 "Songti SC",serif;margin:3px 0 0;letter-spacing:2px}.mark{height:43px;width:36px}.en{font-size:10px;letter-spacing:.24em;font-weight:600;color:#746895}
+nav{font-size:13px;gap:16px}nav a:last-child{border:1px solid var(--line);border-radius:7px;padding:7px 11px}
+main{max-width:1780px;margin:auto;padding:15px 22px}.tools{justify-content:space-between;margin-bottom:12px}.switch{background:#e7e7f1;padding:3px;gap:1px;border-radius:9px}.switch button{font-size:13px;padding:8px 13px}.switch button[aria-pressed=true]{background:#fff;color:#372f60;box-shadow:0 2px 5px #42457415;font-weight:600}
+#stages{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}#stages button{font-size:13px}#stages b{font:600 15px Georgia,serif;margin-right:6px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:15px;align-items:start}
+.panel,aside{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.rail{padding:12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+#angles{display:flex;flex-wrap:wrap;gap:3px}#angles button{font-size:12px;padding:6px 8px;font-variant-numeric:tabular-nums}
+#stagebox{height:clamp(440px,calc(100dvh - 293px),1090px);position:relative;background:linear-gradient(145deg,#e4e7f4,#f9faff 66%,#eceaf4);overflow:hidden;isolation:isolate}
+#stagebox canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stagebox canvas:active{cursor:grabbing}#load{position:absolute;inset:0;display:grid;place-content:center;z-index:5;background:#f4f5fcbd}
+.float{position:absolute;top:14px;left:14px;pointer-events:none;z-index:2}.float b{font-size:12px;display:block;color:var(--plum);background:#ffffffd6;padding:7px 10px;border:1px solid #ffffffed;border-radius:6px}.float small{font-size:11px;margin:6px 3px;display:block;color:#6e7085}
+#recenter{position:absolute;right:12px;top:13px;font-size:12px;background:#ffffffcb;z-index:2}
+#compareWrap{min-height:400px;height:clamp(440px,calc(100dvh - 293px),1090px);overflow:auto;display:flex;align-items:center;justify-content:center}#plate{width:100%;height:100%;display:block;object-fit:contain}#compareWrap.zoom{display:block}#compareWrap.zoom #plate{width:auto;height:auto;max-width:none;cursor:zoom-out}#plate{cursor:zoom-in}
+footer{border-top:1px solid var(--line);padding:10px 14px;justify-content:space-between;min-height:50px;font-size:12px}.muted,small{color:var(--fade)}aside section{padding:15px 16px;border-bottom:1px solid #ebebf2}aside section:last-child{border:none}h2,h3{font-weight:600;margin:0 0 10px;font-size:14px}h2{font-size:17px}h3{letter-spacing:.04em}p{font-size:13px;line-height:1.7;margin:7px 0;color:#575d76}label{display:inline-flex;align-items:center;gap:6px;font-size:13px}.matrix{display:grid;grid-template-columns:1fr 1fr;gap:12px 6px}.matrix label{white-space:nowrap}.range{display:grid;grid-template-columns:56px 1fr 30px;align-items:center;gap:6px;margin:11px 0;font-size:12px}.range output{text-align:right;color:var(--fade);font-variant-numeric:tabular-nums}.control{padding:7px 10px;background:#f5f4fb;font-size:12px;color:var(--plum);border-color:#e4e2f0}
+.pager{justify-content:space-between;flex-wrap:nowrap}.pager button{padding:6px 9px}.spaced{justify-content:space-between}#status{font-size:12px;color:var(--plum)}#rating{gap:4px}#rating button{font-size:12px;padding:7px 9px;border-color:#e4e4ec}
+#rating [aria-pressed=true][data-k="fix"]{background:#925535}#rating [aria-pressed=true][data-k="pass"]{background:#347267}
+#reset{color:var(--plum);font-size:12px}
+#sheets{display:flex;gap:13px 20px;flex-wrap:wrap;font-size:13px;padding:15px 2px 0}#sheets span{color:#787690}
+[hidden]{display:none!important}
+@media(max-width:1020px){main{padding:10px}.workspace{grid-template-columns:1fr;gap:10px}aside{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr))}aside section{border-right:1px solid var(--line)}#stagebox,#compareWrap{height:clamp(400px,63dvh,850px)}header{padding:12px 16px}#stages button{padding:7px 8px}#stages b{margin-right:4px}}
+@media(max-width:590px){h1{font-size:19px}header{padding:11px 13px}nav{gap:12px;font-size:12px}.tools{margin-bottom:9px;gap:8px}#stages{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}#stages button{font-size:12px;padding:7px 3px}#stages b{font-size:14px}.switch button{padding:6px 10px}.rail{padding:8px;gap:6px}#angles button{padding:5px 6px}#stagebox,#compareWrap{height:clamp(315px,calc(100dvh - 390px),675px);min-height:300px}.float{left:7px;top:7px}.float b{padding:5px 7px;font-size:11px}#recenter{right:7px;top:7px;padding:5px}aside{display:flex;flex-direction:column}aside section{padding:12px 14px}footer{padding:9px;font-size:11px}.en{font-size:9px}.matrix{grid-template-columns:repeat(3,1fr);gap:12px}nav a:last-child{padding:4px 7px}.mark{height:35px}.range{font-size:13px}#sheets{padding:13px 5px 10px}}
+summary{font-weight:600;cursor:pointer}details[open] summary{margin-bottom:12px}
+.pair,.tri{display:grid;gap:7px;grid-template-columns:1fr 1fr;margin-bottom:8px}.tri{grid-template-columns:1.3fr 1fr 1fr}.pair button,.tri button{white-space:nowrap;padding:9px 5px}
+.readout{margin:12px 0 0;color:#514876;background:#f4f3f9;border-left:2px solid #b79661;padding:6px 9px;font-size:12px;font-variant-numeric:tabular-nums}
+#angles{max-height:96px;overflow:auto}#angles button{padding:5px 7px}
+@media(max-width:1020px){aside{display:flex;flex-direction:column}#anim{order:-2}#layers{order:-1}#angles{display:flex;flex-wrap:nowrap;overflow:auto;width:100%;scrollbar-width:thin}#angles button{white-space:nowrap}.rail{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px}.workspace,.panel{min-width:0}#stagebox,#compareWrap{height:clamp(325px,51dvh,720px)}header{gap:10px}nav{gap:10px;font-size:12px}h1{font-size:18px}#anim{padding:12px 16px}.range{margin:7px 0}.tools{gap:4px}}
+@media(max-width:550px){nav{display:none}#angles{grid-column:1/-1}#lens{grid-column:1/-1}#part{width:100%;padding:4px 6px}#lens select{font-size:12px}.rail{gap:4px}.switch button{font-size:12px;padding:6px 8px}.tools{margin-bottom:6px}#stages button{font-size:12px}.float b{font-size:11px}#hint{display:none}#stagebox{height:43dvh;min-height:278px}#anim h3{margin:0}main{padding:6px}header{padding:8px 12px}}
+#units{background:linear-gradient(150deg,#fff,#faf9ff)}#units .matrix{gap:11px 6px}#units h3{margin:0}#units .matrix{margin-top:12px}#isolates{margin-top:13px;padding-top:10px;border-top:1px solid var(--line)}#isolate{min-width:144px;font-size:12px}
+#angles button:is([data-k=waist],[data-k=seam]):not([aria-pressed=true]){color:var(--plum);background:#f0edf9;font-weight:600}
+#stagebox,#compareWrap{height:clamp(470px,calc(100dvh - 336px),1110px)}
+@media(max-width:1020px){#units{order:-3}#stagebox,#compareWrap{height:clamp(330px,50dvh,740px)}}
+@media(max-width:550px){#stagebox,#compareWrap{height:41dvh;min-height:276px}#units .matrix{grid-template-columns:repeat(3,1fr)}#units label{font-size:12px}#units{padding:10px}#angles button{padding:6px}}
+</style>
+<header><div class="brand"><svg class="mark" viewBox="0 0 40 48" fill="none"><path d="M20 1 39 24 20 47 1 24Z" stroke="#968fc1"/><path d="M20 7 34 24 20 41 6 24Z" fill="#edecf6"/><path d="M20 13 Q19 16 13 22 C8 29 16 32 19 28 L17 34H23L21 28C24 32 32 29 27 22Q21 16 20 13" fill="#574d82"/><path d="M20 1 24 6 20 10 16 6Z" fill="#bca16e"/></svg><div><div class="en">SILVER　/　WARDROBE</div><h1>白银骑士 · 礼服分层</h1></div></div>
+<nav><a href="study.md" target="_blank">制作记录</a><a id="glb" download>静态 GLB ↓</a><a id="blend" download>Blender 工程 ↓</a></nav></header>
+<main>
+<div class="tools"><div id="stages" aria-label="版本"></div><div class="switch" id="modes"></div></div>
+<div class="workspace">
+<div class="panel">
+<div class="rail"><div id="angles"></div>
+<div class="row" id="lens"><select aria-label="取景" id="part"><option value="waist">腰扣近景</option><option value="shoulder">肩发近景</option><option value="jewel">胸针近景</option><option value="hardware">腰带与垂饰全景</option><option value="pinch">扣件特写</option><option value="torso">礼服整体</option><option value="mantle">披风近景</option><option value="hem">下摆近景</option><option value="bend">肩下折返</option><option value="lining">内衬近景</option><option value="pin">肩扣与缎带</option><option value="head">头部</option><option value="eyes">眉眼</option><option value="clear">去发看脸</option><option value="bust">头肩</option><option value="collar">仅领肩</option><option value="full">全身</option><option value="belt">腰部</option><option value="lowerBody">腿与靴</option></select></div>
+</div>
+<div id="stagebox"><div id="load">正在载入模型…</div><div class="float"><b id="badge">Z3</b><small id="bearing"></small></div><button id="recenter">复位机位</button></div>
+<div id="compareWrap" hidden><img id="plate" alt="独立机位对照"></div>
+<footer><div class="row"><button class="control" id="toggle">对比 Z2</button><span class="muted" id="hint">拖动旋转 · 滚轮缩放 · 空格切版</span></div><a target="_blank" id="large">查看此机位 ↗</a></footer>
+</div>
+<aside>
+<section><div class="row spaced"><h2 id="title"></h2><span id="status"></span></div>
+<p id="note"></p><div class="pager"><button class="control" id="prev">← 上一角度</button><small id="count"></small><button class="control" id="next">下一角度 →</button></div><p id="finding" style="border-left:2px solid #c2b787;padding-left:10px;margin:16px 0 0" hidden></p></section>
+<section id="units"><div class="row spaced"><h3>构件显隐</h3><button class="control" id="allpieces">全部显示</button></div><div class="matrix"><label><input id="unit_panel" type="checkbox" checked>前衣片</label><label><input id="unit_lapel" type="checkbox" checked>翻领与里襟</label><label><input id="unit_epaulet" type="checkbox" checked>肩章</label><label><input id="unit_cravat" type="checkbox" checked>领巾</label><label><input id="unit_badge" type="checkbox" checked>胸前徽饰</label><label><input id="unit_cuffs" type="checkbox" checked>袖饰</label><label><input id="unit_belt" type="checkbox" checked>宽腰带</label><label><input id="unit_harness" type="checkbox" checked>斜带与吊带</label><label><input id="unit_metal" type="checkbox" checked>心扣与金属袢</label><label><input id="unit_tassels" type="checkbox" checked>红穗</label><label><input id="unit_chain" type="checkbox" checked>腰链与吊坠</label><label><input id="unit_locks" type="checkbox" checked>贴肩发束</label></div>
+<div class="row spaced" id="isolates"><label for="isolate">单独看</label><select id="isolate"><option value="">整装</option><option value="waistSet">腰带与挂饰</option><option value="upperSet">肩发与翻领</option><option value="panel">前衣片</option><option value="lapel">翻领与里襟</option><option value="epaulet">肩章</option><option value="cravat">领巾</option><option value="badge">胸前徽饰</option><option value="cuffs">袖饰</option><option value="belt">宽腰带</option><option value="harness">斜带与吊带</option><option value="metal">心扣与金属袢</option><option value="tassels">红穗</option><option value="chain">腰链与吊坠</option><option value="locks">贴肩发束</option></select></div></section>
+<section id="anim"><div class="row spaced"><h3>风动检查</h3><button id="reset">静置复位</button></div>
+<div class="pair"><button id="demo" class="control">循环风场</button><button class="control" id="pause">暂停</button></div>
+<div class="tri"><button id="drop" class="control">重力下落</button><button class="control" id="gust">顺风</button><button class="control" id="backwind">逆风</button></div>
+<div class="range">持续风<input aria-label="持续风" id="air" type="range" min="0" max="100" value="0"><output>0</output></div>
+<div class="row spaced"><label><input type="checkbox" id="slow" checked>半速</label><button class="control" id="step">前进一帧</button></div>
+<p class="readout" role="status" id="phase">重力平衡</p></section>
+<section id="layers"><div class="row spaced"><h3>分层检查</h3><button class="control" id="restore">恢复整装</button></div>
+<div class="matrix">
+<label style="grid-column:1/-1"><input id="arm" type="checkbox">只看左臂和披风</label>
+<label><input id="solo" type="checkbox">单看披风</label><label><input id="clay" type="checkbox">披风白模</label>
+<label><input id="cape" type="checkbox" checked>披风</label><label><input id="hair" type="checkbox" checked>完整头发</label>
+<label><input id="dress" type="checkbox" checked>礼服</label><label><input id="tails" type="checkbox" checked>后摆</label>
+<label><input id="ink" type="checkbox" checked>描边</label><label><input id="relight" type="checkbox">反向光</label></div></section>
+<section><details><summary>表情与视线</summary><button id="blink" class="control">眨眼</button><div class="range">微笑<input aria-label="微笑" id="smile" type="range" min="-100" max="100" value="0"><output>0</output></div>
+<div class="range">闭眼<input aria-label="闭眼" id="shut" type="range" min="0" max="100" value="0"><output>0</output></div>
+
+<div class="matrix"><label><input type="checkbox" id="look">跟随指针</label><label><input type="checkbox" id="auto">自然眨眼</label></div></details></section>
+<section><div class="row spaced"><h3>此机位的判断</h3><button id="export" class="control">导出记录</button></div><div id="rating" class="row"></div><p class="muted" id="ratingNote">按版本与机位单独保存在本浏览器。</p></section>
+</aside></div>
+<div id="sheets"><span>Z2 与 Z3</span><a target="_blank" href="review/Details.png">两处反馈</a><a target="_blank" href="review/Waist.png">腰扣与腰链</a><a target="_blank" href="review/Shoulder.png">肩章与发束</a><a target="_blank" href="review/Uniform.png">原画与礼服</a><a target="_blank" href="review/Wind.png">风动检查</a></div>
+</main><script type="module" src="viewer.js"></script></html>
+
+
+
+
