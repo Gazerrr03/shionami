@@ -1,0 +1,40 @@
+/* 选择范围、指令与变更清单共用同一弹窗。 */
+#scenePrompt{width:min(570px,96vw);max-height:94dvh;padding:0;color:var(--ink);overflow:auto}
+#scenePrompt::backdrop{background:#10161bad}
+#scenePrompt :is(.sp-head,.sp-scope,.sp-modes,.sp-review,.sp-actions,.sp-foot){display:flex;align-items:center;gap:10px}
+#scenePrompt .sp-head{padding:11px 20px;background:var(--ink);color:white}
+#scenePrompt .sp-head svg{color:var(--signal);width:21px;height:21px}
+#scenePrompt #promptClose{margin-left:auto;background:transparent;color:white;border:0;padding:0 4px;font:22px var(--ui)}
+#scenePrompt #promptClose:hover{color:var(--signal)}
+#scenePrompt .sp-body{padding:16px 21px 0}
+#scenePrompt .sp-scope{justify-content:space-between;padding-bottom:13px;border-bottom:1px solid var(--rule)}
+#scenePrompt .sp-scope strong{font:600 13px var(--mono);overflow-wrap:anywhere}
+#scenePrompt :is(.sp-scope span,.sp-actions,.sp-foot span,#promptChanges){font-size:12px;white-space:nowrap;color:var(--muted)}
+#scenePrompt .sp-modes{gap:0;margin:15px 0 10px}
+#scenePrompt .sp-modes button{padding:6px 16px;min-width:100px}
+#scenePrompt #promptGuide{display:block;color:#494f53;font-size:13px;line-height:1.6}
+#scenePrompt textarea{width:100%;display:block;margin-top:9px;min-height:80px;max-height:160px;resize:vertical;
+ font:14px/1.65 var(--ui);color:var(--ink);padding:10px 12px;border:1px solid #a6adaf;background:#f8f9fa}
+#scenePrompt textarea:focus{outline:1px solid var(--ink);outline-offset:0;box-shadow:inset 4px 0 var(--signal)}
+#scenePrompt .sp-actions{justify-content:space-between;padding:6px 0 10px}
+#scenePrompt #promptCount{font-family:var(--mono)}
+#scenePrompt #promptExamples{display:flex;flex-wrap:wrap;gap:6px}
+#scenePrompt #promptExamples button{font-size:12px;white-space:normal;padding:5px 8px;font-weight:500}
+#scenePrompt #promptExamples button:hover:enabled{background:#fff8bf;color:var(--ink)}
+#scenePrompt .sp-review{margin-top:17px;justify-content:space-between;padding:11px 0 8px;border-top:1px solid var(--rule)}
+#scenePrompt #promptDiff>div{display:grid;grid-template-columns:minmax(72px,1fr) 1.35fr 24px 1.35fr;align-items:center;
+ min-height:31px;border-bottom:1px solid var(--paper);background:var(--well);padding:4px 11px;gap:6px;font-size:13px}
+#scenePrompt #promptDiff>div span:nth-child(2){text-align:right;color:var(--muted)}
+#scenePrompt #promptDiff>div span:nth-child(3){text-align:center;color:var(--muted)}
+#scenePrompt #promptDiff>div span:last-child{font-weight:700}
+#scenePrompt #promptStatus{font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere;padding:4px 0 13px}
+#scenePrompt #promptStatus.sp-warning{color:var(--orange)}
+#scenePrompt .sp-foot{position:sticky;bottom:0;padding:13px 20px;border-top:1px solid var(--rule);background:white}
+#scenePrompt .sp-foot span{margin-right:auto;white-space:normal}
+#scenePrompt .sp-foot button{min-height:36px}
+#scenePrompt #promptApply{padding-inline:17px}
+@media(max-width:480px){
+ #scenePrompt .sp-body{padding:12px 13px 0}
+ #scenePrompt .sp-foot{padding:12px;gap:7px}
+ #scenePrompt #promptDiff>div{font-size:12px;grid-template-columns:66px 1fr 16px 1fr;padding-inline:7px}
+}

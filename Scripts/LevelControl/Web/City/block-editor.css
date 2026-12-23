@@ -1,0 +1,33 @@
+/* 街坊工作区沿用现有工具、试排和底图。 */
+.planningBlocks #roadBar,.planningBlocks #roadDock,.planningBlocks #roadInspector .scroll>.roadGroup{display:none}
+#blockBar{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:1px solid var(--rule);overflow-x:auto}
+#blockBar button{padding:6px 12px;font-size:13px;white-space:nowrap;border:none}
+#blockBar button[aria-pressed=true]{background:var(--signal);color:var(--ink);font-weight:bold;clip-path:var(--cut)}
+#blockBar #blockRoads{border:1px solid var(--rule);font-size:12px}
+#blockBar i{font-size:18px;color:#929893}
+#blockDock{display:flex;background:var(--ink2);align-items:center;padding:4px 12px;color:white}
+#blockStats{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;gap:0}
+#blockStats>div{flex:1;max-width:154px;white-space:nowrap}
+#blockStats>div+div{border-left:1px solid #505557}
+#blockStats span{font-size:11px;color:#c4ccca}
+#blockStats b{font:600 17px var(--mono);display:block;margin-top:1px}
+#blockStats>div:nth-child(3) b{color:var(--signal)}
+#blockDock.calculating b{opacity:.5}
+#blockPicker{margin-top:10px}
+#blockScope{flex:1;height:32px;font-weight:600}
+#blockPicker button,#lotActions button{padding:5px 9px}
+#blockSummary,#lotInfo,#blockBody p,#blockUE{font-size:12px;line-height:1.65;color:var(--muted)}
+#blockBody p,#blockSummary,#lotInfo{margin:7px 0 1px}
+#lotActions{margin-top:7px}
+#sideActions{margin-top:8px}
+#sideActions button{flex:1;padding:5px}
+#lotActions label{font-size:12px}
+#lotFloors{width:52px;margin-left:4px}
+#blockPick{background:#fff9d1;border-left:3px solid var(--signal);margin:0 -8px;padding:8px 10px!important}
+#blockBody .roadGrid{margin-top:10px}
+#blockTrees{margin-top:8px}
+.planningBlocks #scene [data-lot-id],.planningBlocks #scene [data-building-id],.planningBlocks #scene [data-block-id]{cursor:pointer}
+@media(max-width:980px){#blockBar button{padding:6px 7px}#blockStats b{font-size:14px}#blockStats span{font-size:10px}}
+@media(max-width:850px){#blockStats>div:nth-last-child(-n+2){display:none}#blockBar{gap:3px}#blockBar i{display:none}}
+@media(max-width:720px){#tools [data-tool=blocks] .icon{display:none}#tools button{white-space:nowrap}}
+@media(max-height:760px){#tools button{height:51px}.planningBlocks #roadInspector .roadGroup{padding:7px 0}}

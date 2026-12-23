@@ -1,0 +1,50 @@
+body{overflow:hidden}
+header h1{display:flex;align-items:center;gap:10px;font-size:17px;white-space:nowrap}
+header svg{width:27px;height:28px}
+.brand{font:700 12px var(--mono);letter-spacing:2px;color:#a9b0b2;margin-left:10px}
+header #focus:hover:enabled{color:var(--ink)}
+#stage{position:relative;min-height:0;display:block;overflow:hidden;background:#e0e9f1}
+#street{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#street:active{cursor:grabbing}
+#hudTools{position:absolute;inset:15px 16px auto;display:flex;justify-content:space-between;pointer-events:none}
+#hudTools>div{display:flex;background:#fff;gap:2px;padding:3px;box-shadow:0 3px 12px #14232e29;pointer-events:auto}
+#hudTools button{border:none;padding:7px 14px}
+#caption{position:absolute;bottom:18px;left:16px;background:#161718e6;padding:10px 16px;color:white;border-left:4px solid var(--signal);display:flex;align-items:baseline;gap:16px;pointer-events:none}
+#count{font:13px var(--mono);color:#e5e7e9}
+#loading,#feedback{display:flex;align-items:center;gap:12px;position:absolute;color:white;background:#141819ef;padding:13px 16px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;box-shadow:0 2px 16px #17223630}
+#loading{top:47%}
+#loading i{width:18px;height:18px;border:2px solid #657278;border-top:2px solid var(--signal);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+#feedback{bottom:82px;pointer-events:none;border-left:4px solid var(--signal)}
+#info{position:absolute;right:16px;bottom:18px;top:auto;left:auto;width:300px;height:auto;display:block;overflow:auto;background:#fffffff7;box-shadow:0 3px 17px #07171f30;padding:0 16px 16px;border-top:3px solid var(--signal)}
+#info .row{margin-top:5px;color:var(--muted);font-size:12px}
+#info #close{font-size:20px;background:none;border:none;padding:3px 4px;color:var(--ink)}
+#info #close:hover{color:var(--blue)}
+#info h2{margin:2px 0 10px;line-height:1.5}
+#info code{display:block;color:var(--blue);font:13px var(--mono);overflow-wrap:anywhere;padding:7px;background:var(--well);margin-bottom:9px}
+#info p{font-size:12px;color:#44494c;margin:5px 0}
+#ops{display:flex;gap:5px;margin-top:12px}
+#ops button{flex:1}
+@media(max-width:1170px){.brand{display:none}#views button{padding:0 12px}}
+@media(max-width:914px){#assets,.divider{display:none}header h1{font-size:14px}#views button{padding:0 8px;font-size:12px}footer{gap:8px;font-size:10px}#caption{gap:7px;padding:9px}#caption h2{font-size:14px}}
+@media(max-width:720px){body{grid-template-rows:94px minmax(0,1fr) 27px}header{padding-bottom:38px}#views{height:39px;bottom:0}footer>span:last-child,#caption span{display:none}#info{width:260px;bottom:75px}}
+.district #views{align-items:center}
+.district #views button{height:100%}
+#hudBuildings{background:#272b2d;color:#fff;min-height:35px;border:1px solid #606467;padding:6px 11px;font:600 13px var(--ui);cursor:pointer;width:250px}
+#hudBuildings:focus{outline:1px solid var(--signal)}
+#hudDetail{font:600 13px var(--ui);border:0;border-left:1px solid #dcdee0;padding:5px 7px;background:#fff;color:var(--ink);cursor:pointer}
+#hudDetail:hover{background:#f1f3f3}
+#hudDetail.highlight{background:var(--signal)}
+#hudDetail option{background:white;color:var(--ink)}
+.district #views :is(#hudPrev,#hudNext){padding:0 14px;font:24px var(--mono)}
+#hudSeedTools{position:absolute;top:15px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;background:#fff;padding:3px;box-shadow:0 3px 12px #14232e29;white-space:nowrap}
+#hudSeedTools label{margin:0 3px 0 8px;font-weight:600}
+#hudSeedTools #hudSeed{width:88px;padding:4px 6px}
+#hudSeedTools button{border:none;padding:7px 12px}
+#hudSeedTools #hudRoll:enabled,#loading button{background:var(--signal);color:var(--ink)}
+#hudSeedTools #hudRoll:hover:enabled{background:#ffed59}
+#hudLot{position:absolute;bottom:18px;right:16px;background:#fffffff2;padding:10px 16px;font-weight:600;box-shadow:0 2px 14px #1524331a}
+#hudIsolate{margin-top:6px;width:100%}
+@media(max-width:1000px){.district #hudTools button{padding:7px}#hudSeedTools{left:45%}.district #totals{font-size:10px}.district #caption{left:11px;padding:7px;gap:9px}}
+@media(max-width:830px){#hudBuildings{width:188px;font-size:12px}#hudSeedTools{top:68px;left:16px;transform:none}.district footer>span:last-child{display:none}.district #info{bottom:79px;top:auto;max-height:55%}}
+@media(max-width:720px){.district #hudLot{font-size:11px}.district #views #hudAll{padding:0 7px}.district #views :is(#hudPrev,#hudNext){padding:0 8px}}

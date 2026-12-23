@@ -1,0 +1,46 @@
+{
+  "edits": [
+    {
+      "op": "box",
+      "key": "@start",
+      "baseCenterCm": [
+        0,
+        0,
+        -100
+      ],
+      "sizeCm": [
+        500,
+        500,
+        100
+      ]
+    },
+    {
+      "op": "box",
+      "key": "@jump",
+      "baseCenterCm": [
+        620,
+        0,
+        -100
+      ],
+      "sizeCm": [
+        500,
+        500,
+        100
+      ]
+    },
+    {
+      "op": "box",
+      "key": "@climb",
+      "baseCenterCm": [
+        1120,
+        0,
+        0
+      ],
+      "sizeCm": [
+        500,
+        500,
+        150
+      ]
+    }
+  ]
+}

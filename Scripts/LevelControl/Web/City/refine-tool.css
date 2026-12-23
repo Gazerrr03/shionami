@@ -1,0 +1,65 @@
+/* 保持道路工具的黑黄配色与统一操作区。 */
+.refining #roadBar,.refining #roadDock,.refining #roadInspector .scroll>.roadGroup,
+.refining #roadOverlay,.refining.refineSheetOpen #roadScale{display:none}
+.refining #scene [data-building-id],.refining #scene [data-lot-id]{cursor:pointer}
+.refining #scene [data-multi-selected=true]{--rim:#007a70;--tint:#b1efdf}
+.refining #scene [data-multi-protected=true]{--rim:#ac5320;--tint:#f4d3a9}
+.refining #scene [data-multi-selected=true] [data-roof]>path:first-child{fill:var(--tint);stroke:var(--rim);stroke-width:3;vector-effect:non-scaling-stroke}
+.refining #scene [data-multi-selected=true] [data-roof]>path:nth-child(2){fill:var(--tint)}
+.refining #scene [data-multi-protected=true] [data-roof]>path:first-child{stroke-dasharray:5 3}
+#refineBar,#refineBar>div,#refineDock,#refineDistances{display:flex;align-items:center}
+#refineBar{gap:8px;padding:5px 10px;border-bottom:1px solid var(--rule);overflow-x:auto;white-space:nowrap}
+#refineBar button,#refineBody button{padding:5px 10px;font-size:12px;white-space:nowrap}
+#refineBar [data-inspect]{height:31px;font-size:13px;border:none;padding:6px 14px}
+#refineBar [data-inspect][aria-pressed=true],#refineLock[aria-pressed=true]{background:var(--signal);font-weight:bold;clip-path:var(--cut)}
+#refinePaths button+button{border-left:none}
+#refinePaths [aria-pressed=true],#refinePin{color:white;background:var(--ink)}
+#refinePaths [data-path=walk][aria-pressed=true]{background:#10695f}
+#refinePaths [data-path=service][aria-pressed=true]{background:#a35227}
+#refineBody .roadGroup{padding:11px 0}
+#refineBody p,#refineBody span,#refineBody summary,#refineBody label{font-size:12px;line-height:1.6}
+#refineBody p,#refineBody span{color:var(--muted)}
+#refineBody p{margin:6px 0 0}
+#refineBody #refineProtection{color:#126058}
+#refineBody select,#refineBody input,#refineJoin{width:100%;min-width:0;height:30px}
+#refineBody label,#refineSelect{min-width:0}
+#refineSelect,#refineBody .roadGrid,#refineBody .refineInline,#refineAssets,#refineIssues{margin-top:8px}
+#refineSelect{gap:5px}
+#refineSelect button{flex:none}
+#refineBody .refineInline select{width:58%}
+#refineDistances{gap:8px;margin-top:8px}
+#refineDistances span{flex:1;display:flex;justify-content:space-between;align-items:center;color:#095650;background:#e3f0ed;border-left:3px solid #217568;padding:6px 8px}
+#refineDistances span+span{color:#87401f;background:#f7ede4;border-color:#b4592a}
+#refineDistances b{font:600 14px var(--mono)}
+#refineAssets .row,#refineAssets label{display:flex;margin-top:7px}
+#refineAssets label{flex-direction:column}
+#refineMulti{margin-top:8px;padding:6px 8px;border-left:3px solid #007a70;background:#e3f0ed;font-size:12px;color:#095650}
+#refineBody #refineMultiClear{padding:3px 6px;background:transparent;border-color:#91b6ac;color:#095650}
+#refineBody #refineMultiClear:hover{background:#fff}
+#refineBody #refineMultiNote{margin-top:4px;line-height:1.5;color:#29534d}
+#refineLooks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+#refineBody #refineLooks button{display:grid;gap:4px;width:100%;padding:3px 3px 5px;background:#fff;border:1px solid #c9cccd}
+#refineBody #refineLooks button:enabled:hover,#refineBody #refineLooks button[aria-pressed=true]{border-color:var(--ink);background:var(--signal)}
+#refineBody #refineLooks button:disabled{opacity:.55}
+#refineLooks i{display:block;height:34px;background:repeating-linear-gradient(0deg,#23363c 0 2px,transparent 2px 13px),repeating-linear-gradient(90deg,#a2c9cc 0 3%,#4c767f 3% 15%,#759da4 15% 20%)}
+#refineLooks [data-look=brick] i{background:repeating-linear-gradient(0deg,#af694f 0 5px,transparent 5px 15px),repeating-linear-gradient(90deg,#af694f 0 7%,#f4e2cb 7% 9%,#4f5d5e 9% 18%,#e2cab1 18% 20%,#af694f 20% 25%)}
+#refineLooks [data-look=stone] i{background:repeating-linear-gradient(0deg,#aba595 0 2px,#dbd2bd 2px 6px,transparent 6px 15px),repeating-linear-gradient(90deg,#d6cdb7 0 4%,#989282 4% 6%,#6a7e86 6% 16%,#e4dece 16% 20%)}
+#refineBody .refineCheck{display:flex;align-items:center;gap:6px;cursor:pointer;margin:10px 0}
+#refineBody #refineRoutes{width:15px;height:15px;margin:0;accent-color:var(--ink)}
+#refineBody #refineHeight{width:40%;padding-left:7px}
+#refineIssues{font-size:12px;max-height:158px;overflow:auto}
+#refineBody #refineIssues button{display:block;width:100%;text-align:left;border:none;border-left:3px solid #b5793b;
+ white-space:normal;overflow-wrap:anywhere;background:#faf5ef;margin-bottom:3px;line-height:1.6}
+#refineBody #refineIssues button:hover{background:#ffef9c}
+#refineBody #refineIssues .blocking{border-color:#b53727;color:#912515}
+#refineBody #refineIssues .missing{border-color:#707b83}
+#refineDock{background:var(--ink2);color:#fff;justify-content:center;padding:4px 16px;gap:0}
+#refineDock>div{flex:1;max-width:174px;text-align:center;border-right:1px solid #565c5d}
+#refineDock span{font-size:11px;color:#ccc}
+#refineDock b{display:block;font:600 16px var(--mono);margin-top:3px}
+#refineFind{background:transparent;border:none;color:var(--signal);font-size:13px;white-space:nowrap}
+#refineEmpty{padding:14px 0}
+#refineGo{margin-top:10px}
+@media(max-height:800px){#tools button{height:49px}#refineBody .roadGroup{padding:7px 0}}
+@media(max-width:1150px){#refineBar [data-inspect]{padding:4px 8px}#refineBar button{padding:4px 7px}#refineDock{padding:3px}#refineDock b{font-size:13px}}
+@media(max-width:950px){#refineDock>div:nth-child(n+4){display:none}#refineBar .spacer{display:none}#refineBar{gap:4px}}

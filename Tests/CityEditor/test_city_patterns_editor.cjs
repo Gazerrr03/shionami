@@ -1,0 +1,85 @@
+/* 隔离工作台，从楼层范式到 UE 装配表。覆盖控制面板、候选切换、撤销、重开。 */
+'use strict';
+const {run,read,assert,fs,path}=require('./workbench_v4.cjs');
+const R=require('../../Scripts/LevelControl/Web/city_recipe.js');
+const c=read(path.join(__dirname,'plan_fixture.json')),key=c.id,b=R.scan([c])[0],s=R.init(b,[c]);
+const loaded=R.compose(b,[c],s,R.solve(s));
+const laptop=process.argv.includes('--laptop'),viewport=laptop?{width:1280,height:780}:{width:1620,height:1000};
+run(laptop?'LayoutV6Small':'LayoutV6',{scene:{components:[loaded]}},async({p,root,frame,shot,ready,load})=>{
+  p.removeAllListeners('dialog');
+  p.on('dialog',d=>d.type()==='prompt'?d.accept('工作组 · 四间办公室'):d.accept());
+  const click=async sel=>{await p.click(sel);await frame();};
+  const action=k=>click('[data-ip="'+k+'"]');
+  const rule=k=>'[data-ip-rule="'+k+'"]';
+  const change=async(sel,value)=>{await p.fill(sel,String(value));await frame();};
+  const open=async()=>{
+    await p.evaluate(id=>CityEditor.openByAnchor(id),key);
+    await p.waitForSelector('#cityEditor[open]');await click('#cityEditor [data-set="tab"][data-value="plan"]');
+    await p.waitForSelector('#ipSvg');
+  };
+  const floor=async n=>{await p.selectOption('#ipFloor',String(n));await frame();};
+  const geometry=()=>p.evaluate(()=>Array.from(document.querySelectorAll('#ipSvg [data-ip-label] polygon'),e=>e.getAttribute('points')).join(';'));
+  const panelCheck=async()=>assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#ipPanel,#ipCompare,.ip-options,.ip-row,.ip-rule-pad,.ip-schedule')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.className)),[]);
+  const assign='[data-ip="assign"]';
+  await open();await floor(2);
+  await action('work');await action('params');
+  assert(await p.isVisible(rule('minWidthCm')));
+  assert(await p.isDisabled('#ceSave'));
+  await panelCheck();await shot('Rules');
+  const prev=await geometry();
+  await change(rule('wallCm'),16);
+  await change(rule('corridorCm'),1.65);
+  await change('[data-ip-r="1"][data-ip-rule="count"]',4);
+  await change('[data-ip-r="2"][data-ip-rule="areaM2"]',24);
+  await click(rule('requireFacade'));
+  await p.locator(rule('areaWeight')).press('ArrowRight');await frame();
+  assert(await p.isEnabled(assign),await p.textContent('#ipNote'));
+  assert.match(await p.textContent('.ip-metrics'),/1.65 m/);
+  assert.match(await p.textContent('#ipCompare'),/已排入 7 间/);
+  assert.notEqual(await geometry(),prev);
+  await change(rule('minWidthCm'),6);
+  assert(await p.isDisabled(assign));
+  assert.match(await p.textContent('#ipNote'),/保留/);
+  await change(rule('minWidthCm'),1.4);
+  assert(await p.isEnabled(assign),await p.textContent('#ipNote'));
+  await action('save-rules');assert.match(await p.textContent('#ipNote'),/已保存/);
+  await action('exit');assert.equal(await geometry(),'');
+  await action('shop');await action('load-rules');await action('assign');
+  assert.match(await p.textContent('.ip-stats'),/房间/);
+  await click('#ceUndo');assert.equal(await geometry(),'');
+  await click('#ceRedo');assert.notEqual(await geometry(),'');
+  await click('#ceUndo');
+  assert(await p.isDisabled('#ceSave'));
+  for(const [kind,n] of [['work',2],['shop',1],['home',3]]){
+    await floor(n);await action(kind);await action('generate');
+    assert(await p.isVisible(assign),await p.textContent('#ipNote'));
+    assert.equal(await p.locator('.ip-options button').count(),3);
+    assert(await p.locator('[data-ip-routes]').count());
+    assert(await p.locator('[data-ip-symbol]').count());
+    const first=await geometry();
+    await p.keyboard.press('ArrowRight');await frame();
+    assert.notEqual(await geometry(),first);
+    await action('opt0');assert.equal(await geometry(),first);
+    assert(await p.isDisabled('#ceSave'));
+    await panelCheck();await shot(kind);
+    await action('symbols');assert.equal(await p.locator('[data-ip-symbol]').count(),0);
+    await action('symbols');await action('routes');assert.equal(await p.locator('[data-ip-routes]').count(),0);
+    await action('routes');await action('assign');
+    assert.equal(first,await geometry());
+    await shot(kind+'Done');
+    if(n===2){
+      await action('split');await shot('Split');await action('map');
+      await action('generate');await action('opt1');await p.keyboard.press('Escape');await frame();
+      assert.equal(await geometry(),first);assert(await p.isEnabled('#ceSave'));
+    }
+  }
+  await click('#ceSave');await p.waitForFunction(()=>!document.getElementById('cityEditor').open&&!pending);
+  const x=load().objects[key];
+  fs.writeFileSync(path.join(root,'Result.json'),JSON.stringify(x));
+  assert.equal(x.cityPlan.levels.length,3);
+  assert.equal(x.cityPlan.levels[2].rooms.filter(r=>r.name.includes('主卧')).length,4);
+  await p.reload();await ready();await open();await floor(2);
+  assert(await p.locator('#ipLibrary').count());assert(await p.isDisabled('#ceSave'));
+  await action('remove-rules');assert.equal(await p.locator('#ipLibrary').count(),0);
+  console.log('PASS floor patterns',viewport.width,x.cityPlan.levels.map(l=>[l.floor,l.rooms.length,l.walls.length]));
+},viewport).catch(e=>{console.error(e.stack);process.exitCode=1;});

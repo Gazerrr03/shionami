@@ -1,0 +1,341 @@
+{
+  "id": "rain/architecture/across/wharf/shell",
+  "kind": "city_building",
+  "cityVersion": 1,
+  "cityKey": "rain/across/wharf",
+  "editorLabel": "滨水商店",
+  "editorGroup": "对街",
+  "positionCm": [
+    -13004.784,
+    3032.354,
+    15
+  ],
+  "yawDegrees": 0,
+  "sizeCm": [
+    4899.944,
+    1756.95,
+    1756.9497
+  ],
+  "collision": true,
+  "cityForm": {
+    "widthCm": 4899.944,
+    "depthCm": 1756.95,
+    "floors": 5,
+    "groundCm": 367,
+    "floorCm": 347.487,
+    "use": "shop",
+    "corner": "square",
+    "corners": "all",
+    "radiusCm": 160,
+    "recess": "none",
+    "recessCm": 220,
+    "window": "grid",
+    "bays": 24,
+    "windowRatio": 0.72,
+    "sillCm": 78,
+    "windowHeightCm": 165.456,
+    "entryWidthCm": 220,
+    "entryOffsetCm": 0,
+    "annex": "none",
+    "annexWidthCm": 800,
+    "annexDepthCm": 500,
+    "annexFloors": 2,
+    "parapetCm": 0,
+    "canopy": true,
+    "priority": "P1",
+    "interior": "lobby",
+    "signType": "blade",
+    "signWidthCm": 650,
+    "signText": "NOVA"
+  },
+  "cityStyle": {
+    "material": "stone",
+    "color": "#B6AC9D",
+    "accent": "#B88753"
+  },
+  "cityNight": 52,
+  "planFootprintsCm": [
+    [
+      [
+        -2449.97225,
+        -878.4748
+      ],
+      [
+        1556.48365,
+        -878.4748
+      ],
+      [
+        1556.48365,
+        878.4748
+      ],
+      [
+        -2449.97225,
+        878.4748
+      ]
+    ],
+    [
+      [
+        1556.48365,
+        113.2335
+      ],
+      [
+        2449.97225,
+        113.2335
+      ],
+      [
+        2449.97225,
+        878.4748
+      ],
+      [
+        1556.48365,
+        878.4748
+      ]
+    ]
+  ],
+  "cityEntranceCm": [
+    -446.744,
+    -878.475,
+    0
+  ],
+  "citySource": [],
+  "cityAccess": {
+    "version": 1,
+    "openFloors": [
+      1,
+      2,
+      3
+    ],
+    "cores": [
+      {
+        "id": "lift1",
+        "kind": "lift",
+        "xCm": -1845,
+        "yCm": 85,
+        "yawDegrees": 90,
+        "fromFloor": 1,
+        "toFloor": 5
+      },
+      {
+        "id": "stairs1",
+        "kind": "stairs",
+        "xCm": -2175,
+        "yCm": 265,
+        "yawDegrees": 180,
+        "fromFloor": 1,
+        "toFloor": 5
+      }
+    ]
+  },
+  "cityMassing": {
+    "version": 1,
+    "siteId": "building/rain/architecture/across/wharf/shell",
+    "stamp": "37d1831f65ed5136d9236069",
+    "offsetCm": [
+      -64.78405,
+      72.3545
+    ],
+    "widthCm": 4899.944,
+    "depthCm": 1756.95,
+    "levelsCm": [
+      0,
+      367,
+      772.5192,
+      1178.0384,
+      1467.49405,
+      1756.9497
+    ],
+    "tiers": [
+      {
+        "baseCm": 0,
+        "topCm": 1178.0384,
+        "fromFloor": 1,
+        "toFloor": 3,
+        "regions": [
+          {
+            "ringsCm": [
+              [
+                [
+                  1556.48365,
+                  -878.4748
+                ],
+                [
+                  1556.48365,
+                  113.2335
+                ],
+                [
+                  2449.97225,
+                  113.2335
+                ],
+                [
+                  2449.97225,
+                  878.4748
+                ],
+                [
+                  -2449.97225,
+                  878.4748
+                ],
+                [
+                  -2449.97225,
+                  -878.4748
+                ]
+              ]
+            ]
+          }
+        ],
+        "fillsCm": [
+          [
+            [
+              -2449.97225,
+              -878.4748
+            ],
+            [
+              1556.48365,
+              -878.4748
+            ],
+            [
+              1556.48365,
+              113.2335
+            ],
+            [
+              -2449.97225,
+              878.4748
+            ]
+          ],
+          [
+            [
+              1556.48365,
+              113.2335
+            ],
+            [
+              2449.97225,
+              113.2335
+            ],
+            [
+              2449.97225,
+              878.4748
+            ],
+            [
+              -2449.97225,
+              878.4748
+            ]
+          ]
+        ]
+      },
+      {
+        "baseCm": 1178.0384,
+        "topCm": 1756.9497,
+        "fromFloor": 4,
+        "toFloor": 5,
+        "regions": [
+          {
+            "ringsCm": [
+              [
+                [
+                  1556.48365,
+                  878.4748
+                ],
+                [
+                  1556.48365,
+                  113.2335
+                ],
+                [
+                  2449.97225,
+                  113.2335
+                ],
+                [
+                  2449.97225,
+                  878.4748
+                ]
+              ]
+            ]
+          }
+        ],
+        "fillsCm": [
+          [
+            [
+              1556.48365,
+              878.4748
+            ],
+            [
+              1556.48365,
+              113.2335
+            ],
+            [
+              2449.97225,
+              113.2335
+            ],
+            [
+              2449.97225,
+              878.4748
+            ]
+          ]
+        ]
+      }
+    ],
+    "footprintsCm": [
+      [
+        [
+          -2449.97225,
+          -878.4748
+        ],
+        [
+          1556.48365,
+          -878.4748
+        ],
+        [
+          1556.48365,
+          878.4748
+        ],
+        [
+          -2449.97225,
+          878.4748
+        ]
+      ],
+      [
+        [
+          1556.48365,
+          113.2335
+        ],
+        [
+          2449.97225,
+          113.2335
+        ],
+        [
+          2449.97225,
+          878.4748
+        ],
+        [
+          1556.48365,
+          878.4748
+        ]
+      ]
+    ],
+    "setbackCm": 0,
+    "clearanceCm": 305.244,
+    "digest": "57760ccf16fc20b8208edcda",
+    "referenceBoundaryCm": [
+      [
+        -2820,
+        -1260
+      ],
+      [
+        2820,
+        -1260
+      ],
+      [
+        2820,
+        1260
+      ],
+      [
+        -2820,
+        1260
+      ]
+    ],
+    "referenceOriginCm": [
+      -12940,
+      2960,
+      15
+    ],
+    "referenceYawDegrees": 0
+  }
+}

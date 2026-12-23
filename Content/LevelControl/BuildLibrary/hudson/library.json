@@ -1,0 +1,4096 @@
+{
+  "schemaVersion": 1,
+  "entryType": "assembly",
+  "title": "纽约街景 · 公共图书馆",
+  "components": [
+    {
+      "id": "library/hudson/library/library_1aa87cec4ec2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_civiccapital",
+      "sourceSizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.0
+      ],
+      "sizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "positionCm": [
+        -1223.99998,
+        88.0,
+        680.799965
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "科林斯柱头"
+    },
+    {
+      "id": "library/hudson/library/library_f1be3a1739c6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_civiccapital",
+      "sourceSizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.0
+      ],
+      "sizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "positionCm": [
+        -822.00003,
+        88.0,
+        680.799965
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "科林斯柱头"
+    },
+    {
+      "id": "library/hudson/library/library_e02d350f6838",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_civiccapital",
+      "sourceSizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.0
+      ],
+      "sizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "positionCm": [
+        -274.0,
+        88.0,
+        680.799965
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "科林斯柱头"
+    },
+    {
+      "id": "library/hudson/library/library_1c0067432fcd",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_civiccapital",
+      "sourceSizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.0
+      ],
+      "sizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "positionCm": [
+        274.0,
+        88.0,
+        680.799965
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "科林斯柱头"
+    },
+    {
+      "id": "library/hudson/library/library_281bf3c2741d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_civiccapital",
+      "sourceSizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.0
+      ],
+      "sizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "positionCm": [
+        822.00003,
+        88.0,
+        680.799965
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "科林斯柱头"
+    },
+    {
+      "id": "library/hudson/library/library_95cc10fc28ec",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_civiccapital",
+      "sourceSizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.0
+      ],
+      "sizeCm": [
+        136.0,
+        129.0,
+        117.99999
+      ],
+      "positionCm": [
+        1223.99998,
+        88.0,
+        680.799965
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "科林斯柱头"
+    },
+    {
+      "id": "library/hudson/library/library_f790e01cb4af",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_eagle",
+      "sourceSizeCm": [
+        240.00001,
+        49.0,
+        124.5
+      ],
+      "sourceOriginCm": [
+        0.0,
+        24.5,
+        62.25
+      ],
+      "sizeCm": [
+        240.00001,
+        49.0,
+        124.5
+      ],
+      "positionCm": [
+        0.0,
+        30.0,
+        650.7
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "展翅鹰门楣浮雕"
+    },
+    {
+      "id": "library/hudson/library/library_6c48f09b8115",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_lion",
+      "sourceSizeCm": [
+        104.0,
+        245.99928,
+        145.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        0.00036,
+        72.5
+      ],
+      "sizeCm": [
+        104.0,
+        245.99928,
+        145.0
+      ],
+      "positionCm": [
+        -548.0,
+        315.00035,
+        118.95
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "阶前石狮 · 左"
+    },
+    {
+      "id": "library/hudson/library/library_a5f34079416d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_lion_r",
+      "sourceSizeCm": [
+        104.0,
+        245.99928,
+        145.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        0.00036,
+        72.5
+      ],
+      "sizeCm": [
+        104.0,
+        245.99928,
+        145.0
+      ],
+      "positionCm": [
+        548.0,
+        315.00035,
+        118.95
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "阶前石狮 · 右"
+    },
+    {
+      "id": "library/hudson/library/library_8101027bd5ee",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_fan",
+      "sourceSizeCm": [
+        373.60001,
+        136.09999,
+        520.59999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -77.95,
+        335.29999
+      ],
+      "sizeCm": [
+        373.60001,
+        136.09999,
+        520.59999
+      ],
+      "positionCm": [
+        0.0,
+        -77.95,
+        74.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "青铜双开门与半圆扇窗"
+    },
+    {
+      "id": "library/hudson/library/library_c2aa67262596",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_plinth",
+      "sourceSizeCm": [
+        148.0,
+        276.0,
+        118.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.5
+      ],
+      "sizeCm": [
+        148.0,
+        276.0,
+        118.99999
+      ],
+      "positionCm": [
+        -548.0,
+        314.99999,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "狮座"
+    },
+    {
+      "id": "library/hudson/library/library_1216aded156f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_plinth",
+      "sourceSizeCm": [
+        148.0,
+        276.0,
+        118.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        59.5
+      ],
+      "sizeCm": [
+        148.0,
+        276.0,
+        118.99999
+      ],
+      "positionCm": [
+        548.0,
+        314.99999,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "狮座"
+    },
+    {
+      "id": "library/hudson/library/library_1edb9315d220",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_shaft",
+      "sourceSizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        300.79999
+      ],
+      "sizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "positionCm": [
+        -1223.99998,
+        88.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "带凹槽与收分的柱身"
+    },
+    {
+      "id": "library/hudson/library/library_ad194b66ec4a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_shaft",
+      "sourceSizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        300.79999
+      ],
+      "sizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "positionCm": [
+        -822.00003,
+        88.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "带凹槽与收分的柱身"
+    },
+    {
+      "id": "library/hudson/library/library_712b680f8d53",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_shaft",
+      "sourceSizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        300.79999
+      ],
+      "sizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "positionCm": [
+        -274.0,
+        88.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "带凹槽与收分的柱身"
+    },
+    {
+      "id": "library/hudson/library/library_c2e471a30eed",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_shaft",
+      "sourceSizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        300.79999
+      ],
+      "sizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "positionCm": [
+        274.0,
+        88.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "带凹槽与收分的柱身"
+    },
+    {
+      "id": "library/hudson/library/library_8026c9457f35",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_shaft",
+      "sourceSizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        300.79999
+      ],
+      "sizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "positionCm": [
+        822.00003,
+        88.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "带凹槽与收分的柱身"
+    },
+    {
+      "id": "library/hudson/library/library_127482ca9bdd",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_civic_shaft",
+      "sourceSizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        300.79999
+      ],
+      "sizeCm": [
+        126.0,
+        126.0,
+        601.59998
+      ],
+      "positionCm": [
+        1223.99998,
+        88.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "带凹槽与收分的柱身"
+    },
+    {
+      "id": "library/hudson/library/library_447e7028336e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -1291.79998,
+        -302.99997,
+        80.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_aa8d0347c92a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -1291.79998,
+        -602.99997,
+        80.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_95c62f825e01",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -1291.79998,
+        -902.99997,
+        80.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_b1176c93c1e5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -1291.79998,
+        -1202.99997,
+        80.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_901be8160bd8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        1291.79998,
+        -303.0,
+        80.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_32365afe7ea8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        1291.79998,
+        -602.99997,
+        80.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_e68dbc42c573",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        1291.79998,
+        -902.99997,
+        80.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_adfd08df9507",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_300",
+      "sourceSizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        300.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        1291.79998,
+        -1202.99997,
+        80.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_e0c48f453b98",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        1154.9999849,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_77fef3c4d338",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        824.9999649,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_78071f5b3724",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        494.9999949,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_8bd94815e0ea",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        165.0000049,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_c5ff71ee367a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -164.9999951,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_79a80a252324",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -494.9999951,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_c8f411da60f2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -824.9999851,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_e41f16ae5f58",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_arcade_330",
+      "sourceSizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -28.2,
+        248.0
+      ],
+      "sizeCm": [
+        330.0,
+        99.6,
+        496.0
+      ],
+      "positionCm": [
+        -1154.9999551,
+        -1374.7999412,
+        80.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 长廊拱窗 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_c73f203f90ad",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -1119.99993,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_d3268778f75e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -799.99995,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_21e75e4b3def",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -479.99997,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_9cd36c4ef6ff",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -159.99999,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_894fd1a8432c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        159.99999,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_1862dba683ac",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        479.99997,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_c0e1ec0fad99",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        799.99995,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_70ec7cbc1de2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        1119.99993,
+        48.8,
+        950.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_faa547d7b47b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        1119.9999334,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_0e9a85a11f99",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        799.9999534,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_51aaee7d5258",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        479.9999734,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_6580028603ab",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        159.9999934,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_ce80c6c160e0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -159.9999866,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_a7a1a84626e2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -479.9999666,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_0dc3c9bd70f1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -799.9999466,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_682c99e71081",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_320",
+      "sourceSizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        159.99999,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        319.99998,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -1119.9999266,
+        -1332.7999221,
+        950.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 320 cm"
+    },
+    {
+      "id": "library/hudson/library/library_734931558102",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -1260.79992,
+        -146.99999,
+        950.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_9e2f9e492a88",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -1260.79992,
+        -477.00001,
+        950.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_2229dd769434",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -1260.79992,
+        -806.99993,
+        950.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_2387b0981716",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        -1260.79992,
+        -1136.99995,
+        950.0
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_e7fdb6ba1b39",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        1260.79992,
+        -147.0,
+        950.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_8d46e6e38afa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        1260.79992,
+        -476.99999,
+        950.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_4bf261d77122",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        1260.79992,
+        -807.00001,
+        950.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_592c6b9ef98f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_attic_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        87.0
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        174.0
+      ],
+      "positionCm": [
+        1260.79992,
+        -1136.99993,
+        950.0
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 阁楼采光窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_23cebe915966",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_cornice",
+      "sourceSizeCm": [
+        2735.87828,
+        1655.87823,
+        471.89994
+      ],
+      "sourceOriginCm": [
+        5e-05,
+        -622.99997,
+        1034.64997
+      ],
+      "sizeCm": [
+        2735.87828,
+        1655.87823,
+        471.89994
+      ],
+      "positionCm": [
+        5e-05,
+        -622.99997,
+        798.7
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "四面斜接檐口与退台铜屋面"
+    },
+    {
+      "id": "library/hudson/library/library_e9ea6e92d17e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_court",
+      "sourceSizeCm": [
+        3092.00001,
+        2152.99997,
+        17.91
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -426.49999,
+        -9.045
+      ],
+      "sizeCm": [
+        3092.00001,
+        2152.99997,
+        17.91
+      ],
+      "positionCm": [
+        0.0,
+        -426.49999,
+        -18.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "错缝花岗岩广场与圆角路缘"
+    },
+    {
+      "id": "library/hudson/library/library_4f18e084ecb2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1268.37492,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_a24b6096c75f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1108.37498,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_ca9f017a213f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -948.37494,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_9addaee07983",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -788.375,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_53f7f9bee841",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -628.37496,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_d3641c1faf35",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -468.37497,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_03463f6d58c1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -308.37498,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_5c9b2a13c696",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -148.37499,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_8136b2cfc5e2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        11.625,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_0db709d1eec9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        171.62499,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_9885fac346c8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        331.62498,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_412d12aadbaa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        491.62497,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_c13c64615033",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        651.62496,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_0b4279d6fee0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        811.625,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_564cc4d4ffd5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        971.62494,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_c58f0b249e32",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1131.62498,
+        184.5,
+        886.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_f11b016b97fd",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1131.6249811,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_a91035f9656b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -971.6249411,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_e7fbca2fc214",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -811.6250011,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_e621af52c53c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -651.6249611,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_5c073bd65da2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -491.6249711,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_ddd842e3a173",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -331.6249811,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_d36dd4e75286",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -171.6249911,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_228b76989692",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -11.6250011,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_92cd1b3697fb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        148.3749889,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_d56458aecbe2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        308.3749789,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_8988d40ee152",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        468.3749689,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_42d81b436e5f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        628.3749589,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_ea4d1100e430",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        788.3749989,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_d26a0e1ae4b9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        948.3749389,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_1d55f89bcf1c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1108.3749789,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_122bd4515cdc",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1268.3749189,
+        -1430.499978,
+        886.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_f30793b2e4cf",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        99.625,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_a22704aac188",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        96.37499,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_727517b007ec",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -60.375,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_bd2e109c4297",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -63.625,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_5f09b5351931",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -220.37499,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_be2166191dbc",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -223.62499,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_154ba7e16f13",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -380.37498,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_ee6661ab2ce7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -383.625,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_84c9b55765f6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -540.375,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_90e37ebe410f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -543.62497,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_4ef911badd36",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -700.37499,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_0c2cb0dce12b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -703.62501,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_4146a457c432",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -860.37503,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_98cea54695c8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -863.62495,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_6275f22acb96",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -1020.37497,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_f1cf650e81d9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -1023.62499,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_3d98a4396249",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -1180.37501,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_f049db1fdf11",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -1183.62493,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_902670f4eaf4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        -1347.49998,
+        -1340.37495,
+        886.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_3a6157c601f4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil",
+      "sourceSizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "sourceOriginCm": [
+        11.625,
+        6.5,
+        902.99997
+      ],
+      "sizeCm": [
+        154.75,
+        31.0,
+        31.99997
+      ],
+      "positionCm": [
+        1347.49998,
+        -1343.62497,
+        886.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "齿饰及曲线檐托"
+    },
+    {
+      "id": "library/hudson/library/library_88e8b32f9ef5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil_end",
+      "sourceSizeCm": [
+        111.49998,
+        14.88999,
+        14.99996
+      ],
+      "sourceOriginCm": [
+        1269.99998,
+        7.44499,
+        911.49998
+      ],
+      "sizeCm": [
+        111.49998,
+        14.88999,
+        14.99996
+      ],
+      "positionCm": [
+        1269.99998,
+        185.44499,
+        904.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "转角齿饰"
+    },
+    {
+      "id": "library/hudson/library/library_acd7f5d67a65",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_dentil_end",
+      "sourceSizeCm": [
+        111.49998,
+        14.88999,
+        14.99996
+      ],
+      "sourceOriginCm": [
+        1269.99998,
+        7.44499,
+        911.49998
+      ],
+      "sizeCm": [
+        111.49998,
+        14.88999,
+        14.99996
+      ],
+      "positionCm": [
+        -1269.9999813,
+        -1431.4447483,
+        904.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "转角齿饰"
+    },
+    {
+      "id": "library/hudson/library/library_66f5f4ea107f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_eaglet",
+      "sourceSizeCm": [
+        252.0,
+        54.0,
+        48.99998
+      ],
+      "sourceOriginCm": [
+        0.0,
+        24.0,
+        24.49999
+      ],
+      "sizeCm": [
+        252.0,
+        54.0,
+        48.99998
+      ],
+      "positionCm": [
+        0.0,
+        24.0,
+        602.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "鹰饰石座与卷草托板"
+    },
+    {
+      "id": "library/hudson/library/library_cce3ddfe8937",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_pediment",
+      "sourceSizeCm": [
+        265.99998,
+        34.0,
+        57.96869
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -9.0,
+        28.98434
+      ],
+      "sizeCm": [
+        265.99998,
+        34.0,
+        57.96869
+      ],
+      "positionCm": [
+        0.0,
+        -9.0,
+        329.999995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "青铜门楣山花与齿饰"
+    },
+    {
+      "id": "library/hudson/library/library_175c03da3a6c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_inscription",
+      "sourceSizeCm": [
+        615.62617,
+        1.55433,
+        25.0
+      ],
+      "sourceOriginCm": [
+        -0.50212,
+        169.45999,
+        865.99998
+      ],
+      "sizeCm": [
+        615.62617,
+        1.55433,
+        25.0
+      ],
+      "positionCm": [
+        -0.50212,
+        169.45999,
+        853.49998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "檐额嵌铜铭文"
+    },
+    {
+      "id": "library/hudson/library/library_a0ad533a3bfe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_portal",
+      "sourceSizeCm": [
+        548.0,
+        182.0,
+        718.7
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -62.0,
+        439.35
+      ],
+      "sizeCm": [
+        548.0,
+        182.0,
+        718.7
+      ],
+      "positionCm": [
+        0.0,
+        -62.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 门廊圆拱墙芯"
+    },
+    {
+      "id": "library/hudson/library/library_070d1c774660",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_portal",
+      "sourceSizeCm": [
+        548.0,
+        182.0,
+        718.7
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -62.0,
+        439.35
+      ],
+      "sizeCm": [
+        548.0,
+        182.0,
+        718.7
+      ],
+      "positionCm": [
+        -548.0,
+        -62.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 门廊圆拱墙芯"
+    },
+    {
+      "id": "library/hudson/library/library_49ea7f159061",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_portal",
+      "sourceSizeCm": [
+        548.0,
+        182.0,
+        718.7
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -62.0,
+        439.35
+      ],
+      "sizeCm": [
+        548.0,
+        182.0,
+        718.7
+      ],
+      "positionCm": [
+        548.0,
+        -62.0,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 门廊圆拱墙芯"
+    },
+    {
+      "id": "library/hudson/library/library_89933557fb7f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_reading",
+      "sourceSizeCm": [
+        378.0,
+        165.99999,
+        680.99997
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -61.0,
+        420.49998
+      ],
+      "sizeCm": [
+        378.0,
+        165.99999,
+        680.99997
+      ],
+      "positionCm": [
+        -548.0,
+        -61.0,
+        79.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "阅览厅通高拱窗"
+    },
+    {
+      "id": "library/hudson/library/library_7f8682f06839",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_reading",
+      "sourceSizeCm": [
+        378.0,
+        165.99999,
+        680.99997
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -61.0,
+        420.49998
+      ],
+      "sizeCm": [
+        378.0,
+        165.99999,
+        680.99997
+      ],
+      "positionCm": [
+        548.0,
+        -61.0,
+        79.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "阅览厅通高拱窗"
+    },
+    {
+      "id": "library/hudson/library/library_57f7b7cb506f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -1300.79998,
+        -302.99997,
+        575.99998
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_0bba49fdf41b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -1300.79998,
+        -602.99997,
+        575.99998
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_e860f3b359e6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -1300.79998,
+        -902.99997,
+        575.99998
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_84ad04ffcfe5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -1300.79998,
+        -1202.99997,
+        575.99998
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_813356cac42d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        1300.79998,
+        -303.0,
+        575.99998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_3068608ca919",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        1300.79998,
+        -602.99997,
+        575.99998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_f048b1791f58",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        1300.79998,
+        -902.99997,
+        575.99998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_8df89ce6c815",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_300",
+      "sourceSizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        150.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        300.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        1300.79998,
+        -1202.99997,
+        575.99998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 300 cm"
+    },
+    {
+      "id": "library/hudson/library/library_408de8c9435c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        1154.9999834,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_84a2a18c7425",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        824.9999634,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_09c42a210ce1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        494.9999934,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_a6ea93055a44",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        165.0000034,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_67ac047597ad",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -164.9999966,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_c4a656a76970",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -494.9999966,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_67216674825f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -824.9999866,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_a9936e7460a5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_study_330",
+      "sourceSizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "sourceOriginCm": [
+        165.0,
+        -19.2,
+        111.35
+      ],
+      "sizeCm": [
+        330.0,
+        81.6,
+        222.7
+      ],
+      "positionCm": [
+        -1154.9999566,
+        -1383.7999412,
+        575.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 夹层阅览窗与沉板 · 330 cm"
+    },
+    {
+      "id": "library/hudson/library/library_85d2298de132",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_stylobate",
+      "sourceSizeCm": [
+        2676.00002,
+        1855.39989,
+        186.67999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -494.29998,
+        81.34
+      ],
+      "sizeCm": [
+        2676.00002,
+        1855.39989,
+        186.67999
+      ],
+      "positionCm": [
+        0.0,
+        -494.29998,
+        -11.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 门廊台基与六级石阶"
+    },
+    {
+      "id": "library/hudson/library/library_1d564e119865",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_wreath",
+      "sourceSizeCm": [
+        498.0,
+        194.28001,
+        718.7
+      ],
+      "sourceOriginCm": [
+        49.0,
+        -55.85999,
+        439.35
+      ],
+      "sizeCm": [
+        498.0,
+        194.28001,
+        718.7
+      ],
+      "positionCm": [
+        1071.00003,
+        -55.85999,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 东翼石板与桂冠浮雕"
+    },
+    {
+      "id": "library/hudson/library/library_5af3e20f5a13",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_lib_wreath_w",
+      "sourceSizeCm": [
+        498.0,
+        194.28001,
+        718.7
+      ],
+      "sourceOriginCm": [
+        -49.0,
+        -55.85999,
+        439.35
+      ],
+      "sizeCm": [
+        498.0,
+        194.28001,
+        718.7
+      ],
+      "positionCm": [
+        -1071.00003,
+        -55.85999,
+        80.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 公共图书馆",
+      "editorLabel": "图书馆 · 西翼石板与桂冠浮雕"
+    }
+  ]
+}

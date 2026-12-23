@@ -1,0 +1,49 @@
+/* 城市工作台的本机图纸选择器。所有选择器仅作用于当前弹窗。 */
+#rvPanel{width:min(1040px,96vw);max-height:94dvh;padding:0;border:0;border-top:4px solid var(--signal);color:var(--ink);overflow:auto}
+#rvPanel:not(:has(#rvControls:not([hidden]))){width:min(780px,96vw)}
+#rvPanel::backdrop{background:#11181eb0}
+#rvPanel :is(.ri-title,.ri-tools,.ri-picker,.ri-bottom,.ri-key){display:flex;align-items:center;gap:12px}
+#rvPanel .ri-title{padding:10px 18px;background:var(--ink);color:white}
+#rvPanel .ri-title span{color:#bbc0c4;font-size:12px}
+#rvPanel #rvClose{margin-left:auto;background:none;color:white;font-size:23px;line-height:1;border:0;padding:5px 7px}
+#rvPanel .ri-picker{padding:16px 20px;background:#f4f5f5;border-bottom:1px solid var(--rule)}
+#rvPanel :is(.ri-picker>div,.ri-tools strong){flex:1;min-width:0}
+#rvName,#rvPanel small{display:block;overflow-wrap:anywhere}
+#rvPanel small{color:var(--muted);font-size:12px}
+#rvPanel .ri-hover{color:var(--ink);background:var(--signal)}
+#rvPanel #rvControls{display:grid;grid-template-columns:minmax(0,1fr) 350px}
+#rvPanel .ri-preview{display:flex;flex-direction:column;gap:10px;padding:15px 20px 12px;min-width:0}
+#rvPanel .ri-options{padding:15px 18px;border-left:1px solid var(--rule);max-height:min(56dvh,590px);overflow:auto}
+#rvPanel .ri-tools{gap:6px;line-height:1.2}
+#rvPanel .ri-tools button{padding:5px 9px}
+#rvLines{width:100%;height:0;flex:1;min-height:280px;display:block;cursor:crosshair;touch-action:none;background-color:#202628;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:24px 24px}
+#rvPanel :is(.ri-key,#rvSummary,#rvBounds){font-size:12px;color:#50595f}
+#rvPanel .ri-key span:before{content:"";display:inline-block;width:13px;height:4px;vertical-align:middle;background:#ffe300;margin-right:6px}
+#rvPanel .ri-key span:nth-child(2):before{background:#5ba8b6}
+#rvPanel .ri-key span:nth-child(3):before{background:#858e98}
+#rvPanel .ri-key span:nth-child(4):before{background:#ff9362}
+#rvPanel :is(#rvLayers,#rvFeatures){max-height:136px;overflow:auto;margin:8px 0;padding:3px 6px;background:var(--well)}
+#rvPanel :is(#rvLayers,#rvFeatures) label{display:flex;align-items:center;padding:4px 0;gap:4px;cursor:pointer}
+#rvPanel :is(#rvLayers,#rvFeatures) span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#rvPanel :is(#rvCount,#rvLayers b,#rvFeatures b){font:600 12px var(--mono);color:var(--blue);margin-left:6px}
+#rvPanel details{padding:8px 0;border-block:1px solid var(--rule);margin:10px 0 0}
+#rvPanel summary{font-weight:600;cursor:pointer}
+#rvPanel #rvQuery{margin-top:9px;width:100%;padding:5px}
+#rvPanel .ri-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}
+#rvPanel .ri-grid label{display:flex;flex-direction:column;font-size:12px;gap:3px;color:#50595f}
+#rvPanel .ri-grid :is(input,select){width:100%;height:29px;padding:4px 7px;font:13px var(--ui);color:var(--ink);background:#f2f4f4;border:0;border-bottom:1px solid #acb3b7;text-align:left}
+#rvPanel .ri-grid input:invalid{border-color:var(--orange);background:#fff2e7}
+#rvPanel #rvAnchor{margin-top:10px;width:100%}
+#rvPanel #rvStatus{padding:11px 20px;background:#eef3f4;color:#35474b;overflow-wrap:anywhere}
+#rvPanel #rvStatus.ri-error{color:var(--orange);background:#fff3e4}
+#rvPanel .ri-bottom{justify-content:space-between;padding:13px 20px}
+#rvPanel .ri-bottom label{display:flex;align-items:center;gap:5px;margin-bottom:3px}
+#rvPanel #rvAdd{height:42px;min-width:136px}
+@media(max-width:780px){
+ #rvPanel #rvControls{grid-template-columns:1fr}
+ #rvPanel .ri-options{border:0;max-height:none}
+ #rvPanel .ri-picker{flex-wrap:wrap;gap:8px}
+ #rvPanel .ri-picker>div{order:3;flex-basis:100%}
+ #rvPanel .ri-bottom{position:sticky;bottom:0;background:white;border-top:1px solid var(--rule)}
+ #rvPanel #rvAdd{min-width:96px}
+}

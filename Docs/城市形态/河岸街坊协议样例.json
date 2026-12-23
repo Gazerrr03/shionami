@@ -1,0 +1,198 @@
+{
+  "purpose": "离线设计样例。局部厘米坐标，原点在老铺用地临街西南角，向东为 X 正，向北为 Y 正。没有连接工程、会话或 UE 的标识。",
+  "project": {
+    "protocol": "city/1",
+    "projectId": "sample-river",
+    "revision": 12,
+    "unit": "cm",
+    "scope": "local-demo",
+    "nodes": [
+      {
+        "id": "n-w",
+        "xyz": [0, -800, 0]
+      },
+      {
+        "id": "n-e",
+        "xyz": [10800, -800, 0]
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-main",
+        "from": "n-w",
+        "to": "n-e",
+        "roadClass": "local",
+        "profile": {
+          "carriagewayCm": 800,
+          "sidewalkLeftCm": 400,
+          "sidewalkRightCm": 400
+        },
+        "version": 1
+      }
+    ],
+    "areas": [
+      {
+        "id": "shop-old",
+        "kind": "protectedSite",
+        "polygonCm": [[0, 0], [1800, 0], [1800, 2800], [0, 2800]],
+        "locked": true
+      },
+      {
+        "id": "zone-west",
+        "kind": "lotGroup",
+        "polygonCm": [[1800, 0], [5400, 0], [5400, 2800], [1800, 2800]]
+      },
+      {
+        "id": "passage",
+        "kind": "publicWay",
+        "polygonCm": [[5400, 0], [6000, 0], [6000, 2800], [5400, 2800]],
+        "locked": true
+      },
+      {
+        "id": "zone-east",
+        "kind": "lotGroup",
+        "use": "mixed",
+        "frontEdgeId": "edge-main",
+        "polygonCm": [[6000, 0], [10800, 0], [10800, 2800], [6000, 2800]]
+      }
+    ],
+    "rules": [
+      {
+        "id": "shop-house-v1",
+        "version": 1,
+        "minFrontageCm": 800,
+        "depthCm": 1400,
+        "streetSetbackCm": 200,
+        "floors": 4,
+        "groundHeightCm": 420,
+        "upperHeightCm": 330,
+        "maxCoverage": 0.6,
+        "maxFar": 2.4,
+        "styleKey": "metro_facade"
+      }
+    ]
+  },
+  "request": {
+    "protocol": "city/1",
+    "projectId": "sample-river",
+    "scope": "local-demo",
+    "baseRevision": 12,
+    "opId": "preview-east-01",
+    "action": "generate",
+    "targetIds": [
+      "zone-east"
+    ],
+    "through": "building",
+    "replaceIds": [],
+    "protectIds": [
+      "shop-old",
+      "passage",
+      "zone-west"
+    ],
+    "ruleId": "shop-house-v1",
+    "ruleVersion": 1,
+    "seed": 19
+  },
+  "expected": {
+    "previewId": "p-east-01",
+    "baseRevision": 12,
+    "writeAreaIds": [
+      "zone-east"
+    ],
+    "protectedUnchanged": true,
+    "metrics": {
+      "parcelCount": 6,
+      "buildingCount": 6,
+      "lotAreaM2": 1344,
+      "footprintM2": 672,
+      "grossFloorAreaM2": 2688,
+      "far": 2,
+      "coverage": 0.5,
+      "heightCm": 1410,
+      "backYardDepthCm": 1200
+    },
+    "generated": [
+      {
+        "parcelId": "east-p1",
+        "buildingId": "east-b1",
+        "parcelCm": [[6000, 0], [6800, 0], [6800, 2800], [6000, 2800]],
+        "footprintCm": [[6000, 200], [6800, 200], [6800, 1600], [6000, 1600]],
+        "doorCm": [6400, 200, 0]
+      },
+      {
+        "parcelId": "east-p2",
+        "buildingId": "east-b2",
+        "parcelCm": [[6800, 0], [7600, 0], [7600, 2800], [6800, 2800]],
+        "footprintCm": [[6800, 200], [7600, 200], [7600, 1600], [6800, 1600]],
+        "doorCm": [7200, 200, 0]
+      },
+      {
+        "parcelId": "east-p3",
+        "buildingId": "east-b3",
+        "parcelCm": [[7600, 0], [8400, 0], [8400, 2800], [7600, 2800]],
+        "footprintCm": [[7600, 200], [8400, 200], [8400, 1600], [7600, 1600]],
+        "doorCm": [8000, 200, 0]
+      },
+      {
+        "parcelId": "east-p4",
+        "buildingId": "east-b4",
+        "parcelCm": [[8400, 0], [9200, 0], [9200, 2800], [8400, 2800]],
+        "footprintCm": [[8400, 200], [9200, 200], [9200, 1600], [8400, 1600]],
+        "doorCm": [8800, 200, 0]
+      },
+      {
+        "parcelId": "east-p5",
+        "buildingId": "east-b5",
+        "parcelCm": [[9200, 0], [10000, 0], [10000, 2800], [9200, 2800]],
+        "footprintCm": [[9200, 200], [10000, 200], [10000, 1600], [9200, 1600]],
+        "doorCm": [9600, 200, 0]
+      },
+      {
+        "parcelId": "east-p6",
+        "buildingId": "east-b6",
+        "parcelCm": [[10000, 0], [10800, 0], [10800, 2800], [10000, 2800]],
+        "footprintCm": [[10000, 200], [10800, 200], [10800, 1600], [10000, 1600]],
+        "doorCm": [10400, 200, 0]
+      }
+    ],
+    "changedIds": [],
+    "removedIds": [],
+    "issues": []
+  },
+  "commit": {
+    "protocol": "city/1",
+    "projectId": "sample-river",
+    "scope": "local-demo",
+    "baseRevision": 12,
+    "opId": "adopt-east-01",
+    "action": "commit",
+    "previewId": "p-east-01"
+  },
+  "after": {
+    "revision": 13,
+    "undoStepsAdded": 1,
+    "ueSubmissions": 0
+  },
+  "negativeCases": [
+    {
+      "override": {
+        "floors": 5
+      },
+      "expectedIssue": "FAR_EXCEEDED",
+      "commitAllowed": false
+    },
+    {
+      "override": {
+        "depthCm": 1700
+      },
+      "expectedIssue": "COVERAGE_EXCEEDED",
+      "commitAllowed": false
+    },
+    {
+      "currentRevision": 13,
+      "attempt": "new-op-with-old-preview",
+      "expectedIssue": "STALE_BASE",
+      "commitAllowed": false
+    }
+  ]
+}

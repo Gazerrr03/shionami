@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>观察边界 · 关卡白盒插件实测</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:64px}body{margin:0;background:#eef0f1;color:#17191b;font:15px/1.65 'Segoe UI','Microsoft YaHei',sans-serif;--ink:#17191b;--yellow:#ffe000;--paper:#fff;--grey:#555e64;--line:#d6dbdd;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white;border-bottom:3px solid var(--yellow);position:sticky;top:0;z-index:5}
+header>div,main,footer{margin:auto;width:min(1450px,94vw)}header>div,nav,.row,.group,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{justify-content:space-between;min-height:56px}
+header strong{font-size:18px;letter-spacing:2px}header span{font:700 10px 'Segoe UI';letter-spacing:2px;color:#d3d8db;margin-left:10px}
+.logo{display:inline-block;width:29px;height:19px;transform:skewX(-32deg);background:repeating-linear-gradient(to right,var(--yellow) 0 5px, transparent 5px 9px);margin:0 14px 0 5px;vertical-align:middle}
+a{color:inherit}nav a{text-decoration:none;font-size:14px;padding:6px 9px}nav a:hover{color:var(--yellow)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,45px);line-height:1.25;letter-spacing:-1px;margin:.15em 0}h2{font-size:22px}h2:before{content:"";background:var(--yellow);width:6px;height:20px;display:inline-block;margin-right:11px;vertical-align:-2px}h3{font-size:16px}
+p,small{color:var(--grey)}h2+p{margin-top:6px}.intro{padding:34px 0 28px;justify-content:space-between;align-items:end}
+.kicker{font:700 11px/1.3 'Segoe UI';color:#545e64;letter-spacing:2px}.stats{gap:1px;background:var(--line);border:1px solid var(--line)}.stats>div{background:white;min-width:105px;padding:7px 20px}.stats b{display:block;font-size:25px;line-height:1.25}
+section{background:white;margin-bottom:18px;padding:26px;border:1px solid var(--line)}
+button,.btn{font:inherit;font-size:14px;color:inherit;cursor:pointer;border:1px solid #cbd0d3;background:white;padding:7px 13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{background:#fff6b0;border-color:#cfb600}
+button[aria-pressed="true"]{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #147bdb;outline-offset:2px}
+.gallery{display:grid;grid-template-columns:242px 1fr;padding:0;background:var(--ink)}
+.panel{background:white;display:flex;flex-direction:column;padding:17px;gap:4px}
+.panel h2{font-size:18px;margin:3px 0 8px}.panel button{justify-content:flex-start;border:0;padding:7px 10px;border-left:4px solid transparent;text-align:left}.panel button[aria-pressed=true]{border-left-color:var(--yellow)}
+.panel button span{color:#727c84;font:600 12px monospace;margin-right:13px}.panel button[aria-pressed=true] span{color:var(--yellow)}
+figure{margin:0;min-width:0;display:flex;flex-direction:column;justify-content:center}
+figure a{display:block;outline-offset:-4px}img{display:block;width:100%;height:auto;background:#212427;object-fit:contain;aspect-ratio:16/10}
+figcaption{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;color:#fff;gap:15px;font-size:14px;border-top:1px solid #393d40}figcaption span{color:var(--yellow)}figcaption a{white-space:nowrap;color:#d7dadd;font-size:13px}
+.steps,.twocol{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}.steps>div,.note{border:1px solid var(--line);padding:18px;background:#fafbfb}
+.steps h3{display:flex;justify-content:space-between;align-items:center;gap:10px}.steps strong{font-size:24px}.steps em{font:700 13px 'Microsoft Yahei',sans-serif;background:#cef4dc;color:#00543e;padding:5px 9px}.steps em.miss{background:#ffebd5;color:#8f4300}.steps p{font-size:14px}.steps b{font-size:18px}svg{width:100%;height:auto;margin:15px 0 9px}
+.twocol{grid-template-columns:1fr 1fr;margin:0 0 18px}.twocol>section{margin:0;min-width:0}.row{justify-content:space-between}.group{gap:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:18px 0}td,th{text-align:left;border-bottom:1px solid var(--line);padding:9px 7px}th{font-size:12px;font-weight:600;background:#f0f1f1;color:var(--grey)}.perf td:nth-child(n+2),.perf th:nth-child(n+2){text-align:right}
+details{border-top:1px solid var(--line);padding:13px 0}details:first-of-type{margin-top:14px}summary{cursor:pointer;font-weight:600}li{padding:4px 0;overflow-wrap:anywhere}code{font:13px monospace;overflow-wrap:anywhere}
+#downloads{margin-top:18px;gap:8px}#downloads .btn:first-child{background:var(--yellow);font-weight:600;border-color:var(--yellow)}.note{margin-top:18px;overflow-wrap:anywhere}.note p+p{margin-top:7px}
+footer{padding:8px 0 40px;font-size:13px;color:#4f575d}
+@media(max-width:980px){header{position:static}.twocol{grid-template-columns:1fr}.intro{padding:20px 0}.gallery{display:block}.panel{flex-direction:row;flex-wrap:wrap;gap:2px;padding:9px}.panel h2{width:100%}.panel button{font-size:13px;padding:7px}.panel button span{display:none}section{padding:18px}.steps{gap:8px}.steps>div{padding:12px}.steps strong{font-size:19px}}
+@media(max-width:730px){.steps{grid-template-columns:1fr}.steps svg{max-height:145px}.stats>div{min-width:72px;padding:7px 13px}.stats b{font-size:21px}header>div{padding:9px 0}nav{gap:0}nav a{font-size:12px;padding:3px 8px}figcaption{padding:10px;font-size:13px}h2{font-size:19px}.perf{font-size:13px}td,th{padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.window-set{display:grid;grid-template-columns:136px repeat(5,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--line);padding:8px 0;gap:5px}.window-set b{font-size:14px}.window-set a{font-size:13px;padding:6px 4px}.window-set a:hover{background:#fff7be}#qa details p{margin:12px 0 8px}#qa summary{min-height:27px}#install p,footer{overflow-wrap:anywhere}
+@media(max-width:800px){.window-set{display:flex;flex-wrap:wrap}.window-set b{width:100%}.window-set a{flex:1 0 86px}}@media(max-width:540px){.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.twocol section,section{padding:14px}#view{padding:0}.panel button{padding:7px 6px}.row.intro>div{max-width:100%}td,th{font-size:12px;padding:7px 3px}.steps p{overflow-wrap:anywhere}.note{padding:13px}#install p{font-size:14px}#downloads{align-items:stretch;flex-direction:column}}
+/* 由截图决定展示区高度。长目录单独滚动，键盘翻图时始终保留当前项。 */
+.intro>div:first-child{flex:1 1 430px}.intro p{max-width:690px}.intro .related{display:flex;gap:4px 19px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.intro .related a{color:#383e43;text-decoration-color:#90989d;text-underline-offset:3px}
+.related span:not([hidden]){display:contents}
+.gallery{grid-template-columns:232px minmax(0,1fr)}
+.gallery .panel{position:relative;display:block;min-height:0;padding:0;overflow:hidden}
+.gallery .viewer-title{display:flex;align-items:center;justify-content:space-between;height:58px;border-bottom:1px solid var(--line);padding:0 12px}
+.gallery .viewer-title h2{margin:0;font-size:16px}
+.gallery .viewer-title h2:before{width:4px;height:16px;margin-right:6px}
+.viewer-tools{display:flex;gap:6px;align-items:center}
+.viewer-tools b{white-space:nowrap;font:600 12px/1.2 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.gallery .viewer-tools button{border:1px solid var(--line);width:28px;height:30px;padding:0;justify-content:center;font-size:17px;font-family:Arial,sans-serif}
+#shots{display:flex;flex-direction:column;gap:2px;overflow:auto;position:absolute;inset:66px 5px 8px 8px;padding:0 5px 0 0;scrollbar-width:thin;scrollbar-color:#a8b1b6 #eef0f1}
+#shots button{flex:none;white-space:nowrap;min-height:36px;padding:5px 10px;outline-offset:-3px}
+#shots button[aria-pressed=false]:hover{background:#fff4a0}
+#shots button[aria-pressed=true]{border-left-color:var(--yellow)}
+figcaption .links{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+figcaption b{font-weight:400}figcaption #label{font-weight:700}
+@media(max-width:980px){
+ .gallery .viewer-title{height:46px}.gallery .viewer-title h2{width:auto}
+ #shots{position:static;display:flex;flex-direction:row;gap:3px;max-width:100%;padding:6px}
+ #shots button{font-size:13px;padding:6px 10px;min-height:32px;border-left-width:0}
+ #shots button[aria-pressed=true]{box-shadow:inset 0 -3px var(--yellow)}
+ .intro{gap:14px}.intro>div:first-child{flex:1 0 100%}
+ figcaption{align-items:start;flex-direction:column;gap:6px}
+}
+@media(min-width:981px){.intro{align-items:center}.gallery .panel{border-right:1px solid var(--line)}}
+#startupTable{margin-top:24px}#startupTable p{margin:6px 0}#labels .labelCase{display:grid;align-items:center;grid-template-columns:minmax(160px,.7fr) repeat(2,minmax(0,1fr));gap:18px;padding:16px 0;border-bottom:1px solid var(--line)}
+#labels .labelCase:last-child{border-bottom:0;padding-bottom:0}
+.labelCase a{display:block;text-decoration:none;min-width:0}
+.labelCase a:hover b{text-decoration:underline}
+.labelCase p{margin:4px 0;font-size:14px}
+.labelCase small{font-size:13px}
+.labelCase b{display:flex;align-items:center;justify-content:space-between;font-size:13px;background:#edeff0;padding:5px 10px}
+.labelCase a:last-child b{color:var(--yellow);background:var(--ink)}
+.labelCase span{position:relative;display:block;overflow:hidden;aspect-ratio:2.5;background:#e1e5e6}
+.labelCase img{position:absolute;height:auto;max-width:none;display:block;aspect-ratio:auto}
+@media(max-width:890px){#labels .labelCase{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.labelCase>div{grid-column:1/-1}}
+@media(max-width:540px){#labels .labelCase{display:flex;flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<header><div><strong><i class="logo"></i>观察边界<span>LIVE LAYOUT</span></strong>
+<nav><a href="#view">工作区</a><a href="course.html">跑图回放 ↗</a><a href="#route">同局试跳</a><a href="#labels" id="labelLink" hidden>编号对照</a><a href="#measure">耗时</a><a href="#qa">验收记录</a><a href="#install">安装包 ↗</a></nav></div></header>
+<main>
+<div class="row intro"><div><div class="kicker" id="build"></div><h1>关卡白盒插件实测</h1>
+<p>从空白草案到原生静态网格，查看 UE 实际运行画面与测试记录。</p>
+<div class="related"><a href="course.html">五分钟跑图 ↗</a><a href="course.html#review">卡点恢复 ↗</a><span id="quickCourse" hidden><a href="course.html#timing">按键延迟 ↗</a><a href="course.html#gapEdit">改形与连跳 ↗</a></span></div></div>
+<div class="row stats" id="stats"></div></div>
+<section id="view" class="gallery">
+<div class="panel"><div class="viewer-title"><h2>实机截图</h2>
+<div class="viewer-tools"><button type="button" id="prevShot" aria-label="上一张截图" title="上一张截图" aria-controls="shot">←</button>
+<b id="shotNumber"></b><button type="button" id="nextShot" aria-label="下一张截图" title="下一张截图" aria-controls="shot">→</button></div></div>
+<div id="shots" role="group" aria-label="选择截图，也可用方向键切换"></div></div>
+<figure><a id="full" target="_blank" rel="noopener"><img id="shot" alt="UE 实际工作区截图"></a>
+<figcaption aria-live="polite"><div><span id="label"></span>　<b id="caption"></b></div><div class="links"><a id="shotLink" title="右键可复制此图在验收报告中的链接">定位此图</a><a id="raw" target="_blank" rel="noopener">查看原图 ↗</a></div></figcaption></figure></section>
+<section id="route"><h2>把间距改大，再缩回来</h2><p>同一局里保留角色和起跳平台，只调整目标平台的位置。圆点代表实测脚底坐标，按 X、Y、Z 顺序列出。虚线连接起落点。</p>
+<div class="steps" id="trials"></div>
+</section>
+<section id="labels" hidden><h2>全图编号遮挡对照</h2>
+<p>每组先看早期画面，再看本次实测。新版局部以实际鼠标点击位置为中心。点图可打开原始窗口截图。</p><div id="labelList"></div></section>
+<div class="twocol" id="measure">
+<section><div class="row"><h2>操作耗时</h2><div class="group" id="percentiles"></div></div>
+<table class="perf"><thead><tr><th>毫秒</th><th>12 件白盒</th><th>512 件白盒</th></tr></thead><tbody id="times"></tbody></table>
+<p id="initialBatch"></p>
+<details><summary>查看 8 轮场景准备耗时</summary>
+<table class="perf"><thead><tr><th>轮次</th><th>12 件白盒</th><th>512 件白盒</th></tr></thead><tbody id="batchSamples"></tbody></table>
+<p>单位为毫秒。每种体量的首轮包含新建白盒，余下七轮复用现有场景并重设测试台。计时从读取当前设计到更改生效。现场修改一件的时间单独列在上表。</p></details>
+<p>Win64 · DX11 · 1440 × 900 离屏渲染。每个场景 8 轮真实 PIE，拖动各 192 帧。小样本的 P95 接近最大值，只反映本机运行情况。</p></section>
+<section><h2>换到其他工程</h2><p>先测普通 Play，进出插件两轮后复查原有玩法和设置。再单独启动示例，确认 310 件白盒和 27 个起点可从插件加载，退出后没有新增草案或地图。</p>
+<table><thead><tr><th>宿主</th><th>发行包</th><th>角色</th><th>示例启动</th></tr></thead><tbody id="hosts"></tbody></table>
+<p>两个 C++ 宿主另编译 Development Game 目标。轻量版在没有兼容资源的工程使用第一人称。完整包自带 44 个 ALS 4 资源包，角色移动、融合和攀爬由插件实现。</p></section>
+</div>
+<section id="qa"><h2>逐项核对</h2><p id="summary"></p>
+<details><summary>工作区、跑图和恢复记录</summary><ol id="cases"></ol></details>
+<details><summary>UE MCP 原生与插件协作</summary><ol id="mcp"></ol></details>
+<details><summary>两个同名地图的实例隔离</summary><ol id="pair"></ol></details>
+<details><summary>不同分辨率下的鼠标与键盘操作</summary><p id="stepsCheck"></p><p>精确编辑、属性输入和快捷指令</p><div class="group" id="sizes"></div><p>拖动两侧面板后的视口</p><div class="group" id="desks"></div><p>同一份双环高堡草案 · 原始窗口截图</p><div id="courseSizes"></div></details>
+<div id="startupTable" hidden><h3>语言和区域设置对启动检查的影响</h3>
+<p>每行各启动两次空白蓝图工程，统计引擎启动时的条件错误。对照仅覆盖这些进程。</p>
+<table><thead><tr><th>界面语言</th><th>区域格式</th><th>禁用插件</th><th>打开示例</th></tr></thead><tbody id="locales"></tbody></table></div>
+<div class="note"><h3>验证范围</h3><p id="limits"></p><p>自动输入验证功能与碰撞，动作观感和手感仍需实际体验。原生地形用两个临时组件测试，地形笔刷保留组件外圈。没有测试联机、其他引擎构建或独立游戏发行。</p></div>
+</section>
+<section id="install"><h2>安装包</h2><p>关闭目标工程，选一个版本解压到 Plugins。检查目录为 Plugins/LiveLayout/LiveLayout.uplugin。进入工具菜单，打开 LiveLayout · 关卡白盒。</p><div id="downloads" class="group"></div></section>
+</main>
+<footer><a href="results.json">查看原始统计数据</a>　·　<a href="../../../Distributions/LiveLayout.json">核对发行包摘要</a>　·　<a href="../../../Plugins/LiveLayout/README.md">查看插件操作说明</a></footer>
+<script id="report" type="application/json">__LL_DATA__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('report').textContent)
+$('quickCourse').hidden=!data.course?.jumpPair?.length
+const count=o=>Object.keys(o).length
+function add(parent,tag,txt,cls){
+ const el=document.createElement(tag)
+ if(txt!==undefined)el.textContent=txt
+ if(cls)el.className=cls
+ parent.appendChild(el)
+ return el
+}
+$('build').textContent='LIVE LAYOUT '+data.version+'   /   UE '+data.engine+'   /   '+data.build
+for(const [n,text] of [[count(data.tests),'UE 场景用例'],[count(data.hosts),'独立宿主'],[new Set([...Object.keys(data.UI),...Object.keys(data.workspace),...Object.keys(data.courseUI)]).size,'分辨率'],[data.integration.mcp.checks.length,'MCP 检查项']]){
+ const node=add($('stats'),'div')
+ add(node,'b',n);add(node,'small',text)
+}
+const photos=[
+ ['60-fort','关卡全图','双环高堡是原创白盒测试草案。黄线表示主线，数字对应分段目录。'],
+ ['68-aperture','挖洞复测','角色撞墙后记录卡点，切换到现场编辑挖洞，再由同一角色穿过。'],
+ ['86-review','分组恢复','首次重开，原草案里的 310 件白盒、两条卡点和两组待采纳改动仍在。'],
+ ['88-review-wall','开门复核','下一次打开，只剩门墙。审查窗口标明打开门洞及对应的卡点 02。'],
+ ['87-return-note','回到卡点','第二次重开，单独采纳开门，按 K 标记的命中处仍能定位。'],
+ ['01-editor','沉浸工作区','打开现有 NewMap，直接在三维视口搭建。'],
+ ['36-measures','精确编辑','在侧栏输入尺寸、位置和角度，也可保护选中件。'],
+ ['39-prompt','中文搭建','底部输入路线要求，先看预览，再逐步落件。'],
+ ['40-loop','跳台回环','沿旋转后的起点规划去程和回程。'],
+ ['41-stash','草案暂存','草案独立保存，确认落位后才影响关卡。'],
+ ['31-draft-play','草案试跑','未放入关卡的草案也可以直接按 F6。'],
+ ['30-jump-arrival','试跳落地','在已放入的跳台路线实跳 140 厘米间距。'],
+ ['06-grip','边缘悬挂','双手沿平台边缘抓握，A 和 D 横移。'],
+ ['06b-turn','绕过外角','转向相邻墙面，保留当前抓点。'],
+ ['17-inner','转过内角','沿两面墙的内角切换支撑。'],
+ ['08b-field','边玩边改','按 Tab 切换现场视角，再次按下返回同一角色。'],
+ ['26-landscape-field','现场地形','局部替换原生地表碰撞，保留公共边。'],
+ ['09-review','结束与复核','按组核对试玩修改，采纳后可撤销。'],
+ ['33-draft-review','重新打开','恢复未落位的草案和上次未处理的试玩差异。'],
+ ['24-compare','并排对照','对照件不参与碰撞，确认后再创建资产。'],
+ ['25-native','原生化','普通静态网格 Actor 继续在 UE 中深化。']
+]
+function switcher(container,options,change,initial){
+ const items=options.map((text,i)=>{
+  const button=add(container,'button')
+  button.type='button'
+  if(container.id==='shots'){
+   button.id='shot-'+photos[i][0]
+   button.setAttribute('aria-controls','shot')
+   add(button,'span',String(i+1).padStart(2,'0'))
+  }
+  button.append(document.createTextNode(text))
+  button.addEventListener('click',()=>select(i))
+  button.addEventListener('keydown',e=>{
+   if(!['ArrowUp','ArrowRight','ArrowLeft','ArrowDown'].includes(e.key))return
+   e.preventDefault()
+   let next=(i+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1)+options.length)%options.length
+   items[next].focus({preventScroll:true});select(next)
+  })
+  return button
+ })
+ function select(i){
+  items.forEach((b,index)=>b.setAttribute('aria-pressed',String(index===i)))
+  change(i)
+  if(container.id==='shots')revealShot(items[i])
+ }
+ select(initial)
+}
+switcher($('shots'),photos.map(x=>x[1]),i=>{
+ const [id,label,description]=photos[i]
+ $('shot').src=$('raw').href=$('full').href=id+'.png'
+ $('shot').alt=label+' · '+description
+ $('label').textContent=label
+ $('caption').textContent=description
+ $('shotLink').setAttribute('href','#shot-'+id)
+ $('shotNumber').textContent=String(i+1).padStart(2,'0')+' / '+photos.length
+},0)
+const pages=[...$('shots').querySelectorAll('button')]
+function stepShot(dir){
+ const index=pages.findIndex(b=>b.getAttribute('aria-pressed')==='true')
+ pages[(index+dir+pages.length)%pages.length].click()
+}
+$('prevShot').onclick=()=>stepShot(-1)
+$('nextShot').onclick=()=>stepShot(1)
+function revealShot(button){
+ if(!button)return
+ const list=$('shots'), b=button.getBoundingClientRect(), p=list.getBoundingClientRect()
+ if(b.top<p.top)list.scrollTop+=Math.floor(b.top-p.top)
+ if(b.bottom>p.top+list.clientHeight)list.scrollTop+=Math.ceil(b.bottom-p.top-list.clientHeight)
+ if(b.left<p.left)list.scrollLeft+=Math.floor(b.left-p.left)
+ if(b.right>p.left+list.clientWidth)list.scrollLeft+=Math.ceil(b.right-p.left-list.clientWidth)
+}
+function sharedShot(){
+ const item=pages.find(b=>'#'+b.id===location.hash)
+ if(!item)return
+ item.click()
+ $('view').scrollIntoView({behavior:'instant',block:'start'})
+}
+window.addEventListener('hashchange',sharedShot)
+window.addEventListener('load',sharedShot)
+window.addEventListener('resize',()=>revealShot(pages.find(b=>b.getAttribute('aria-pressed')==='true')))
+for(const trial of data.route){
+ const item=add($('trials'),'div')
+ const title=add(item,'h3')
+ add(title,'strong',trial.gapCm/100+' 米')
+ add(title,'em',trial.passed?'到达目标':'落在下层',trial.passed?'':'miss')
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.setAttribute('viewBox','0 0 480 135')
+ svg.setAttribute('aria-hidden','true')
+ const draw=(type,attrs)=>{
+  const node=document.createElementNS(svg.namespaceURI,type)
+  Object.entries(attrs).forEach(([key,v])=>node.setAttribute(key,String(v)))
+  svg.appendChild(node)
+ }
+ const x=n=>6+n*.375
+ const y=n=>115-n*.375
+ const target=x(350+trial.gapCm)
+ draw('rect',{x:0,y:115,width:480,height:10,fill:'#ccd0d2'})
+ draw('rect',{x:0,y:40,width:x(350),height:75,fill:'#31373c'})
+ draw('rect',{x:target,y:40,width:480-target,height:75,fill:'#ffdf00'})
+ const a=x(trial.takeoff[0]), b=x(trial.landing[0]), h=y(trial.landing[2])
+ draw('line',{x1:a,y1:y(trial.takeoff[2]),x2:b,y2:h,stroke:'#707a82','stroke-dasharray':'5 4','stroke-width':2})
+ for(const [cx,cy,fill] of [[a,y(trial.takeoff[2]),'#333'],[b,h,trial.passed?'#147357':'#ca4817']])draw('circle',{cx,cy,r:7,fill,stroke:'#fff','stroke-width':2})
+ item.appendChild(svg)
+ const fmt=pt=>pt.map(n=>Math.round(n)).join(' / ')
+ add(item,'p','起跳　'+fmt(trial.takeoff)+' cm')
+ add(item,'p','落地　'+fmt(trial.landing)+' cm')
+}
+const metrics=[
+ ['open_to_edit','进入工作区到首次编辑'],['prepare','准备测试场景'],
+ ['quick_preview','快速搭建预览'],['drag_frame','拖动帧间隔'],['drag_input','处理拖动输入'],['release_to_collision','松手到碰撞就绪'],
+ ['pie_grounded','启动试玩到落稳'],['field_first_frame','切到现场首帧'],['field_edit','现场修改'],['return','返回角色'],['end_to_apply','结束到采纳']
+]
+switcher($('percentiles'),['中位数','P95'],i=>{
+ $('times').replaceChildren()
+ metrics.forEach(([key,label])=>{
+  const tr=add($('times'),'tr')
+  add(tr,'td',label)
+  for(const count of [12,512])add(tr,'td',data.performance[count+'.'+key+'_ms'][i?'p95':'p50'].toFixed(2))
+ })
+},0)
+const batch=n=>data.performance[n+'.prepare_ms'].samplesMs
+const reused=[...batch(512).slice(1)].sort((a,b)=>a-b)[3]
+$('initialBatch').textContent='从 12 件扩到 512 件时，首轮准备耗时 '+batch(512)[0].toFixed(2)+' 毫秒。后七轮复用场景，准备耗时中位数为 '+reused.toFixed(2)+' 毫秒。'
+for(let i=0;i<8;++i){
+ const row=add($('batchSamples'),'tr')
+ add(row,'td',i?'复用 '+i:'首轮')
+ for(const n of [12,512])add(row,'td',batch(n)[i].toFixed(2))
+}
+for(const [id,label] of [['LLBPQA','纯蓝图'],['LLLiteQA','无 ALS 宿主'],['LLCppQA','自定义 C++ 角色'],['LLSourceQA','源码重编 C++']]){
+ const host=data.hosts[id]
+ const tr=add($('hosts'),'tr')
+ for(const text of [label,host.variant,id==='LLLiteQA'?'轻量':'ALS 4',host.example?.draftsUnchanged?'通过':'未验证'])add(tr,'td',text)
+}
+$('summary').textContent=data.level+' 隔离副本 · '+data.platform+'。每条 UE 回执都核对日志和磁盘模块摘要，禁用用例另核对模块没有加载。'
+for(const [name,s] of Object.entries(data.tests)){
+ const row=add($('cases'),'li')
+ add(row,'b',name+'　')
+ add(row,'code',s.result.replace(/^\[[^\]]+\]\s*/,''))
+}
+for(const check of data.integration.mcp.checks)add($('mcp'),'li',check)
+for(const check of data.integration.tools.LLToolsQA.checks)add($('pair'),'li',check)
+const steps=[...Object.values(data.UI),...Object.values(data.workspace)].reduce((n,v)=>n+count(v.steps),0)
+$('stepsCheck').textContent='工作区与精确编辑合计核对 '+steps+' 张过程图。这里按尺寸展示代表图，完整记录中列出每一步的图片摘要。'
+for(const [w,s] of Object.entries(data.UI)){
+ const a=add($('sizes'),'a',w+' × '+s.height+' ↗','btn')
+ a.href='UI-'+w+'.png'
+}
+for(const [w,s] of Object.entries(data.workspace)){
+ const a=add($('desks'),'a',w+' × '+s.height+' ↗','btn')
+ a.href='Desk-'+w+'.png'
+}
+for(const [w,s] of Object.entries(data.courseUI)){
+ const row=add($('courseSizes'),'div','','window-set')
+ const prefix=w==='1600'?'':'Course-'+w+'-'
+ add(row,'b',w+' × '+s.height)
+ for(const [file,label] of [['60-fort','全图'],['73-lines','选路线'],['68-aperture','现场开洞'],['75-no-jump','关跳跃'],['79-jump-now','起跳提示']]){
+  const link=add(row,'a',label+' ↗','btn')
+  link.href=prefix+file+'.png'
+  link.target='_blank';link.rel='noopener'
+  link.setAttribute('aria-label',w+' × '+s.height+' '+label)
+ }
+}
+const labelNotes={
+ 21:'草案标题挡住 21 号。让编号避开浮动面板，保留引线。',
+ 2:'02 号紧贴起点黑框。给起点标签单独留出边距。',
+ 5:'05 号超出视口下沿。重新计算全图距离，保留侧栏与工具条空间。'
+}
+for(const row of data.labelChecks||[]){
+ $('labels').hidden=false
+ const item=add($('labelList'),'div','','labelCase')
+ const title=add(item,'div')
+ const num=String(row.marker).padStart(2,'0')
+ add(title,'h3',row.width+' × '+row.height+'　·　'+num+' 号')
+ add(title,'p',labelNotes[row.marker])
+ const [x,y]=row.click.map(Math.round)
+ add(title,'small','本次点击　X '+x+'　Y '+y+' px')
+ for(const [file,tag,center] of [[row.old,'早期画面',row.center],[row.current,'本次实测',row.click]]){
+  const a=add(item,'a')
+  a.href=file
+  a.target='_blank'
+  a.rel='noopener'
+  const caption=add(a,'b',tag)
+  add(caption,'i','↗').setAttribute('aria-hidden','true')
+  const image=add(add(a,'span'),'img')
+  image.alt=row.width+' 像素宽窗口内'+num+' 号所在位置的'+tag+'，打开原始窗口'
+  image.style.width=100*row.width/row.span+'%'
+  image.style.left=50-100*center[0]/row.span+'%'
+  image.style.top=50-250*center[1]/row.span+'%'
+  image.src=file
+ }
+}
+$('labelLink').hidden=$('labels').hidden
+const baseline=data.hosts.LLBPQA
+if(baseline.languageMatrix?.length){
+ $('startupTable').hidden=false
+ for(const run of baseline.languageMatrix){
+  const row=add($('locales'),'tr')
+  const sum=errors=>Object.values(errors).reduce((total,n)=>total+n,0)
+  for(const field of [run.language,run.locale,sum(run.errors),sum(run.exampleErrors)])add(row,'td',field)
+ }
+}
+const names=Object.entries(baseline.startupFailures||{}).map(([key,n])=>key+' × '+n).join('，')
+$('limits').textContent='空白宿主禁用插件时有 '+baseline.preflightErrors+' 条启动条件错误。各宿主分别比较禁用插件、启用插件及直接打开示例时的测试名与条数。试玩阶段出现同样的错误也会停止验收。'
+if(names)add($('limits').parentElement,'p','本机蓝图宿主记录到 '+names+'。')
+for(const id of ['Win64','Source','Lite']){
+ const pkg=data.archives[id]
+ const a=add($('downloads'),'a',({Win64:'完整版',Source:'源码版',Lite:'轻量版'})[id]+' · '+(pkg.bytes/1048576).toFixed(2)+' MiB ↓','btn')
+ a.href='../../../Distributions/'+pkg.file
+ a.download=pkg.file
+}
+</script>
+</body>
+</html>

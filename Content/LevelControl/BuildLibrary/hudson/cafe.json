@@ -1,0 +1,5778 @@
+{
+  "schemaVersion": 1,
+  "entryType": "assembly",
+  "title": "纽约街景 · 红砖咖啡馆",
+  "components": [
+    {
+      "id": "library/hudson/cafe/cafe_02a458cfd4a7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_002",
+      "sourceSizeCm": [
+        37.00008,
+        1.2,
+        14.5
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        7.25
+      ],
+      "sizeCm": [
+        37.00008,
+        1.2,
+        14.5
+      ],
+      "positionCm": [
+        1102.99997,
+        172.78001,
+        235.44998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "雨篷 · 117"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_f403df0ffaf3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_004",
+      "sourceSizeCm": [
+        132.99999,
+        1.2,
+        18.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        9.0
+      ],
+      "sizeCm": [
+        132.99999,
+        1.2,
+        18.00001
+      ],
+      "positionCm": [
+        1400.0,
+        4.63,
+        308.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆店头 · BAKERY"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ba76a43b4bad",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_003",
+      "sourceSizeCm": [
+        133.0,
+        1.2,
+        18.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        9.0
+      ],
+      "sizeCm": [
+        133.0,
+        1.2,
+        18.00001
+      ],
+      "positionCm": [
+        200.0,
+        4.63,
+        308.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆店头 · COFFEE"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_90006b64039d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_006",
+      "sourceSizeCm": [
+        1.2,
+        459.99999,
+        92.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        46.0
+      ],
+      "sizeCm": [
+        1.2,
+        459.99999,
+        92.00001
+      ],
+      "positionCm": [
+        -19.46,
+        -781.99997,
+        615.999975
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆山墙 · COFFEE"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2c51307d2934",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_001",
+      "sourceSizeCm": [
+        169.00001,
+        1.2,
+        18.89999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        9.44999
+      ],
+      "sizeCm": [
+        169.00001,
+        1.2,
+        18.89999
+      ],
+      "positionCm": [
+        621.99998,
+        172.78001,
+        233.249995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "雨篷 · Corner Café"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c0fa05478f7c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_008",
+      "sourceSizeCm": [
+        1.2,
+        325.99998,
+        46.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        23.0
+      ],
+      "sizeCm": [
+        1.2,
+        325.99998,
+        46.0
+      ],
+      "positionCm": [
+        -19.46,
+        -781.99997,
+        384.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆山墙 · EST. 1917"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2d634c7b73a5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_005",
+      "sourceSizeCm": [
+        1.2,
+        533.99997,
+        96.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        48.0
+      ],
+      "sizeCm": [
+        1.2,
+        533.99997,
+        96.0
+      ],
+      "positionCm": [
+        -19.46,
+        -781.99997,
+        752.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆山墙 · MAISON"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_76445abc0976",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_007",
+      "sourceSizeCm": [
+        1.2,
+        534.99999,
+        90.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        45.0
+      ],
+      "sizeCm": [
+        1.2,
+        534.99999,
+        90.00001
+      ],
+      "positionCm": [
+        -19.46,
+        -781.99997,
+        478.999995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆山墙 · ROASTERS"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_08941caa31d3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_letter_000",
+      "sourceSizeCm": [
+        94.00005,
+        1.20001,
+        17.1
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        8.55
+      ],
+      "sizeCm": [
+        94.00005,
+        1.20001,
+        17.1
+      ],
+      "positionCm": [
+        1554.99992,
+        247.58999,
+        252.74997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "路牌 · W 12 St"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_8d67661eca21",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        17.99685,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1739c1d0aa5b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        139.29685,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_7dfa76ae9d27",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        260.69686,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_57211be7a813",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        381.99684,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_5e2d5fabc9f4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        417.99683,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ef0acd52cafa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        539.29681,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2f8f2a983084",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        660.69684,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a8a18b56c881",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        781.99682,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1426e7bd3fd2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        817.99679,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4558f14dde96",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        939.29681,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_9c49ded414e5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1060.69679,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1d1f7531ea62",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1181.99682,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c57ffc7f2b3a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1217.99679,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3c20c14d3326",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1339.29691,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ba992bf8a93a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1460.69679,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_58e00a41114b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1581.99682,
+        34.45,
+        1095.89996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ea2f940a8aaa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -1182.00312,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_69b73652c754",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -1060.70309,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ea6b2edf0801",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -939.30311,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_f235f77c5905",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -818.00309,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_0b29e6a897df",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -782.00312,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_920215eec266",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -660.70314,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_15eed4fc528d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -539.30311,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_62f932a29180",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -418.00313,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c645a2a41210",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -382.00314,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c1c9b9006db8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -260.70316,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_0031bf7b854b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -139.30315,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_76c30eb22d95",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        -54.45,
+        -18.00315,
+        1095.89996
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_54dbb36c1dfe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -17.99685,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c8e4a8728d35",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -139.29685,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_f958a001b9b4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -260.69686,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_89a866711f9c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -381.99684,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_18144dd8b9fe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -417.99683,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2122eea3305c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -539.29681,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_541fba459bc1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -660.69684,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_8bc9e9f6ca4d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -781.99682,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a973714a14c9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -817.99679,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3aa5361723c0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -939.29681,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d0421e279126",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -1060.69679,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_207f4a4d4846",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1654.44995,
+        -1181.99682,
+        1095.89996
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_96db866fd3fb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1582.0031157,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c5676844ce21",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1460.7030857,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_7462ad5ad75a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1339.3032057,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_5058529a48f8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1218.0030857,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_dce014fa67fe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1182.0031157,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_8e718fa52daf",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1060.7030857,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b8b7cc214e16",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        939.3031057,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_0e40832fb214",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        818.0030857,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_7d5f0dbf1329",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        782.0031157,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c091b4ed3495",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        660.7031357,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_77e394792b0d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        539.3031057,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d924d16c982c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        418.0031257,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_398527ff5c8a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        382.0031357,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3654d70c7dbe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        260.7031557,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_af9bc950a95f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        139.3031457,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_750624f4402f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        18.0031457,
+        -1234.44997,
+        1095.89996
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_be12c3daf8aa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_hydrant",
+      "sourceSizeCm": [
+        57.5,
+        44.6,
+        86.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        43.0
+      ],
+      "sizeCm": [
+        57.5,
+        44.6,
+        86.0
+      ],
+      "positionCm": [
+        -116.0,
+        219.00001,
+        -0.94
+      ],
+      "yawDegrees": 64.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双向消火栓"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e018b6c3f792",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_lampbase",
+      "sourceSizeCm": [
+        51.0,
+        51.0,
+        88.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        44.0
+      ],
+      "sizeCm": [
+        51.0,
+        51.0,
+        88.0
+      ],
+      "positionCm": [
+        1485.99997,
+        244.00001,
+        -0.93
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁路灯基座"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_70d875cb7015",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_brasserie",
+      "sourceSizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.5,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        3.5,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "拱街落地咖啡橱窗"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_49bfc17a9ebc",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_brasserie",
+      "sourceSizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.5,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        3.5,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "拱街落地咖啡橱窗"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_26a712e898b3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_brasserie",
+      "sourceSizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.5,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        3.5,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "拱街落地咖啡橱窗"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_492013dc9e78",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_brasserie",
+      "sourceSizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.5,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "positionCm": [
+        -23.5,
+        -200.0,
+        5e-06
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "拱街落地咖啡橱窗"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_5128df1e2674",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_brasserie",
+      "sourceSizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.5,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        47.0,
+        359.99999
+      ],
+      "positionCm": [
+        1623.49989,
+        -200.0,
+        5e-06
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "拱街落地咖啡橱窗"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_409e157e4b58",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_buffet",
+      "sourceSizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -193.09161,
+        172.14999
+      ],
+      "sizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "positionCm": [
+        200.0,
+        -193.09161,
+        0.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡吧台、铜脚踏与背柜"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ad5cb5658284",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_buffet",
+      "sourceSizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -193.09161,
+        172.14999
+      ],
+      "sizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "positionCm": [
+        600.0,
+        -340.0916,
+        0.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡吧台、铜脚踏与背柜"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a1d9e745989c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_buffet",
+      "sourceSizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -193.09161,
+        172.14999
+      ],
+      "sizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "positionCm": [
+        1000.0,
+        -193.09161,
+        0.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡吧台、铜脚踏与背柜"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_90e288e8a369",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_buffet",
+      "sourceSizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -193.09161,
+        172.14999
+      ],
+      "sizeCm": [
+        400.0,
+        259.81679,
+        344.29998
+      ],
+      "positionCm": [
+        1400.0,
+        -193.09161,
+        0.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡吧台、铜脚踏与背柜"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e9919a0be2e5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_canopy",
+      "sourceSizeCm": [
+        706.02002,
+        176.49,
+        102.83573
+      ],
+      "sourceOriginCm": [
+        800.00999,
+        85.245,
+        275.97245
+      ],
+      "sizeCm": [
+        706.02002,
+        176.49,
+        102.83573
+      ],
+      "positionCm": [
+        800.00999,
+        85.245,
+        224.554585
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "折臂雨篷与滚边檐布"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2da3bcee6574",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_chimney",
+      "sourceSizeCm": [
+        159.99999,
+        93.0,
+        325.0
+      ],
+      "sourceOriginCm": [
+        80.0,
+        -9.5,
+        162.5
+      ],
+      "sizeCm": [
+        159.99999,
+        93.0,
+        325.0
+      ],
+      "positionCm": [
+        134.0,
+        -321.49999,
+        1085.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "山墙烟囱 · 收分烟道与中空陶帽"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d0ec70158bde",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_chimney",
+      "sourceSizeCm": [
+        159.99999,
+        93.0,
+        325.0
+      ],
+      "sourceOriginCm": [
+        80.0,
+        -9.5,
+        162.5
+      ],
+      "sizeCm": [
+        159.99999,
+        93.0,
+        325.0
+      ],
+      "positionCm": [
+        1330.0,
+        -830.5,
+        1085.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "山墙烟囱 · 收分烟道与中空陶帽"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d996327dc0f8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_corner",
+      "sourceSizeCm": [
+        89.0,
+        85.0,
+        1057.82001
+      ],
+      "sourceOriginCm": [
+        -2.5,
+        -15.5,
+        528.96
+      ],
+      "sizeCm": [
+        89.0,
+        85.0,
+        1057.82001
+      ],
+      "positionCm": [
+        -2.5,
+        -15.5,
+        0.049995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "砖墙锁角和店头回折 · 左"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b101b080859b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_corner_r",
+      "sourceSizeCm": [
+        89.0,
+        85.0,
+        1057.82001
+      ],
+      "sourceOriginCm": [
+        2.5,
+        -15.5,
+        528.96
+      ],
+      "sizeCm": [
+        89.0,
+        85.0,
+        1057.82001
+      ],
+      "positionCm": [
+        1602.5,
+        -15.5,
+        0.049995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "砖墙锁角和店头回折 · 右"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_6b8bf2fea114",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_crown",
+      "sourceSizeCm": [
+        1781.99998,
+        1342.0,
+        133.9988
+      ],
+      "sourceOriginCm": [
+        799.99999,
+        -600.0,
+        44.9994
+      ],
+      "sizeCm": [
+        1781.99998,
+        1342.0,
+        133.9988
+      ],
+      "positionCm": [
+        799.99999,
+        -600.0,
+        1058.00002
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铜包压檐与四角斜接墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ae83ff554f24",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_door",
+      "sourceSizeCm": [
+        400.0,
+        72.3043,
+        361.49999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -9.15215,
+        179.25
+      ],
+      "sizeCm": [
+        400.0,
+        72.3043,
+        361.49999
+      ],
+      "positionCm": [
+        600.0,
+        -9.15215,
+        -1.499995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铜把手内开门"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_8ebb50254258",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_floor_oak",
+      "sourceSizeCm": [
+        1600.0,
+        1188.0,
+        16.0
+      ],
+      "sourceOriginCm": [
+        800.0,
+        -602.0,
+        -8.0
+      ],
+      "sizeCm": [
+        1600.0,
+        1188.0,
+        16.0
+      ],
+      "positionCm": [
+        800.0,
+        -602.0,
+        -16.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆木地板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_11d8d0f5b4bc",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_floor_rib",
+      "sourceSizeCm": [
+        1600.0,
+        1188.0,
+        16.0
+      ],
+      "sourceOriginCm": [
+        800.0,
+        -602.0,
+        -8.0
+      ],
+      "sizeCm": [
+        1600.0,
+        1188.0,
+        16.0
+      ],
+      "positionCm": [
+        800.0,
+        -602.0,
+        343.99999
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆带肋楼板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_bb1143f69352",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_floor_rib",
+      "sourceSizeCm": [
+        1600.0,
+        1188.0,
+        16.0
+      ],
+      "sourceOriginCm": [
+        800.0,
+        -602.0,
+        -8.0
+      ],
+      "sizeCm": [
+        1600.0,
+        1188.0,
+        16.0
+      ],
+      "positionCm": [
+        800.0,
+        -602.0,
+        703.99998
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆带肋楼板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_561f3c391358",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_fan",
+      "sourceSizeCm": [
+        76.0,
+        40.01,
+        69.84975
+      ],
+      "sourceOriginCm": [
+        0.0,
+        12.005,
+        6.07512
+      ],
+      "sizeCm": [
+        76.0,
+        40.01,
+        69.84975
+      ],
+      "positionCm": [
+        202.0,
+        12.005,
+        389.150225
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 百叶窗式空调机"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_14a408f4e784",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_fan",
+      "sourceSizeCm": [
+        76.0,
+        40.01,
+        69.84975
+      ],
+      "sourceOriginCm": [
+        0.0,
+        12.005,
+        6.07512
+      ],
+      "sizeCm": [
+        76.0,
+        40.01,
+        69.84975
+      ],
+      "positionCm": [
+        1401.99995,
+        12.005,
+        749.150215
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 百叶窗式空调机"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_899660b4b6ba",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        199.99999,
+        19.19188,
+        1091.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d81fa96f211f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        599.99999,
+        19.19188,
+        1091.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_6656de35ced7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        999.99999,
+        19.19188,
+        1091.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_79fc35680b09",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        1399.99999,
+        19.19188,
+        1091.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_eb724810b65d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        -39.19188,
+        -1000.00001,
+        1091.00002
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b85bf0d4cfc6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        -39.19188,
+        -600.00001,
+        1091.00002
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4b77e8cc8de7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        -39.19188,
+        -200.00001,
+        1091.00002
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c005dc8e19a7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        1639.19177,
+        -199.99999,
+        1091.00002
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3e54a6a0649b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        1639.19177,
+        -599.99999,
+        1091.00002
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_91a61f0bb5cb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        1639.19177,
+        -999.99999,
+        1091.00002
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a477a2d0d58f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        1400.0000067,
+        -1219.1918451,
+        1091.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_03966585ab30",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        1000.0000067,
+        -1219.1918451,
+        1091.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_438c8ed412b8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        600.0000067,
+        -1219.1918451,
+        1091.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4a903b2487b1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_frieze",
+      "sourceSizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        19.19188,
+        39.6
+      ],
+      "sizeCm": [
+        394.49998,
+        18.61623,
+        57.2
+      ],
+      "positionCm": [
+        200.0000067,
+        -1219.1918451,
+        1091.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 齿饰与铸铁嵌板"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e75ee565d897",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_gooseneck",
+      "sourceSizeCm": [
+        180.99999,
+        49.4,
+        413.24999
+      ],
+      "sourceOriginCm": [
+        81.19999,
+        -0.0,
+        290.62499
+      ],
+      "sizeCm": [
+        180.99999,
+        49.4,
+        413.24999
+      ],
+      "positionCm": [
+        1567.19996,
+        244.00001,
+        83.069995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁鹅颈灯、灯罩和路牌"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_8163e69c05f1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_herb",
+      "sourceSizeCm": [
+        91.90794,
+        57.90793,
+        109.85355
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        54.92678
+      ],
+      "sizeCm": [
+        91.90794,
+        57.90793,
+        109.85355
+      ],
+      "positionCm": [
+        442.00001,
+        62.0,
+        -0.339995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "户外盆栽及锡衬铜皮花槽"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_9097369e5b4c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_herb",
+      "sourceSizeCm": [
+        91.90794,
+        57.90793,
+        109.85355
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        54.92678
+      ],
+      "sizeCm": [
+        91.90794,
+        57.90793,
+        109.85355
+      ],
+      "positionCm": [
+        757.99999,
+        62.0,
+        -0.339995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "户外盆栽及锡衬铜皮花槽"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b48b859d31e1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_herb",
+      "sourceSizeCm": [
+        91.90794,
+        57.90793,
+        109.85355
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        54.92678
+      ],
+      "sizeCm": [
+        91.90794,
+        57.90793,
+        109.85355
+      ],
+      "positionCm": [
+        1143.99996,
+        66.0,
+        -0.439995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "户外盆栽及锡衬铜皮花槽"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_08bf2423379a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_88bd68d117c3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        200.0,
+        -22.7,
+        404.04999
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_89c8065e5eeb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000017,
+        -1189.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4f30237be618",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1400.000004,
+        -1177.2999651,
+        404.04999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_cf85590ec608",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4f3fa8a3db0a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        200.0,
+        -22.7,
+        764.04998
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a4368612aef9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000017,
+        -1189.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_28ae13c1984f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1400.000004,
+        -1177.2999651,
+        764.04998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_0dd8b81f1a04",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b6b417a2a06b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        600.0,
+        -22.7,
+        404.04999
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c6f58e14d9c5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000017,
+        -1189.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b8cf8a81f9f7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1000.000004,
+        -1177.2999651,
+        404.04999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_065c44cf4fd6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_dd980397cae6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        600.0,
+        -22.7,
+        764.04998
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_958742e8a3f2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000017,
+        -1189.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_7128d88a62a5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1000.000004,
+        -1177.2999651,
+        764.04998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3a126cbaffb1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_691a2ed3dc63",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1000.0,
+        -22.7,
+        404.04999
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e9e4e6dbd666",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000017,
+        -1189.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_84b9df67bad7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        600.000004,
+        -1177.2999651,
+        404.04999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ff8a870a1945",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_445bce565d82",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1000.0,
+        -22.7,
+        764.04998
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_86d60b04a23f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000017,
+        -1189.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e0ef8e950d09",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        600.000004,
+        -1177.2999651,
+        764.04998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_37981308d49b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_7c3ae2e45dfd",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1400.0,
+        -22.7,
+        404.04999
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ae88d1991542",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000017,
+        -1189.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1debbffe0831",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        200.000004,
+        -1177.2999651,
+        404.04999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a9dc7c50965f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_45605efa4813",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1400.0,
+        -22.7,
+        764.04998
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b7e6d265d538",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000017,
+        -1189.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_dcdb92cb1610",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        200.000004,
+        -1177.2999651,
+        764.04998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_9ca635fe4014",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        -10.0,
+        -200.0,
+        359.999995
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b24c4f77e23d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        2.7,
+        -200.0,
+        404.04999
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3f0d8701dd37",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        -10.0,
+        -200.0,
+        719.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1f3b7eb36c70",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        2.7,
+        -200.0,
+        764.04998
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_547da894fcef",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1609.99989,
+        -200.0,
+        359.999995
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a61f8ade15e7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1597.29989,
+        -200.0,
+        404.04999
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2eea5aec7293",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1609.99989,
+        -200.0,
+        719.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3ead21a9f30d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1597.29989,
+        -200.0,
+        764.04998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2c8fd80516aa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1609.99989,
+        -600.0,
+        359.999995
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2c1066942473",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1597.29989,
+        -600.0,
+        404.04999
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2bad9962980d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1609.99989,
+        -600.0,
+        719.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_cbb3b0c25398",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1597.29989,
+        -600.0,
+        764.04998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_6feda17936c3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1609.99989,
+        -1000.0,
+        359.999995
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1503e8acf46b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1597.29989,
+        -1000.0,
+        404.04999
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e1623f0fc689",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1609.99989,
+        -1000.0,
+        719.999985
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_97273547ea58",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_lift_fit",
+      "sourceSizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -22.7,
+        183.68343
+      ],
+      "sizeCm": [
+        204.0,
+        88.6,
+        279.26686
+      ],
+      "positionCm": [
+        1597.29989,
+        -1000.0,
+        764.04998
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "双轨黑钢提拉窗与三段楔石 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_281e63d02659",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000014,
+        -1191.7499651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_125f2a47e3ac",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000014,
+        -1191.7499651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_da51b9593b54",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000014,
+        -1191.7499651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_40b48bcae06a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000014,
+        -1191.7499651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3beda59f56f4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        -11.75,
+        -600.0,
+        5e-06
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ac547a2e8783",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        -11.75,
+        -600.0,
+        359.999995
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_cefadea92b27",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        -11.75,
+        -600.0,
+        719.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c02095bcc61f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        -11.75,
+        -1000.0,
+        5e-06
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a5071bbcc58f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        -11.75,
+        -1000.0,
+        359.999995
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d27d2c52b7ef",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        -11.75,
+        -1000.0,
+        719.999985
+      ],
+      "yawDegrees": 90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_21bf5601e6f7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        1611.74989,
+        -600.0,
+        5e-06
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_24f435cc4bac",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_party",
+      "sourceSizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -8.25,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        23.5,
+        359.99999
+      ],
+      "positionCm": [
+        1611.74989,
+        -1000.0,
+        5e-06
+      ],
+      "yawDegrees": -90.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "铸铁锚片红砖墙"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a1b1e2a5e188",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_rainpipe",
+      "sourceSizeCm": [
+        24.0,
+        24.0,
+        1055.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        10.0,
+        530.0
+      ],
+      "sizeCm": [
+        24.0,
+        24.0,
+        1055.99999
+      ],
+      "positionCm": [
+        -30.0,
+        -1139.99996,
+        2.000005
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "山墙检修管与管卡"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4e122ce0e5fa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_rainpipe",
+      "sourceSizeCm": [
+        24.0,
+        24.0,
+        1055.99999
+      ],
+      "sourceOriginCm": [
+        0.0,
+        10.0,
+        530.0
+      ],
+      "sizeCm": [
+        24.0,
+        24.0,
+        1055.99999
+      ],
+      "positionCm": [
+        1629.99989,
+        -1100.0,
+        2.000005
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "山墙检修管与管卡"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_1cfc314db486",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_0",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        43.1
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        260.44999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        43.1
+      ],
+      "positionCm": [
+        599.99999,
+        -28.5,
+        598.89998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 短百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4dc27af48923",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_0",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        43.1
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        260.44999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        43.1
+      ],
+      "positionCm": [
+        999.99999,
+        -28.5,
+        958.89997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 短百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_3e02340ed9f0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        199.99999,
+        -28.5,
+        556.49998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_178d2e3b9511",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        1400.000015,
+        -1171.4999651,
+        556.49998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ccd93634d002",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        1400.000015,
+        -1171.4999651,
+        916.49997
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_f94c0a2ebb78",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        1000.000015,
+        -1171.4999651,
+        556.49998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b1c98d343bc5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        1000.000015,
+        -1171.4999651,
+        916.49997
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c91c0ed032c8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        600.000015,
+        -1171.4999651,
+        556.49998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_b0bca80cdbd2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        600.000015,
+        -1171.4999651,
+        916.49997
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_6c34be93c250",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        200.000015,
+        -1171.4999651,
+        556.49998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_d727a7bf0b56",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        1399.99999,
+        -28.5,
+        916.49997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_8a0b96d75688",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_1",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        239.24999
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        85.5
+      ],
+      "positionCm": [
+        200.000015,
+        -1171.4999651,
+        916.49997
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 半垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_0bf5574a496b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        599.99999,
+        -28.5,
+        868.799985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_451368c30b4c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1399.99999,
+        -28.5,
+        508.799995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_510ecb303144",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        8.5,
+        -200.00001,
+        508.799995
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_091c10c69a76",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        8.5,
+        -200.00001,
+        868.799985
+      ],
+      "yawDegrees": 90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_07209b9377fc",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1591.49989,
+        -199.99999,
+        508.799995
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e6cc5f706023",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1591.49989,
+        -199.99999,
+        868.799985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_c1767575ff4e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1591.49989,
+        -599.99999,
+        508.799995
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_ae1d374756f9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1591.49989,
+        -599.99999,
+        868.799985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2a1bccea9bab",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1591.49989,
+        -999.99999,
+        508.799995
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_e3ff58fec4bd",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_2",
+      "sourceSizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.5,
+        215.4
+      ],
+      "sizeCm": [
+        160.0,
+        9.0,
+        133.19999
+      ],
+      "positionCm": [
+        1591.49989,
+        -999.99999,
+        868.799985
+      ],
+      "yawDegrees": -90.0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 低垂百叶"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_6f85ab272804",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_3",
+      "sourceSizeCm": [
+        148.99999,
+        2.72,
+        202.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.36,
+        171.0
+      ],
+      "sizeCm": [
+        148.99999,
+        2.72,
+        202.0
+      ],
+      "positionCm": [
+        199.99999,
+        -28.36,
+        789.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 棉帘"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_0944768b4cd2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_shade_3",
+      "sourceSizeCm": [
+        148.99999,
+        2.72,
+        202.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -28.36,
+        171.0
+      ],
+      "sizeCm": [
+        148.99999,
+        2.72,
+        202.0
+      ],
+      "positionCm": [
+        999.99999,
+        -28.36,
+        429.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "咖啡馆 · 棉帘"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_2b8bb3c7d54d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_sidewalk",
+      "sourceSizeCm": [
+        1922.0,
+        1622.0,
+        17.79
+      ],
+      "sourceOriginCm": [
+        739.0,
+        -489.0,
+        -9.105
+      ],
+      "sizeCm": [
+        1922.0,
+        1622.0,
+        17.79
+      ],
+      "positionCm": [
+        739.0,
+        -489.0,
+        -18.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "街角双向铺地与圆角路缘石"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_18670d72f685",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_terrace",
+      "sourceSizeCm": [
+        178.0,
+        61.6631,
+        80.54
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -10.03155,
+        40.27
+      ],
+      "sizeCm": [
+        178.0,
+        61.6631,
+        80.54
+      ],
+      "positionCm": [
+        215.99998,
+        64.96845,
+        -0.4
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "外摆长椅与扶手"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_a43e4ca7147d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_cafe_terrace",
+      "sourceSizeCm": [
+        178.0,
+        61.6631,
+        80.54
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -10.03155,
+        40.27
+      ],
+      "sizeCm": [
+        178.0,
+        61.6631,
+        80.54
+      ],
+      "positionCm": [
+        1379.99992,
+        64.96845,
+        -0.4
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "外摆长椅与扶手"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_937dc39d50ce",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_l_base",
+      "sourceSizeCm": [
+        399.98999,
+        166.0964,
+        209.91999
+      ],
+      "sourceOriginCm": [
+        199.99499,
+        83.0482,
+        2.96
+      ],
+      "sizeCm": [
+        399.98999,
+        166.0964,
+        209.91999
+      ],
+      "positionCm": [
+        999.99499,
+        83.0482,
+        302.999975
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "纽约消防梯 · 右翼起步平台 · 左通 · 店梁托座"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_4fba7ebd640f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_r",
+      "sourceSizeCm": [
+        399.99,
+        166.0964,
+        240.91998
+      ],
+      "sourceOriginCm": [
+        200.005,
+        83.0482,
+        -12.54
+      ],
+      "sizeCm": [
+        399.99,
+        166.0964,
+        240.91998
+      ],
+      "positionCm": [
+        600.005,
+        83.0482,
+        631.99997
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "纽约消防梯 · 左翼接驳平台 · 右通 · 右"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_64b68022717f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_r_base",
+      "sourceSizeCm": [
+        399.99,
+        166.0964,
+        209.91999
+      ],
+      "sourceOriginCm": [
+        200.005,
+        83.0482,
+        2.96
+      ],
+      "sizeCm": [
+        399.99,
+        166.0964,
+        209.91999
+      ],
+      "positionCm": [
+        600.005,
+        83.0482,
+        302.999975
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "纽约消防梯 · 左翼接驳平台 · 右通 · 店梁托座"
+    },
+    {
+      "id": "library/hudson/cafe/cafe_6c7cb8bb02f6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_rise",
+      "sourceSizeCm": [
+        399.98999,
+        166.0964,
+        473.77842
+      ],
+      "sourceOriginCm": [
+        199.99499,
+        83.0482,
+        231.03081
+      ],
+      "sizeCm": [
+        399.98999,
+        166.0964,
+        473.77842
+      ],
+      "positionCm": [
+        999.99499,
+        83.0482,
+        399.14157
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 红砖咖啡馆",
+      "editorLabel": "纽约消防梯 · 斜跑与上层回廊 · 左通"
+    }
+  ]
+}

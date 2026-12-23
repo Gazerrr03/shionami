@@ -1,0 +1,3692 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>观察边界 · LiveLayout 5.9</title>
+    <link rel="icon" href="data:," />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          13px/1.5 'Segoe UI',
+          'Microsoft YaHei',
+          sans-serif;
+        color: #243744;
+        background: #edf1f4;
+        --accent: #087b76;
+        --line: #dce3e8;
+        --dim: #647584;
+      }
+      body {
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: 56px minmax(0, 1fr) auto;
+      }
+      header,
+      footer,
+      .row,
+      .tools,
+      .tab,
+      .viewtitle {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      header {
+        padding: 0 18px;
+        background: #162c39;
+        color: white;
+        gap: 10px;
+      }
+      header b {
+        font-size: 16px;
+        letter-spacing: 0.6px;
+      }
+      .logo {
+        width: 29px;
+        height: 29px;
+        margin-right: 2px;
+      }
+      header small {
+        color: #9bb1be;
+      }
+      header .state {
+        background: #203e4c;
+        color: #92e4d5;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #ccd7df;
+        background: #fff;
+        border-radius: 6px;
+        padding: 6px 10px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      button {
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.12s;
+      }
+      button:hover:not(:disabled) {
+        border-color: #68aea6;
+        background: #e3f4f1;
+        color: #075f5b;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      input:focus,
+      select:focus,
+      button:focus-visible {
+        outline: 2px solid #3bbdb4;
+        outline-offset: 1px;
+      }
+      button.main {
+        background: #087b76;
+        color: white;
+        border-color: #087b76;
+      }
+      header button {
+        background: #223b48;
+        color: #ecf4f7;
+        border-color: #3a5360;
+      }
+      header button.main {
+        background: #26b5a4;
+        border-color: #26b5a4;
+        color: #0c2d34;
+        font-weight: 600;
+      }
+      .flex {
+        flex: 1;
+        min-width: 0;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 208px minmax(0, 1fr) 253px;
+        min-height: 0;
+      }
+      aside {
+        background: white;
+        overflow: auto;
+        scrollbar-width: thin;
+        border-right: 1px solid var(--line);
+      }
+      aside:last-child {
+        border-left: 1px solid var(--line);
+        border-right: 0;
+      }
+      section {
+        padding: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+      h3 {
+        font-size: 13px;
+        margin: 0 0 12px;
+        font-weight: 650;
+      }
+      p {
+        margin: 7px 0 10px;
+      }
+      .dim,
+      small {
+        color: var(--dim);
+      }
+      small {
+        font-size: 12px;
+      }
+      .tag {
+        border-radius: 4px;
+        background: #e3f4f1;
+        color: #087b76;
+        font-size: 11px;
+        padding: 2px 6px;
+      }
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+      }
+      .tools button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 4px;
+      }
+      svg {
+        vertical-align: middle;
+        flex: none;
+      }
+      button.on,
+      .on {
+        color: #086b66;
+        background: #e1f3ef;
+        border-color: #9ed7ce;
+      }
+      #tree button,
+      .entry {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border-color: transparent;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #tree button:not(.on),
+      .entry {
+        background: transparent;
+      }
+      #tree small {
+        display: block;
+        margin: 12px 0 3px;
+      }
+      #tree button {
+        padding: 5px 6px;
+      }
+      #tree i {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 8px;
+        border: 1px solid #78929e;
+        border-radius: 2px;
+      }
+      #tree .on i {
+        background: var(--accent);
+      }
+      #tree .path {
+        display: block;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        font-size: 12px;
+      }
+      #treeSearch {
+        position: sticky;
+        top: 5px;
+        z-index: 1;
+        box-shadow: 0 0 0 4px white;
+      }
+      #tree .groupRow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        margin-top: 6px;
+        background: #f1f5f7;
+        border-radius: 5px;
+      }
+      #tree .groupRow.selectedGroup {
+        background: #e1f3ef;
+      }
+      #tree .groupRow button {
+        padding: 5px 3px;
+        font-size: 12px;
+        color: #086b66;
+      }
+      #tree .groupRow button:hover {
+        border-color: #9ed7ce;
+      }
+      #tree .groupRow [data-fold] {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        color: #243744;
+        font-weight: 600;
+      }
+      #tree .groupName, #tree .itemName {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      #tree .groupName {
+        flex: 1;
+        min-width: 0;
+      }
+      #tree .members {
+        border-left: 1px solid #dce3e8;
+        margin-left: 6px;
+        padding-left: 3px;
+      }
+      #selected {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      #tree .hiddenMark {
+        background: #edf1f4;
+        color: #526571;
+        border-radius: 3px;
+        padding: 1px 4px;
+        margin-right: 5px;
+        font-size: 11px;
+      }
+      .visibility input {
+        width: auto;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+      .visibility {
+        margin-bottom: 9px;
+      }
+      .wide {
+        width: 100%;
+        margin-top: 6px;
+      }
+      main {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        min-width: 0;
+        min-height: 0;
+      }
+      .bar {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+        padding: 9px 13px;
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .tab {
+        border-radius: 7px;
+        background: #eff3f6;
+        gap: 0;
+        padding: 3px;
+      }
+      .tab button {
+        background: transparent;
+        border: 0;
+        color: #526571;
+        padding: 4px 11px;
+      }
+      .tab button.on {
+        background: #fff;
+        box-shadow: 0 1px 3px #1c36431a;
+        color: #076963;
+        font-weight: 600;
+      }
+      .views {
+        display: flex;
+        gap: 1px;
+        background: #c8d5dc;
+        min-height: 0;
+        position: relative;
+      }
+      .viewport {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        overflow: hidden;
+        background: #f7f9fa;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: crosshair;
+      }
+      #model {
+        cursor: grab;
+        background: linear-gradient(#e5ecf1, #f5f7f7);
+      }
+      .viewtitle {
+        position: absolute;
+        left: 13px;
+        top: 13px;
+        border-radius: 6px;
+        background: #ffffffeb;
+        padding: 6px 10px;
+        border: 1px solid #dce5ea;
+        font-size: 12px;
+        pointer-events: none;
+      }
+      .viewtitle i {
+        width: 7px;
+        height: 7px;
+        background: #13968b;
+        border-radius: 50%;
+      }
+      .overlay {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        color: #637782;
+        font-size: 12px;
+        background: #fff9;
+        padding: 4px 7px;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      #start {
+        position: absolute;
+        left: 50%;
+        top: 47%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        background: #fff;
+        padding: 24px 28px;
+        border-radius: 12px;
+        box-shadow: 0 8px 32px #1c3c5214;
+        border: 1px solid #d7e3e9;
+        width: min(390px, 94%);
+      }
+      #start h2 {
+        font-size: 19px;
+        margin: 8px 0;
+      }
+      #start p {
+        color: #5b7180;
+        margin: 0 0 18px;
+      }
+      #start .row {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      #status {
+        background: #fff;
+        padding: 10px 15px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+      }
+      #note {
+        overflow-wrap: anywhere;
+        max-height: 90px;
+        overflow: auto;
+      }
+      .warn {
+        color: #af511d;
+      }
+      footer {
+        font-size: 12px;
+        padding: 6px 15px;
+        gap: 18px;
+        background: #193441;
+        color: #c4d6de;
+        flex-wrap: wrap;
+      }
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      label {
+        font-size: 12px;
+        color: #536977;
+        display: block;
+      }
+      label input,
+      label select {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        color: #243744;
+        font-size: 13px;
+        padding: 6px;
+      }
+      #props b,
+      .break {
+        overflow-wrap: anywhere;
+      }
+      .hole {
+        padding: 10px 0;
+        border-bottom: 1px solid #e6edf0;
+      }
+      .hole .row {
+        margin-bottom: 6px;
+      }
+      .hole button {
+        padding: 2px 7px;
+      }
+      #detail {
+        background: #f4f8f9;
+        padding: 10px;
+        font-size: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-height: 185px;
+        overflow: auto;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        width: min(680px, 95vw);
+        max-height: 90dvh;
+        color: inherit;
+        padding: 20px;
+        box-shadow: 0 20px 60px #132f4744;
+      }
+      dialog::backdrop {
+        background: #132f4759;
+      }
+      dialog h3 {
+        font-size: 16px;
+        margin: 0;
+      }
+      #entries {
+        max-height: 34vh;
+        overflow: auto;
+        margin-top: 10px;
+      }
+      #packages .row {
+        margin-top: 8px;
+      }
+      #entries .entry {
+        border-bottom: 1px solid var(--line);
+        padding: 9px 4px;
+      }
+      #entries small {
+        float: right;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 1100px) {
+        .shell {
+          grid-template-columns: 165px minmax(0, 1fr) 218px;
+        }
+        section {
+          padding: 10px;
+        }
+        header {
+          gap: 5px;
+          padding: 0 9px;
+        }
+        header small,
+        .hideSmall {
+          display: none;
+        }
+        .views {
+          flex-direction: column;
+        }
+        .viewport {
+          min-height: 0;
+        }
+        .tools button {
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 760px) {
+        .shell {
+          display: flex;
+          flex-direction: column;
+          overflow: auto;
+        }
+        .shell aside,
+        main {
+          flex: none;
+          overflow: visible;
+        }
+        main {
+          height: 75vh;
+          order: -1;
+        }
+        header {
+          flex-wrap: wrap;
+          padding: 8px;
+        }
+        body {
+          grid-template-rows: auto minmax(0, 1fr) auto;
+        }
+        .tools {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        footer {
+          gap: 6px;
+        }
+        .state {
+          display: none;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_editor.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_envelope.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_parts.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_access.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_plan.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/road_import.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/street_markings.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/rain_browser.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_ads.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/city_kit_editor.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/terminal.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/parcel_editor.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/parcel_design.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/terrain.css" />
+    <link rel="stylesheet" href="LevelAgent/browser-adapter/agent.css" />
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/workspace.css" />
+  </head>
+  <body>
+    <header>
+      <svg class="logo" viewBox="0 0 44 40" fill="currentColor" aria-hidden="true">
+        <path d="M1 30 18 2h10L11 30zm14 0L31 4l5 8-11 18zm14 0 9-15 5 8-4 7zM1 34h38v4H1z"/>
+      </svg>
+      <div class="identity"><b>观察边界</b><small>LIVE LAYOUT</small></div>
+      <div class="commandMenu">
+        <button id="fileToggle" class="menuToggle" aria-expanded="false" aria-controls="fileCommands">文件</button>
+        <div id="fileCommands" class="commandList" hidden>
+          <button id="load">导入 JSON</button>
+          <button id="save">下载草案副本</button>
+          <button id="downloadScene">仅下载 UE 构件 JSON</button>
+        </div>
+      </div>
+      <div id="historyTools" role="group" aria-label="编辑历史">
+        <button id="undo" title="撤销 · Ctrl + Z" aria-label="撤销" aria-keyshortcuts="Control+z"><svg viewBox="0 0 20 20"><path d="M8 4 3 9l5 5M3 9h9a5 5 0 0 1 5 5v2"/></svg></button>
+        <button id="redo" title="重做 · Ctrl + Y" aria-label="重做" aria-keyshortcuts="Control+y"><svg viewBox="0 0 20 20"><path d="m12 4 5 5-5 5m5-5H8a5 5 0 0 0-5 5v2"/></svg></button>
+      </div>
+      <nav id="workModes" aria-label="工作模式">
+        <button data-work="draw" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10m-5-6 3 1.6"/></svg>关卡搭建</button>
+        <button data-work="walk" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 17h10a3 3 0 0 0 0-6H6a2.5 2.5 0 0 1 0-5h10"/></svg>通行验证</button>
+        <button data-work="assets" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm14.5-1v9M13 17.5h9"/></svg>资产布置</button>
+        <div class="commandMenu" id="refineTools">
+          <button class="menuToggle" id="refineToggle" aria-controls="refineMenu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg><span id="refineLabel">深化工具</span></button>
+          <div class="commandList" id="refineMenu" hidden>
+            <button id="aiDeepen"><svg viewBox="0 0 24 24"><path d="M10 3q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9ZM19 2v6m-3-3h6"/></svg>AI 深化</button>
+            <small>手动调整</small>
+            <button data-work="city" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15M2 12l7-3m6 5 7-3"/></svg>城市规划</button>
+            <button data-work="building" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V5l10-3v19m0-13 6 2v11M8 8h2m-2 4h2m-2 4h2m7-3h1m-1 4h1"/></svg>建筑设计</button>
+            <button data-work="interior" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3Zm0 11h4m5 0h9M12 3v6m0 5v7M7 14a5 5 0 0 1 5-5"/></svg>室内设计</button>
+          </div>
+        </div>
+      </nav>
+      <button id="agentEntry" aria-controls="levelAgent" aria-expanded="false" title="Level Agent · 与 Codex 对话" hidden>
+        <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M3 7V3h4m8 0h4v4M3 15v4h4m8 0h4v-4M6 8l4 3-4 3m6 0h4"/>
+        </svg><span>LEVEL AGENT</span><i></i>
+      </button>
+      <div class="commandMenu">
+        <button id="ueToggle" class="menuToggle" aria-expanded="false" aria-controls="ueCommands">同步到 UE</button>
+        <div id="ueCommands" class="commandList" hidden>
+          <strong id="ueHint">先预览变化，再确认应用</strong>
+          <button id="preview">预览变化</button>
+          <button id="apply" class="main">确认应用</button>
+          <button id="cancel" title="清除本工作台的预览并更新协作会话，保留当前草案内容">取消预览</button>
+          <button id="export" title="启动或复用本工程 UE，自动预览并应用当前草案。Shift 点击仅下载 JSON。"><span>一键同步到 UE</span></button>
+          <small id="ueExplain">一键同步会启动或复用 UE，自动预览并应用草案。</small>
+        </div>
+      </div>
+    </header>
+    <div class="shell">
+      <aside class="toolRail">
+        <nav class="dockTabs" aria-label="工作区" id="leftNav">
+          <button data-panel="scene" aria-controls="panelScene" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="m2 6 8-4 8 4-8 4zm0 4 8 4 8-4M2 14l8 4 8-4"/></svg>场景</button>
+          <button data-panel="build" aria-controls="panelBuild" aria-pressed="true"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14M7 2v6m6-1v6m-5-1v6"/></svg>工具</button>
+          <button data-panel="assets" aria-controls="panelAssets" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M2 3h6l2 3h8v11H2zm0 6h16"/></svg>资源</button>
+        </nav>
+        <div id="panelScene" class="dockPage" hidden>
+          <section>
+            <h3 class="railHead">场景目录<small>OUTLINER</small><span id="count" class="tag">0</span></h3>
+            <div id="treeMode" class="switchRow">
+              <button id="allObjects" aria-pressed="true">构件分组</button>
+              <button id="allBuildings" aria-pressed="false">整栋建筑</button>
+            </div>
+            <div id="objectPane">
+              <input class="wide" type="search" id="treeSearch" placeholder="搜索名称、分组或 ID"
+                aria-label="搜索构件名称、分组或完整 ID" title="支持中文和 /，回车选中并聚焦，Esc 清空" />
+              <div class="filterRow"><select id="typeFilter" aria-label="按用途筛选构件"><option value="">所有用途</option></select>
+                <button id="treeReset" title="清除筛选和搜索条件">重置</button></div>
+              <div id="tree"></div>
+            </div>
+            <div id="buildingPane" hidden>
+              <div id="buildingGrades" role="group" aria-label="按建筑等级筛选">
+                <button data-grade="" aria-pressed="true">全部</button><button data-grade="P1" aria-pressed="false" title="重点建筑">P1</button>
+                <button data-grade="P2" aria-pressed="false" title="定制沿街建筑">P2</button><button data-grade="P3" aria-pressed="false" title="通用建筑">P3</button>
+              </div>
+              <label class="grade-map"><input type="checkbox" id="showBuildingGrades" checked> 平面图标注等级</label>
+              <input class="wide" type="search" id="buildingQuery" placeholder="楼名、分区、招牌文字" aria-label="查找建筑或分区" />
+              <div id="buildingTree"></div>
+            </div>
+          </section>
+        </div>
+        <div id="panelBuild" class="dockPage">
+          <section class="siteFlow" data-scope="city" hidden>
+            <h3 class="railHead">场地规划<small>SITE PLAN</small></h3>
+            <button class="wide siteStep" id="openTerrain" title="读取 UE Landscape 或在主平面编辑地势及贴地范围">
+              <i>01</i><b>地形处理</b><small id="terrainBadge">地形</small><span>›</span></button>
+            <button class="wide siteStep" id="street" title="在主平面绘制路网、调整横断面和路口">
+              <i>02</i><b>画路</b><small id="streetCount"></small><span>›</span></button>
+            <button class="wide siteStep" id="openBlocks" title="选择道路围合的街坊，规划公园、公建与沿街建筑">
+              <i>03</i><b>排楼</b><small id="blockCount"></small><span>›</span></button>
+            <button class="wide siteStep" id="openParcels" title="选择、合并、扩建或勾画地块">
+              <i>04</i><b>手工地块</b><small id="parcelCount"></small><span>›</span></button>
+            <button class="wide" id="blankStreet" hidden>绘制道路</button>
+            <p class="subcopy" id="streetHint">画路围合街坊，或放置社区路网。选中围合区域即可排楼。</p>
+          </section>
+          <section id="blockTools" hidden></section>
+          <section id="siteActions" hidden></section>
+          <section id="roadTools" hidden></section>
+          <section id="siteDirectory" hidden>
+            <h3 class="railHead">地块索引<small id="parcelTotal"></small></h3>
+            <div id="parcelIndex" aria-label="按编号选择地块"></div>
+          </section>
+          <section id="designTools" data-scope="building interior" hidden>
+            <button id="blankBuilding" class="wide" hidden>新建建筑</button>
+            <h3 class="railHead" id="designHeading"></h3>
+            <div class="designStart">
+              <button id="newDesign" class="main">＋ 新建建筑</button>
+              <button id="designFacade" data-scope="building" title="打开立面母件拼装工具">立面拼装 ↗</button>
+            </div>
+            <div id="designSelection"></div>
+            <div id="designActions"></div>
+            <div id="designRoofs" hidden></div>
+            <p class="subcopy" id="designHint"></p>
+            <h3 class="railHead">街区建筑<small id="designCount"></small></h3>
+            <input type="search" class="wide" id="designSearch" aria-label="按楼名或分区查找" placeholder="搜索楼名、分区或 ID" />
+            <div id="designList"></div>
+          </section>
+          <section id="themeTools" data-scope="draw">
+            <h3 class="railHead">场景风格<small>SCENE</small></h3>
+            <select id="sceneStyle" class="wide" aria-label="场景风格"></select>
+            <div id="themeKit" hidden><button class="wide" id="themeStart"></button><button class="wide" id="themeLibrary">浏览配套构件 ↗</button></div>
+          </section>
+          <section id="drawTools" data-scope="draw">
+            <h3 class="railHead">白盒绘制<small>BLOCKOUT</small></h3>
+            <div class="tools" id="tools"></div>
+            <p id="buildHint" class="subcopy">拖出地面和墙体，再用楼梯或坡道连接高台。</p>
+          </section>
+          <section id="regionTools" data-scope="draw">
+            <h3 class="railHead">路线与区域<small>PLAN</small></h3>
+            <div class="levelPair"><button id="markPath">画路线</button><button id="markArea">圈区域</button></div>
+            <div id="markLive" hidden><p id="markTip" class="subcopy"></p>
+              <div class="levelPair"><button id="markDone">完成 ↵</button><button id="markCancel">取消</button></div></div>
+            <select id="regionList" class="wide" aria-label="选择路线或区域"><option value="">当前选择</option></select>
+            <div class="levelPair"><button id="markSelect">选中区域内</button><button id="markDelete">删除标注</button></div>
+            <h3 class="railHead">构件深化<small>ASSEMBLY</small></h3>
+            <button id="regionApply" class="main wide">按场景风格深化</button>
+            <div class="levelPair"><button id="regionCompare">对照白盒</button><button id="regionClear">还原白盒</button></div>
+            <p class="subcopy" id="regionStatus" role="status"></p>
+          </section>
+          <section id="levelActions" data-scope="draw">
+            <h3 class="railHead">空间与高差<small>HEIGHT</small></h3>
+            <div class="levelPair"><button id="levelDown">降低</button><button id="levelUp">抬高</button></div>
+            <button class="wide" id="useSurface">以所选顶面为基准</button>
+            <button class="wide" id="turnSlope" hidden>对调高低端</button>
+            <button class="wide" id="levelTerrain">地形处理 <span>›</span></button>
+          </section>
+          <section id="walkSwitch" data-scope="walk" hidden>
+            <h3 class="railHead">通行验证<small>PLAYTEST</small></h3>
+            <div class="levelPair"><button id="pieTab">UE 角色跑测</button><button id="gridTab">白盒预检</button></div>
+          </section>
+          <section id="pieActions" data-scope="walk" hidden>
+            <label class="levelField"><input type="checkbox" id="pieLive"> 现场协作 · 允许直接改动</label>
+            <p class="subcopy" id="liveHint">同步白盒后开启。PIE 中按住 V 说话，也可以在 Level Agent 输入指令。</p>
+            <button class="main wide" id="pieStart">开始 UE 跑测</button>
+            <p class="subcopy">使用 UE 当前关卡。默认飞行视角下，移到地面上方按 F6 步行。按 F7 标记问题。</p>
+            <div class="levelPair"><button id="pieMark">标记这里</button><button id="pieStop">结束记录</button></div>
+            <button class="wide" id="pieLocate">定位角色轨迹</button>
+            <div id="pieMarkers"></div>
+            <p class="subcopy">跑完直接告诉 Level Agent。勾选「连接场景」后，它可以读取本关卡的轨迹和标记。</p>
+            <button id="pieBack" class="wide">返回关卡搭建</button>
+          </section>
+          <section id="walkActions" data-scope="walk" hidden>
+            <h3 class="railHead">测试路线<small>ROUTE</small></h3>
+            <button class="walkPoint wide" id="walkA"><i>A</i><span>设置起点</span><small></small></button>
+            <button class="walkPoint wide" id="walkB"><i>B</i><span>设置终点</span><small></small></button>
+            <div class="levelPair"><button id="swapWalk">交换起终点</button><button id="resetWalk">清空路线</button></div>
+            <button class="wide main" id="checkWalk">重新验证</button>
+            <p class="subcopy" id="walkHint"></p>
+            <button id="playWalk" class="wide" hidden>演示行走</button>
+            <button id="focusWalk" class="wide" hidden>定位受阻处</button>
+            <button id="backBuild" class="wide">返回关卡搭建</button>
+          </section>
+          <section id="architectureLinks" data-scope="city" hidden>
+          <h3 class="railHead">建筑与立面<small>DESIGN</small></h3>
+          <button class="wide" id="cityOpen" title="选择一栋楼，编辑形体、门窗、材质及附楼">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M2 21h20M4 21V5l10-3v19m0-12 6 2v10M7 8h4M7 12h4M7 16h4M17 14v1m0 2v1"/></svg>
+            <span>建筑编辑</span><span id="cityCount"></span><span>↗</span>
+          </button>
+          <button class="wide" id="facadeOpen" title="选择母件，沿端口拼接临街立面">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 18V5l9 2 9-2v13l-9 2-9-2ZM12 7v13M6 7v11M9 7v12M15 7v12M18 6v12"/></svg>
+            <span>立面拼装</span><small>14 件</small><span>↗</span>
+          </button>
+          <p class="subcopy">按栋设置 P1 重点、P2 定制、P3 通用，或用母件自由拼接。</p>
+          </section>
+          <section data-scope="building" hidden>
+            <h3 class="railHead">练习与参考<small>STUDY</small></h3>
+            <button id="drawStudy" class="wide">街角商铺 · 分步练习 ↗</button>
+          </section>
+        </div>
+        <div id="panelAssets" class="dockPage" hidden>
+          <section><h3 class="railHead">关卡资产<small>LIBRARY</small></h3>
+            <button class="wide" id="kit">浏览与管理构件库　↗</button>
+            <p id="libraryHint" class="subcopy"></p>
+          </section>
+          <section class="rain-resources">
+            <input id="assetFilter" class="wide" type="search" aria-label="查找资产系列" placeholder="搜索街具、立面或系列名" />
+            <p id="assetEmpty" class="subcopy" hidden>无匹配系列，可在构件库中搜索单件。</p>
+            <h3 class="railHead">街区资产<small>CITY ASSETS</small></h3>
+            <button id="rainCard" aria-haspopup="dialog" class="wide"><i>01</i><span><b>霁川十字街</b><small>整场 · 楼栋 · 构件 · 标识</small></span><em>↗</em></button>
+            <button id="propsCard" aria-haspopup="dialog" class="wide" hidden><i>02</i><span><b>街道设施</b><small>精模与 PBR 材质</small></span><em>↗</em></button>
+          </section>
+          <section id="seriesCards">
+            <h3 class="railHead">构件系列<small>COLLECTIONS</small></h3>
+            <button id="kitCard" class="assetCard" title="进入立面拼装">
+              <img src="library/kits/metro_facade/thumb.png" loading="lazy" alt="现代城市立面拼装" />
+              <span><b>现代临街立面</b><small>14 母件 · 4 套组合　↗</small></span>
+            </button>
+            <button id="aurelleCard" class="assetCard" aria-haspopup="dialog" title="按整楼或单件选择星仪街区">
+              <img src="library/kits/aurelle/thumbs/clock.png" loading="lazy" alt="星仪钟楼与八角灯亭" />
+              <span><b>星仪街区</b><small>44 母件 · 6 栋建筑　↗</small></span>
+            </button>
+            <button id="gardenCard" class="assetCard" aria-haspopup="dialog" title="选取花园门廊整组或单件">
+              <img src="library/kits/garden_wuchang/thumbs/gallery.png" loading="lazy" alt="花园石柱拱廊和砖拱窗" />
+              <span><b>花园门廊</b><small>66 个构件 · 1 组装配　↗</small></span>
+            </button>
+            <button id="wuchangCard" class="assetCard" aria-haspopup="dialog" title="选取武昌街景、组合门楼或单件">
+              <img src="library/kits/garden_wuchang/thumbs/portico.png" loading="lazy" alt="武昌街区门楼与街巷" />
+              <span><b>武昌街区</b><small>89 个构件 · 3 组街景　↗</small></span>
+            </button>
+          </section>
+          <section id="studySection">
+            <h3 class="railHead">样例与练习<small>EXAMPLES</small></h3>
+            <div class="sampleItem">
+              <strong>街角商铺</strong><small>白盒练习</small>
+              <div id="practiceLinks" hidden>
+                <p class="subcopy">在独立页面练习，保留当前场景。</p>
+                <a href="?practice=steps" target="_blank" rel="noopener noreferrer">从墙线开始练习<span>↗</span></a>
+                <a href="?practice=shop" target="_blank" rel="noopener noreferrer">查看两层商铺<span>↗</span></a>
+                <button id="practiceHere" aria-expanded="false" aria-controls="practiceSteps">添加到当前草案</button>
+              </div>
+              <div id="practiceSteps">
+                <p id="practiceNote" class="subcopy">从墙线开始分步搭建，或直接载入完整样例。</p>
+                <button class="wide" id="next">① 画 12 米墙线</button>
+                <button class="wide" id="shop">载入两层商铺</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+      <main>
+        <div class="pathBar">
+          <button id="toggleLeft" class="railButton" title="收起或展开左栏" aria-label="左侧工具栏" aria-expanded="true" aria-controls="leftNav"><svg viewBox="0 0 20 20"><path d="M2 3h16v14H2zM7 3v14m7-4-3-3 3-3"/></svg></button>
+          <nav id="objectPath" aria-label="当前位置"></nav>
+          <span id="activeTool"></span>
+          <button id="toggleRight" class="railButton" title="收起或展开右栏" aria-label="右侧检查栏" aria-expanded="true" aria-controls="rightNav"><svg viewBox="0 0 20 20"><path d="M2 3h16v14H2zM13 3v14M6 7l3 3-3 3"/></svg></button>
+        </div>
+        <div class="bar">
+          <div class="tab" id="modes">
+            <button data-mode="model" class="on">三维</button><button data-mode="plan">俯视</button><button data-mode="both">分屏</button>
+          </div>
+          <label class="quality" title="选择三维视窗的显示精度，保留相机和选中范围">
+            <span>精度</span><select id="whiteQuality" aria-label="三维白盒精度">
+              <option value="proxy">包围体</option><option value="detail">高精白模</option><option value="compare">双模对照</option>
+            </select>
+          </label>
+          <button id="cityPick" aria-pressed="false" title="开启后单击选择整栋，双击进入建筑详情">按建筑选</button>
+          <select id="level" title="楼层剖切">
+            <option value="1">一层</option>
+            <option value="2">二层</option>
+            <option value="all">全楼</option>
+          </select>
+          <button id="fit" title="显示当前楼层范围内的全部可见构件">居中</button>
+          <button id="focusSelection" title="聚焦选中的可见构件 (F)" aria-keyshortcuts="F">聚焦所选　F</button>
+        </div>
+        <div class="views">
+          <div class="viewport plan-port">
+            <canvas id="plan"></canvas>
+            <div class="viewtitle"><i>01</i>平面图 <span class="dim">PLAN</span>
+              <button id="planTerrain" type="button" title="测量和编辑地形高度" aria-label="在平面图上编辑地形">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m1 16 5-10 3 5 4-8 6 13ZM10 9l3 2 3-2"/></svg>地形</button>
+              <button id="planRoad" type="button" title="在主平面上按住拖动绘制道路" aria-label="在平面图上画路">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 16C9 16 8 4 17 4M2 12C7 12 7 1 17 1M2 19C13 19 10 8 17 8"/></svg>画路</button>
+              <button id="planParcel" type="button" title="选择、合并或扩建地块" aria-label="在平面图上编辑地块">
+                <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h15l1 10-7 4H2ZM10 3l1 14M10 9H2"/></svg>地块</button>
+            </div>
+            <button class="expandView" data-expand="plan" title="放大平面图至整个页面" aria-label="放大平面图"></button>
+            <div class="mapRuler" aria-hidden="true"><span id="planScale"></span><i id="planBar"></i></div>
+            <div class="portTicks" aria-hidden="true"></div>
+            <div class="overlay" id="xy">滚轮缩放 · 空白处平移</div>
+          </div>
+          <div id="viewDivider" role="separator" aria-label="调整分屏比例" tabindex="0" hidden></div>
+          <div class="viewport model-port" hidden>
+            <canvas id="model"></canvas>
+            <div class="viewtitle"><i>02</i>三维白盒 <span class="dim">AXON</span></div>
+            <button class="expandView" data-expand="model" title="放大三维白盒至整个页面" aria-label="放大三维白盒"></button>
+            <div class="dial" title="相机水平旋转角" aria-hidden="true"><div><i></i></div><span id="bearing"></span></div>
+            <div class="portTicks" aria-hidden="true"></div>
+            <div class="overlay">单击选择 · 拖动环绕 · 滚轮缩放</div>
+          </div>
+          <div class="viewport white-port" hidden>
+            <canvas id="white" aria-label="高精白模，单击选择，双击建筑进入编辑"></canvas>
+            <div class="viewtitle"><i>03</i>高精白模 <span class="dim">CLAY</span></div>
+            <button class="expandView" data-expand="white" title="放大高精白模至整个页面" aria-label="放大高精白模"></button>
+            <div class="portTicks" aria-hidden="true"></div>
+            <div class="overlay" id="whiteStatus" role="status">正在准备白模</div>
+          </div>
+          <div id="streetBar" hidden><span id="roadMeter"></span><button id="roadStop">结束本条</button><button id="roadReturn">退出</button></div>
+          <button id="lotAction" hidden title="在选中地块内新建建筑"></button>
+          <div id="drawBar" role="group" aria-label="绘制工具" hidden></div>
+          <div id="soloControls" hidden role="group" aria-label="放大视窗">
+            <button data-solo="plan">平面</button><button data-solo="model">白盒</button><button data-solo="white">白模</button>
+            <button id="soloFit" title="居中全部">居中</button>
+            <button id="soloRestore" title="还原工作台 (Esc)" aria-keyshortcuts="Escape">还原 <kbd>Esc</kbd></button>
+          </div>
+          <div id="start">
+            <span class="tag" id="blankMapLabel">NEW MAP　/　空白场景</span>
+            <h2>选择场景风格</h2>
+            <div id="styleTiles" role="group" aria-label="选择起步构件系列"></div>
+            <p id="styleHint"></p>
+            <div class="row">
+              <button class="main" id="sceneAssemble" hidden>用配套构件开始</button><button class="main" id="blankFloor">画地面</button><button id="blankWall">画墙体</button><button id="heightSample">插入高差样例</button>
+            </div>
+            <div class="lesson"><button id="first">开始分步练习</button><button id="sample">浏览样例　↗</button></div>
+          </div>
+        </div>
+        <div id="status">
+          <label
+            >吸附
+            <select id="snap" style="display: inline; width: auto">
+              <option>10</option>
+              <option>20</option>
+              <option>50</option>
+              <option>100</option>
+              <option>200</option>
+              <option>400</option>
+              <option>1200</option>
+            </select>
+            cm</label
+          >
+          <div class="flex" id="note" role="status">选择工具开始绘制，按 Esc 回到选择。</div>
+        </div>
+        <div id="resizeLeft" class="resizeRail" role="separator" aria-label="调整左栏宽度" aria-orientation="vertical" tabindex="0"></div>
+        <div id="resizeRight" class="resizeRail" role="separator" aria-label="调整右栏宽度" aria-orientation="vertical" tabindex="0"></div>
+      </main>
+      <aside class="detailRail">
+        <nav class="dockTabs" aria-label="检查区" id="rightNav">
+          <button id="showProps" aria-pressed="true" aria-controls="inspector">属性</button>
+          <button id="showChanges" aria-pressed="false" aria-controls="changeSet">变更审查<span id="deltaCount"></span></button>
+        </nav>
+        <div id="siteInspector" class="dockPage" hidden>
+          <section id="terrainPanel" hidden aria-label="地形处理"></section>
+          <section id="parcelPanel" hidden aria-label="地块编辑"></section>
+          <section id="blockDetails" hidden></section>
+          <section id="roads" hidden aria-label="道路绘制">
+            <div class="street-head"><b>画路</b><small>STREET</small><button id="roadExit">退出</button></div>
+            <button id="streetImport" type="button" class="main wide" title="从 CAD 或矢量文件导入道路中心线">导入中心线</button>
+            <div id="roadModes" role="group" aria-label="道路工具">
+              <button data-road-mode="draw" title="单击两端或在空白处拖动">直线</button>
+              <button data-road-mode="curve" title="落点后拖动切线控制曲率">曲线</button>
+              <button data-road-mode="stroke" title="按住沿街道走向手绘，松开自动拟合曲线">手绘</button>
+              <button data-road-mode="move" title="拖中线、端点和控制柄，或单击地块">编辑</button>
+              <button data-road-mode="branch" id="roadBranch" title="从任意街道中线接出支路">分支</button>
+            </div>
+            <p id="roadHelp"></p>
+            <div class="street-row"><button id="roadEnd">结束本条</button><button id="roadFit">全览</button></div>
+            <div id="roadStats" aria-live="polite"></div>
+            <div class="street-flags" id="roadLinkField" hidden>
+              <label title="预览并同步已沿地界建造的楼体。自由体量、锁定建筑与失去地块的楼体保留原位。">
+                <input type="checkbox" id="roadLink">联动已贴合建筑<span id="roadLinkCount"></span>
+              </label>
+            </div>
+            <button id="roadBuild" hidden>在选中地块建楼</button>
+            <div class="street-title">街段 <small>SEGMENT</small></div>
+            <div class="street-row"><select id="roadSelect" aria-label="选择街段"></select><button id="roadAdd">延伸</button><button id="roadRemove">删除</button></div>
+            <div id="roadInputs"></div>
+            <details id="roadAdvanced">
+              <summary>完整规则　JSON</summary><textarea id="rules" aria-label="完整规则，单位厘米" spellcheck="false"></textarea>
+            </details>
+            <div class="street-row"><button id="roadExample">载入双路口示例</button><button id="roadClear">清空</button></div>
+            <div class="street-save">
+              <div id="roadWarnings" hidden></div>
+              <div id="roadNote" role="status"></div>
+              <button id="generate" class="main wide">写入草案</button>
+            </div>
+          </section>
+        </div>
+        <div id="inspector" class="dockPage">
+        <section id="buildParams" hidden>
+          <div id="markParams" hidden>
+            <h3 class="railHead">当前标注<small>CM</small></h3>
+            <p id="markInfo" class="subcopy"></p>
+            <div class="fields">
+              <label>底标高<input id="markLow" type="number" value="-50" step="10"></label>
+              <label>顶标高<input id="markHigh" type="number" value="400" step="10"></label>
+            </div>
+            <button id="markUpdate" class="wide">更新标高范围</button>
+          </div>
+          <div class="finishRow"><b>白盒显示</b><select id="whiteStyle" aria-label="白盒显示"><option value="white">纯白</option><option value="gray" selected>灰阶</option><option value="function">功能色块</option><option value="grid">网格</option></select></div>
+          <div id="finishKey" hidden>浅灰 地面 · 蓝 高台 · 橙 楼梯 / 坡道 · 深灰 墙体</div>
+          <h3 class="railHead"><span id="buildTitle">搭建参数</span><small>CM</small></h3>
+          <div class="fields">
+            <label>基准面 Z<input type="number" id="baseZ" value="0" step="10" min="-1000000" max="1000000"></label>
+            <label>升降步长<input type="number" id="liftStep" value="50" min="1" max="10000"></label>
+            <label>目标高差<input type="number" id="riseHeight" value="160" min="1" max="2304"></label>
+            <label>梯 / 坡净宽<input type="number" id="pathWidth" value="240" min="10" max="10000"></label>
+            <label>墙体高度<input type="number" id="buildWallH" value="320" min="20" max="10000"></label>
+            <label>墙体厚度<input type="number" id="buildWallW" value="20" min="1" max="1000"></label>
+          </div>
+          <p class="subcopy" id="surfaceInfo"></p>
+        </section>
+        <section id="pieParams" hidden>
+          <h3 class="railHead">UE 现场<small>PIE</small></h3>
+          <div id="pieResult" role="status"></div>
+          <p id="pieDiff" class="subcopy"></p>
+          <p class="subcopy">只采集实际角色的足底轨迹。持续输入却未移动的位置标为疑似受阻，需结合玩家反馈判断。</p>
+        </section>
+        <section id="walkParams" hidden>
+          <h3 class="railHead">通行结果<small>PATH</small></h3>
+          <div id="routeResult" role="status"></div>
+          <div class="fields" id="surfaceChoice"></div>
+          <h3 class="railHead">玩家参数<small>CM</small></h3>
+          <div class="fields">
+            <label>身体半径<input type="number" id="walkRadius" value="34" min="5" max="200"></label>
+            <label>站立高度<input type="number" id="walkHeight" value="180" min="20" max="500"></label>
+            <label>最大步高<input type="number" id="walkStep" value="35" min="0" max="150"></label>
+            <label>最大坡度 °<input type="number" id="walkAngle" value="40" min="0" max="85"></label>
+          </div>
+          <p class="subcopy">按白盒几何估算步行，包含隐藏构件。地形、跳跃、动态障碍及 UE 实际碰撞需进关卡实测。</p>
+        </section>
+        <section>
+          <h3 class="railHead"><span id="inspectorHeading">场景概览</span><small>INSPECT</small></h3>
+          <div id="summaryMeter" hidden>
+            <div class="meter"><div><b id="summaryCount"></b><small>可见构件</small></div></div>
+            <div class="meterInfo">
+              <span>场景总数<strong id="summaryTotal"></strong></span>
+              <span>可编辑建筑<strong id="summaryCity"></strong></span>
+              <span>已锁定<strong id="summaryLock"></strong></span>
+            </div>
+          </div>
+          <div id="props"></div>
+        </section>
+        <section id="composition">
+          <h3 class="railHead">构件分布<small>BREAKDOWN</small></h3>
+          <div id="typeChart" aria-label="点击分类筛选场景构件"></div>
+        </section>
+        <section id="quickEdit">
+          <h3 class="railHead">快速进入<small>WORKSPACE</small></h3>
+          <button id="editCityNow" class="wide">建筑编辑<span>↗</span></button>
+          <button id="editKitNow" class="wide">立面拼装<span>↗</span></button>
+        </section>
+        </div>
+        <div id="changeSet" class="dockPage" hidden>
+        <section>
+          <h3 class="railHead">本轮变化<small>CHANGES</small></h3>
+          <div id="detail">尚无变化</div>
+          <button class="wide" id="previous">撤回上次提交到草案</button>
+          <button class="wide" id="reload">重新载入 UE 存档</button>
+          <small class="commitHint">蓝图回执匹配后才保存正式场景。</small>
+        </section>
+        <section id="changeItems" hidden>
+          <h3 class="railHead">变更对象<small>OBJECTS</small></h3>
+          <input id="deltaSearch" type="search" class="wide" aria-label="搜索变更" placeholder="搜索变更构件或 ID" />
+          <div id="deltaList"></div>
+        </section>
+        </div>
+      </aside>
+    </div>
+    <dialog id="keyGuide" aria-label="操作快捷键">
+          <h3 class="railHead">操作快捷键<small>INPUT</small><button id="guideClose" title="关闭" aria-label="关闭快捷键">×</button></h3>
+          <div class="inputHints">
+            <span>平面移动构件与洞口<kbd>拖动</kbd></span>
+            <span>画路时锁定水平或垂直<kbd>按住 Shift</kbd></span>
+            <span>绘制道路时暂停吸附<kbd>按住 Ctrl</kbd></span>
+            <span>框选多个构件<kbd>Shift + 拖动</kbd></span>
+            <span>聚焦所选<kbd>F</kbd></span>
+            <span>删除所选<kbd>Delete</kbd></span>
+          </div>
+          <div class="inputHints">
+            <span>切换场景、工具、资源<kbd>Alt + 1 / 2 / 3</kbd></span>
+            <span>搭建 / 验证 / 资产<kbd>Alt + Shift + 1–3</kbd></span>
+            <span>城市 / 建筑 / 室内<kbd>Alt + Shift + 4–6</kbd></span>
+            <span>还原栏宽或分屏比例<kbd>双击分隔线</kbd></span>
+            <span>按栋选择后进入建筑编辑<kbd>双击</kbd></span>
+            <span>三维或白模平移<kbd>Shift + 拖动</kbd></span>
+            <span>放大视窗后还原<kbd>Esc</kbd></span>
+            <span>撤销或重做<kbd>Ctrl + Z / Y</kbd></span>
+            <span>取消绘制或关闭弹窗<kbd>Esc</kbd></span>
+          </div>
+    </dialog>
+    <footer>
+      <div class="document"><span>NEW<span>MAP</span></span><small>UE 5.9</small></div>
+      <span id="rev">草案 0</span><span id="selected" class="flex">未选择</span>
+      <span id="timing"></span><span class="hideSmall">+X →　+Y ↑　+Z 高程</span>
+      <span class="state" id="network">离线草案</span><button id="guideOpen">快捷键　?</button>
+    </footer>
+    <dialog id="library" class="studio" aria-labelledby="kitTitle">
+      <div class="studioTop">
+        <h3 id="kitTitle">构件库</h3><span class="flex">COMPONENT LIBRARY</span>
+        <button id="install">＋ 安装本地包</button><button onclick="this.closest('dialog').close()">关闭</button>
+      </div>
+      <div class="libBody">
+        <div class="libSeries">
+          <h4>构件系列</h4><div id="series" aria-label="按系列筛选"></div>
+        </div>
+        <div class="libBrowse">
+          <div class="row">
+            <input class="flex" id="search" type="search" autocomplete="off" aria-label="搜索库内构件" placeholder="搜索名称、用途或编号" />
+            <select id="entryType" aria-label="按类型筛选">
+              <option value="">全部类型</option><option value="module">单件</option><option value="assembly">装配</option>
+            </select>
+          </div>
+          <p id="kitNote" role="status"></p>
+          <div id="entries"></div>
+        </div>
+        <div class="libManage">
+          <h4>放置参数<small>CM</small></h4>
+          <label>实例名称<input id="instance" value="sample" placeholder="实例名" /></label>
+          <div class="libOrigin">
+            <label>原点 X<input id="ox" type="number" value="0" /></label>
+            <label>Y<input id="oy" type="number" value="0" /></label>
+            <label>Z<input id="oz" type="number" value="0" /></label>
+          </div>
+          <button id="originCenter" class="wide">取视图中心</button>
+          <p class="subcopy">点配方放入草案。重用实例名会更新已有构件。</p>
+          <h4>构件包<small>PACKAGES</small></h4>
+          <div id="packages"></div>
+        </div>
+      </div>
+    </dialog>
+    <input type="file" id="jsonfile" accept=".json" hidden /><input
+      type="file"
+      id="zipfile"
+      accept=".zip"
+      hidden
+    />
+    <script id="shop-data" type="application/json">
+      {
+        "components": [
+          {
+            "id": "shop/front",
+            "kind": "wall",
+            "positionCm": [0, 0, 0],
+            "sizeCm": [1200, 30, 400],
+            "level": 1,
+            "yawDegrees": 0,
+            "openings": [
+              {
+                "id": "entry",
+                "kind": "door",
+                "centerCm": 700,
+                "widthCm": 200,
+                "heightCm": 240,
+                "sillCm": 0
+              },
+              {
+                "id": "display",
+                "kind": "window",
+                "centerCm": 250,
+                "widthCm": 300,
+                "heightCm": 220,
+                "sillCm": 90
+              }
+            ]
+          },
+          {
+            "id": "shop/floor",
+            "kind": "floor",
+            "positionCm": [0, 600, -25],
+            "sizeCm": [1200, 1230, 25],
+            "level": 1,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/stairs",
+            "kind": "stairs",
+            "positionCm": [365, 620, 0],
+            "sizeCm": [720, 220, 400],
+            "level": 1,
+            "yawDegrees": 90,
+            "stepCount": 22
+          },
+          {
+            "id": "shop/west-1",
+            "kind": "wall",
+            "positionCm": [-585, 600, 0],
+            "sizeCm": [1170, 30, 400],
+            "level": 1,
+            "yawDegrees": 90,
+            "openings": [
+              {
+                "id": "display",
+                "kind": "window",
+                "centerCm": 440,
+                "widthCm": 580,
+                "heightCm": 220,
+                "sillCm": 90
+              }
+            ]
+          },
+          {
+            "id": "shop/east-1",
+            "kind": "wall",
+            "positionCm": [585, 600, 0],
+            "sizeCm": [1170, 30, 400],
+            "level": 1,
+            "yawDegrees": 90
+          },
+          {
+            "id": "shop/back-1",
+            "kind": "wall",
+            "positionCm": [0, 1200, 0],
+            "sizeCm": [1200, 30, 400],
+            "level": 1,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/west-2",
+            "kind": "wall",
+            "positionCm": [-585, 600, 400],
+            "sizeCm": [1170, 30, 400],
+            "level": 2,
+            "yawDegrees": 90,
+            "openings": [
+              {
+                "id": "display",
+                "kind": "window",
+                "centerCm": 440,
+                "widthCm": 580,
+                "heightCm": 220,
+                "sillCm": 90
+              }
+            ]
+          },
+          {
+            "id": "shop/east-2",
+            "kind": "wall",
+            "positionCm": [585, 600, 400],
+            "sizeCm": [1170, 30, 400],
+            "level": 2,
+            "yawDegrees": 90
+          },
+          {
+            "id": "shop/back-2",
+            "kind": "wall",
+            "positionCm": [0, 1200, 400],
+            "sizeCm": [1200, 30, 400],
+            "level": 2,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/upper-front",
+            "kind": "wall",
+            "positionCm": [0, 0, 400],
+            "sizeCm": [1200, 30, 400],
+            "level": 2,
+            "yawDegrees": 0,
+            "openings": [
+              {
+                "id": "display",
+                "kind": "window",
+                "centerCm": 330,
+                "widthCm": 400,
+                "heightCm": 220,
+                "sillCm": 90
+              },
+              {
+                "id": "office",
+                "kind": "window",
+                "centerCm": 870,
+                "widthCm": 400,
+                "heightCm": 220,
+                "sillCm": 90
+              }
+            ]
+          },
+          {
+            "id": "shop/deck-west",
+            "kind": "floor",
+            "positionCm": [-165.0, 600.0, 375],
+            "sizeCm": [810, 1170, 25],
+            "level": 2,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/deck-east",
+            "kind": "floor",
+            "positionCm": [530.0, 600.0, 375],
+            "sizeCm": [80, 1170, 25],
+            "level": 2,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/deck-front",
+            "kind": "floor",
+            "positionCm": [365.0, 137.5, 375],
+            "sizeCm": [250, 245, 25],
+            "level": 2,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/deck-landing",
+            "kind": "floor",
+            "positionCm": [365.0, 1082.5, 375],
+            "sizeCm": [250, 205, 25],
+            "level": 2,
+            "yawDegrees": 0
+          },
+          {
+            "id": "shop/rail",
+            "kind": "low_wall",
+            "positionCm": [230, 620, 400],
+            "sizeCm": [720, 10, 100],
+            "level": 2,
+            "yawDegrees": 90
+          },
+          {
+            "id": "shop/roof",
+            "kind": "floor",
+            "positionCm": [0, 600, 800],
+            "sizeCm": [1200, 1230, 25],
+            "level": 3,
+            "yawDegrees": 0
+          }
+        ]
+      }
+    </script>
+    <dialog id="cityEditor" aria-label="单栋建筑详情"></dialog>
+    <dialog id="facadeEditor" aria-label="现代城市立面拼装"></dialog>
+    <dialog id="rainBrowser" aria-label="街区资产浏览器"></dialog>
+    <script src="Scripts/LevelControl/Web/city_catalog.js"></script>
+    <script src="Scripts/LevelControl/Web/city_footprint.js"></script>
+    <script src="Scripts/LevelControl/Web/city_access.js"></script>
+    <script src="Scripts/LevelControl/Web/city_plan.js"></script>
+    <script src="Scripts/LevelControl/Web/city_program.js"></script>
+    <script src="Scripts/LevelControl/Web/city_patterns.js"></script>
+    <script src="Scripts/LevelControl/Web/city_gray.js"></script>
+    <script src="Scripts/LevelControl/Web/city_gray_drawing.js"></script>
+    <script src="Scripts/LevelControl/Web/city_plan_ai.js"></script>
+    <script src="Scripts/LevelControl/Web/city_plan_symbols.js"></script>
+    <script src="Scripts/LevelControl/Web/city_facade_finish.js"></script>
+    <script src="Scripts/LevelControl/Web/city_form.js"></script>
+    <script src="Scripts/LevelControl/Web/city_skins.js"></script>
+    <script src="Scripts/LevelControl/Web/city_parts.js"></script>
+    <script src="Scripts/LevelControl/Web/city_roof.js"></script>
+    <script src="Scripts/LevelControl/Web/city_recipe.js"></script>
+    <script src="Scripts/LevelControl/Web/city_kit.js"></script>
+    <script src="Scripts/LevelControl/Web/city_kit_layout.js"></script>
+    <script src="Scripts/LevelControl/Web/city_pbr.js"></script>
+    <script src="Scripts/LevelControl/Web/city_view.js"></script>
+    <script src="Scripts/LevelControl/Web/city_trial.js"></script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        clone = structuredClone,
+        uid = () => crypto.randomUUID().slice(0, 12);
+      const example = JSON.parse($('shop-data').textContent);
+      const exampleIds = new Set(example.components.map(c => c.id));
+      const practice = new URLSearchParams(location.search).get('practice');
+      const isolated = practice === 'steps' || practice === 'shop';
+      const front = 'shop/front',
+        keys = ['wall', 'door_wall', 'window_wall'],
+        online = !isolated && location.protocol === 'http:';
+      const titles = {
+        wall: '墙体',
+        arc_wall: '圆弧墙',
+        door_wall: '门墙',
+        window_wall: '窗墙',
+        stairs: '直梯',
+        floor: '地面 / 楼板',
+        platform: '高台',
+        ramp: '坡道',
+        line: '墙线',
+        low_wall: '矮墙',
+        asset_mesh: '库件',
+        city_building: '参数建筑',
+        city_kit: '立面拼装',
+        box: '方块',
+      };
+      const objects = new Map(),
+        cache = new Map(),
+        undo = [],
+        redo = [];
+      let draft = { revision: 0, versions: {} },
+        selection = [],
+        tool = 'pick',
+        street = null,
+        catalog = [],
+        packages = [],
+        pending = false,
+        drag = null,
+        extras = {},
+        changed = new Set(),
+        removed = new Set(),
+        sketch = [],
+        treeKey = '';
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+      const arr = () => Array.from(objects.values()),
+        current = () => objects.get(selection[0]);
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+        rad = (d) => (d * Math.PI) / 180,
+        round = (v) => Math.round(v * 1000) / 1000;
+      const snap = (v) => round(Math.round(v / +$('snap').value) * +$('snap').value);
+      function note(message, bad = false) {
+        $('note').textContent = message;
+        $('note').className = 'flex' + (bad ? ' warn' : '');
+      }
+      function report(e) {
+        note(e.message || e, true);
+        if ($('library').open) $('kitNote').textContent = e.message;
+        if (window.StreetCanvas?.active) $('roadNote').textContent = e.message;
+      }
+      window.addEventListener('unhandledrejection', (e) => report(e.reason));
+      window.addEventListener('error', (e) => report(e.error || e.message));
+      function point(c) {
+        let p = [...(c.positionCm || [0, 0, 0])];
+        p[2] = c.elevationCm ?? p[2];
+        return p;
+      }
+      function size(c) {
+        const def = {
+          floor: [1000, 1000, 30],
+          platform: [1000, 1000, 30],
+          stairs: [1800, 240, 400],
+          ramp: [400, 200, 100],
+          wall: [1000, 30, 400],
+          arc_wall: [1000, 30, 400],
+          low_wall: [600, 30, 95],
+          pillar: [80, 80, 400],
+          round_pillar: [80, 80, 400],
+        };
+        let s = [
+          ...(c.sizeCm || def[keys.includes(c.kind) ? 'wall' : c.kind] || c.sourceSizeCm || [100, 100, 100]),
+        ];
+        ['lengthCm', 'widthCm', 'heightCm'].forEach((k, i) => {
+          if (c[k] != null) s[i] = c[k];
+        });
+        if (c.thicknessCm != null && c.kind !== 'ramp')
+          s[['floor', 'platform'].includes(c.kind) ? 2 : 1] = c.thicknessCm;
+        if (c.kind === 'arc_wall') s[0] = c.radiusCm * rad(Math.abs(c.sweepDegrees));
+        return s;
+      }
+      function resize(c, s) {
+        if (c.kind === 'asset_mesh' && c.planFootprintsCm) {
+          const [l, w] = size(c);
+          if (l !== s[0] || w !== s[1])
+            c.planFootprintsCm = c.planFootprintsCm.map((ring) =>
+              ring.map(([x, y]) => [x * (s[0] / l), y * (s[1] / w)]),
+            );
+        }
+        c.sizeCm = s;
+        for (const k of ['lengthCm', 'widthCm', 'heightCm', 'thicknessCm'])
+          if (k !== 'thicknessCm' || c.kind !== 'ramp') delete c[k];
+      }
+      function world(c, x = 0, y = 0, z = 0) {
+        let p = point(c),
+          a = rad(c.yawDegrees || 0);
+        return [p[0] + x * Math.cos(a) - y * Math.sin(a), p[1] + x * Math.sin(a) + y * Math.cos(a), p[2] + z];
+      }
+      function local(c, p) {
+        let o = point(c),
+          a = rad(c.yawDegrees || 0),
+          x = p[0] - o[0],
+          y = p[1] - o[1];
+        return [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)];
+      }
+      function holes(c) {
+        if (c.openings) return c.openings;
+        let d = c.kind === 'door_wall';
+        return d || c.kind === 'window_wall'
+          ? [
+              {
+                id: 'legacy',
+                kind: d ? 'door' : 'window',
+                centerCm: size(c)[0] / 2,
+                widthCm: c.openingWidthCm ?? (d ? 320 : 200),
+                heightCm: c.openingHeightCm ?? (d ? 300 : 180),
+                sillCm: d ? 0 : (c.sillHeightCm ?? 95),
+              },
+            ]
+          : [];
+      }
+      function bounds(c) {
+        const [l, w, h] = size(c);
+        let edge = 0;
+        return holes(c)
+          .map((o) => {
+            const x = o.anchor === 'right' ? l - o.centerCm : o.centerCm;
+            return { ...o, x, a: x - o.widthCm / 2, b: x + o.widthCm / 2, top: (o.sillCm || 0) + o.heightCm };
+          })
+          .sort((a, b) => a.a - b.a)
+          .map((o) => {
+            if (
+              o.a < 1 ||
+              o.b > l - 1 ||
+              o.a < edge ||
+              o.top > h ||
+              o.widthCm < 1 ||
+              o.heightCm < 1 ||
+              o.sillCm < 0
+            )
+              throw Error('洞口重叠或超出墙体，请调整尺寸');
+            edge = o.b;
+            return o;
+          });
+      }
+      const arcCount = (c) => c.segments === undefined ? Math.ceil(Math.abs(c.sweepDegrees) / 5) : c.segments;
+      const shaped = (c) => c.kind === 'arc_wall' || c.kind === 'city_building' || c.kind === 'city_kit' || c.kind === 'lot' ||
+        (c.kind === 'asset_mesh' && c.planFootprintsCm != null);
+      function openRing(ring) {
+        const [x, y] = ring[0], [u, v] = ring.at(-1);
+        return x === u && y === v ? ring.slice(0, -1) : ring;
+      }
+      function validateFootprints(polygons) {
+        if (!Array.isArray(polygons) || !polygons.length) throw Error('请提供非空的凸多边形数组');
+        for (const polygon of polygons) {
+          if (!Array.isArray(polygon) || polygon.length < 3 || polygon.some((p) =>
+            !Array.isArray(p) || p.length !== 2 || p.some((n) => !Number.isFinite(n) || Math.abs(n) > 1e6)))
+            throw Error('每片轮廓至少需要三个 [x,y] 顶点');
+          const ring = openRing(polygon);
+          let turn = 0;
+          for (let i = 0; i < ring.length; i++) {
+            const [x, y] = ring[i], [a, b] = ring.at(i - 1), [e, f] = ring[(i + 1) % ring.length];
+            const cross = (x - a) * (f - y) - (y - b) * (e - x),
+              dot = (x - a) * (e - x) + (y - b) * (f - y);
+            if (dot > 0 && Math.abs(cross) <= 1e-12 * dot) continue;
+            if ((cross === 0 && dot <= 0) || cross * turn < 0) throw Error('请按顺序提供简单凸多边形');
+            turn += Math.atan2(cross, dot);
+          }
+          if (Math.abs(Math.abs(turn) - 2 * Math.PI) > 2 * Math.PI * 1e-9)
+            throw Error('轮廓须闭合成单个简单凸多边形');
+        }
+      }
+      function validate(c) {
+        if (typeof c.id !== 'string' || !c.id || c.id.length > 96) throw Error('请提供稳定构件 ID');
+        if ('editorHidden' in c && typeof c.editorHidden !== 'boolean') throw Error('editorHidden 须为布尔值');
+        for (const field of ['editorLabel', 'editorGroup'])
+          if (field in c && typeof c[field] !== 'string') throw Error(field + ' 须为字符串');
+        if (c.kind === 'line') {
+          if (![...c.a, ...c.b].every(Number.isFinite) || Math.hypot(c.a[0] - c.b[0], c.a[1] - c.b[1]) < 1)
+            throw Error('请拖出一条有效墙线');
+          return;
+        }
+        if (c.kind === 'arc_wall') {
+          const n = arcCount(c);
+          if ('sizeCm' in c && (!Array.isArray(c.sizeCm) || c.sizeCm.length !== 3 ||
+              c.sizeCm.some((v) => !Number.isFinite(v) || v < 1 || v > 100000)))
+            throw Error('圆弧尺寸须为 [外弧长, 墙厚, 高度]，单位 cm');
+          if (!Number.isFinite(c.radiusCm) || c.radiusCm <= size(c)[1] || c.radiusCm > 100000)
+            throw Error('圆弧外半径须大于墙厚且不超过 100000 cm');
+          if (!Number.isFinite(c.sweepDegrees) || !c.sweepDegrees || Math.abs(c.sweepDegrees) > 360 ||
+              Math.abs(c.yawDegrees ?? 0) > 360)
+            throw Error('起始角和扫角限 ±360°，扫角不能为零');
+          if (!Number.isInteger(n) || n < 1 || n > 512 || Math.abs(c.sweepDegrees) / n >= 180)
+            throw Error('弦段数须为 1–512 的整数，每段小于 180°');
+          if (c.openings || c.refinement || c.moduleCm != null) throw Error('圆弧墙仅支持弦段分段');
+        }
+        if (c.kind === 'city_building' || c.cityPaint) CityRecipe.validate(c);
+        if (c.kind === 'city_kit') CityKitLayout.validate(c);
+        if (c.kind === 'city_building' || c.kind === 'city_kit' || (c.kind === 'asset_mesh' && 'planFootprintsCm' in c))
+          validateFootprints(c.planFootprintsCm);
+        if (
+          ![...point(c), ...size(c), c.yawDegrees ?? 0].every(Number.isFinite) ||
+          size(c).some((n) => n < 1 || n > 100000)
+        )
+          throw Error('尺寸或坐标无效');
+        if (
+          c.kind === 'stairs' &&
+          (!Number.isInteger(c.stepCount ?? 1) || (c.stepCount ?? 1) < 1 || (c.stepCount ?? 1) > 128)
+        )
+          throw Error('踏步数应为 1–128 的整数');
+        if (keys.includes(c.kind)) bounds(c);
+      }
+      // 局部凸片统一转为世界底环。相邻凸片的共边不画轮廓，也不挤出内部立面。
+      function prisms(c, w, h) {
+        let rings;
+        if (c.kind === 'arc_wall') {
+          const n = arcCount(c), step = rad(c.sweepDegrees) / n;
+          const section = Array.from({ length: n + 1 }, (_, i) => {
+            const a = i === n && Math.abs(c.sweepDegrees) === 360 ? 0 : i * step;
+            return [c.radiusCm, c.radiusCm - w].map((r) => [r * Math.cos(a), r * Math.sin(a)]);
+          });
+          rings = section.slice(1).map(([outer, inner], i) => [section[i][0], outer, inner, section[i][1]]);
+        } else rings = c.planFootprintsCm.map(openRing);
+        const shared = new Map();
+        return rings.map((points, index) => {
+          // 统一绕序，避免顺逆时针混合导致 Canvas 填充抵消。
+          const area = points.reduce((sum, [x, y], i) => sum + points.at(i - 1)[0] * y - points.at(i - 1)[1] * x, 0);
+          const ring = (area < 0 ? [...points].reverse() : points).map(([x, y]) => world(c, x, y));
+          const outer = ring.map(() => true);
+          ring.forEach((p, i) => {
+            const q = ring[(i + 1) % ring.length], other = shared.get(q + '/' + p);
+            if (other) outer[i] = other.outer[other.i] = false;
+            else shared.set(p + '/' + q, { outer, i });
+          });
+          const roof = index && c.kind === 'city_building' && !c.cityMassing && !c.cityLotFit?.survey ? CityRecipe.height(c.cityForm,c.cityForm.annexFloors) : h;
+          return { ring, outer, s: [0, 0, roof], role: c.role || c.kind };
+        });
+      }
+      // 同一局部切分驱动两个视图。平面图保留宿主轮廓，轴测视图显示净洞。
+      function geometry(c) {
+        if (c.kind === 'line') return [];
+        const [l, w, h] = size(c),
+          out = [];
+        if (shaped(c)) return prisms(c, w, h);
+        function box(x, y, z, a, b, d, role) {
+          if (a > 1e-7 && d > 0)
+            out.push({
+              p: world(c, x, y, z),
+              s: [a, b, d],
+              a: rad(c.yawDegrees || 0),
+              role: role || c.role || c.kind,
+            });
+        }
+        if (keys.includes(c.kind)) {
+          let pos = 0,
+            open = bounds(c);
+          function pier(end, reverse = false) {
+            let x = pos,
+              widths = [];
+            if (c.refinement)
+              for (let m of [400, 200, 100])
+                while (end - x >= m) {
+                  widths.push(m);
+                  x += m;
+                }
+            if (end > x) widths.push(end - x);
+            if (reverse) widths.reverse();
+            for (const t of widths) {
+              box(pos + (t - l) / 2, 0, 0, t, w, h, c.refinement && t < 100 ? 'gap' : 'wall');
+              pos += t;
+            }
+          }
+          for (let o of open) {
+            pier(o.a);
+            box(o.x - l / 2, 0, 0, o.widthCm, w, o.sillCm || 0);
+            box(o.x - l / 2, 0, o.top, o.widthCm, w, h - o.top);
+            if (c.refinement) {
+              for (let x of [o.a - 5, o.b])
+                if (x >= 0 && x <= l - 5)
+                  box(x + 2.5 - l / 2, -w / 2 - 2, o.sillCm || 0, 5, 4, o.heightCm, 'trim');
+              if (o.top + 5 <= h) box(o.x - l / 2, -w / 2 - 2, o.top, o.widthCm, 4, 5, 'trim');
+            }
+            pos = o.b;
+          }
+          pier(l, open.length === 1 && open[0].x === l / 2 && (l - pos) % 400 === 100);
+        } else if (c.kind === 'stairs') {
+          let n = c.stepCount || Math.ceil(h / 18);
+          for (let i = 0; i < n; i++) box(((i + 0.5) * l) / n - l / 2, 0, 0, l / n, w, (h * (i + 1)) / n);
+        } else box(0, 0, 0, l, w, h);
+        return out;
+      }
+      function boxes(c) {
+        if (!cache.has(c)) cache.set(c, geometry(c));
+        return cache.get(c);
+      }
+      function setObject(c) {
+        cache.delete(objects.get(c.id));
+        objects.set(c.id, c);
+      }
+      function level(c) {
+        return c.level || Math.max(1, Math.floor(point(c)[2] / 400) + 1);
+      }
+      function onLevel(c) {
+        return $('level').value === 'all' || level(c) <= +$('level').value;
+      }
+      function visible(c) {
+        return c.editorHidden !== true && onLevel(c);
+      }
+      const plan = $('plan'),
+        model = $('model'),
+        white = $('white'),
+        ctx = plan.getContext('2d');
+      let cam = { x: 0, y: 450, scale: 0.26, az: -0.58, tilt: 0.55, zoom: 1 },
+        pendingPaint = 0;
+      function dimensions(canvas) {
+        let w = canvas.clientWidth,
+          h = canvas.clientHeight,
+          d = Math.min(window.devicePixelRatio, 2);
+        if (canvas.width !== Math.round(w * d) || canvas.height !== Math.round(h * d)) {
+          canvas.width = Math.round(w * d);
+          canvas.height = Math.round(h * d);
+        }
+        return [w, h, d];
+      }
+      function screen([x, y]) {
+        return [
+          plan.clientWidth / 2 + (x - cam.x) * cam.scale,
+          plan.clientHeight / 2 - (y - cam.y) * cam.scale,
+        ];
+      }
+      function toWorld([x, y]) {
+        return [
+          (x - plan.clientWidth / 2) / cam.scale + cam.x,
+          (plan.clientHeight / 2 - y) / cam.scale + cam.y,
+        ];
+      }
+      // 聚焦只改变本机取景。切换画布尺寸时按稳定 ID 重新取当前轮廓，不改草案或选择。
+      let focusedIds = [], manualView = false;
+      const viewItems = () => {
+        if(window.TerrainEditor?.active)return TerrainEditor.items();
+        const list=window.ParcelEditor?.active?ParcelEditor.items():window.StreetCanvas?.items()??arr();
+        const items=window.TerrainEditor?.project(list)??list;
+        return window.LevelScene?.project(items)??items;
+      };
+      function fit() {
+        focusedIds = [];
+        frame(viewItems().filter(visible).concat(window.CityWhite?.lots()||[]), false);
+      }
+      const districtMap=new Image();
+      let showDistrictMap=false;
+      function setupDistrict(){
+        if(!street?.district||$('districtFocus'))return;
+        document.title='武昌 · 参数建筑 | 关卡编辑器';
+        document.querySelector('.document').textContent='武昌 · 独立关卡';
+        const toolbar=$('focusSelection');
+        const button=(key,title,click)=>{
+          const b=document.createElement('button');
+          b.id=key;b.textContent=title;b.onclick=click;
+          toolbar.parentElement.insertBefore(b,toolbar);
+          return b;
+        };
+        button('districtFocus','P2 红框',()=>{
+          frame(arr().filter(c=>c.cityForm?.priority==='P2'),true);
+          cam.az=0;cam.tilt=1.23;cam.zoom=1/.79;cam.modelZ=0;manualView=true;paint();
+        });
+        const mapButton=button('districtMap','底图',()=>{
+          showDistrictMap=!showDistrictMap;
+          mapButton.classList.toggle('on',showDistrictMap);paint();
+        });
+        mapButton.classList.toggle('on',showDistrictMap);
+        mapButton.title='叠加原始底图以对照道路。底图上的旧路不参与 UE 装配。';
+        button('districtNorth','对齐俯视',()=>{
+          cam.az=0;cam.tilt=Math.PI/2;cam.zoom=1/.79;cam.modelZ=0;paint();
+        });
+        districtMap.onload=()=>paint();
+        if(online)districtMap.src='/district-base.jpg';
+        $('level').value='all';
+        cam.az=0;cam.tilt=1.15;
+        note('武昌 · 橙色 P2，蓝灰 P3。双击楼栋查看原体块，点「对齐俯视」可对照两个视窗。');
+      }
+      function focusSelection(ids = selection) {
+        const items = ids.map((id) => objects.get(id)).filter((c) => c && visible(c));
+        if (!items.length) {
+          note(ids.length ? '所选构件已隐藏或在当前楼层范围之外。' : '请先选择要聚焦的构件。');
+          return;
+        }
+        focusedIds = items.map((c) => c.id);
+        frame(items, true);
+        note('已聚焦 ' + items.length + ' 项 · 点击「居中」返回全景');
+      }
+      function frame(items, focused) {
+        manualView = false;
+        $('focusSelection').classList.toggle('on', focused);
+        const points = items
+          .flatMap((c) =>
+            c.kind === 'line'
+              ? [c.a, c.b]
+              : shaped(c) ? boxes(c).flatMap((b) => b.ring)
+              : [
+                  [-1, -1],
+                  [-1, 1],
+                  [1, -1],
+                  [1, 1],
+                ].map(([x, y]) => world(c, (x * size(c)[0]) / 2, (y * size(c)[1]) / 2)),
+          );
+        if (!points.length) {
+          paint();
+          return;
+        }
+        const range = (i) => points.reduce(([lo, hi], p) =>
+          [Math.min(lo, p[i]), Math.max(hi, p[i])], [Infinity, -Infinity]);
+        const [a, b] = range(0),
+          [c, d] = range(1);
+        cam.x = (a + b) / 2;
+        cam.y = (c + d) / 2;
+        cam.scale = clamp(
+          Math.min(
+            ((plan.clientWidth || model.clientWidth || white.clientWidth) * 0.79) / Math.max(focused ? 1 : 100, b - a),
+            ((plan.clientHeight || model.clientHeight || white.clientHeight) * 0.72) / Math.max(focused ? 1 : 650, d - c),
+          ),
+          0.001,
+          focused ? 5 : 3,
+        );
+        cam.zoom = 1;
+        delete cam.modelZ;
+        if (focused || white.clientWidth || (items.some(shaped) && model.clientWidth)) {
+          const low = range(2)[0],
+            high = Math.max(...items.map((v) => v.kind === 'line' ? Math.max(v.a[2], v.b[2]) : point(v)[2] + size(v)[2])),
+            span = Math.hypot(b - a, d - c);
+          cam.modelZ = (low + high) / 2;
+          // 在当前轴测角度投影轮廓的横向跨度和纵深，避免高楼顶部或多选两端被裁切。
+          let width = span, depth = span;
+          if (focused) {
+            width = depth = 1;
+            const cs = Math.cos(cam.az), sn = Math.sin(cam.az);
+            for (const [x, y] of points) {
+              const dx = x - cam.x, dy = y - cam.y;
+              width = Math.max(width, 2 * Math.abs(cs * dx - sn * dy));
+              depth = Math.max(depth, 2 * Math.abs(sn * dx + cs * dy));
+            }
+          }
+          cam.zoom = Math.min((model.clientWidth || white.clientWidth || plan.clientWidth) / width,
+            (model.clientHeight || white.clientHeight || plan.clientHeight) / (depth * Math.sin(cam.tilt) + (high - low) * Math.cos(cam.tilt))) / cam.scale;
+        }
+        paint();
+      }
+      function path(points, color, width = 1, fill = null) {
+        if (!points.length) return;
+        ctx.beginPath();
+        for (const p of points) ctx.lineTo(...p);
+        if (fill) {
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        ctx.lineWidth = width;
+        ctx.strokeStyle = color;
+        ctx.stroke();
+      }
+      function line(points, color, width = 1) {
+        path(points.map(screen), color, width);
+      }
+      function dot(p, color, r = 4) {
+        ctx.beginPath();
+        ctx.arc(...screen(p), r, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      function label(p, t, color = '#343739') {
+        ctx.font = '12px Segoe UI,Microsoft YaHei';
+        ctx.fillStyle = '#fafaf9f2';
+        ctx.fillRect(p[0] - ctx.measureText(t).width / 2 - 4, p[1] - 10, ctx.measureText(t).width + 8, 19);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.fillText(t, p[0], p[1] + 4);
+      }
+      // 构件以新对象替换。只缓存当前投影下的路径，编辑一项不重算其他凸片。
+      let planProjection = '', planPaths = new WeakMap();
+      function drawFootprint(c, ink, fill, active) {
+        let paths = planPaths.get(c);
+        if (!paths) {
+          const area = new Path2D(), outline = new Path2D();
+          const left = plan.clientWidth / 2, top = plan.clientHeight / 2;
+          for (const { ring, outer } of boxes(c)) {
+            const pts = ring.map(([x, y]) => [left + (x - cam.x) * cam.scale, top - (y - cam.y) * cam.scale]);
+            area.moveTo(...pts[0]);
+            for (let i = 1; i < pts.length; i++) area.lineTo(...pts[i]);
+            area.closePath();
+            for (let i = 0; i < pts.length; i++) {
+              if (!outer[i]) continue;
+              outline.moveTo(...pts[i]);
+              outline.lineTo(...pts[(i + 1) % pts.length]);
+            }
+          }
+          paths = { area, outline };
+          planPaths.set(c, paths);
+        }
+        ctx.fillStyle = fill;
+        ctx.fill(paths.area);
+        ctx.lineWidth = active ? 2 : 1;
+        ctx.strokeStyle = ink;
+        ctx.stroke(paths.outline);
+      }
+      function planView() {
+        const [w, h, d] = dimensions(plan);
+        if (!w) return;
+        const projection = [w, h, cam.x, cam.y, cam.scale].join('/');
+        if (planProjection !== projection) {
+          planProjection = projection;
+          planPaths = new WeakMap();
+        }
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        window.TerrainEditor?.map(ctx);
+        let grid = +$('snap').value;
+        while (grid * cam.scale < 12) grid *= 2;
+        const [x, y] = toWorld([0, h]),
+          [x2, y2] = toWorld([w, 0]);
+        for (let i = Math.ceil(x / grid); i <= x2 / grid; i++)
+          line(
+            [
+              [i * grid, y],
+              [i * grid, y2],
+            ],
+            i % 5 ? '#e9ebeb' : '#d8dadb',
+          );
+        for (let i = Math.ceil(y / grid); i <= y2 / grid; i++)
+          line(
+            [
+              [x, i * grid],
+              [x2, i * grid],
+            ],
+            i % 5 ? '#e9ebeb' : '#d8dadb',
+          );
+        line(
+          [
+            [0, y],
+            [0, y2],
+          ],
+          '#9caaa0',
+        );
+        line(
+          [
+            [x, 0],
+            [x2, 0],
+          ],
+          '#d0b9ac',
+        );
+        ctx.setLineDash([5, 4]);
+        if(street?.district&&showDistrictMap&&districtMap.naturalWidth){
+          const [left,top,w0,h0]=street.district.map;
+          ctx.save();ctx.globalAlpha=.88;
+          ctx.drawImage(districtMap,...screen([left,top]),w0*cam.scale,h0*cam.scale);
+          ctx.restore();
+        }
+        for (const shape of sketch) {
+          const pts = shape.pointsCm || [],
+            [a, b] = pts;
+          if (!b) continue;
+          if (shape.kind === 'rectangle') line([a, [b[0], a[1]], b, [a[0], b[1]], a], '#738193', 1.5);
+          else if (shape.kind === 'pen' && shape.handlesCm?.length === pts.length) {
+            ctx.beginPath();
+            ctx.moveTo(...screen(a));
+            for (let i = 1; i < pts.length; i++) {
+              let u = pts[i - 1].map((x, j) => x + shape.handlesCm[i - 1][j]),
+                v = pts[i].map((x, j) => x - shape.handlesCm[i][j]);
+              ctx.bezierCurveTo(...screen(u), ...screen(v), ...screen(pts[i]));
+            }
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#738193';
+            ctx.stroke();
+          } else line([...pts, a], '#738193', 1.5);
+        }
+        ctx.setLineDash([5, 4]);
+        for (const lot of window.CityWhite?.lots() || []) {
+          const [l, b] = size(lot);
+          const chosen = CityWhite.isLot(lot.id);
+          const inset = [[-1,1],[1,1],[1,-1],[-1,-1]].map(
+            ([x,y]) => screen(world(lot,x*l/2,y*b/2)));
+          const ink = chosen ? '#2b2e2e' : '#8c9a99', fill = chosen ? '#ffe30080' : '#ddeae442';
+          if (shaped(lot)) {
+            ctx.setLineDash([]);
+            drawFootprint(lot,ink,fill,chosen);
+            ctx.setLineDash([5,4]);
+            if (chosen && Math.min(l,b)*cam.scale>32) {
+              const preview = CityWhite.lotOutline(lot.id);
+              if (preview) path(preview.map(screen),'#413b20',1.3,'#ffe00050');
+            }
+          } else path(inset,ink,chosen?2:1,fill);
+          if (chosen||Math.min(l,b)*cam.scale>32){
+            const mark=lot.terrace&&Math.min(l,b)*cam.scale>86?' · '+(lot.terrace.levelCm/100).toFixed(2)+' m':'';
+            label(screen(point(lot)),lot.lotNumber+mark,chosen?'#242628':'#536262');
+          }
+        }
+        ctx.setLineDash([]);
+        const visibleItems = viewItems()
+          .filter(visible)
+          .sort((a, b) => rank(a) - rank(b));
+        for (const c of visibleItems) {
+          if(c.generatedBy==='street'&&c.role==='terrace')continue;
+          let active = selection.includes(c.id) || window.LevelScene?.highlight(c.id),
+            ink = active ? '#282a2b' : '#474e52',
+            fill = active
+              ? '#ffe300'
+              : { road: '#b7bcbe', walk: '#dadede', bike:'#adc8c3', marking:'#ffffff', curb:'#8e9698',
+                  fixture:'#68707a', crown: '#8dc6a5', floor: '#eef2f4', stairs: '#c0c8cd' }[
+                  c.role || c.kind
+                ] || '#a5acad';
+          if(!active&&window.LevelStyle)fill=LevelStyle.planFill(c,fill,ctx);
+          if(!active&&c.cityLotFit?.survey){
+            const red=c.cityForm.priority==='P2';
+            fill=red?'#e58d4c':'#8ca6bd';
+            ink=red?'#a64723':'#49667f';
+          }else if(!active&&street?.district&&c.generatedBy==='street'){
+            fill=ink=({walk:'#c9d1d3',curb:'#a2aeae',marking:c.streetPart==='center'?'#ffd36b':'#ffffff',bike:'#acc6ba'})[c.role]||'#637479';
+          }
+          if (c.kind === 'line') {
+            line([c.a, c.b], ink, 3);
+            dot(c.a, ink);
+            dot(c.b, ink);
+            label(
+              screen(c.a.map((v, i) => (v + c.b[i]) / 2)),
+              round(Math.hypot(c.a[0] - c.b[0], c.a[1] - c.b[1])) + ' cm',
+            );
+            continue;
+          }
+          if (shaped(c)) {
+            drawFootprint(c, !active && c.generatedBy==='street' ? fill : ink, fill, active);
+            continue;
+          }
+          let [l, b, h] = size(c);
+          const rect = (x, y, a, f) =>
+            [world(c, x, y), world(c, a, y), world(c, a, f), world(c, x, f)].map(screen);
+          if (c.role === 'crown') {
+            dot(point(c), fill, Math.max(3, (l * cam.scale) / 2));
+            continue;
+          }
+          path(rect(-l / 2, -b / 2, l / 2, b / 2), ink, active ? 2 : 1, fill);
+          if (c.kind === 'stairs') {
+            let n = c.stepCount || Math.ceil(h / 18);
+            for (let i = 1; i < n; i++)
+              line([world(c, (i * l) / n - l / 2, -b / 2), world(c, (i * l) / n - l / 2, b / 2)], ink, 0.8);
+            line([world(c, -l * 0.42), world(c, l * 0.42), world(c, l * 0.35, b * 0.12)], ink, 2);
+          }
+          if (keys.includes(c.kind))
+            for (const o of bounds(c)) {
+              let color = o.kind === 'door' ? '#d58032' : '#2178b5',
+                a = o.a - l / 2,
+                e = o.b - l / 2;
+              path(rect(a, -b / 2, e, b / 2), color, 2, o.kind === 'door' ? '#fff3df' : '#c6eaff');
+              if (o.kind === 'door') {
+                ctx.setLineDash([4, 3]);
+                line(
+                  Array.from({ length: 21 }, (_, i) =>
+                    world(
+                      c,
+                      a + o.widthCm * Math.cos((i * Math.PI) / 40),
+                      o.widthCm * Math.sin((i * Math.PI) / 40),
+                    ),
+                  ),
+                  color,
+                );
+                ctx.setLineDash([]);
+                line([world(c, a), world(c, a, o.widthCm)], color);
+              } else line([world(c, a), world(c, e)], color);
+              dot(world(c, o.x - l / 2), color, 4);
+            }
+          if (active && keys.includes(c.kind)) {
+            let a = world(c, -l / 2),
+              e = world(c, l / 2);
+            dot(a, ink);
+            dot(e, ink);
+            label(screen(world(c, 0, -b / 2 - 24 / cam.scale)), round(l) + ' cm', ink);
+          }
+        }
+        if(street?.district?.redCm){
+          const red=street.district.redCm;
+          ctx.save();ctx.setLineDash([7,4]);line([...red,red[0]],'#df3828',1.8);ctx.restore();
+        }
+        if (drag?.type === 'line') line([drag.a, drag.b], '#c18c00', 3);
+        if (drag?.type === 'arc_wall') {
+          const c = newArc(drag);
+          if (c.radiusCm > 30) {
+            drawFootprint(c, '#282a2b', '#ffe300', true);
+            cache.delete(c);
+            label(screen(drag.a), 'R ' + round(c.radiusCm) + ' cm');
+          }
+          line([drag.a, drag.b], '#c18c00', 1);
+        }
+        if (drag?.type === 'select') {
+          let [x, y] = screen(drag.a),
+            [a, b] = screen(drag.b);
+          ctx.fillStyle = '#f1ce0040';
+          ctx.fillRect(x, y, a - x, b - y);
+        }
+        window.LevelScene?.trace();
+        window.CityEditor?.gradeMap(ctx);
+        window.StreetCanvas?.overlay(ctx);
+        window.RoadImport?.overlay(ctx);
+        if(window.ParcelEditor?.active)ParcelEditor.overlay(ctx);
+        else if(window.SavedSpaces)SavedSpaces.overlay(ctx,(window.StreetCanvas?.active?StreetCanvas.review():
+          window.TerrainEditor?.active?TerrainEditor.review():draft.streetReview)?.spaces?.filter(s=>!window.BlockPlanner?.active||s.kind!=='park'));
+        if(window.TerrainEditor?.active)TerrainEditor.overlay(ctx);
+        window.LevelTools?.overlay(ctx);
+        window.LevelRegions?.plan(ctx);
+      }
+      function rank(c) {
+        return c.kind === 'floor' || c.role === 'road' || c.role === 'walk' ? 0 : ['stairs','ramp','platform'].includes(c.kind) ? 1 : 2;
+      }
+      const gl = model.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true }),
+        flat = gl ? null : model.getContext('2d');
+      let program, buffer;
+      if (gl) {
+        program = gl.createProgram();
+        for (const [type, src] of [
+          [
+            gl.VERTEX_SHADER,
+            'attribute vec3 p;attribute vec3 rgb;varying vec3 v;void main(){gl_Position=vec4(p,1.);v=rgb;}',
+          ],
+          [gl.FRAGMENT_SHADER, 'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'],
+        ]) {
+          const shader = gl.createShader(type);
+          gl.shaderSource(shader, src);
+          gl.compileShader(shader);
+          gl.attachShader(program, shader);
+        }
+        gl.linkProgram(program);
+        gl.useProgram(program);
+        buffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        for (let [i, key] of ['p', 'rgb'].entries()) {
+          let attr = gl.getAttribLocation(program, key);
+          gl.enableVertexAttribArray(attr);
+          gl.vertexAttribPointer(attr, 3, gl.FLOAT, false, 24, i * 12);
+        }
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthFunc(gl.LEQUAL);
+      }
+      // 在投影三角形内插值深度，选择鼠标下最靠前的实际表面。
+      function faceDepth([x, y], a, b, c) {
+        const u = b[0] - a[0], v = b[1] - a[1], s = c[0] - a[0], t = c[1] - a[1];
+        const det = u * t - v * s;
+        if (Math.abs(det) < 1e-14) return Infinity;
+        const i = ((x - a[0]) * t - (y - a[1]) * s) / det,
+          j = (u * (y - a[1]) - v * (x - a[0])) / det;
+        if (i < -1e-8 || j < -1e-8 || i + j > 1 + 1e-8) return Infinity;
+        return a[2] + i * (b[2] - a[2]) + j * (c[2] - a[2]);
+      }
+      let modelProjection = '', projected = new WeakMap(), uploaded = [], modelGround;
+      function drawBuffers(batches) {
+        // 三角形和线各一次绘制，顺序与构件列表一致。拓扑未变时只上传变化的区间。
+        let triangleCount = 0, lineCount = 0, changed = 0;
+        let rebuild = batches.length !== uploaded.length;
+        for (let i = 0; i < batches.length; i++) {
+          const b = batches[i], old = uploaded[i];
+          triangleCount += b.tris.length;
+          lineCount += b.lines.length;
+          if (old === b) continue;
+          changed++;
+          if (!old || b.tris.length !== old.tris.length || b.lines.length !== old.lines.length) rebuild = true;
+        }
+        if (!changed && !rebuild) return;
+        const data = rebuild || changed > 32 ? new Float32Array(triangleCount + lineCount) : null;
+        let tri = 0, line = triangleCount;
+        for (let i = 0; i < batches.length; i++) {
+          const b = batches[i];
+          if (data) {
+            data.set(b.tris, tri);
+            data.set(b.lines, line);
+          } else if (b !== uploaded[i]) {
+            if (b.tris.length) gl.bufferSubData(gl.ARRAY_BUFFER, tri * 4, b.tris);
+            if (b.lines.length) gl.bufferSubData(gl.ARRAY_BUFFER, line * 4, b.lines);
+          }
+          tri += b.tris.length;
+          line += b.lines.length;
+        }
+        if (data) gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+        uploaded = batches;
+        gl.viewport(0, 0, model.width, model.height);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.POLYGON_OFFSET_FILL);
+        gl.polygonOffset(1, 1);
+        gl.drawArrays(gl.TRIANGLES, 0, triangleCount / 6);
+        gl.drawArrays(gl.LINES, triangleCount / 6, lineCount / 6);
+      }
+      function modelView(pick) {
+        const previousWidth = model.width, previousHeight = model.height;
+        const [w, h, d] = dimensions(model);
+        if (previousWidth !== model.width || previousHeight !== model.height) uploaded = [];
+        if (!w || !h) return;
+        const cs = Math.cos(cam.az),
+          sn = Math.sin(cam.az),
+          ct = Math.cos(cam.tilt),
+          st = Math.sin(cam.tilt);
+        const scale = cam.scale * cam.zoom * 0.79,
+          z0 = cam.modelZ ?? ($('level').value === '1' ? 170 : 350);
+        const projection = [w, h, d, cam.x, cam.y, z0, scale, cam.az, cam.tilt, $('whiteStyle').value].join('/');
+        const ground=window.TerrainEditor?.field();
+        if (!pick && (projection !== modelProjection||modelGround!==ground)) {
+          modelGround=ground;
+          modelProjection = projection;
+          projected = new WeakMap();
+          uploaded = [];
+        }
+        let nearest = Infinity, picked;
+        function proj([x, y, z]) {
+          x -= cam.x;
+          y -= cam.y;
+          z -= z0;
+          let u = cs * x - sn * y,
+            v = sn * x + cs * y;
+          return [(u * scale * 2) / w, ((v * st + z * ct) * scale * 2) / h, (v * ct - z * st) / 4000000];
+        }
+        let tris = [],
+          lines = [],
+          polys = [];
+        const batches = [];
+        function finishBatch(c, active) {
+          if (pick) return;
+          const batch = gl ? { active, tris: new Float32Array(tris), lines: new Float32Array(lines) }
+            : { active, lines, polys };
+          batches.push(batch);
+          projected.set(c, batch);
+          tris = [];
+          lines = [];
+          polys = [];
+        }
+        const tone = (color, k = 1) => [
+          ((color >> 16) * k) / 255,
+          (((color >> 8) & 255) * k) / 255,
+          ((color & 255) * k) / 255,
+        ];
+        function edge(a, b, color) {
+          lines.push(...a, ...color, ...b, ...color);
+        }
+        if (!pick && projected.has(model)) batches.push(projected.get(model));
+        else if(!pick&&ground){
+          const verts=SiteTerrain.grid(ground,Math.max(1,Math.ceil(Math.max(ground.n,ground.m)/95)));
+          for(let k=0;k<verts.length;k+=12){
+            const p=proj(verts.subarray(k,k+3)),q=proj(verts.subarray(k+4,k+7)),r=proj(verts.subarray(k+8,k+11));
+            const rgb=tone(0xc1cbc4,verts[k+3]+.13);
+            if(gl)tris.push(...p,...rgb,...q,...rgb,...r,...rgb);
+            else{
+              const path=new Path2D();
+              for(const [x,y] of [p,q,r])path.lineTo((1+x)*w/2,(1-y)*h/2);
+              path.closePath();polys.push({path,outline:path,color:'#bccac1',z:(p[2]+q[2]+r[2])/3});
+            }
+          }
+          finishBatch(model,false);
+        }
+        else if (!pick) {
+          let step = 100;
+          while (scale * step < 16) step *= 2;
+          let x = Math.round(cam.x / step) * step,
+            y = Math.round(cam.y / step) * step,
+            span = step * 32;
+          for (let i = -32; i <= 32; i++) {
+            let k = tone(i % 5 ? 0xd6d9da : 0xc8cbcc);
+            edge(proj([x + i * step, y - span, -32]), proj([x + i * step, y + span, -32]), k);
+            edge(proj([x - span, y + i * step, -32]), proj([x + span, y + i * step, -32]), k);
+          }
+          finishBatch(model, false);
+        }
+        const selected = new Set(selection);
+        for (let c of viewItems().filter(visible).concat(window.CityWhite?.viewLots() || [])) {
+          const active = selected.has(c.id) || !!window.CityWhite?.isLot(c.id) || !!window.LevelScene?.highlight(c.id), cached = projected.get(c);
+          if (!pick && cached?.active === active) {
+            batches.push(cached);
+            continue;
+          }
+          if (c.kind === 'line') {
+            edge(proj(c.a), proj(c.b), tone(0xbb8c00));
+            for (let p of [c.a, c.b]) edge(proj(p), proj([p[0], p[1], p[2] + 18]), tone(0xbb8c00));
+            finishBatch(c, active);
+            continue;
+          }
+          const parts=c.cityMassing ? c.cityMassing.tiers.flatMap(t =>
+            prisms({...c,planFootprintsCm:t.fillsCm},0,t.topCm-t.baseCm).map(b=>({
+              ...b,ring:b.ring.map(([x,y,z])=>[x,y,z+t.baseCm])}))) : ground&&SiteTerrain.surface(ground,c,boxes(c));
+          for (const b of parts||boxes(c)) {
+            const [length, width, height] = b.s;
+            const color = (!active && window.LevelStyle?.color(c)) || (active && b.ring ? 0xffe300 :
+              !active && c.cityStyle ? parseInt(c.cityStyle.color.slice(1),16) :
+              !active && c.cityPaint ? parseInt(c.cityPaint.color.slice(1),16) :
+              {
+                gap: 0xee9456,
+                trim: 0x86532d,
+                crown: 0x71ac84,
+                trunk: 0x926e4b,
+                road: 0x818587,
+                walk: 0xbfc3c6,
+                bike: 0x9ab7b2, marking: 0xffffff, curb: 0x929895, fixture: 0x68707a,
+                lot: active ? 0xffe300 : 0xdbe4e2,
+                pit: 0x758f7a,
+              }[b.role] || (active ? 0xffe300 : { stairs: 0xb8bec2, floor: 0xcdd1d3 }[b.role] || 0xf9faf9));
+            let ring = b.ring;
+            if (!ring) {
+              const cos = Math.cos(b.a), sin = Math.sin(b.a);
+              ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [
+                b.p[0] + (u * length * cos - v * width * sin) / 2,
+                b.p[1] + (u * length * sin + v * width * cos) / 2, b.p[2],
+              ]);
+            }
+            const slope = c.kind === 'ramp' && !b.ring && window.LevelTools;
+            const lid = ring.map(([x,y,z],i)=>[x,y,z+(slope && (i===0||i===3)?0:height)]);
+            const base = (slope ? LevelTools.rampBase(c,lid) : ring).map(proj), top = lid.map(proj);
+            function face(v, k, edges) {
+              const rgb = tone(color, k);
+              if (gl || pick) {
+                for (let i = 1; i < v.length - 1; i++) {
+                  if (pick) {
+                    const depth = faceDepth(pick, v[0], v[i], v[i + 1]);
+                    if (depth < nearest) {
+                      nearest = depth;
+                      picked = c.id;
+                    }
+                  } else tris.push(...v[0], ...rgb, ...v[i], ...rgb, ...v[i + 1], ...rgb);
+                }
+                if (!pick) for (let i = 0; i < v.length; i++)
+                  if ((!edges || edges[i]) && (active || c.generatedBy!=='street' || !b.ring))
+                    edge(v[i], v[(i + 1) % v.length], tone(active ? 0x493700 : 0x878d91));
+              } else {
+                const path = new Path2D(), pts = v.map(([x, y]) => [(1 + x) * w / 2, (1 - y) * h / 2]);
+                path.moveTo(...pts[0]);
+                for (let i = 1; i < pts.length; i++) path.lineTo(...pts[i]);
+                path.closePath();
+                const outline = edges ? new Path2D() : path;
+                if (edges) edges.forEach((show, i) => {
+                  if (!show) return;
+                  outline.moveTo(...pts[i]);
+                  outline.lineTo(...pts[(i + 1) % pts.length]);
+                });
+                polys.push({ path, outline, color: 'rgb(' + rgb.map(n => n * 255).join(',') + ')',
+                  z: v.reduce((s, p) => s + p[2], 0) / v.length });
+              }
+            }
+            if(c.role==='lot'&&c.concave&&!parts&&window.SiteTerrain){
+              for(const indices of SiteTerrain.triangles(ring)){
+                const sides=indices.map((i,j)=>Math.abs(i-indices[(j+1)%3])===1||Math.abs(i-indices[(j+1)%3])===ring.length-1);
+                face(indices.map(i=>top[i]),1,sides);
+              }
+            }else{
+              face(base, 0.6, b.outer);
+              face(top, 1, b.outer);
+            }
+            if(!pick&&!b.ring&&$('whiteStyle').value==='grid'&&window.LevelStyle?.applies(c))
+              LevelStyle.grid(lid,length,width,height,slope,proj,edge);
+            for (let i = 0; i < ring.length; i++) {
+              if (b.outer && !b.outer[i]) continue;
+              const j = (i + 1) % ring.length;
+              const dx = ring[j][0] - ring[i][0], dy = ring[j][1] - ring[i][1];
+              const shade = b.ring ? 0.79 + 0.12 * (dx - dy) / Math.hypot(dx, dy) : [0.87, 0.7, 0.82, 0.76][i];
+              face([base[i], base[j], top[j], top[i]], shade,
+                b.outer ? [true, b.outer[j], true, b.outer.at(i - 1)] : undefined);
+            }
+          }
+          finishBatch(c, active);
+        }
+        if (pick) return picked;
+        if (gl) drawBuffers(batches);
+        else {
+          flat.setTransform(d, 0, 0, d, 0, 0);
+          flat.clearRect(0, 0, w, h);
+          flat.strokeStyle = '#aab0b3';
+          for (const batch of batches) {
+            const lines = batch.lines;
+            for (let i = 0; i < lines.length; i += 12) {
+              flat.beginPath();
+              flat.moveTo((1 + lines[i]) * w / 2, (1 - lines[i + 1]) * h / 2);
+              flat.lineTo((1 + lines[i + 6]) * w / 2, (1 - lines[i + 7]) * h / 2);
+              flat.stroke();
+            }
+            for (const p of batch.polys) polys.push(p);
+          }
+          for (const p of polys.sort((a, b) => b.z - a.z)) {
+            flat.fillStyle = p.color;
+            flat.fill(p.path);
+            flat.stroke(p.outline);
+          }
+        }
+      }
+      let redrawPlan = false;
+      function paint(mode) {
+        if (mode !== 'model') redrawPlan = true;
+        if (pendingPaint) return;
+        const queued = performance.now();
+        pendingPaint = requestAnimationFrame(() => {
+          const started = performance.now();
+          pendingPaint = 0;
+          if (redrawPlan) planView();
+          redrawPlan = false;
+          modelView();
+          if (white.clientWidth && white.clientHeight) window.CityWhite?.render();
+          window.LevelRegions?.render();
+          window.LayoutTerminal?.camera();
+          const done = performance.now();
+          $('timing').textContent = '绘制 ' + (done - started).toFixed(1) + ' ms';
+          $('timing').title = '请求至回调结束 ' + (done - queued).toFixed(1) + ' ms，含等待帧 ' +
+            (started - queued).toFixed(1) + ' ms。未计 GPU 呈现及 UE 往返。';
+          document.body.dataset.painted = draft.revision;
+        });
+      }
+      const viewSize = new ResizeObserver(() => {
+        // 保留手动取景。自动取景跟随面板、分屏和窗口大小改变。
+        if (manualView || !objects.size) return paint();
+        const targets = focusedIds.map(id => objects.get(id)).filter(c => c && visible(c));
+        if (targets.length) frame(targets, true);
+        else fit();
+      });
+      viewSize.observe(plan);
+      viewSize.observe(model);
+      viewSize.observe(white);
+      for (let b of $('modes').children)
+        b.onclick = () => {
+          for (let x of $('modes').children) x.classList.toggle('on', x === b);
+          if (window.CityWhite) CityWhite.layout();
+          else for (let c of [plan, model]) c.parentElement.hidden = b.dataset.mode !== 'both' && c.id !== b.dataset.mode;
+          if (manualView) paint();
+          else if (focusedIds.length) focusSelection(focusedIds);
+          else fit();
+        };
+      $('fit').onclick = () => {
+        fit();
+        note('已居中显示全部可见构件');
+      };
+      $('focusSelection').onclick = () => focusSelection();
+      $('snap').onchange = paint;
+      $('level').onchange = () => {
+        selection = selection.filter((k) => onLevel(objects.get(k)));
+        ui();
+        fit();
+      };
+      // 三维白盒和高精白模共用取景、点选及全页交互，见 city_white.js。
+      const levelContext = /*LEVEL_CONTEXT*/null;
+      const token = location.hash.slice(1);
+      async function api(route, body = {}) {
+        const res = await fetch('/' + route, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Layout-Token': token, 'X-Layout-Scope': levelContext?.scope || '' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) throw Error(data.error);
+        return data;
+      }
+      function restore(d) {
+        const initial = !draft.draftId,
+          old = selection;
+        draft = d;
+        objects.clear();
+        cache.clear();
+        for (const c of d.components) setObject(c);
+        selection = (initial ? d.selected || [] : old).filter((k) => objects.has(k));
+        changed = new Set(d.changed);
+        removed = new Set(d.removed);
+        street = d.street;
+        sketch = d.sketch?.shapes || [];
+        if (initial) $('snap').value = d.snapCm || 10;
+        if (d.base.scene !== d.current.scene || d.base.moves !== d.current.moves)
+          note('UE 存档或手工移动已更新，请先保存草案再重载。', true);
+        ui();
+        if (initial) {
+          setupDistrict();
+          window.LayoutTerminal?.loaded();
+          fit();
+          window.LevelFollow?.ready();
+        }
+      }
+      function receive(m) {
+        if (m.catalogChanged) refreshCatalog();
+        if (m.snapshot) {
+          drag = null;
+          restore(m.snapshot);
+          if(m.liveEdit){
+            window.LevelTools?.applied(m.liveEdit);
+            note("UE · "+m.liveEdit.message+" · "+m.liveEdit.target);
+          }
+          return;
+        }
+        if (!m.put || m.draftId !== draft.draftId || m.revision <= draft.revision) return;
+        if (m.revision !== draft.revision + 1) {
+          api('snapshot').then(restore);
+          return;
+        }
+        if (drag?.id && Object.hasOwn(m.versions, drag.id)) {
+          drag = null;
+          note('所选对象已更新，拖动已停止。', true);
+        }
+        const wasEmpty = !objects.size;
+        for (let c of m.put) {
+          setObject(c);
+          changed.add(c.id);
+          removed.delete(c.id);
+        }
+        for (let k of m.remove) {
+          cache.delete(objects.get(k));
+          objects.delete(k);
+          changed.delete(k);
+          removed.add(k);
+        }
+        selection = selection.filter((k) => objects.has(k));
+        street = m.street;
+        draft.streetReview = m.streetReview;
+        if(Object.hasOwn(m,'terrain'))draft.terrain=m.terrain;
+        Object.assign(draft.versions, m.versions);
+        Object.assign(draft, { revision: m.revision, undo: m.undo, redo: m.redo, preview: null });
+        ui();
+        if (wasEmpty && objects.size) fit();
+      }
+      async function command(action, more = {}) {
+        if (pending) throw Error('正在处理上一次操作');
+        pending = true;
+        actions();
+        try {
+          const result = await api('edit', {
+            draftId: draft.draftId,
+            revision: draft.revision,
+            action,
+            opId: uid(),
+            ...more,
+          });
+          if (
+            !result.snapshot ||
+            result.snapshot.draftId !== draft.draftId ||
+            result.snapshot.revision >= draft.revision
+          )
+            receive(result);
+          const r = result.result;
+          if (r?.warning) note(r.warning, true);
+          else if (r?.requestId)
+            note(
+              (action === 'apply' ? '已保存 · 整场重建' : action === 'cancel' ? '已清除预览' : '预览成功') +
+                '　' +
+                r.parts +
+                ' 件' + (r.cityInstances ? ' · ' + r.cityInstances + ' 个建筑实例' : '') + ' · 回执 ' +
+                r.receiptMs +
+                ' ms · 保存 ' +
+                r.saveMs +
+                ' ms',
+            );
+          return result;
+        } finally {
+          pending = false;
+          actions();
+        }
+      }
+      async function patch(put = [], remove = [], extra = {}, mode = 'patch') {
+        if (pending) throw Error('请等待上一笔完成');
+        put.forEach(validate);
+        if (new Set(put.map((c) => c.id)).size !== put.length) throw Error('重复构件 ID');
+        const ids = [...put.map((c) => c.id), ...remove];
+        const versions = Object.fromEntries(ids.map((id) => [id, draft.versions[id] || 0]));
+        if (online) return command(mode, { put, remove, versions, ...extra });
+        if (window.CityRecipe && (put.some(c=>c.kind==='city_building') || arr().some(c=>c.kind==='city_building'))) {
+          const next = new Map(objects);
+          remove.forEach(k=>next.delete(k));
+          put.forEach(c=>next.set(c.id,c));
+          CityRecipe.ownership([...next.values()]);
+        }
+        const inverse = {
+          put: ids.map((id) => objects.get(id)).filter(Boolean),
+          remove: ids.filter((k) => !objects.has(k)),
+          extra: { street, extras, terrain:draft.terrain },
+        };
+        if (mode === 'patch') redo.length = 0;
+        let history = mode === 'undo' ? redo : undo;
+        history.push(inverse);
+        if (history.length > 60) history.shift();
+        if ('street' in extra) street = extra.street;
+        if ('extras' in extra) extras = extra.extras;
+        receive({ draftId: draft.draftId, revision: draft.revision + 1, versions, put, remove, street,
+          terrain:'terrain' in extra?extra.terrain:draft.terrain,streetReview:draft.streetReview });
+      }
+      // 仅用于列表和取景。分组不改变 objects 的插入顺序，也不产生构件编辑。
+      const groupOf = (c) => typeof c.editorGroup === 'string' ? c.editorGroup.trim() : '';
+      const labelOf = (c) => typeof c.editorLabel === 'string' ? c.editorLabel.trim() : '';
+      const openGroups = new Set(), foldedResults = new Set();
+      function select(ids) {
+        window.CityWhite?.clearLot();
+        selection = ids.filter((k) => objects.has(k));
+        if (selection.length === 1 && groupOf(current()) && !$('treeSearch').value.trim())
+          openGroups.add(groupOf(current()));
+        ui();
+        if (online && draft.draftId)
+          api('edit', {
+            action: 'select',
+            ids: selection,
+            draftId: draft.draftId,
+            revision: draft.revision,
+          }).catch(report);
+      }
+      function actions() {
+        for (let k of ['undo', 'redo'])
+          $(k).disabled = pending || !(online ? draft[k] : k === 'undo' ? undo.length : redo.length);
+        for (let k of ['preview', 'cancel', 'apply', 'reload', 'previous'])
+          $(k).disabled = !online || pending || !draft.draftId || (k === 'apply' && !draft.preview);
+        $('street').disabled = $('blankStreet').disabled = pending || (online && !draft.draftId);
+        $('openBlocks').disabled=$('openParcels').disabled=$('openTerrain').disabled=$('street').disabled;
+        window.StreetCanvas?.actions();
+        if(window.ParcelEditor?.active)ParcelEditor.actions();
+        if(window.TerrainEditor?.active)TerrainEditor.actions();
+        $('kit').disabled = !online;
+      }
+      function ui() {
+        window.LevelScene?.sync();
+        $('streetCount').textContent=(street?.roads?.length||0)+' 段';
+        $('blockCount').textContent=((window.StreetCanvas?.active?StreetCanvas.review():draft.streetReview)?.blocks?.length||0)+' 块';
+        $('parcelCount').textContent=(draft.streetReview?.lots?.length||0)+' 块';
+        $('terrainBadge').textContent=draft.terrain?(draft.terrain.source==='ue'?'UE ':'')+draft.terrain.cols+' × '+draft.terrain.rows:'平地';
+        document.body.dataset.revision = draft.revision;
+        focusedIds = focusedIds.filter((id) => objects.has(id) && visible(objects.get(id)));
+        $('focusSelection').classList.toggle('on', focusedIds.length > 0);
+        $('focusSelection').disabled = !selection.some((id) => visible(objects.get(id)));
+        $('start').hidden = objects.size > 0 || tool !== 'pick';
+        $('rev').textContent = '草案 ' + draft.revision;
+        $('count').textContent = objects.size;
+        $('selected').textContent = selection.length
+          ? selection.length + ' 项　' + selection.slice(0, 3).map((id) => {
+              const c = objects.get(id);
+              return [groupOf(c), labelOf(c) || id].filter(Boolean).join(' / ');
+            }).join(' · ')
+          : '未选择';
+        renderTree();
+        showChanges();
+        actions();
+        props();
+        window.CityEditor?.update();
+        window.LayoutTerminal?.summary();
+        paint();
+      }
+      function renderTree() {
+        const query = $('treeSearch').value.trim().toLowerCase();
+        const type = $('typeFilter').value;
+        const signature = JSON.stringify([query, type, selection, [...openGroups], [...foldedResults],
+          arr().map(c => [c.id, c.kind, level(c), c.editorHidden, c.generatedBy, labelOf(c), groupOf(c)])]);
+        if (signature === treeKey) return;
+        treeKey = signature;
+        const sections = new Map(), floors = Object.create(null), selected = new Set(selection);
+        let generated = 0;
+        for (const c of objects.values()) {
+          const group = groupOf(c), label = labelOf(c);
+          const match = (!type || window.LayoutTerminal?.category(c) === type) &&
+            (!query || [c.id, label, group].some(s => s.toLowerCase().includes(query)));
+          if (group) {
+            if (!sections.has(group)) sections.set(group, { items: [], total: 0, picked: 0, visible: 0 });
+            const section = sections.get(group);
+            section.total++;
+            if (selected.has(c.id)) section.picked++;
+            if (c.editorHidden !== true) section.visible++;
+            if (match) section.items.push(c);
+          } else if (c.generatedBy && !label && !query && !type && c.editorHidden !== true) {
+            generated++;
+          } else if (match) {
+            (floors[level(c)] ??= []).push(c);
+          }
+        }
+        function row(c) {
+          const label = labelOf(c), type = titles[c.kind] || c.kind || '方块';
+          const title = label || groupOf(c) ? [groupOf(c), label, type, c.id].filter(Boolean).join(' · ') : c.id;
+          return '<button data-key="' + esc(c.id) + '" title="' + esc(title) + '" class="' +
+            (selected.has(c.id) ? 'on' : '') + '"><i></i>' +
+            (c.editorHidden === true ? '<span class="hiddenMark">已隐藏</span>' : '') +
+            (label ? '<span class="itemName">' + esc(label) + '</span>' : esc(type)) +
+            (query ? '<span class="path">' + esc(c.id) + '</span>' : label ? '' : '　' + esc(c.id.split('/').at(-1))) +
+            '</button>';
+        }
+        let html = '';
+        for (const [group, { items, total, picked, visible }] of sections) {
+          if (!items.length) continue;
+          const open = query ? !foldedResults.has(group) : openGroups.has(group);
+          const count = items.length === total ? total : items.length + '/' + total;
+          html += '<div class="groupRow' + (picked ? ' selectedGroup' : '') + '" data-group="' + esc(group) + '">' +
+            '<button data-fold aria-expanded="' + open + '" title="' + esc(group) + ' · 已选 ' + picked + ' 项">' +
+            (open ? '▾' : '▸') + '<span class="groupName">' + esc(group) + '</span><span class="dim">' + count + '</span></button>' +
+            '<button data-pick-group title="选中整组 ' + total + ' 项，含列表隐藏项">选组</button>' +
+            '<button data-frame-group title="定位整组可见构件，不改变选择"' + (visible ? '' : ' disabled') + '>定位</button></div>';
+          if (open) html += '<div class="members">' + items.map(row).join('') + '</div>';
+        }
+        for (const [floor, items] of Object.entries(floors))
+          html += '<small>' + esc(floor) + ' F　·　' + items.length + '</small>' + items.map(row).join('');
+        if (generated) html += '<small>街段代理　' + generated + '</small>';
+        $('tree').innerHTML = html || (query || type ? '<small>未找到匹配的构件</small>' : '<small>暂无构件，可切换到搭建工具。</small>');
+      }
+      function showChanges() {
+        let msg = [
+          '新增或更新 ' + changed.size + '　移除 ' + removed.size,
+        ];
+        if (draft.preview) {
+          let s = draft.preview.stats;
+          msg.push(
+            '已预览 ' + s.parts + ' 件 · ' + s.meshes + ' 种网格',
+            s.materials + ' 个显式材质 · ' + s.groups + ' 组',
+          );
+          for (const i of s.issues || [])
+            msg.push(
+              i.id +
+                ' ' +
+                {
+                  missingSpan: '待补 ' + i.missingCm + ' cm',
+                  orphanOverride: '覆盖项失配 ' + i.key,
+                  lowHeadroom: '净空 ' + round(i.clearanceCm) + ' cm',
+                }[i.kind],
+            );
+        }
+        if (draft.issues?.length) msg.push('规划提示 ' + draft.issues.length + ' 项');
+        if (draft.streetReview?.lots)
+          msg.push(
+            '地块 ' +
+              draft.streetReview.lots.length +
+              ' · 树位 ' +
+              (draft.streetReview.trees?.length || 0) +
+              ' · 避让 ' +
+              (draft.streetReview.rejected?.length || 0),
+          );
+        $('detail').textContent = msg.join('\n');
+        $('detail').classList.toggle('warn', removed.size > 0);
+        $('next').textContent = step()[0];
+        $('next').disabled = !step()[1];
+        const otherWork = objects.size > exampleIds.size || [...objects.keys()].some(k => !exampleIds.has(k));
+        $('practiceLinks').hidden = !otherWork;
+        $('practiceSteps').hidden = otherWork && $('practiceHere').getAttribute('aria-expanded') !== 'true';
+        $('practiceNote').textContent = otherWork
+          ? '以下操作会在当前场景的样例坐标添加构件，请留意占地。'
+          : '从墙线开始分步搭建，或直接载入完整样例。';
+      }
+      function selectFromTree(key) {
+        const c = objects.get(key);
+        if (!onLevel(c) && c.editorHidden !== true) $('level').value = 'all';
+        if (!window.CityEditor?.pick(key)) select([key]);
+        if (c.editorHidden === true) note('此构件仅在工作台视图中隐藏，保存和导出时仍会保留。');
+      }
+      function useGroup(group, pick, focus) {
+        // 搜索只过滤列表，整组操作仍针对原始顺序中的所有同组成员。
+        const items = arr().filter((c) => groupOf(c) === group);
+        if (!items.length) return;
+        const ids = items.map((c) => c.id);
+        if (items.some((c) => !c.editorHidden && !onLevel(c))) {
+          $('level').value = 'all';
+          if (!pick) ui();
+        }
+        if (pick) {
+          select(ids);
+          note('已选中「' + group + '」全部 ' + ids.length + ' 项 · F 聚焦，拖动仅移动点中的构件');
+        }
+        if (focus) focusSelection(ids);
+      }
+      $('tree').onclick = (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+        if (button.dataset.key) return selectFromTree(button.dataset.key);
+        const group = button.closest('[data-group]')?.dataset.group;
+        if (!group) return;
+        if (button.hasAttribute('data-fold')) {
+          const state = $('treeSearch').value.trim() ? foldedResults : openGroups;
+          if (state.has(group)) state.delete(group);
+          else state.add(group);
+          renderTree();
+        } else useGroup(group, button.hasAttribute('data-pick-group'), button.hasAttribute('data-frame-group'));
+      };
+      $('treeSearch').oninput = () => {
+        foldedResults.clear();
+        renderTree();
+      };
+      $('treeSearch').onkeydown = (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.target.value = '';
+          e.target.dispatchEvent(new Event('input',{bubbles:true}));
+          e.target.blur();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          const query = e.target.value.trim();
+          if (!query) return;
+          const filter = $('typeFilter').value;
+          const pool = filter ? arr().filter(c=>window.LayoutTerminal?.category(c)===filter) : arr();
+          const match = pool.find(c=>c.id===query) || pool.find(c => labelOf(c).toLowerCase() === query.toLowerCase());
+          const group = !match && pool.find(c => groupOf(c).toLowerCase() === query.toLowerCase());
+          if (group) {
+            e.target.blur();
+            useGroup(groupOf(group), true, true);
+            return;
+          }
+          const key = match?.id || $('tree').querySelector('button[data-key]')?.dataset.key;
+          if (!key) return;
+          e.target.blur();
+          selectFromTree(key);
+          if (visible(objects.get(key))) focusSelection();
+        }
+      };
+      for (const k of ['undo', 'redo'])
+        $(k).onclick = async () => {
+          if (online) return command(k);
+          let h = k === 'undo' ? undo : redo;
+          if (h.length) {
+            let op = h.pop();
+            await patch(op.put, op.remove, op.extra, k);
+          }
+        };
+      $('preview').onclick = () => {
+        note('正在等待 NewMap 预览回执…');
+        return command('preview');
+      };
+      $('apply').onclick = () => command('apply', { previewId: draft.preview.id });
+      $('cancel').onclick = () => command('cancel');
+      $('previous').onclick = () => command('previous');
+      $('reload').onclick = () => {
+        if (confirm('放弃当前草案并重新载入有效场景？')) return command('reload');
+      };
+      function field(label, key, n, step = 'any') {
+        return (
+          '<label>' +
+          label +
+          '<input type="number" data-field="' +
+          key +
+          '" step="' +
+          step +
+          '" value="' +
+          (n == null ? '' : round(n)) +
+          '"></label>'
+        );
+      }
+      function props() {
+        const c = current(),
+          el = $('props');
+        if (!c) {
+          el.innerHTML = '<p class="dim">点选构件查看尺寸与锚点。</p>';
+          return;
+        }
+        const group = groupOf(c), label = labelOf(c);
+        const identity = group || label
+          ? (group ? '<span class="tag">' + esc(group) + '</span><br>' : '') +
+            '<b>' + esc(label || titles[c.kind] || c.kind || '方块') + '</b><br><small>' + esc(c.id) + '</small>' +
+            (selection.length > 1 ? '<br><small>已选 ' + selection.length + ' 项，以下属性只修改当前构件。</small>' : '')
+          : '<b>' + esc(c.id) + '</b>';
+        let s = '<p class="break">' + identity + '</p>' +
+          '<label class="row visibility" title="只从视图、取景和命中测试中移除，仍保存、导出并参与 UE 编译">' +
+          '<input type="checkbox" data-field="editorHidden"' + (c.editorHidden === true ? ' checked' : '') +
+          (c.locked || c.generatedBy ? ' disabled' : '') + '>仅在工作台隐藏</label>';
+        if (c.kind === 'line')
+          s +=
+            '<div class="fields">' +
+            field('厚度', 'thickness', 30) +
+            field('高度', 'height', 400) +
+            '</div><button class="wide main" id="raise">升为墙体</button>';
+        else if (c.generatedBy)
+          s += '<p>街段生成件 · ' + esc(c.role) + '</p><small>在「深化工具 → 城市规划」里调整。</small>';
+        else {
+          const arc = c.kind === 'arc_wall';
+          let [x, y, z] = point(c),
+            [l, w, h] = size(c);
+          s +=
+            '<div class="fields">' +
+            field(arc ? '圆心 X' : '中心 X', 'x', x) +
+            field(arc ? '圆心 Y' : '中心 Y', 'y', y) +
+            field('底标高 Z', 'z', z) +
+            field(arc ? '起始角 °' : '朝向 °', 'angle', c.yawDegrees || 0) +
+            (arc ? field('外半径', 'radiusCm', c.radiusCm) + field('扫角 ±°', 'sweepDegrees', c.sweepDegrees)
+              : field('长度', 'l', l)) +
+            field(arc ? '墙厚' : '宽 / 厚', 'w', w) +
+            field('高度', 'h', h) +
+            (arc ? field('弦段数', 'segments', c.segments, 1) : '') +
+            field('楼层', 'level', level(c), 1) +
+            '</div>';
+          if (c.kind === 'city_building')
+            s += '<small>尺寸与门窗请在建筑详情调整，位置和朝向也可在此编辑。</small>';
+          if (c.kind === 'city_kit')
+            s += '<button id="facadeEdit" class="wide">编辑拼装序列 · '+c.cityKit.sequence.length+' 件　↗</button>';
+          if (arc)
+            s += '<small>外弧长 ' + round(l) + ' cm · ' + arcCount(c) +
+              ' 段<br>正扫角从 +X 朝 +Y。弦段数留空时每段最多 5°。</small>';
+          if (c.kind === 'asset_mesh' && shaped(c))
+            s += '<small>轮廓 ' + c.planFootprintsCm.length + ' 片 · 随长宽缩放</small>';
+          if (c.kind === 'stairs')
+            s +=
+              field('踏步数', 'steps', c.stepCount || Math.ceil(h / 18), 1) +
+              '<small>单级高 ' +
+              round(h / (c.stepCount || Math.ceil(h / 18))) +
+              ' cm · 顶端 ' +
+              round(z + h) +
+              ' cm</small>';
+          if (keys.includes(c.kind)) {
+            s += '<p class="dim">改长度固定左端，门窗保持净尺寸。</p>';
+            s +=
+              '<label>墙面材质<select data-field="material"><option value="">默认</option>' +
+              [
+                ['Limestone', '石灰岩'],
+                ['Ivory', '象牙白'],
+                ['DarkTile', '深色砖'],
+                ['Bronze', '青铜'],
+              ]
+                .map(([k, t]) => {
+                  const p = '/Game/AI_layout/Cathedral/Materials/M_Cathedral_' + k + '.M_Cathedral_' + k;
+                  return (
+                    '<option value="' +
+                    p +
+                    '" ' +
+                    (c.materialPath === p ? 'selected' : '') +
+                    '>' +
+                    t +
+                    '</option>'
+                  );
+                })
+                .join('') +
+              (c.materialPath && !/M_Cathedral_(Limestone|Ivory|DarkTile|Bronze)$/.test(c.materialPath)
+                ? '<option selected value="' + esc(c.materialPath) + '">已有材质</option>'
+                : '') +
+              '</select></label>';
+            for (let o of bounds(c)) {
+              let i = holes(c).findIndex((t) => t.id === o.id);
+              s +=
+                '<div class="hole"><div class="row"><b class="flex">' +
+                (o.kind === 'door' ? '门' : '窗') +
+                ' · ' +
+                esc(o.id) +
+                '</b><button data-anchor="' +
+                i +
+                '">' +
+                (o.anchor === 'right' ? '右锚' : '左锚') +
+                '</button><button data-del="' +
+                i +
+                '">移除</button></div><div class="fields">' +
+                field(o.anchor === 'right' ? '距右端中心' : '距左端中心', i + '.centerCm', o.centerCm) +
+                field('底标高', i + '.sillCm', o.sillCm || 0) +
+                field('净宽', i + '.widthCm', o.widthCm) +
+                field('净高', i + '.heightCm', o.heightCm) +
+                '</div><small>左余 ' +
+                round(o.a) +
+                '　右余 ' +
+                round(l - o.b) +
+                '</small></div>';
+            }
+            s +=
+              '<div class="row" style="margin-top:7px"><button data-add="door">＋ 门</button><button data-add="window">＋ 窗</button></div>';
+            s +=
+              '<button class="wide" id="refine">' +
+              (c.refinement ? '退回白盒' : '细化此墙 · modern-core') +
+              '</button>';
+            if (c.refinement) {
+              let gaps = boxes(c).filter((b) => b.role === 'gap');
+              s +=
+                '<small>' +
+                boxes(c).length +
+                ' 件 · ' +
+                (gaps.length ? '待补 ' + gaps.map((b) => round(b.s[0]) + ' cm').join('、') : '模数覆盖完整') +
+                '</small>';
+            }
+          }
+          s += '<button class="wide" id="lock">' + (c.locked ? '解锁构件' : '锁定构件') + '</button>';
+        }
+        s += '<button class="wide" id="delete">删除所选 (' + selection.length + ')</button>';
+        el.innerHTML = s;
+        if (c.kind === 'city_kit' && $('facadeEdit')) $('facadeEdit').onclick=()=>window.FacadeEditor.open(c);
+        if (c.kind === 'city_building' || c.kind === 'city_kit')
+          el.querySelectorAll('[data-field=l],[data-field=w],[data-field=h]').forEach(field => field.disabled = true);
+        $('delete').onclick = del;
+        if (c.kind === 'line')
+          $('raise').onclick = () =>
+            patch([
+              rise(
+                c,
+                +el.querySelector('[data-field=thickness]').value,
+                +el.querySelector('[data-field=height]').value,
+              ),
+            ]);
+        if ($('lock'))
+          $('lock').onclick = () => patch([{ ...c, locked: !c.locked }], [], c.locked ? { unlock: c.id } : {});
+        if ($('refine'))
+          $('refine').onclick = () => {
+            const n = editable(c);
+            if (n.refinement) delete n.refinement;
+            else {
+              if (online && !packages.some((p) => p.id === 'modern-core' && p.active))
+                throw Error('请在构件库管理中安装并启用 Examples/modern-core.zip');
+              n.refinement = { package: 'modern-core', version: '1.0.0' };
+              if (!online) note('离线预演，联机提交前需安装 modern-core。');
+            }
+            return patch([n]);
+          };
+        el.querySelectorAll('[data-add]').forEach((b) => (b.onclick = () => addOpening(c, b.dataset.add)));
+        el.querySelectorAll('[data-anchor]').forEach(
+          (b) =>
+            (b.onclick = () => {
+              let n = editable(c);
+              n.openings = holes(n);
+              let o = n.openings[+b.dataset.anchor];
+              o.anchor = o.anchor === 'right' ? 'left' : 'right';
+              o.centerCm = size(n)[0] - o.centerCm;
+              return patch([n]);
+            }),
+        );
+        el.querySelectorAll('[data-del]').forEach(
+          (b) =>
+            (b.onclick = () => {
+              let n = editable(c);
+              n.openings = holes(n);
+              n.openings.splice(+b.dataset.del, 1);
+              return patch([n]);
+            }),
+        );
+      }
+      function editable(c) {
+        if (c.locked || c.generatedBy) throw Error('构件已锁定或由街段规则管理');
+        return clone(c);
+      }
+      function del() {
+        if (!selection.length) return;
+        const building = window.CityEditor?.whole();
+        if (building && !confirm('从草案移除整栋「' + building.name + '」及其 ' + selection.length + ' 个构件？')) return;
+        selection.forEach((k) => editable(objects.get(k)));
+        return patch([], selection);
+      }
+      $('props').onchange = async (e) => {
+        let c = current(),
+          key = e.target.dataset.field;
+        if (c.kind === 'line' && key !== 'editorHidden') return;
+        try {
+          const n = editable(c),
+            v = e.target.valueAsNumber,
+            s = size(n);
+          if (key === 'editorHidden') {
+            n.editorHidden = e.target.checked;
+            await patch([n]);
+            if (!manualView && !focusedIds.length) fit();
+            return;
+          }
+          if (key === 'material') {
+            if (e.target.value) n.materialPath = e.target.value;
+            else delete n.materialPath;
+            await patch([n]);
+            return;
+          }
+          if (key === 'segments' && e.target.value === '') {
+            delete n.segments;
+            await patch([n]);
+            return;
+          }
+          if (!Number.isFinite(v)) throw Error('请输入数字');
+          if (key.includes('.')) {
+            let [i, k] = key.split('.');
+            n.openings = holes(n);
+            n.openings[i][k] = v;
+          } else if ('xyz'.includes(key)) {
+            n.positionCm = point(n);
+            n.positionCm['xyz'.indexOf(key)] = v;
+            delete n.elevationCm;
+          } else if ('lwh'.includes(key)) {
+            if (key === 'l' && keys.includes(c.kind)) {
+              n.positionCm = world(n, (v - s[0]) / 2);
+              n.openings = holes(n);
+            }
+            s['lwh'.indexOf(key)] = v;
+            resize(n, s);
+          } else if (['radiusCm', 'sweepDegrees', 'segments'].includes(key)) {
+            n[key] = v;
+            resize(n, size(n));
+          } else if (key === 'steps') n.stepCount = v;
+          else if (key === 'angle') n.yawDegrees = v;
+          else n.level = v;
+          await patch([n]);
+        } catch (err) {
+          props();
+          report(err);
+        }
+      };
+      function addOpening(c, kind, center) {
+        let n = editable(c),
+          l = size(n)[0];
+        n.openings = holes(n);
+        const w = kind === 'door' ? 200 : 300;
+        if (center == null) {
+          const openings = bounds(c),
+            starts = [0, ...openings.map((o) => o.b)],
+            ends = [...openings.map((o) => o.a), l];
+          let i = starts.findIndex((x, i) => ends[i] - x >= w + 2);
+          if (i < 0) throw Error('没有足够的连续墙面');
+          center = (starts[i] + ends[i]) / 2;
+        }
+        n.openings.push({
+          id: uid(),
+          kind,
+          centerCm: center,
+          widthCm: w,
+          heightCm: kind === 'door' ? 240 : 210,
+          sillCm: kind === 'door' ? 0 : 90,
+        });
+        return patch([n]);
+      }
+      const tools = {
+        pick: ['选择', 'M4 3l5 17 3-7 7-3z'],
+        floor: ['地面', 'M2 10 11 5l9 5-9 5zM2 14l9 5 9-5'],
+        wall: ['墙体', 'M3 7l13-4 3 2v11L6 20l-3-2zM3 7l3 2 13-4M6 9v11'],
+        box: ['体块', 'M3 7l8-4 8 4v9l-8 4-8-4zM3 7l8 4 8-4M11 11v9'],
+        platform: ['高台', 'M2 8l10-5 8 4v6L10 18l-8-4zM2 8l8 4 10-5M10 12v6'],
+        stairs: ['楼梯', 'M2 18h5v-5h5V8h5V3h4'],
+        ramp: ['坡道', 'M2 17 19 4v13zM2 20h17'],
+        door: ['门洞', 'M3 19h16M6 19V4h10v15M12 12h1'],
+        line: ['墙线', 'M3 18 18 3M3 15v3h3M15 3h3v3'],
+        arc_wall: ['圆弧墙', 'M3 19A16 16 0 0 1 19 3V7A12 12 0 0 0 7 19Z'],
+        window: ['窗', 'M3 4h16v14H3zM11 4v14M3 11h16'],
+      };
+      $('tools').innerHTML = Object.entries(tools)
+        .map(
+          ([k, [name, p]]) =>
+            '<button data-tool="' +
+            k +
+            '"><svg width="17" height="17" viewBox="0 0 22 22" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="' +
+            p +
+            '"/></svg>' +
+            name +
+            '</button>',
+        )
+        .join('');
+      function choose(k) {
+        if (k!=='street' && window.StreetCanvas?.active && !StreetCanvas.exit()) return;
+        if (k!=='parcel' && window.ParcelEditor?.active && !ParcelEditor.exit()) return;
+        if (k!=='terrain' && window.TerrainEditor?.active && !TerrainEditor.exit()) return;
+        window.CityWhite?.clearLot();
+        tool = k;
+        if (k !== 'pick') window.CityEditor?.setPick(false);
+        for (let b of $('tools').children) b.classList.toggle('on', b.dataset.tool === k);
+        $('start').hidden = !!objects.size || k !== 'pick';
+        note(
+          {
+            street: '按住 Shift 正交画路 · Ctrl 暂停吸附 · 右键结束 · Esc 取消',
+            terrain: '在主平面调整地势，右侧预览高程和接地效果。',
+            parcel: 'Shift 多选合并 · 拖动边界扩建 · 选中地块后建楼',
+            line: '在平面图拖出墙线，松开后确定尺寸。',
+            arc_wall: '从圆心拖到外弧起点，默认扫角 +90°。单击放置半径 400 cm 的圆弧墙。',
+            door: '点击墙体开门。',
+            window: '点击墙体开窗。',
+            wall: '拖出墙体中心线，松开生成实体墙。',
+            stairs: '从低处拖向高处，按目标高差自动分级。',
+            ramp: '从低处拖向高处，拉长坡道可降低坡度。',
+            platform: '从对角拖出高台，顶面在基准面之上。',
+            box: '拖出矩形体块，选中后可修改尺寸。',
+            floor: '拖出地面，顶面与基准面齐平。',
+          }[k] || '选择和拖动构件 · Shift 框选',
+        );
+        window.LayoutWorkspace?.onTool(k);
+      }
+      $('tools').onclick = (e) => choose(e.target.closest('button')?.dataset.tool || 'pick');
+      choose('pick');
+      function rise(c, t = 30, h = 400) {
+        const [x, y, z] = c.a,
+          [a, b] = c.b;
+        return {
+          id: c.id,
+          level: c.level || 1,
+          kind: 'wall',
+          ...('editorHidden' in c ? { editorHidden: c.editorHidden } : {}),
+          ...('editorLabel' in c ? { editorLabel: c.editorLabel } : {}),
+          ...('editorGroup' in c ? { editorGroup: c.editorGroup } : {}),
+          positionCm: [(x + a) / 2, (y + b) / 2, z],
+          sizeCm: [Math.hypot(x - a, y - b), t, h],
+          yawDegrees: (Math.atan2(b - y, a - x) * 180) / Math.PI,
+          openings: [],
+        };
+      }
+      function step() {
+        let c = objects.get(front),
+          base = example.components[0];
+        if (!c) return ['① 画 12 米墙线', { id: front, kind: 'line', a: [-600, 0, 0], b: [600, 0, 0] }];
+        if (c.kind === 'line') return ['② 升为墙体', rise(c)];
+        if (!holes(c).some((o) => o.kind === 'door'))
+          return [
+            '③ 开居中门',
+            { ...c, openings: [...holes(c), { ...base.openings[0], centerCm: size(c)[0] / 2 }] },
+          ];
+        if (!holes(c).some((o) => o.kind === 'window'))
+          return ['④ 加临街窗', { ...c, openings: [...holes(c), base.openings[1]] }];
+        if (!objects.has('shop/stairs')) return ['⑤ 放置楼梯', example.components[2]];
+        return ['样板步骤已完成', null];
+      }
+      $('first').onclick = $('next').onclick = async () => {
+        window.LayoutTerminal?.panel('assets');
+        let c = step()[1];
+        if (!c) return;
+        if (objects.has(c.id)) editable(objects.get(c.id));
+        await patch([c]);
+        select([c.id]);
+        if (c.kind === 'stairs') fit();
+        note(
+          c.kind === 'line' ? '12 米墙线已定位，可继续升墙。' : '已更新 ' + c.id + '，可随时拖门或修改尺寸。',
+        );
+      };
+      $('sample').onclick = () => window.LayoutTerminal?.panel('assets');
+      $('practiceHere').onclick = () => {
+        const expand = $('practiceSteps').hidden;
+        $('practiceHere').setAttribute('aria-expanded',String(expand));
+        $('practiceHere').textContent = expand ? '收起添加选项' : '添加到当前草案';
+        $('practiceSteps').hidden = !expand;
+      };
+      $('shop').onclick = async () => {
+        const missing = example.components.filter((c) => !objects.has(c.id));
+        if (missing.length) await patch(clone(missing));
+        $('level').value = isolated ? 'all' : '1';
+        select([front]);
+        fit();
+        note(isolated ? '独立练习 · 可切换到一层编辑入口，保存草案会下载副本。'
+          : '已补齐 ' + missing.length + ' 个构件，原有同 ID 构件保持不变。切换楼层可查看上层。');
+      };
+      function newArc({ a, b }) {
+        const dx = b[0] - a[0], dy = b[1] - a[1], r = Math.hypot(dx, dy) || 400;
+        return { kind: 'arc_wall', positionCm: a, radiusCm: r, yawDegrees: Math.atan2(dy, dx) * 180 / Math.PI,
+          sweepDegrees: 90, sizeCm: [r * Math.PI / 2, 30, 400] };
+      }
+      // 用凸片的各条边和框选矩形的两轴做分离轴测试。点选相当于零面积矩形。
+      function touches(c, a, b = a) {
+        const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+        const pad = a === b && c.kind === 'arc_wall' ? Math.min(3 / cam.scale, size(c)[1] / 2) : 0;
+        const w = Math.abs(a[0] - b[0]) / 2 + pad, h = Math.abs(a[1] - b[1]) / 2 + pad;
+        return boxes(c).some(({ ring }) => {
+          if (ring.every((p) => p[0] < x - w) || ring.every((p) => p[0] > x + w) ||
+              ring.every((p) => p[1] < y - h) || ring.every((p) => p[1] > y + h)) return false;
+          return ring.every(([u, v], i) => {
+            const [s, t] = ring.at(i - 1), dx = u - s, dy = v - t;
+            return dx * (y - t) - dy * (x - s) + Math.abs(dx) * h + Math.abs(dy) * w >= -1e-7;
+          });
+        });
+      }
+      function hit(p) {
+        for (const c of arr()
+          .filter(visible)
+          .sort((a, b) => rank(a) - rank(b))
+          .reverse()) {
+          if (c.kind === 'line') {
+            let a = rise(c),
+              [x, y] = local(a, p);
+            if (Math.abs(y) < 10 / cam.scale && Math.abs(x) <= size(a)[0] / 2) return { c };
+            continue;
+          }
+          if (shaped(c)) {
+            if (touches(c, p)) return { c };
+            continue;
+          }
+          let [x, y] = local(c, p),
+            [l, w] = size(c);
+          if (Math.abs(x) > l / 2 + 5 / cam.scale || Math.abs(y) > w / 2 + 5 / cam.scale) continue;
+          const o = keys.includes(c.kind) && bounds(c).find((h) => x + l / 2 >= h.a && x + l / 2 <= h.b);
+          return { c, o, x: x + l / 2 };
+        }
+        return {};
+      }
+      const pos = (e) => toWorld([e.offsetX, e.offsetY]),
+        floor = () => ($('level').value === 'all' ? 1 : +$('level').value);
+      plan.onwheel = (e) => {
+        e.preventDefault();
+        manualView = true;
+        let p = pos(e);
+        cam.scale = clamp(cam.scale * Math.exp(-e.deltaY * 0.001), 0.001, 5);
+        let q = pos(e);
+        cam.x += p[0] - q[0];
+        cam.y += p[1] - q[1];
+        paint();
+      };
+      plan.onpointerdown = async (e) => {
+        if (pending || drag) return;
+        const p = pos(e),
+          [x, y] = p.map(snap),
+          { c, o, x: along } = hit(p),
+          z = window.LevelTools?.base() ?? (floor() - 1) * 400;
+        if (e.altKey || e.button === 1 || window.LevelTools?.walking()) {
+          if (e.button === 0 && !e.altKey && LevelTools.prechecking()) return LevelTools.pick(p);
+          plan.setPointerCapture(e.pointerId);
+          drag = {type:'pan', x:e.clientX, y:e.clientY};
+          return;
+        }
+        if (e.button !== 0) return;
+        plan.setPointerCapture(e.pointerId);
+        if (e.shiftKey) drag = { type: 'select', a: p, b: p };
+        else if (tool === 'pick' && e.button === 0 && !e.altKey && window.CityEditor?.pickPoint(p,c,e)) return;
+        else if (tool === 'line' || tool === 'arc_wall') drag = { type: tool, a: [x, y, z], b: [x, y, z] };
+        else if (window.LevelTools?.placing(tool)) {
+          drag = {type:'blockout', kind:tool, a:[x,y,z], b:[x,y,z]};
+          paint();
+        } else if (tool === 'door' || tool === 'window') {
+          if (!keys.includes(c?.kind)) throw Error('请选择有效宿主墙');
+          await addOpening(c, tool, snap(along));
+          choose('pick');
+          select([c.id]);
+        } else if (c && e.button === 0 && !e.altKey) {
+          select([c.id]);
+          if (c.locked || c.generatedBy) return;
+          let end =
+            keys.includes(c.kind) &&
+            (along < 8 / cam.scale ? 'start' : along > size(c)[0] - 8 / cam.scale ? 'end' : null);
+          drag = { type: o ? 'opening' : end || 'move', id: c.id, orig: c, o, a: p };
+        } else {
+          select([]);
+          drag = { type: 'pan', lot: window.CityWhite?.lotAt(p,e), x:e.clientX, y:e.clientY };
+        }
+      };
+      plan.onpointermove = (e) => {
+        const p = pos(e);
+        $('xy').textContent = 'X ' + snap(p[0]) + '　 Y ' + snap(p[1]) + ' cm';
+        if (!drag) return;
+        let d = drag;
+        if (d.type === 'pan') {
+          if (d.lot && Math.hypot(e.clientX-d.x,e.clientY-d.y)<=3) return;
+          d.lot = null;
+          manualView = true;
+          cam.x -= e.movementX / cam.scale;
+          cam.y += e.movementY / cam.scale;
+        } else if (d.type === 'blockout' || d.type === 'line' || d.type === 'arc_wall') d.b = [...p.map(snap), d.a[2]];
+        else if (d.type === 'select') d.b = p;
+        else {
+          const dx = snap(p[0] - d.a[0]), dy = snap(p[1] - d.a[1]);
+          const translate = d.type === 'move' && d.orig.kind !== 'line';
+          if (translate && dx === (d.dx ?? 0) && dy === (d.dy ?? 0)) return;
+          let n = translate ? { ...d.orig } : clone(d.orig),
+            [l, w, h] = size(n),
+            along = snap(local(n, p)[0] - local(n, d.a)[0]);
+          if (d.type === 'opening') {
+            n.openings = holes(n);
+            let o = n.openings.find((o) => o.id === d.o.id);
+            o.centerCm += o.anchor === 'right' ? -along : along;
+          } else if (d.type === 'start' || d.type === 'end') {
+            n.openings = holes(n);
+            n.positionCm = world(n, along / 2);
+            const left = d.type === 'start';
+            resize(n, [l + (left ? -along : along), w, h]);
+            for (let o of n.openings) if ((o.anchor === 'right') !== left) o.centerCm += left ? -along : along;
+          } else if (n.kind === 'line') {
+            for (let pt of [n.a, n.b]) {
+              pt[0] += dx;
+              pt[1] += dy;
+            }
+          } else {
+            n.positionCm = point(n);
+            n.positionCm[0] += dx;
+            n.positionCm[1] += dy;
+          }
+          try {
+            // 平移保持尺寸、绕序和共边不变。以按下时的底环为基准，避免累计误差。
+            // 松开后仍走 patch 的完整校验和原有版本、撤销流程。
+            if (!translate) validate(n);
+            else if (shaped(n)) {
+              d.base ??= boxes(d.orig);
+              cache.set(n, d.base.map(b => ({
+                ...b, ring: b.ring.map(([x, y, z]) => [x + dx, y + dy, z]),
+              })));
+            }
+            setObject(n);
+            d.next = n;
+            if (translate) {
+              d.dx = dx;
+              d.dy = dy;
+              if (current() === n) {
+                $('props').querySelector('[data-field=x]').value = round(n.positionCm[0]);
+                $('props').querySelector('[data-field=y]').value = round(n.positionCm[1]);
+              }
+            } else props();
+          } catch (err) {
+            note(err.message, true);
+          }
+        }
+        paint();
+      };
+      function abort() {
+        if (drag?.orig) setObject(drag.orig);
+        drag = null;
+        ui();
+      }
+      plan.onpointercancel = abort;
+      plan.onpointerup = async (e) => {
+        let d = drag;
+        drag = null;
+        if (!d) return;
+        if (d.lot) return CityWhite.pickLot(d.lot,e);
+        if (d.type === 'blockout') {
+          d.b = [...pos(e).map(snap),d.a[2]];
+          paint();
+          const placed = LevelTools.shape(d);
+          if (!placed) return note('拖出一段墙体，或拖出有长宽的区域。',true);
+          placed.id = d.kind + '/' + uid();
+          await patch([placed]);
+          choose('pick');
+          select([placed.id]);
+          return;
+        }
+        if (d.type === 'line' || d.type === 'arc_wall') {
+          let n = d.type === 'line' ? { id: 'wall/' + uid(), kind: 'line', a: d.a, b: d.b, level: floor() }
+            : { id: 'arc/' + uid(), ...newArc(d), level: floor() };
+          paint();
+          await patch([n]);
+          select([n.id]);
+          choose('pick');
+        } else if (d.type === 'select') {
+          select(
+            arr()
+              .filter(visible)
+              .filter((c) => shaped(c) ? touches(c, d.a, d.b) :
+                (c.kind === 'line' ? c.a : point(c))
+                  .slice(0, 2)
+                  .every((v, i) => (v - d.a[i]) * (v - d.b[i]) <= 0),
+              )
+              .map((c) => c.id),
+          );
+        } else if (d.next) {
+          setObject(d.orig);
+          try {
+            await patch([d.next]);
+          } catch (e) {
+            ui();
+            throw e;
+          }
+        }
+        paint();
+      };
+      document.onkeydown = (e) => {
+        if (e.target.matches('input,textarea,select') || document.querySelector('dialog[open]')) return;
+        if (e.key.toLowerCase() === 'f' && !e.ctrlKey && !e.metaKey && !e.altKey && !drag) {
+          e.preventDefault();
+          focusSelection();
+        }
+        if (e.key === 'Escape') {
+          if(window.LevelTools?.walking()&&!drag)return LayoutWorkspace.activate('draw');
+          abort();
+          choose('pick');
+        }
+        if (e.key === 'Delete' && !window.LevelTools?.walking()) del();
+        if (e.ctrlKey && ['z', 'y'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          $(e.key.toLowerCase() === 'y' || e.shiftKey ? 'redo' : 'undo').click();
+        }
+      };
+      function download(data, name) {
+        let link = document.createElement('a');
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+        );
+        link.download = name + '.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }
+      $('save').onclick = () =>
+        download(
+          {
+            ...extras,
+            format: 'LiveLayoutDraft/1',
+            savedAt: new Date().toISOString(),
+            components: arr(),
+            street,
+            terrain:draft.terrain,
+            sketch,
+            view: { level: $('level').value, cam },
+          },
+          (levelContext?.name||'NewMap')+'-draft',
+        );
+      // 联机提交只传版本，工作台从该版本生成完整 JSON，避免用局部视图覆盖其余楼层。
+      (function installUEExport() {
+        const button = $('export'), label = button.querySelector('span'), key = 'll59-export-' + location.host;
+        const hint = button.title;
+        const saveFile = () => download({ ...extras, components: arr(), ...(street ? { street } : {}),...(draft.terrain?{terrain:draft.terrain}:{}) }, (levelContext?.name||'NewMap')+'-components');
+        function validateExport() {
+          if (pending || drag) throw Error('请完成当前操作后再导出');
+          if (arr().some(c => c.kind === 'line')) throw Error('请先确定所有墙线尺寸');
+        }
+        $('downloadScene').onclick = () => {
+          try {
+            validateExport();
+            saveFile();
+            note('已下载构件 JSON。');
+          } catch (error) { note(error.message, true); }
+        };
+        function progress(job) {
+          const running = ['check', 'terrain', 'launch', 'play', 'preview', 'apply'].includes(job.phase);
+          button.dataset.phase = job.phase;
+          button.disabled = running;
+          button.setAttribute('aria-busy', String(running));
+          button.title = job.message + (job.file ? '　' + job.file : '') + '　' + hint;
+          label.textContent = ({check:'校验中', terrain:'校核地形',launch:'启动 UE', play:'待播放', preview:'预览中', apply:'应用中'})[job.phase] || '一键同步到 UE';
+          $('ueToggle').textContent = running ? label.textContent : '同步到 UE';
+          note(job.message, job.phase === 'error');
+          return running;
+        }
+        async function watch(job) {
+          sessionStorage.setItem(key, job.id);
+          let previous = '', failures = 0;
+          try {
+            while (job.phase !== 'idle') {
+              if (previous !== job.phase && !progress(job)) break;
+              previous = job.phase;
+              await new Promise(resolve => setTimeout(resolve, job.phase === 'launch' ? 650 : 220));
+              try {
+                job = await api('export-status', { id: job.id });
+                failures = 0;
+              } catch (error) {
+                if (++failures > 3) throw error;
+              }
+            }
+          } finally {
+            sessionStorage.removeItem(key);
+          }
+        }
+        const failed = error => progress({ phase: 'error', message: error.message || '无法读取 UE 回执，请检查本机工作台' });
+        if (!online) {
+          button.hidden = true;
+        } else if (sessionStorage.getItem(key)) {
+          api('export-status', { id: sessionStorage.getItem(key) }).then(watch).catch(failed);
+        }
+        button.onclick = async event => {
+          try {
+            if (!online || event.shiftKey) {
+              $('downloadScene').click();
+              return;
+            }
+            validateExport();
+            if (!draft.draftId) throw Error('正在连接本机草案，请稍后重试');
+            if (!objects.size) throw Error('场景为空，请先搭建或导入构件。');
+            const version = { draftId: draft.draftId, revision: draft.revision };
+            progress({ phase: 'check', message: '正在核对本机草案' });
+            if (!(await api('ping')).exportUE) throw Error('请关闭旧版工作台服务窗口，重新双击 Start-Whitebox.cmd。草案已保留。');
+            await watch(await api('export-ue', version));
+          } catch (error) { failed(error); }
+        };
+      })();
+      $('load').onclick = () => $('jsonfile').click();
+      $('jsonfile').onchange = async (e) => {
+        let f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        const data = JSON.parse((await f.text()).replace(/^\uFEFF/, ''));
+        const { components, view, savedAt, format, sketch: reference, street: rules,terrain, ...other } = data;
+        const roadParts=Array.isArray(components)?components.filter(c=>c.generatedBy==='street'&&c.id?.startsWith('street/')).length:0;
+        if (!Array.isArray(components) || components.length-roadParts>(rules?.district?6000:2304)||roadParts>(rules?.district?65000:8000))
+          throw Error('草案最多支持 2304 个手工构件与 8000 个道路构件。');
+        components.forEach(validate);
+        window.CityRecipe?.ownership(components);
+        if (online) {
+          const retire = window.CityEditor?.retire(components) || [];
+          if (components.some((c) => objects.has(c.id)) &&
+              !confirm('按 ID 合并并替换同名构件？' + (retire.length ? ' 将一并收起 '+retire.length+' 个原楼构件。' : ''))) return;
+          await patch(components, retire, {...(rules?{street:rules}:{}),...(Object.hasOwn(data,'terrain')?{terrain}:{})});
+        } else {
+          if (objects.size && !confirm('用文件重开草案？可撤销。')) return;
+          let ids = new Set(components.map((c) => c.id));
+          await patch(
+            components,
+            arr()
+              .map((c) => c.id)
+              .filter((k) => !ids.has(k)),
+            { street: rules || null,terrain:terrain||null, extras: other },
+          );
+          sketch = reference?.shapes || reference || [];
+        }
+        $('level').value = view?.level || '1';
+        window.LayoutTerminal?.loaded();
+        if (view?.cam) {
+          focusedIds = [];
+          manualView = true;
+          delete cam.modelZ;
+          Object.assign(cam, view.cam);
+        } else fit();
+        ui();
+        note(
+          '已载入 ' +
+            components.length +
+            ' 项' +
+            (savedAt ? ' · 快照 ' + new Date(savedAt).toLocaleString() : ''),
+        );
+      };
+      async function refreshCatalog() {
+        const result = await api('catalog');
+        catalog = result.entries;
+        packages = result.packages;
+        $('packages').innerHTML = packages
+          .map(
+            (p) =>
+              '<div class="row"><b class="flex">' +
+              esc(p.title) +
+              '</b><small>' +
+              esc(p.version) +
+              ' · ' +
+              (p.active ? '可用' : '未启用') +
+              '</small><button data-package="' +
+              esc(p.id) +
+              '" data-action="' +
+              (p.enabled ? 'disable' : 'enable') +
+              '">' +
+              (p.enabled ? '停用' : '启用') +
+              '</button>' +
+              (p.id === 'builtin'
+                ? ''
+                : '<button data-package="' + esc(p.id) + '" data-action="remove">卸载</button>') +
+              '</div>',
+          )
+          .join('');
+        entries();
+      }
+      function entries() {
+        LayoutPanels.entries(catalog,packages);
+      }
+      $('kit').onclick = () => {
+        $('library').showModal();
+        $('search').focus();
+        return refreshCatalog();
+      };
+      async function openCollection(series) {
+        if(online)await refreshCatalog();
+        else {
+          const [name,file,title]=series==='aurelle'?['Aurelle','aurelle.js','星仪街区']:['GardenWuchang','garden_wuchang.js','花园门廊与武昌街区'];
+          if(!window[name])await new Promise((resolve,reject)=>{
+            const script=document.createElement('script');
+            script.src='Scripts/LevelControl/Web/'+file;
+            script.onload=resolve;script.onerror=()=>reject(Error('无法读取'+title+'本地库'));
+            document.head.append(script);
+          });
+          await window[name].ready;
+          catalog=window[name].catalog();
+          $('install').disabled=true;
+          $('packages').textContent='离线浏览'+title+'。可放入草案、撤销并另存。';
+          entries();
+        }
+        LayoutPanels.chooseSeries(series);
+        $('library').showModal();
+        $('search').focus();
+      }
+      for(const series of ['aurelle','garden','wuchang']){
+        $(series+'Card').onclick=()=>openCollection(series).catch(e=>note(e.message,true));
+      }
+      $('search').oninput = entries;
+      $('entries').onclick = async (e) => {
+        const key = e.target.closest('button')?.dataset.key;
+        if (!key) return;
+        const draftId=draft.draftId,revision=draft.revision;
+        const request = {
+          key,
+          instance: $('instance').value,
+          originCm: ['ox', 'oy', 'oz'].map((k) => +$(k).value),
+        };
+        const data = online ? await api('library',request) :
+          (key.startsWith('aurelle/')?window.Aurelle:window.GardenWuchang).design(request);
+        if(draftId!==draft.draftId||revision!==draft.revision)throw Error('草案已有改动，请再选一次。');
+        const existing=new Set([...data.replaces,...data.components.map(c=>c.id)].filter(id=>objects.has(id)));
+        if(existing.size&&!confirm('此实例将更新 '+existing.size+' 个已有构件，继续放入草案？'))return;
+        await patch(
+          data.components,
+          data.replaces.filter((id) => objects.has(id) && !data.components.some((c) => c.id === id)),
+          {draftId,revision,strictRevision:true},
+        );
+        $('library').close();
+        select(data.components.map((c) => c.id));
+        $('level').value = 'all';
+        fit();
+      };
+      $('packages').onclick = async (e) => {
+        let { package: name, action } = e.target.dataset;
+        if (!name) return;
+        if (action === 'remove') {
+          let { references } = await api('references', { name });
+          if (references.length) throw Error('仍在使用 · ' + references.slice(0, 6).join('，'));
+          if (!confirm('未发现项目内引用，卸载 ' + name + '？')) return;
+        }
+        await api('manage', { action, name });
+        await refreshCatalog();
+      };
+      $('install').onclick = () => $('zipfile').click();
+      $('zipfile').onchange = async (e) => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        if (f.size > 2000000) throw Error('仅接收 2 MB 以内的配方包');
+        const archive = await new Promise((resolve, reject) => {
+          let r = new FileReader();
+          r.onload = () => resolve(r.result.split(',')[1]);
+          r.onerror = reject;
+          r.readAsDataURL(f);
+        });
+        const p = await api('manage', { action: 'inspect', archive });
+        if (
+          confirm(
+            '安装 ' +
+              p.title +
+              ' ' +
+              p.version +
+              '？\n来源 ' +
+              f.name +
+              ' · ' +
+              p.bytes +
+              ' 字节 · UE 5.9\n依赖 ' +
+              JSON.stringify(p.requires) +
+              '\n条目 ' +
+              p.entries.join('、'),
+          )
+        ) {
+          await api('manage', { action: 'install', archive });
+          await refreshCatalog();
+        }
+      };
+      if (online) {
+        const events = new EventSource('/events?token=' + encodeURIComponent(token)+'&scope='+encodeURIComponent(levelContext?.scope||''));
+        events.onmessage = (e) => {if(!window.LevelFollow?.switching)receive(JSON.parse(e.data));};
+        events.onopen = () => ($('network').textContent = '● 本机协同');
+        events.onerror = () => {
+          $('network').textContent = '重连中';
+          note('本机连接中断。已显示的内容仍可导出。', true);
+        };
+      } else if (isolated) {
+        document.title = '街角商铺 · 独立练习 | 观察边界';
+        $('network').textContent = '独立练习';
+        document.querySelector('.document').innerHTML = '<span>STUDY</span><small>SHOP</small>';
+        window.addEventListener('DOMContentLoaded', () => {
+          LayoutTerminal.panel('assets');
+          $(practice === 'steps' ? 'next' : 'shop').click();
+          note('练习只保存在此页。可从「文件」下载草案副本。');
+        }, { once: true });
+      } else note('离线编辑 · 运行 Start-Whitebox.cmd 可连接 AI、构件库和 UE。');
+      ui();
+    </script>
+    <script src="Scripts/LevelControl/Web/city_detail.js"></script>
+    <script src="Scripts/LevelControl/Web/rain_library.js"></script>
+    <script src="Scripts/LevelControl/Web/rain_workbench.js"></script>
+    <script src="Scripts/LevelControl/Web/rain_browser.js"></script>
+    <script src="Scripts/LevelControl/Web/city_ads.js"></script>
+    <script src="Scripts/LevelControl/Web/city_exchange.js"></script>
+    <script src="Scripts/LevelControl/Web/city_access_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/city_plan_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/city_parts_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/city_envelope_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/city_facade_ai.js"></script>
+    <script src="Scripts/LevelControl/Web/city_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/city_kit_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/panels.js"></script>
+    <script src="Scripts/LevelControl/Web/terminal.js"></script>
+    <script src="Scripts/LevelControl/Web/terrain_math.js"></script>
+    <script src="Scripts/LevelControl/Web/city_white.js"></script>
+    <script src="Scripts/LevelControl/Web/street_stroke.js"></script>
+    <script src="Scripts/LevelControl/Web/street_canvas.js"></script>
+    <script src="Scripts/LevelControl/Web/road_import.js"></script>
+    <script src="Scripts/LevelControl/Web/original_roads.js"></script>
+    <script src="Scripts/LevelControl/Web/street_markings.js"></script>
+    <script src="Scripts/LevelControl/Web/parcel_facade.js"></script>
+    <script src="Scripts/LevelControl/Web/parcel_ai.js"></script>
+    <script src="Scripts/LevelControl/Web/parcel_design.js"></script>
+    <script src="Scripts/LevelControl/Web/saved_spaces.js"></script>
+    <script src="Scripts/LevelControl/Web/parcel_editor.js"></script>
+    <script src="Scripts/LevelControl/Web/terrain.js"></script>
+    <script src="LevelAgent/browser-adapter/refine.js"></script>
+    <script src="LevelAgent/browser-adapter/scene.js"></script>
+    <script src="LevelAgent/browser-adapter/agent.js"></script>
+    <script>
+      function openSiteTool(name,section) {
+        const mode=window[name];
+        if(!mode)return note('工具正在更新。请在新工作台中打开。',true);
+        for(const item of [window.StreetCanvas,window.ParcelEditor,window.TerrainEditor]){
+          if(item?.active&&item!==mode&&!item.exit())return;
+        }
+        mode.enter(section);
+      }
+      $('openParcels').onclick=$('planParcel').onclick=()=>openSiteTool('ParcelEditor');
+      $('openTerrain').onclick=$('planTerrain').onclick=()=>openSiteTool('TerrainEditor');
+    </script>
+    <script src="Scripts/LevelControl/Web/roof_selection.js"></script>
+    <script src="Scripts/LevelControl/Web/level_walk.js"></script>
+    <script src="Scripts/LevelControl/Web/level_style.js"></script>
+    <script src="Scripts/LevelControl/Web/level_tools.js"></script>
+    <script src="Scripts/LevelControl/Web/workspace.js"></script>
+    <link rel="stylesheet" href="Scripts/LevelControl/Web/block_planner.css">
+    <script src="Scripts/LevelControl/Web/block_planner.js"></script>
+    <script src="Scripts/LevelControl/Web/road_presets.js"></script>
+    <script src="Scripts/LevelControl/Web/level_regions.js"></script>
+    <script src="Scripts/LevelControl/Web/level_follow.js"></script>
+    <script src="Scripts/LevelControl/Web/site_actions.js"></script>
+  </body>
+</html>

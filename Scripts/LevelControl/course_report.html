@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双环高堡 · 观察边界跑图复测</title>
+<style>
+*{box-sizing:border-box}body{--bg:#eef0f1;--ink:#161718;--line:#d5d8d9;--hot:#ffe300;--cool:#65727b;margin:0;color:var(--ink);font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}a,button,select{font:inherit;color:inherit;cursor:pointer}a{text-decoration:none}a:hover{text-decoration:underline}button,select{background:white;border:1px solid var(--line);padding:8px 13px;line-height:1.3}button:hover,select:hover{background:#fff8bf}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:#f68c26 solid 3px;outline-offset:2px}h1,h2,p{margin:0}header{background:var(--ink);color:white;border-bottom:4px solid var(--hot)}.top,main{margin:auto;width:min(1420px,95%)}.top,.row,.title,.controls,.readout{display:flex;align-items:center;gap:12px}.top{height:54px}.top a:first-of-type{margin-left:auto}.top a{padding:5px 10px}.mark{width:25px;height:23px;background:linear-gradient(119deg,transparent 31%,var(--hot) 31% 46%,transparent 46% 52%,var(--hot) 52% 67%,transparent 67%),linear-gradient(transparent 87%,var(--hot) 87%);display:inline-block}.top b{letter-spacing:1px;font-size:17px}small,.sub{color:#64696c;font-size:12px}.top small{color:#c9ced0;font-weight:600;letter-spacing:1.3px}.title{justify-content:space-between;margin:24px 0 17px;flex-wrap:wrap}h1{font-size:29px;letter-spacing:-1px}.title p{color:#4a4f51;margin-top:4px}.metrics{display:flex;background:white}.metrics div{padding:9px 24px;border-left:1px solid var(--line)}.metrics strong{display:block;font-size:23px}.metrics div:first-child{background:var(--hot);border-left:0}.metrics small{display:block;color:#333}.switch{display:flex;align-items:stretch;background:white;flex-wrap:wrap;padding:0 10px;border-bottom:1px solid var(--line)}.switch button{padding:15px 17px 13px;font-weight:bold;border:0;border-bottom:3px solid transparent}.switch button[aria-pressed=true]{background:var(--ink);color:var(--hot);border-color:var(--hot)}.switch span{font-size:11px;color:#899196;margin-right:8px}.work{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:1px;background:var(--line)}.board{background:#fff;min-width:0}.map{width:100%;height:clamp(400px,52vh,620px);position:relative;background:#e7ebed;overflow:hidden}.map canvas{cursor:crosshair;width:100%;height:100%;display:block}.legend,.badge,#fit{position:absolute;padding:6px 11px;font-size:12px}.legend,.badge{pointer-events:none}.legend{bottom:12px;left:14px;display:flex;gap:13px;background:#ffffffed}.legend span:before{display:inline-block;content:"";width:9px;height:9px;vertical-align:0;margin-right:5px;border:1px solid #151718;background:var(--color)}.badge{top:13px;left:14px;color:white;background:#191b1d}#fit{top:13px;right:14px;font-weight:600}.rail{background:white;display:flex;flex-direction:column;min-width:0;contain:size}.current{background:var(--ink);color:white;padding:16px 19px}.readout{justify-content:space-between;gap:4px}.readout b{font-size:16px;color:var(--hot)}.readout span{font-size:13px}.current .coords{font-size:13px;letter-spacing:.5px;color:#e4e6e7;margin-top:7px}h2{font-size:17px}h2:before{display:inline-block;content:"";transform:skew(-20deg);height:14px;width:5px;background:var(--ink);margin:0 9px 0 2px}.rail h2{padding:15px 15px 5px}.rail .sub{margin:0 16px 12px}.scroll{overflow-y:auto;height:0;min-height:200px;flex:1;margin:0 10px 12px;scrollbar-width:thin}.item{display:grid;grid-template-columns:32px 1fr 53px;align-items:center;text-align:left;gap:4px;padding:10px 9px;width:100%;border:0;border-bottom:1px solid #e9eaea}.item b{font-size:13px}.item.active{background:#fff6b7;box-shadow:inset 4px 0 #ffe300}.item small:last-child{text-align:right}.elev{display:block;width:100%;height:58px;cursor:crosshair}.controls{padding:8px 16px 12px;gap:10px}.controls button,.controls select{font-size:13px;font-weight:600;white-space:nowrap}.controls input{accent-color:#222;flex:1;min-width:45px;cursor:pointer}.controls #go{background:var(--hot);border-color:var(--hot);min-width:71px}.controls output{white-space:nowrap;font-family:Consolas,monospace;font-size:14px}.facts{background:#fff;border-top:1px solid var(--line);padding:13px 16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}.facts b{margin-left:6px}.section{background:white;padding:22px;margin-top:16px}.section>p{margin:8px 0 15px;max-width:920px}.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.pair,.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.photos{grid-template-columns:repeat(4,1fr)}figure{margin:0;min-width:0;background:#f3f4f4}figure img{display:block;width:100%;aspect-ratio:1.6;object-fit:contain;background:#1b1c1d}figcaption{padding:10px 12px;font-size:13px}.notes{line-height:1.85}footer{padding:18px 0 32px;display:flex;gap:18px;font-size:13px;flex-wrap:wrap}footer a{font-weight:600}
+@media(max-width:1050px){.work{grid-template-columns:minmax(0,1fr) 260px}.switch button{padding:13px 11px}.metrics div{padding:6px 15px}.photos{grid-template-columns:repeat(2,1fr)}.controls{padding-left:8px;padding-right:8px}.controls output{font-size:12px}.rail .readout{flex-wrap:wrap}}
+@media(max-width:800px){.work{display:block}.rail{border-top:1px solid var(--line);contain:none}.scroll{max-height:225px}.title{gap:10px;margin-top:17px}.row{flex-wrap:wrap}.section{padding:15px}.map{height:390px}.metrics{width:100%}.metrics div{flex:1;padding:7px 9px}.metrics strong{font-size:19px}.title h1{font-size:24px}.top small,.top a:first-of-type{display:none}.top a:last-child{margin-left:auto}.switch{display:grid;grid-template-columns:repeat(3,1fr);padding:0}.switch button{font-size:13px;padding:10px 4px}.switch span{display:none}.controls{flex-wrap:wrap;justify-content:space-between}.controls input{order:-1;flex:1 0 100%;width:100%;margin:2px 0 6px}.legend{font-size:11px;gap:10px;padding:5px 7px}.facts{gap:7px 13px;font-size:12px}.tri,.pair{grid-template-columns:1fr}}
+@media(max-width:460px){.photos{grid-template-columns:1fr}.legend{left:5px;bottom:5px}.badge{left:5px;top:5px}#fit{right:5px;top:5px}.metrics small{font-size:11px}.metrics div{padding:8px 5px;min-width:0}.metrics strong{white-space:nowrap}.metrics div:last-child{flex:1.2}.badge{font-size:11px;padding:5px 6px}.controls{gap:6px}.switch button{font-size:12px}.top{height:46px}.map{height:340px}.metrics strong{font-size:17px}.controls button,.controls select{padding:7px}.section{font-size:13px}}
+@media(max-width:365px){.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.metrics div{padding-left:12px}.metrics div:nth-child(3){border-left:0}.switch{grid-template-columns:1fr 1fr}.controls #go{min-width:46px}.legend{gap:7px}.badge{max-width:65%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}}
+.rates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}.rates article{background:#f1f3f4;border-top:3px solid var(--ink);padding:16px}.rates article:first-child{border-color:var(--hot)}.rates h3{font-size:14px;font-weight:600;margin:0}.rates b{display:block;font:600 27px/1.4 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;margin:4px 0}.rates p{margin:2px 0 10px}.rates a{display:inline-block;font-size:12px;margin:7px 16px 0 0}.rates span{display:block;color:var(--cool);font-size:13px}@media(max-width:800px){.rates{grid-template-columns:1fr}}
+.passes:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:9px 16px;background:#f8f9f9;border-top:1px solid var(--line);font-size:13px;font-variant-numeric:tabular-nums}.passes b{margin-right:4px}.passes button{padding:6px 10px;font-size:13px;font-weight:600}.passes button[aria-pressed=true]{background:var(--ink);color:var(--hot);border-color:var(--ink)}.passes span{color:#596570;font-size:12px}@media(max-width:600px){.passes:not([hidden]){padding:10px;gap:6px;justify-content:flex-start}.passes button{font-size:12px;padding:7px 6px}.passes b{flex:1 0 100%}.passes span{display:none}}
+.landing{font-size:13px;line-height:1.6;border-top:1px solid #4d5255;margin-top:12px;padding-top:9px;color:#fff}.landing b{font-size:13px;display:block;color:#ffdf00;margin-top:2px}.gaps{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0}.gaps button{background:#f2f4f4;text-align:left;padding:14px 16px;border:1px solid transparent;border-left:4px solid #d5dbdd;white-space:normal;min-width:0}.gaps button:first-child{border-left-color:#ffdc00}.gaps button:hover,.gaps button:focus-visible{border-color:var(--ink);background:#fffceb;color:var(--ink)}.gaps small{display:block;color:#56636b;font-size:12px}.gaps strong{display:block;font-size:16px;margin:5px 0 9px}.gaps span{display:block;margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}@media(max-width:1080px){.gaps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:740px){.gaps{grid-template-columns:1fr}}
+.inspect{padding:0;overflow:hidden;position:relative}.inspect>span[aria-hidden]{position:absolute;top:0;left:0}.inspect-head{padding:15px 20px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.inspect-head h2{margin-right:auto}.inspect-head select{max-width:100%;font-size:13px;font-weight:600}.inspect-head button{font-size:13px}.inspect-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(345px,1fr);border-top:1px solid var(--line)}.plan{position:relative;background:#e9edef}.plan canvas{display:block;width:100%;height:100%;position:absolute;inset:0}.plan-key{pointer-events:none;position:absolute;display:flex;gap:12px;flex-wrap:wrap;left:13px;top:12px;padding:6px 9px;background:#ffffffed;font-size:12px;line-height:1.25}.plan-key span:before{content:'';display:inline-block;vertical-align:-1px;height:9px;width:9px;border:1.5px solid var(--ink);border-radius:50%;margin-right:5px;background:white}.plan-key span:nth-child(2):before{background:var(--hot)}.plan-key span:last-child:before{border:none;border-radius:0;background:#bd451b;height:2px;vertical-align:3px;width:14px}
+.contact{padding:18px 23px;min-width:0}.contact h3{margin:2px 0;font-size:19px;line-height:1.42}.contact .thin{font-size:12px;color:#565e64}.contact table{width:100%;font-size:13px;margin:12px 0;border-collapse:collapse;text-align:right}.contact thead{color:#5e676e}.contact td,.contact th{padding:7px 5px;font-weight:400;border-bottom:1px solid #dfe2e3}.contact th:first-child,.contact td:first-child{text-align:left}.contact td:last-child{font-weight:600}.contact tr.selected{background:#fff6bb;color:var(--ink)}.contact td button{background:none;border:none;padding:2px 0;font-weight:600;font-size:13px}.contact td button:hover{text-decoration:underline}.contact p{font-size:13px;line-height:1.6;margin:9px 0}.contact .lineup{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px}.contact .lineup button{font-weight:600;background:var(--ink);border:1px solid var(--ink);color:#fff;font-size:13px}.contact .lineup button:hover{background:var(--hot);color:var(--ink)}.contact .lineup a{font-size:13px;font-weight:600}.contact details{font-size:12px;color:#576067;overflow-wrap:anywhere;margin-top:10px}.contact summary{display:inline-block;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.contact code{user-select:all;display:block;font-family:Consolas,monospace}.landing a{display:block;font-weight:600;font-size:12px;margin-top:5px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:815px){.inspect{padding:0}.inspect-body{display:block}.plan{height:310px}.inspect-head{padding:14px}.inspect-head h2{width:100%}.inspect-head select{min-width:0;flex:1}.contact{padding:14px 16px}.inspect-head button{padding:8px 10px}}@media(max-width:450px){.plan{height:272px}.plan-key{gap:7px;left:8px;top:8px;font-size:11px}.contact h3{font-size:17px}.contact td,.contact th{font-size:12px;padding:7px 3px}.contact td button{font-size:12px}.inspect-head button{padding:8px 6px}.contact .lineup button{padding:8px}.contact .lineup a{font-size:12px}}
+.timingHeading{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;justify-content:space-between}.timingHeading h2{margin:0}.timingHeading a{font-size:13px;font-weight:600}.timingHeading.fine{margin-top:22px;justify-content:flex-start}.timingHeading label{display:flex;align-items:center;gap:7px;font-weight:600}.timingHeading select{font:inherit;color:var(--ink);background:#fff;padding:6px 8px;border:1px solid #a5adb1}.timingHeading span{font-size:13px;color:#58636a;margin-left:auto}#waitChoices{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px 0 10px}#waitChoices button{padding:11px 3px;border:1px solid #ddd;background:#f3f4f5;color:var(--ink);font:600 15px/1.3 'Segoe UI','Microsoft YaHei',sans-serif}#waitChoices button:hover{border-color:#161718}#waitChoices button[aria-pressed=true]{background:var(--hot);border-color:var(--ink)}#waitChoices small{font-weight:400;margin-left:4px;font-size:11px}
+#timingRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums}#timingRows article{background:#f2f4f4;border-top:3px solid var(--ink);padding:14px 17px}#timingRows article:last-child{border-top-color:var(--hot)}#timingRows h3{font-size:15px;margin:0 0 8px;font-weight:600}#timingRows .timingItem{border-top:1px solid #d8dcde;display:flex;align-items:center;gap:16px;padding:11px 0 7px}#timingRows .timingItem strong{white-space:nowrap;font-size:17px}#timingRows .timingItem small{display:block;font-size:12px;color:#5b646a;font-weight:400}#timingRows .timingItem p{font-size:13px;line-height:1.7;margin:0;color:#2b3337}
+@media(max-width:820px){#waitChoices{grid-template-columns:repeat(3,minmax(0,1fr))}.timingHeading span{margin-left:0;width:100%}#timingRows{grid-template-columns:1fr}}@media(max-width:480px){#waitChoices button{font-size:13px;padding:10px 2px}#waitChoices small{font-size:10px;margin-left:2px}#timingRows article{padding:11px}#timingRows .timingItem{gap:10px}#timingRows .timingItem strong{font-size:14px}#timingRows .timingItem p{font-size:12px}.timingHeading.fine label{justify-content:space-between;width:100%}.timingHeading select{min-width:0;width:78%}}
+#gapWidths,#gapCards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:14px}#gapWidths button{font:600 16px/1.4 'Segoe UI','Microsoft YaHei',sans-serif;padding:10px 1px;border:1px solid var(--line);background:#f2f4f5;color:var(--ink)}#gapWidths small{margin-left:4px;font-weight:400;font-size:11px}#gapWidths button:hover{border-color:var(--ink)}#gapWidths button[aria-pressed=true]{background:var(--hot);border-color:var(--ink)}#gapCards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-variant-numeric:tabular-nums}#gapCards article{padding:13px 16px;background:#f2f4f4;border-top:3px solid var(--ink)}#gapCards h3{font-size:15px;margin:0 0 6px}#gapCards .gapRow{display:flex;gap:14px;align-items:center;border-top:1px solid var(--line);padding:8px 0 4px;font-size:13px;line-height:1.75}#gapCards small{font-size:13px;min-width:44px;font-weight:600}#gapPoint{font-weight:600;color:var(--ink)}
+@media(max-width:820px){#gapCards{grid-template-columns:1fr}#gapCards article{padding:8px 12px}#gapCards h3{margin:0 0 4px}#gapCards .gapRow>div{display:flex;gap:4px 20px;flex-wrap:wrap}#gapCards .gapRow{padding:4px 0}#gapWidths button{font-size:14px}#gapWidths small{font-size:10px}}@media(max-width:500px){#gapWidths{gap:4px}#gapWidths small{display:block;margin-left:0}#gapCards .gapRow>div{display:block}}
+#pairPanel{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}#pairPanel h3{font-size:18px;margin:0}.pairView{background:#191c20;color:#e9ecef;margin-top:14px;padding:6px 5px 12px}.pairView svg{display:block;width:100%}.pairKeys{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 12px;font-size:13px}.pairKeys span:nth-child(2){color:var(--hot)}.pairKeys span:last-child{margin-left:auto;color:#d2d5d6}#pairValues{background:#f2f4f4;display:flex;font-variant-numeric:tabular-nums}#pairValues>div{flex:1;padding:14px 16px;border-left:1px solid #d9dadb}#pairValues>div:first-child{border:none}#pairValues strong{display:block;font:600 17px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}#pairValues small{font-size:13px;color:#495358}#pairPanel>p{max-width:940px;line-height:1.75;margin:12px 0 4px}#pairPanel #pairFix{margin:14px 0;padding:10px 14px;border-left:4px solid var(--hot);background:#f3f4f5}#pairDesc{color:var(--ink);font-weight:600}
+@media(max-width:750px){#pairValues{display:block;padding:0 12px}#pairValues>div{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 9px;border-left:0;border-top:1px solid var(--line);padding:8px 0}#pairValues strong{font-size:14px}#pairValues small{font-size:12px}.pairKeys{font-size:12px;padding:0 7px;gap:4px 10px}.pairKeys span:last-child{margin-left:0}}
+#quickChecks{display:flex;align-items:center;gap:7px 20px;flex-wrap:wrap;padding:11px 16px;background:#191c20;font-size:13px}#quickChecks span{color:#ffe300;font-weight:600}#quickChecks a{color:#fff;text-decoration:none;padding:3px 0}#quickChecks a:hover,#quickChecks a:focus-visible{color:var(--hot);text-decoration:underline;text-underline-offset:5px}@media(max-width:540px){#quickChecks{gap:4px 15px;padding:10px 12px}#quickChecks span{display:none}}
+#timing,#pairPanel{position:relative}.trialTarget{position:absolute;top:0;left:0}.testNav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:14px 0;font-size:13px}.testNav a{font-weight:600;text-decoration:underline;text-decoration-color:#9b9f9f;text-underline-offset:4px}.testNav a:first-child{margin-right:auto;background:#f1f2f3;text-decoration:none;border:1px solid #cbd0d1;padding:5px 10px}.testNav a:hover,.testNav a:focus-visible{text-decoration-color:var(--ink);background:var(--hot)}@media(max-width:630px){.testNav{gap:9px 15px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="top"><i class="mark"></i><b>观察边界</b><small>LIVE LAYOUT　/　RUN LOG</small><a href="#checks">卡点复测</a><a href="index.html">全部验收 ↗</a></div></header>
+<main>
+<div class="title">
+<div><h1>双环高堡 · 白盒跑图</h1><p id="sub"></p></div>
+<div class="metrics"><div><strong id="moving"></strong><small>实际移动时间</small></div><div><strong id="distance"></strong><small>水平里程</small></div><div><strong id="count"></strong><small>到达路点</small></div><div><strong id="actions"></strong><small>跳跃 / 翻越 / 下落</small></div></div>
+</div>
+<nav id="paths" class="switch" aria-label="选择实测路线"></nav>
+<div class="work">
+<section class="board">
+<div class="map"><canvas id="map" aria-label="白盒俯视图，点选轨迹跳转时间"></canvas><div class="badge" id="badge"></div><button id="fit">全景</button>
+<div class="legend"><span style="--color:#ffe300">实走</span><span style="--color:#f58043">跳跃</span><span style="--color:#3ed6d2">攀爬</span><span style="--color:#b891ed">下落</span></div>
+</div>
+<canvas class="elev" id="height" aria-label="轨迹高度图，点选定位时间"></canvas>
+<div class="controls"><button id="go">播放</button><button id="back">回起点</button><input type="range" id="seek" min="0" max="100" step=".001" value="0" aria-label="回放位置"><output id="clock"></output><select aria-label="回放速度" id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4" selected>4×</option><option value="8">8×</option></select></div>
+<div id="passes" class="passes" role="group" aria-label="相同平面位置的不同经过时间" hidden></div>
+</section>
+<aside class="rail"><div class="current"><div class="readout"><b id="stage"></b><span id="pose"></span></div><div id="coords" class="coords"></div><div id="landingInfo" class="landing" hidden></div></div>
+<h2 id="railtitle">分段记录</h2><div class="sub">点选下方条目或地图轨迹可跳转。</div><div class="scroll" id="stops"></div></aside>
+</div>
+<div class="facts" id="facts"></div>
+<nav id="quickChecks" aria-label="选择复测内容">
+<span>复测</span><a href="#contact">动作落点</a><a href="#checks">现场开洞</a><a id="quickReview" href="#review" hidden>重开与复核</a><a href="#abilities">能力开关</a><a href="#approach">起跳提示</a><a id="quickTime" href="#timing" hidden>按键延迟</a><a id="quickView" href="#fallView" hidden>窄缝镜头</a><a id="quickGap" href="#gapEdit" hidden>改形与连跳</a><a id="quickRates" href="#rateproof" hidden>不同帧率</a>
+</nav>
+<section class="section inspect" id="contact">
+__POSITIONS__
+<div class="inspect-head">
+<h2>落点放大图</h2>
+<button id="prevContact" aria-label="前一个动作">上一处</button>
+<select id="chooseContact" aria-label="按路线和路点选择动作"></select>
+<button id="nextContact" aria-label="后一个动作">下一处</button>
+</div>
+<div class="inspect-body">
+<div class="plan">
+<canvas id="closeup" aria-label="动作开始与落地时碰撞胶囊的俯视投影"></canvas>
+<div class="plan-key"><span>动作开始</span><span>落地</span><span>外沿距边</span></div>
+</div>
+<div class="contact">
+<div id="inspectPath" class="thin"></div><h3 id="supports"></h3>
+<div class="thin" id="elevation"></div>
+<table aria-label="各帧率条件下的落点对比">
+<thead><tr><th>帧率</th><th>动作时长</th><th>中心距边</th><th>外沿距边</th></tr></thead>
+<tbody id="contactRows"></tbody></table>
+<p id="insight"></p>
+<div class="thin" id="projectionNote"></div>
+<details><summary>查看白盒 ID 和落点坐标</summary><p>复制下方 ID 到编辑器的场景搜索框，按 Enter 聚焦白盒。</p><div id="contactIDs"></div></details>
+<div class="lineup"><button id="onTrace">看默认轨迹 ↗</button><a id="actionLink" href="#contact" title="右键复制该动作的链接">此处链接 ↗</a></div>
+</div></div>
+</section>
+<section class="section" id="checks">
+<h2>封墙、现场挖洞、再次通过</h2><p id="check"></p>
+<div class="pair"><figure><a href="67-blocked.png"><img src="67-blocked.png" alt="角色在封闭墙前停下"></a><figcaption id="before"></figcaption></figure>
+<figure><a href="68-aperture.png"><img src="68-aperture.png" alt="现场开孔后仍保留角色"></a><figcaption id="after"></figcaption></figure></div>
+</section>
+<section class="section" id="review" hidden>
+<h2>中途退出两次，能回到原来的卡点吗</h2>
+<p>另起一局，在 27 号折返门洞前按 K 记下脚下和墙面，按 N 换线。Tab 后重新打开门墙自带的洞口，把右环中台抬高 25 厘米。返回角色后用 M 隐藏提示。结束试玩，保留两组未处理改动，退出编辑器。</p>
+<div id="reviewPictures" class="tri"></div>
+<p id="reviewResult"></p>
+<p>草案仍与宿主地图分开。只做标记、没有改动白盒时，结束试玩后按 Ctrl+S 暂存。<a href="results.json">查看分组记录 ↗</a></p>
+</section>
+<section class="section" id="compare" hidden>
+<h2>桥底下穿 · 三次复测</h2>
+<p>同一段桥底，先处理明暗和脚下遮挡，再修正重合回程的方向。前两张为试作版本，第三张为本次验收。</p>
+<div class="tri" id="pilots"></div>
+<p><button id="toBridge">定位到右环桥下 ↗</button>　<a href="Trials/history.json">查看试跑历史 ↗</a></p>
+</section>
+<section class="section" id="abilities">
+<h2>同一角色 · 开关能力再试</h2>
+<p>左环首攀高 1.75 米。按 3 关闭攀爬，按住 W 验证无法通过。重新开启后连续翻上两级。接着按 2 关闭跳跃，按空格确认角色仍在地面。重新开启后越过 1.45 米的断口，原地形保持不变。</p>
+<div class="tri" id="ability"></div>
+<p id="landing"></p>
+</section>
+<section class="section"><h2>实际操作画面</h2><p>在「文件」里打开双环高堡。在草案栏选路线，点「本线起点」再按 F6。途中按 N 换线，M 隐藏提示，K 记卡点，Tab 定位改动，T 重跑。全图编号与编辑器分段目录一致。</p>
+<div class="photos" id="photos"></div>
+<p>在 960 × 600 的 UE 窗口中复测　<a href="Course-960-60-fort.png">全图 ↗</a>　<a href="Course-960-73-lines.png">选线 ↗</a>　<a href="Course-960-68-aperture.png">现场开洞 ↗</a>　<a href="Course-960-75-no-jump.png">能力提示 ↗</a></p></section>
+<section class="section" id="approach"><h2>右环跳台 · 何时按空格</h2>
+<p>右环前台到中台的间距为 1.55 米。远处先提示助跑，临近断口时依据当前速度、重力、起跳速度和预计落地位置检查支撑。黄色提示由角色状态与实际碰撞决定，不会自动起跳。</p>
+<div class="photos" id="jumpcues"></div><p id="cuefacts"></p>
+<p>提示只适用于画有参考线的断口。它用当前速度估算落点，空中改向、途中遮挡和突然变形仍需手动判断。程序截屏和处理按键也会耗时，提示与离地之间的间隔不代表真人反应速度。<a href="Course-960-79-jump-now.png">查看小窗提示 ↗</a></p></section>
+<section class="section" id="timing" hidden>
+__INPUTS__
+<div class="timingHeading"><h2>同一道断口 · 按晚了会怎样</h2><a id="timingLink">原始记录 ↗</a></div>
+<p id="timingTotals"></p>
+<div class="timingHeading fine">
+<label>帧率 <select id="timingCap" aria-label="选择按键试验的帧率"></select></label>
+<label>助跑 <select id="timingSpeed" aria-label="选择按键试验的助跑速度"><option value="375">跑步　3.75 m/s</option><option value="600">冲刺　6.00 m/s</option></select></label>
+<span>从「现在起跳」显示到发出空格键的设定等待时间</span></div>
+<div id="waitChoices" role="group" aria-label="设定等待时间（毫秒）"></div>
+<div id="timingRows" aria-live="polite"></div>
+<nav class="testNav" id="inputCases" aria-label="试跳对照案例"><a id="inputLink" title="可右键复制此组设置的链接">此组链接 ↗</a></nav>
+<p>每种组合各试两次。计时从离屏窗口出现黄色按键的那一帧开始，按世界时间等待，到达设定值的第一帧按键。离地时间也从同一帧起算。先离地再按键，表示跑出了平台。检测到接地后停止补按。胶囊先擦到台沿，靠前进进入对岸至少一米并在松键后站稳，算「沿边上台」。如果按键恰好赶上接地，可能在中台上再跳一次，单列为「上台后跳」。接地到再起跳的间隔取自两次动作的实际记录。两次重复只说明本机这几轮的结果，不能当作真人反应或稳定通过率。</p>
+<div class="photos" id="timingPhotos"></div>
+</section>
+<section class="section" id="fallView" hidden>
+<div class="timingHeading"><h2>掉进窄缝后，镜头还能看清吗</h2><a id="viewLink">视角记录 ↗</a></div>
+<p id="viewNow"></p>
+<div class="pair" id="cameraFrames"></div>
+<p>同一角色从第 05 段起跑，普通跑步，不按空格，攀爬关闭。前后都有近墙且角色快速下落时，肩后镜头会抬高并朝下看。角色的控制方向不变。图中距离从角色中心上方 52 厘米量到相机。两次截图的下落高度可能相差一帧。</p>
+<p id="viewLinks"><a href="84-left.png">换到左肩 ↗</a>　<a href="85-first.png">第一人称 ↗</a>　<a href="81-recovered.png">回到安全点 ↗</a></p>
+</section>
+<section class="section" id="gapEdit" hidden>
+<div class="timingHeading"><h2>边玩边改 · 同一跳台调五档</h2><a id="gapLink">改形记录 ↗</a></div>
+<p id="gapReadout"></p>
+<div id="gapWidths" role="group" aria-label="前台到中台的距离（厘米）"></div>
+<div id="gapCards" aria-live="polite"></div>
+<p id="gapPoint"></p>
+<p>从第 05 段起跑，按 3 关闭攀爬。向前几步，让中台出现黄框。使用默认 25 厘米网格，每按一次 F，中台沿前进方向缩短 25 厘米，前后断口各加宽 12.5 厘米。按 T 保留修改回到起点，按 Z 可撤销一步。表内第一行是加宽途中，第二行是撤销回来。最宽一档只有一次去程。</p>
+<div id="pairPanel" hidden>
+__PAIRS__
+<div class="timingHeading"><h3>中台变窄后，第二跳还能接上吗</h3><a id="pairLink">连跳轨迹 ↗</a></div>
+<div class="timingHeading fine">
+<label>帧率 <select id="pairCap" aria-label="连跳的帧率"></select></label>
+<label>改形 <select id="pairPhase" aria-label="选择加宽或撤销后"><option value="0">加宽途中</option><option value="1">撤销回来</option></select></label>
+<label>第二跳 <select id="pairDelay" aria-label="第二道按键延时"><option value="0">立即起跳</option><option value="160" selected>等 160 毫秒</option></select></label>
+</div>
+<div class="pairView">
+<svg id="pairChart" role="img" viewBox="0 0 920 190" aria-labelledby="pairDesc"></svg>
+<div class="pairKeys"><span>○　最后接地</span><span>◆　落点</span><span style="color:#83deff">▼　按空格</span><span>侧视图　/　高度放大 2.5 倍</span></div>
+</div>
+<div id="pairValues" aria-live="polite"></div>
+<p id="pairDesc"></p>
+<nav class="testNav" id="pairCases" aria-label="连续两跳案例"><a id="pairHere" title="可右键复制此组连跳的链接">此组链接 ↗</a></nav>
+<p id="pairFix" hidden></p>
+<p>各组都按住 W 以 3.75 m/s 进场，第一跳见提示立即按键。图中折线连接 UE 记录的脚下位置，两次腾空之间保留连续跑动。蓝色标出按键位置，白圈表示起跳前的最后一个接地位置，黄菱形表示首次落地时角色中心的投影。按键时间从第二次黄色提示出现算起。</p>
+</div>
+</section>
+<section class="section" id="clearances"><h2>六次跳跃 · 落点距边</h2>
+<p>按实测落点到最近边缘的距离从小到大排列，点一项回看起跳。起跳和落地取角色中心在平台上的投影，单位为厘米。不同帧率的范围单列。这里没有扣除碰撞胶囊半径，数据不能直接当作允许的操作误差。</p>
+<div class="gaps" id="gaps"></div></section>
+<section class="section notes" id="rateproof" hidden><h2>改变帧率，再跑一遍</h2>
+<p>同一插件版本、同一份白盒、同一窗口尺寸。分别跑完主线和五条分支，再核对关停能力、恢复通行及现场改洞。下方用时和里程只统计主线。</p>
+<div class="rates" id="rates"></div><p>主线里程逐帧累计。另将约每四分之一秒的实测坐标和实际到达点逐段连线重算，弯道处连线略短。按相邻路点的世界时间与 UE 帧号估算分段帧率，取各段中位数。重开和短于一秒的路段不计入。没有改变世界时间倍率。</p></section>
+<section class="section notes"><h2>记录口径</h2>
+<p>这是一座原创测试白盒。UE 5.9 在隔离宿主里加载插件草案，由程序向 ALS 4 角色输入方向和跳跃，实际碰撞决定角色移动。连续主线从入口到回望平台，支路和近道单独计时。</p>
+<p>大图使用本次白盒底面投影，线条连接实测位置。回放速度只影响页面显示。时间轴包含动作中停留的帧，移动计时只累计角色位置变化，水平里程逐帧计算。高度为角色中心减 0.90 米的近似值。挂边、跨缝和落地由引擎动作状态与路点验收确认。</p></section>
+<footer><a href="Course-trace.json">主线实测数据 ↗</a><a href="Branches-trace.json">分支实测数据 ↗</a><a href="results.json">插件回归结果 ↗</a></footer>
+</main>
+<script id="data" type="application/json">__COURSE__</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent)
+const txt=(k,v)=>{$(k).textContent=v}
+const colors={jump:'#f58043',climb:'#3ed6d2',drop:'#b891ed'}, verbs={jump:'跳跃',climb:'翻越',drop:'下落'}
+const poses={Falling:'腾空',Grounded:'地面',Hanging:'悬挂',Mantling:'翻上',Turning:'转角'}
+const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+const clamp=(t,a,b)=>Math.max(a,Math.min(t,b)), action=document.createElement.bind(document)
+let segment=0, run=data.paths[0], time=0, playing=false, lastFrame=0, selected=-1, focus=true, topView=[], cut=[], bounds=[]
+const make=(parent,kind,title,style='')=>{const el=action(kind);el.textContent=title;el.className=style;parent.append(el);return el}
+const line=(ctx,points,color,width,close=false)=>{
+ if(!points.length)return
+ ctx.beginPath()
+ points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y))
+ if(close)ctx.closePath()
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
+}
+function surface(el){
+ const w=el.clientWidth,h=el.clientHeight,d=Math.min(2,devicePixelRatio||1)
+ if(el.width!==Math.round(w*d)||el.height!==Math.round(h*d)){el.width=Math.round(w*d);el.height=Math.round(h*d)}
+ const ctx=el.getContext('2d')
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h)
+ ctx.lineCap='round';ctx.lineJoin='round'
+ return [ctx,w,h]
+}
+function dot(c,x,y,r,color,edge='#1e2124',width=1.6){
+ c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=color;c.fill();c.strokeStyle=edge;c.lineWidth=width;c.stroke()
+}
+const underlay=action('canvas')
+let project,areaW,areaH
+function fit(){
+ const [c,w,h]=surface($('map'))
+ if(w<48||h<=110)return
+ areaW=w;areaH=h
+ const coords=focus ? run.trace.map(p=>p.slice(1,3)):data.shapes.flatMap(row=>row[1])
+ const axes=[0,1].map(i=>coords.map(v=>v[i]))
+ const [[x0,x1],[y0,y1]]=axes.map(axis=>[Math.min(...axis),Math.max(...axis)])
+ const scale=Math.min((w-(w>520?110:42))/Math.max(32,x1-x0),(h-106)/Math.max(28,y1-y0))
+ project=(x,y)=>[w/2+(x-(x1+x0)/2)*scale,h/2+(y-(y1+y0)/2)*scale]
+ const grid=scale>7?5:scale>3?10:20
+ const [cx,cy]=project(0,0)
+ for(let x=cx%(scale*grid);x<=w;x+=scale*grid)line(c,[[x,0],[x,h]],'#d4dcdf',.7)
+ for(let y=cy%(scale*grid);y<=h;y+=scale*grid)line(c,[[0,y],[w,y]],'#d4dcdf',.7)
+ for(const [z,poly] of data.shapes){
+   line(c,poly.map(v=>project(...v)),'#93a0a6',.9,true)
+   const tone=clamp(Math.round(209+z*.85),199,250)
+   c.fillStyle='rgb('+tone+','+(tone+3)+','+(tone+5)+')';c.fill();c.stroke()
+ }
+ topView=run.trace.map(([,x,y])=>project(x,y))
+ line(c,topView,'#17191b',6.2)
+ line(c,topView,'#ffde00',3.3)
+ for(const [t,x,y,z,type] of run.events)dot(c,...project(x,y),5.6,colors[type])
+ const flag=(point,s)=>{
+   let [x,y]=point
+   dot(c,x,y,5,'white')
+   x+=x>w-65?-47:9;y+=y>h-80?-25:8
+   c.fillStyle='#161718';c.fillRect(x,y,36,20)
+   c.fillStyle='white';c.font='bold 11px "Microsoft YaHei",sans-serif';c.textAlign='center';c.fillText(s,x+18,y+14)
+ }
+ flag(topView[0],'起点')
+ if(Math.hypot(topView.at(-1)[0]-topView[0][0],topView.at(-1)[1]-topView[0][1])>10)flag(topView.at(-1),'终点')
+ const unit=scale<2?25:scale<5?10:5,rx=w-20,ry=h-23
+ line(c,[[rx-unit*scale,ry-5],[rx-unit*scale,ry],[rx,ry],[rx,ry-5]],'#333',1.5)
+ c.fillStyle='#252a2e';c.font='bold 11px sans-serif';c.textAlign='right';c.fillText(unit+' m',rx,ry-9)
+ underlay.width=$('map').width;underlay.height=$('map').height
+ underlay.getContext('2d').drawImage($('map'),0,0)
+ bounds=[Math.min(...run.trace.map(p=>p[3])),Math.max(...run.trace.map(p=>p[3]))]
+ render()
+}
+function profile(){
+ const [c,w,h]=surface($('height'))
+ const range=Math.max(3,bounds[1]-bounds[0])
+ const px=t=>45+t/run.total*(w-59),py=z=>h-7-(z-bounds[0])/range*(h-17)
+ c.fillStyle='#626669';c.font='11px sans-serif';c.textAlign='right'
+ c.fillText(Math.ceil(bounds[1])+' m',38,15);c.fillText(Math.floor(bounds[0])+' m',38,h-5)
+ const hill=run.trace.map(p=>[px(p[0]),py(p[3])])
+ line(c,[[45,h-5],...hill,[px(run.total),h-5]],'transparent',0,true);c.fillStyle='#eef0f1';c.fill()
+ line(c,hill,'#58646a',1.6)
+ for(const [t,x,y,z,type] of run.events)dot(c,px(t),py(z),3.8,colors[type],'#161718',1)
+ line(c,[[px(time),4],[px(time),h-3]],'#151718',1.6)
+}
+function render(){
+ if(!project||!topView.length)return
+ const t=run.trace
+ let a=0,b=t.length-1
+ while(a+1<b){let k=(a+b)>>1;if(t[k][0]<=time)a=k;else b=k}
+ const [ta,x,y,z,pose]=t[a], [tb,u,v,w]=t[b], f=clamp((time-ta)/Math.max(.001,tb-ta),0,1)
+ const spot=[x+(u-x)*f,y+(v-y)*f,z+(w-z)*f]
+ const [ctx,width,height]=surface($('map'))
+ ctx.drawImage(underlay,0,0,width,height)
+ const [mx,my]=project(...spot)
+ const head=topView[Math.min(topView.length-1,b+1)],tail=topView[Math.max(a-1,0)]
+ const angle=Math.atan2(head[1]-tail[1],head[0]-tail[0])
+ if(time>0&&time<run.total){
+  ctx.save();ctx.translate(mx,my);ctx.rotate(angle)
+  line(ctx,[[6,-7],[23,0],[6,7]],'#17191b',2,true);ctx.fillStyle='#ffe300';ctx.fill();ctx.restore()
+ }
+ dot(ctx,mx,my,10,'white','#131516',2.2);dot(ctx,mx,my,5,'#161718','#161718')
+ const active=Math.max(0,cut.findLastIndex(v=>v.t<=time))
+ if(active!==selected){
+  selected=active
+  const e=run.landings.find(row=>row.point===cut[active]?.point)
+  const info=$('landingInfo')
+  info.hidden=!e
+  info.replaceChildren()
+  if(e){
+   make(info,'span',e.source+' → '+e.destination)
+   make(info,'b','落点距边 '+e.edgeCm.toFixed(1)+' cm')
+   const target=hitIndex(segment,e.point)
+   inspectMotion(target)
+   const zoom=make(info,'a','放大落点 ↘')
+   zoom.href='#'+contactList[target].key
+  }
+  const rows=$('stops').children
+  Array.from(rows).forEach((el,i)=>el.classList.toggle('active',i===active))
+  if(rows[active]){const sc=$('stops'),r=rows[active].getBoundingClientRect(),s=sc.getBoundingClientRect()
+    if(r.top<s.top||r.bottom>s.bottom)sc.scrollTop+=r.top-s.top-sc.clientHeight/2+r.height/2}
+ }
+ txt('stage',cut[active]?.name||run.name)
+ txt('coords',spot.map((n,i)=>'XYZ'[i]+' '+n.toFixed(1)).join('　')+' m')
+ const current=time>=tb?t[b][4]:pose
+ txt('pose',poses[current]||current)
+ txt('clock',clock(time)+' / '+clock(run.total))
+ $('seek').value=time
+ highlightPass()
+ profile()
+}
+// 同一投影上可以有不同楼层，或同一条路的出发与回程。用不同的时间点保留这些选项。
+function passes(ids){
+ const row=$('passes')
+ row.replaceChildren()
+ row.hidden=ids.length<2
+ if(row.hidden)return
+ const levels=ids.map(i=>run.trace[i][3]), delta=Math.max(...levels)-Math.min(...levels)
+ make(row,'b',delta>1.5?'上下层相差 '+delta.toFixed(1)+' m':'同处经过 '+ids.length+' 次')
+ for(const i of ids){
+  const [t,x,y,z]=run.trace[i]
+  const area=run.sectors.findLast(p=>p.t<=t)?.name
+  const el=make(row,'button',(area?area+'　':'')+clock(t)+'　'+z.toFixed(1)+' m')
+  el.dataset.at=String(t)
+  el.onclick=()=>{seek(t);$('map').scrollIntoView({block:'nearest'})}
+ }
+ const hint=make(row,'span','点选查看每次经过')
+ hint.setAttribute('aria-hidden','true')
+ highlightPass()
+}
+function highlightPass(){
+ for(const el of $('passes').querySelectorAll('button')){
+  const on=Math.abs(time-Number(el.dataset.at))<.4
+  if(on!==(el.getAttribute('aria-pressed')==='true'))el.setAttribute('aria-pressed',String(on))
+ }
+}
+function visitsAt(index){
+ const [,u,v]=run.trace[index]
+ let last=-Infinity, hits=[]
+ for(let i=0;i<run.trace.length;i++){
+  const [t,x,y]=run.trace[i], d=Math.hypot(x-u,y-v)
+  if(d>1.6)continue
+  if(t-last>2)hits.push({i,t,d})
+  else if(d<hits.at(-1).d)hits[hits.length-1]={i,t,d}
+  last=t
+ }
+ return hits.map(row=>row.i)
+}
+function pause(){playing=false;cancelAnimationFrame(tick);txt('go','播放')}
+function seek(t){pause();time=clamp(t,0,run.total);render()}
+function change(index){
+ segment=index;run=data.paths[index];selected=-1;focus=index!==0;time=0;pause()
+ Array.from($('paths').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+ txt('fit',focus?'全景':'聚焦路线')
+ txt('moving',clock(Math.round(run.moving*10)/10)+'.'+String(Math.round(run.moving*10)%10))
+ txt('distance',run.meters.toLocaleString('zh-CN',{maximumFractionDigits:1})+' m')
+ txt('count',run.marks+' / '+run.marks)
+ txt('actions',[run.jumps,run.climbs,run.drops].join(' / '))
+ txt('badge','俯视　'+run.name+'　·　'+run.samples+' 个采样点')
+ $('seek').max=run.total
+ cut=run.sectors.map(({t,name})=>({t,name}))
+ if(!cut.length)cut=[{t:0,name:run.name}]
+ for(const [t,x,y,z,kind,n] of run.events)cut.push({t,name:verbs[kind]+'　路点 '+n,kind,point:n})
+ cut.push({t:run.total,name:'到达终点'})
+ cut.sort((a,b)=>a.t-b.t)
+ $('stops').replaceChildren();$('stops').scrollTop=0
+ cut.forEach(({t,name,kind},i)=>{
+   const el=make($('stops'),'button','','item')
+   const no=make(el,'small',String(i+1).padStart(2,'0'))
+   if(kind){no.style.background=colors[kind];no.style.color='black';no.style.textAlign='center'}
+   make(el,'b',name);make(el,'small',clock(t))
+   el.onclick=()=>seek(t)
+ })
+ $('facts').replaceChildren()
+ for(const [title,v] of [['实走时间轴',run.total.toFixed(1)+' s'],['移动时间',run.moving.toFixed(1)+' s'],['水平里程',run.meters.toFixed(2)+' m'],['角色','ALS 4'],['桥下净空',data.clearance+' cm']]){
+    const box=make($('facts'),'span',title)
+    make(box,'b',v)
+ }
+ passes(run.cross)
+ fit()
+}
+let tick=0
+const frames=timestamp=>{
+ if(!playing)return
+ time=Math.min(run.total,time+(timestamp-lastFrame)/1000*Number($('speed').value))
+ lastFrame=timestamp;render()
+ if(time>=run.total)pause();else tick=requestAnimationFrame(frames)
+}
+$('go').onclick=()=>{
+ if(playing){pause();return}
+ if(time>=run.total)time=0
+ playing=true;lastFrame=performance.now();txt('go','暂停')
+ tick=requestAnimationFrame(frames)
+}
+$('seek').oninput=e=>seek(Number(e.target.value))
+$('back').onclick=()=>seek(0)
+$('map').onclick=e=>{
+ let nearest=Infinity,at=0
+ topView.forEach(([x,y],i)=>{const d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<nearest){nearest=d;at=i}})
+ if(nearest<45){
+  const choices=visitsAt(at)
+  passes(choices.length>=2?choices:run.cross)
+  seek(run.trace[at][0])
+ }
+}
+$('height').onclick=e=>seek((e.offsetX-45)/($('height').clientWidth-59)*run.total)
+$('fit').onclick=()=>{focus=!focus;txt('fit',focus?'全景':'聚焦路线');fit()}
+data.paths.forEach((p,i)=>{
+ const el=make($('paths'),'button','')
+ make(el,'span',String(i+1).padStart(2,'0'))
+ el.append(document.createTextNode(p.name))
+ el.onclick=()=>change(i)
+})
+function photo(host,name,title){
+ const box=make($(host),'figure','')
+ const link=make(box,'a','');link.href=name+'.png'
+ const img=action('img');img.src=link.href;img.alt=title
+ link.append(img);make(box,'figcaption',title)
+}
+if(data.review){
+ $('quickReview').hidden=$('review').hidden=false
+ const r=data.review
+ photo('reviewPictures','86-review','第一次重开　只采纳中台改高。门墙继续保留原来的阻挡，再次退出。')
+ photo('reviewPictures','88-review-wall','第二次重开　确认「折返门洞 · 打开门洞 · 卡点 02」。采纳开门，撤销后再重做。')
+ photo('reviewPictures','87-return-note','回到草案　点「定位卡点」，查看当时撞墙的位置。')
+ txt('reviewResult','待处理组数 '+r.pending.join(' → ')+'。仍选中「'+r.route+'」，起点保留在第 '+r.stop+' 段。两条卡点中，当前记录是「'+r.notes[r.active-1].name+'」，命中 X = '+(r.notes[r.active-1].hit.x/100).toFixed(2)+' 米。按 F6 从原处重新试跑，角色穿过门洞，到达 X = '+(r.clearedX/100).toFixed(2)+' 米。')
+}
+if(data.pilots){
+ $('compare').hidden=false
+ photo('pilots','Trials/01-low-64-tunnel','早期试跑　桥下较暗，操作提示压住角色脚部。')
+ photo('pilots','Trials/07-branches-64-tunnel','调整曝光后　右环与返程重叠，误提示“回转 28 m”。')
+ photo('pilots','64-tunnel','本次复测　选中右环，提示继续向前，保留落点视野。')
+ $('toBridge').onclick=()=>{
+  change(data.paths.findIndex(r=>r.name==='右环与下穿'))
+  const frame=run.trace.find(e=>e[1]>=101&&Math.abs(e[2])<1&&Math.abs(e[3]-6.5)<1)
+  seek(frame?.[0]||0);$('paths').scrollIntoView({block:'start'})
+ }
+}
+photo('ability','74-no-climb','01　攀爬已关，平台前止步。')
+photo('ability','75-no-jump','02　开启攀爬通过两级高差，再关闭跳跃。')
+photo('ability','76-restored','03　按 2 恢复跳跃，同一角色落到对岸。')
+for(const [name,title] of [['60-fort','全图与主线参考'],['72-catalog','分段起点目录'],['73-lines','六条路线切换'],['62-grip','左环抓边'],['69-main-leap','断梁廊起跳'],['63-leap','右环连跳'],['66-return','高台回落近道终点'],['65-arrival','连续主线终点']]){
+ photo('photos',name,title)
+}
+const {runnerX:x,speed,opening:[width,h],clearedX:clear}=data.edit
+const cue=data.edit.cue
+photo('jumpcues','77-approach','01　提前按键。离地时距边 '+((2800-cue.earlyStart)/100).toFixed(2)+' 米，实际落回起跳台。')
+photo('jumpcues','78-missing','02　现场将中台横移 '+(cue.shiftCm/100).toFixed(0)+' 米。恢复跑速仍不显示起跳按键。')
+photo('jumpcues','79-jump-now','03　撤销移动。距边 '+cue.promptCm.toFixed(1)+' 厘米时亮起提示，实际离地时距边 '+(2800-cue.timelyStart).toFixed(1)+' 厘米。')
+txt('cuefacts','同一角色、同一局，按 T 回到起点复测。慢走至边缘前，速度为 '+(cue.walkSpeed/100).toFixed(2)+' 米/秒，提示助跑不足。提前按键时落在 X = '+(cue.earlyTouch/100).toFixed(2)+' 米，仍在前台。撤销后按提示起跳，落在 X = '+(cue.timelyTouch/100).toFixed(2)+' 米，核对到中台的稳定 ID。')
+const leap=data.edit.events.at(-1)
+txt('landing','越过断口时，起跳 X = '+(leap.takeoff[0]/100).toFixed(2)+' m，落点 X = '+(leap.landing[0]/100).toFixed(2)+' m。两次抓边和最后的跳跃依次落在「'+data.edit.events.map(e=>e.platform).join('」「')+'」，均核对过白盒 ID。')
+txt('before','01　封闭门墙，角色停在 X = '+(x/100).toFixed(2)+' m，速度 '+Number(speed).toFixed(0)+' cm/s。')
+txt('after','02　挖出 '+width+' × '+h+' cm 的门洞，同一角色走到 X = '+(clear/100).toFixed(2)+' m。')
+txt('check','测试在折返楼主动封住通道。记下卡点后进入现场编辑，保留脚下支撑，挖洞后验证撤销、重做及碰撞。退出试跑按组采纳，再暂存并重新取回草案，门洞仍可通行。')
+txt('sub','UE 5.9　/　'+data.count+' 件白盒　/　'+data.stops+' 个起点　/　'+data.paths.length+' 条实测路线')
+$('quickRates').hidden=!data.frameRates?.length
+$('quickTime').hidden=!data.timing?.length
+$('quickView').hidden=!data.fallCamera?.length
+$('quickGap').hidden=!data.gapEdit?.length
+const experiments=new Map()
+function openTest(fragment,scroll=true){
+ const select=experiments.get(fragment)
+ if(!select)return false
+ select()
+ if(scroll)document.getElementById(fragment.slice(1)).parentElement.scrollIntoView({block:'start'})
+ return true
+}
+function trialId(cap,speed,delay){return '#input-'+cap+'-'+speed+'-'+(delay<0?'off':delay)}
+function pairId(cap,i){return '#pair-'+cap+'-'+i}
+function exampleLink(host,target,label){
+ if(!experiments.has(target))return
+ const a=make($(host),'a',label+' ↗')
+ a.href=target
+ a.onclick=()=>openTest(target)
+}
+if(data.timing?.length){
+ $('timing').hidden=false
+ $('timingLink').href='input-timing.json'
+ const trials=data.timing.flatMap(r=>r.trials)
+ const count=method=>trials.filter(t=>t.outcome===method).length
+ txt('timingTotals','从第 05 段出发。192 次设定按键延迟，另有 24 次全程不按空格。直接跳过 '+count('jump')+' 次，抓边后翻上 '+count('catch')+' 次，沿边上台 '+(count('edge')+count('after'))+' 次，其中 '+count('after')+' 次在上台后才跳。失足后有 '+count('restart')+' 次在下落中按 T，'+count('recovered')+' 次由系统救回。')
+ for(const {cap} of data.timing){
+  const opt=make($('timingCap'),'option',cap?'上限 '+cap+' 帧':'默认帧率')
+  opt.value=String(cap)
+ }
+ const buttons=new Map()
+ const labels={jump:'直接跳过',catch:'抓边翻上',edge:'沿边上台',after:'上台后跳',restart:'按 T 重跑',recovered:'自动救回'}
+ let waitMs=340
+ function showTrials(){
+  const cap=Number($('timingCap').value),speed=Number($('timingSpeed').value)
+  $('inputLink').href=trialId(cap,speed,waitMs)
+  const set=data.timing.find(v=>v.cap===cap).trials.filter(t=>t.speed===speed)
+  for(const [ms,button] of buttons){
+   button.setAttribute('aria-pressed',String(ms===waitMs))
+   const num=set.filter(t=>t.target===ms&&t.outcome==='jump').length
+   button.title=ms<0?'全程不按空格，检查其他通过方式':ms+' 毫秒，四次试跳中 '+num+' 次直接跳过'
+  }
+  $('timingRows').replaceChildren()
+  for(let enabled=0;enabled<=1;++enabled){
+   const group=make($('timingRows'),'article','')
+   make(group,'h3',enabled?'开攀爬　/　可空中抓边':'关攀爬　/　仅跑跳')
+   const cases=set.filter(t=>t.climb===enabled&&t.target===waitMs)
+   for(const [n,row] of cases.entries()){
+    const item=make(group,'div','','timingItem')
+    item.dataset.i=String(row.i)
+    item.dataset.outcome=row.outcome
+    const label=make(item,'div','')
+    make(label,'small','第 '+(n+1)+' 次')
+    make(label,'strong',labels[row.outcome])
+    const notes=make(item,'div','')
+    const air=row.airMs.toFixed(1),input=row.delay.toFixed(1)
+    const text=row.delay<0?'离地 '+air+' ms · 未按键':row.airMs<row.delay?'离地 '+air+' · 按键 '+input+' ms':'按键 '+input+' · 离地 '+air+' ms'
+    make(notes,'p',text)
+    let end
+    if(row.outcome==='recovered')end='救回后距断口 '+((2800-row.recoveredX)/100).toFixed(2)+' 米'
+    else if(row.outcome==='restart')end='按 T 时已下落 '+((440-row.restartZ)/100).toFixed(2)+' 米'
+    else if(row.outcome==='after'){
+     make(notes,'p','接地 '+row.groundToJumpMs.toFixed(1)+' ms 后再起跳')
+     end='起落都在中台，落入 '+(row.secondLandingX-2955).toFixed(1)+' 厘米'
+    }
+    else if(row.outcome==='edge')end='站稳时已进入对岸 '+(row.standingX-2955).toFixed(1)+' 厘米'
+    else end='落点越过对岸 '+(row.landing[0]-2955).toFixed(1)+' 厘米'
+    make(notes,'p',end)
+    make(notes,'small',row.target<0?'不按空格对照':row.delay<0?'首次接地早于预约按键':row.visible?'按键时仍显示提示':'按键时提示已消失')
+   }
+  }
+ }
+ $('timingCap').onchange=$('timingSpeed').onchange=showTrials
+ for(const ms of [...new Set(trials.map(t=>t.target))].sort((a,b)=>(a<0?999:a)-(b<0?999:b))){
+  const button=make($('waitChoices'),'button',ms<0?'不按空格':String(ms))
+  if(ms>=0)make(button,'small','ms')
+  button.setAttribute('aria-label',ms<0?'全程不按空格':'等待 '+ms+' 毫秒')
+  button.onclick=()=>{waitMs=ms;showTrials()}
+  buttons.set(ms,button)
+ }
+ for(const {cap,trials} of data.timing){
+  for(const {target,speed} of trials){
+   const key=trialId(cap,speed,target)
+   if(!experiments.has(key))experiments.set(key,()=>{
+    $('timingCap').value=String(cap)
+    $('timingSpeed').value=String(speed)
+    waitMs=target
+    showTrials()
+   })
+  }
+ }
+ const late=data.timing.find(s=>s.trials.some(t=>t.outcome==='after'))
+ if(late){
+  const t=late.trials.find(t=>t.outcome==='after')
+  exampleLink('inputCases',trialId(late.cap,t.speed,t.target),'看上台后才跳')
+ }
+ exampleLink('inputCases',trialId(0,375,420),'对比抓边和救回')
+ exampleLink('inputCases',trialId(30,600,-1),'只冲刺')
+ showTrials()
+ photo('timingPhotos','80-fall','01　关闭攀爬，落到断口下方。下落时按 T 可直接回本段起点。')
+ photo('timingPhotos','81-recovered','02　没有按 T。自动救回后留出助跑距离，试跑报告将轨迹分段。')
+ photo('timingPhotos','82-catch','03　打开攀爬，同样延迟 420 毫秒。这次靠抓边翻上中台。')
+}
+if(data.fallCamera?.length){
+ $('fallView').hidden=false
+ $('viewLink').href='fall-camera.json'
+ const now=data.fallCamera.find(g=>!g.cap).views
+ const slides=data.fallCamera.flatMap(g=>g.views.descent.filter(f=>f.i!==3))
+ const nearest=Math.min(...slides.map(f=>f.arm))
+ const at=now.fall[0],old=data.cameraBefore
+ if(old.arm)photo('cameraFrames','Trials/fall-before-camera','修改前　右肩　/　镜头被后墙挤近到 '+(old.arm/100).toFixed(2)+' 米。')
+ photo('cameraFrames','83-right','修改后　右肩　/　镜头抬高，俯看角色和两侧台沿。')
+ txt('viewNow','默认帧率下，右肩镜头与跟随点相距 '+(at.arm/100).toFixed(2)+' 米，俯仰角 '+at.pitch.toFixed(1)+'°。控制器保持 '+at.control.toFixed(1)+'°。切到第一人称仍为 '+now.fall[2].pitch.toFixed(1)+'°。在默认、上限 30 和 45 帧三组中，从进入窄缝到重跑或救回，肩后镜头共检查 '+slides.length+' 帧，最近 '+(nearest/100).toFixed(2)+' 米。')
+}
+if(data.gapEdit?.length){
+ if(data.pairBefore.second){
+  const past=data.pairBefore
+  const repeat=data.jumpPair?.find(s=>s.cap===30)?.trials.find(t=>t.i===past.second.i)
+  if(repeat){
+   $('pairFix').hidden=false
+   txt('pairFix','最宽一档曾在第二跳失足。上限 30 帧，提示原先距新台沿只剩 '+past.remainingCm.toFixed(1)+' 厘米，等 160 毫秒后发键，角色中心已越过台沿 '+past.pressBeyond.toFixed(1)+' 厘米。提示会重查实际台沿，并计算一帧内的前进距离。本次在距边 '+repeat.cueBeforeEdge.toFixed(1)+' 厘米时亮起，按相同的延迟设置跳进末台 '+repeat.nextInside.toFixed(1)+' 厘米。')
+  }
+ }
+ $('gapEdit').hidden=false
+ $('gapLink').href='gap-edit.json'
+ const trials=data.gapEdit.flatMap(g=>g.trials)
+ const sizes=[...new Set(trials.map(t=>t.width))].sort((a,b)=>a-b)
+ const strict=sizes.find(w=>trials.filter(t=>t.width===w).every(t=>t.target<0?t.result==='miss':t.result==='jump'))
+ txt('gapReadout','关闭攀爬，分别用 6 m/s 冲刺且不按空格、3.75 m/s 跑步且见到黄色提示立即起跳。'+
+     (strict?'在这五档里，'+strict+' 厘米是本轮三个帧率条件下纯冲刺都落空、跑跳都通过的最小实测间距。':'这五档都未在三组中同时满足冲刺落空且起跳通过。'))
+ const entries=new Map()
+ let pairWidth=0
+ function viewPair(){
+  const cap=Number($('pairCap').value),ms=Number($('pairDelay').value)
+  const phase=$('pairPhase')
+  const list=data.jumpPair.find(s=>s.cap===cap).trials.filter(t=>t.width===pairWidth&&t.second.target===ms)
+  phase.options[0].textContent=pairWidth===sizes[0]?'原宽':'加宽途中'
+  if(list.length===1)phase.value='0'
+  phase.disabled=list.length===1
+  const t=list[Number(phase.value)]
+  const svg=$('pairChart')
+  svg.replaceChildren()
+  $('pairHere').href=pairId(cap,t.i)
+  svg.dataset.trial=String(t.i)
+  svg.dataset.cap=String(cap)
+  const draw=(kind,attrs)=>{
+   const el=document.createElementNS('http://www.w3.org/2000/svg',kind)
+   for(const [k,val] of Object.entries(attrs))el.setAttribute(k,String(val))
+   svg.append(el)
+  }
+  const x=v=>(v-2320)*.4, floor=141
+  const middle=2800+t.width,lip=4050-t.nextWidth
+  for(let at=2400;at<=4600;at+=100)
+   draw('line',{x1:x(at),x2:x(at),y1:12,y2:177,stroke:at%500?'#272b2f':'#393d40','stroke-width':1})
+  for(const [a,b] of [[2350,2800],[middle,lip],[4050,4590]]){
+   draw('rect',{x:x(a),width:x(b)-x(a),y:floor,height:33,fill:'#68737a'})
+   draw('line',{x1:x(a),x2:x(b),y1:floor,y2:floor,stroke:'#bac0c2','stroke-width':3})
+  }
+  draw('polyline',{points:t.trace.map(([a,b])=>x(a)+','+(floor-b)).join(' '),fill:'none',stroke:'#ffe300','stroke-width':3.5,'stroke-linejoin':'round'})
+  for(const [a,b] of t.trace)draw('circle',{cx:x(a),cy:floor-b,r:2.6,fill:'#ffe300'})
+  for(const jump of [t.first,t.second]){
+   const at=x(jump.pressX)
+   draw('line',{x1:at,x2:at,y1:floor-45,y2:floor+6,stroke:'#83deff','stroke-dasharray':'4 4','stroke-width':2.5})
+   draw('path',{d:'M '+at+' '+(floor-42)+' l 8 -12 h -16 Z',fill:'#83deff','data-press':jump.pressX})
+  }
+  for(const a of t.takeoff)draw('circle',{cx:x(a),cy:floor,r:7.5,fill:'#191c20',stroke:'white','stroke-width':3})
+  for(const a of [middle+t.firstInside,4050+t.nextInside]){
+   draw('path',{d:'M '+x(a)+' '+(floor-10)+' l 10 10 -10 10 -10 -10 Z',fill:'#ffe300',stroke:'#191c20','stroke-width':2})
+  }
+  const stats=$('pairValues')
+  stats.replaceChildren()
+  for(const [number,label] of [
+    ['第一道　'+t.width+' cm','落入中台 '+t.firstInside.toFixed(1)+' cm'],
+    ['中台长　'+(lip-middle)+' cm','两跳间跑动 '+t.between.toFixed(2)+' 秒'],
+    ['第二道　'+t.nextWidth+' cm','落入末台 '+t.nextInside.toFixed(1)+' cm']]){
+   const col=make(stats,'div','')
+   make(col,'strong',number)
+   make(col,'small',label)
+  }
+  const edge=lip-t.takeoff[1]
+  txt('pairDesc','第二次提示距边 '+t.cueBeforeEdge.toFixed(1)+' 厘米。实际等待 '+t.second.delay.toFixed(1)+' 毫秒发键。最后接地时角色中心'+(edge<0?'已越过边缘 ':'距边缘 ')+Math.abs(edge).toFixed(1)+' 厘米，落在右环末台。')
+ }
+ if(data.jumpPair?.length){
+  $('pairPanel').hidden=false
+  $('pairLink').href='jump-pair.json'
+  for(const {cap} of data.jumpPair){
+   const opt=make($('pairCap'),'option',cap?'上限 '+cap+' 帧':'默认帧率')
+   opt.value=String(cap)
+  }
+  $('pairPhase').onchange=$('pairCap').onchange=$('pairDelay').onchange=viewPair
+ }
+ function viewGap(w){
+  pairWidth=w
+  if(data.jumpPair?.length)viewPair()
+  for(const [size,button] of entries)button.setAttribute('aria-pressed',String(size===w))
+  $('gapCards').replaceChildren()
+  for(const {cap,trials} of data.gapEdit){
+   const group=make($('gapCards'),'article','')
+   make(group,'h3',cap?'上限 '+cap+' 帧':'默认帧率')
+   const lines=trials.filter(t=>t.width===w)
+   for(let n=0;n<lines.length;n+=2){
+    const block=make(group,'div','','gapRow')
+    const run=lines[n],jump=lines[n+1]
+    const label=run.i===0?'原宽':run.i<=8?'F × '+(run.i/2):'Z × '+((run.i-8)/2)
+    make(block,'small',label)
+    const cell=make(block,'div','')
+    const a=make(cell,'div','冲刺　'+(run.result==='miss'?'掉落':'沿边上台'))
+    const b=make(cell,'div','起跳　落入 '+(jump.landingX-2800-w).toFixed(1)+' cm')
+    for(const [el,row] of [[a,run],[b,jump]]){
+     el.dataset.trial=String(row.i)
+     el.dataset.result=row.result
+    }
+   }
+  }
+  const at=trials.filter(t=>t.width===w)
+  const contact=at.filter(t=>t.result==='edge').length, landed=at.filter(t=>t.result==='jump').length
+  const count=at.length/2
+  const outcome=contact===0?count+' 次纯冲刺全部落空':contact===count?count+' 次纯冲刺都沿边上台':count+' 次纯冲刺中有 '+contact+' 次沿边上台'
+  txt('gapPoint','间距 '+w+' 厘米　·　'+outcome+'。'+landed+' 次按提示起跳都落在中台。落入距离从中台前缘量到首次落地时角色中心的投影。')
+ }
+ for(const w of sizes){
+  const b=make($('gapWidths'),'button',String(w))
+  make(b,'small','cm')
+  b.setAttribute('aria-label','间距 '+w+' 厘米')
+  b.onclick=()=>viewGap(w)
+  entries.set(w,b)
+ }
+ for(const {cap,trials} of data.jumpPair||[]){
+  for(const t of trials){
+   experiments.set(pairId(cap,t.i),()=>{
+    $('pairCap').value=String(cap)
+    $('pairDelay').value=String(t.second.target)
+    $('pairPhase').value=t.i>=10?'1':'0'
+    viewGap(t.width)
+   })
+  }
+ }
+ exampleLink('pairCases',pairId(30,9),'复查最宽断口')
+ exampleLink('pairCases',pairId(0,5),'中台收窄两次')
+ exampleLink('pairCases',pairId(0,13),'撤销回同宽')
+ viewGap(strict??sizes[0])
+}
+const gapRecords=[]
+data.paths.forEach((path,i)=>{
+ for(const jump of path.landings.filter(e=>e.action==='jump')){
+  const margins=data.frameRates.length?data.frameRates.map(trial=>trial.routes[i].landings.find(e=>e.point===jump.point).edgeCm):[jump.edgeCm]
+  gapRecords.push({i,jump,min:Math.min(...margins),max:Math.max(...margins)})
+ }
+})
+for(const {i,jump,min,max} of gapRecords.sort((a,b)=>a.min-b.min)){
+ const button=make($('gaps'),'button','')
+ make(button,'small',data.paths[i].name+'　/　路点 '+jump.point+'　↗')
+ make(button,'strong',jump.source+' → '+jump.destination)
+ make(button,'span','断口 '+jump.gapCm+' cm　起跳距边 '+jump.beforeCm.toFixed(1)+' cm')
+ make(button,'span','落点距边 '+jump.edgeCm.toFixed(1)+' cm　水平腾跃 '+jump.flightCm.toFixed(1)+' cm')
+ if(data.frameRates.length)make(button,'small','三次实测落点距边 '+min.toFixed(1)+' – '+max.toFixed(1)+' cm')
+ button.onclick=()=>{
+  change(i)
+  seek(run.events.find(r=>r[5]===jump.point)[0])
+  $('paths').scrollIntoView({block:'start'})
+ }
+}
+if(data.frameRates?.length){
+ $('rateproof').hidden=false
+ for(const row of data.frameRates){
+  const box=make($('rates'),'article',''),main=row.routes[0],r=row.runs
+  make(box,'h3',row.cap?'上限 '+row.cap+' 帧 / 秒':'默认设置')
+  make(box,'b',main.moving.toFixed(2)+' s')
+  make(box,'p','主线 '+main.meters.toFixed(2)+' 米 · 抽样重算 '+main.sampledMeters.toFixed(2)+' 米')
+  make(box,'p','全程 '+row.routes.reduce((v,p)=>v+p.marks,0)+' 个路点通过')
+  make(box,'span','主线 '+r.Course.median.toFixed(1)+' 帧 / 秒　支路 '+r.Branches.median.toFixed(1)+' 帧 / 秒')
+  make(box,'span','门前止步 → 开洞通过 · 已确认')
+  for(const [key,title] of [['Course','主线数据'],['Branches','支路数据']]){
+   make(box,'a',title+' ↗').href=(row.cap?row.cap+'fps-':'')+key+'-trace.json'
+  }
+ }
+}
+// 动作位置取自角色事件，独立于约四分之一秒一次的回放轨迹。
+const contactList=data.paths.flatMap((path,index)=>path.landings.map(e=>({
+ index,e,key:'step-'+(index+1)+'-'+e.point,path
+})))
+const hitIndex=(i,point)=>contactList.findIndex(v=>v.index===i&&v.e.point===point)
+const attemptsFor=item=>data.frameRates.length?data.frameRates.map(row=>({
+ cap:row.cap,hit:row.routes[item.index].landings.find(v=>v.point===item.e.point)
+})):[{cap:0,hit:item.e}]
+let detailIndex=-1,trialIndex=0
+const capLabel=f=>f?'上限 '+f:'默认'
+function drawContact(){
+ if(detailIndex<0)return
+ const {hit}=attemptsFor(contactList[detailIndex])[trialIndex]
+ const {surfaces,radius}=data.contact
+ const start=surfaces[hit.sourceID],finish=surfaces[hit.destinationID]
+ const [left,right,top,bottom]=finish
+ const [x,y]=hit.landing,[u,v]=hit.takeoff
+ const nearest=[[left,y],[right,y],[x,top],[x,bottom]].map(([px,py])=>({x:px,y:py,d:Math.hypot(px-x,py-y)})).sort((a,b)=>a.d-b.d)[0]
+ const [c,w,h]=surface($('closeup'))
+ if(w<60||h<100)return
+ const us=[u,x,nearest.x],vs=[v,y,nearest.y], pad=radius*2.25
+ const xmin=Math.min(...us)-pad, xmax=Math.max(...us)+pad, ymin=Math.min(...vs)-pad, ymax=Math.max(...vs)+pad
+ const k=Math.min((w-32)/(xmax-xmin),(h-83)/(ymax-ymin))
+ const px=a=>(a-(xmin+xmax)*.5)*k+w*.5, py=b=>(b-(ymin+ymax)*.5)*k+h*.5+6
+ c.fillStyle='#e7ecee';c.fillRect(0,0,w,h)
+ const rect=([l,r,a,b],color,stroke,dash)=>{
+   c.fillStyle=color;c.fillRect(px(l),py(a),(r-l)*k,(b-a)*k)
+   c.setLineDash(dash);c.strokeStyle=stroke;c.lineWidth=1.8;c.strokeRect(px(l),py(a),(r-l)*k,(b-a)*k);c.setLineDash([])
+ }
+ rect(start,'#c2cdd3','#647681',[6,4])
+ rect(finish,'#fdf7d5','#22292d',[])
+ const grid=k>.55?50:100
+ for(let gx=px(0)%(grid*k);gx<w;gx+=grid*k)line(c,[[gx,0],[gx,h]],'#61737a27',1)
+ for(let gy=py(0)%(grid*k);gy<h;gy+=grid*k)line(c,[[0,gy],[w,gy]],'#61737a27',1)
+ c.setLineDash([4,4]);line(c,[[px(u),py(v)],[px(x),py(y)]],'#273338',1.6);c.setLineDash([])
+ for(const [a,b,fill] of [[u,v,'#fff'],[x,y,'#ffe300']]){
+   dot(c,px(a),py(b),radius*k,fill,'#161718',1.8)
+   dot(c,px(a),py(b),2.6,'#161718','#161718',.5)
+ }
+ const endX=px(nearest.x),endY=py(nearest.y)
+ const dx=(nearest.x-x)/nearest.d,dy=(nearest.y-y)/nearest.d
+ line(c,[[px(x+dx*radius),py(y+dy*radius)],[endX,endY]],'#bd451b',3.4)
+ line(c,[[endX-dy*6,endY+dx*6],[endX+dy*6,endY-dx*6]],'#bd451b',2.4)
+ const rx=w-17,ry=h-17
+ line(c,[[rx-grid*k,ry-4],[rx-grid*k,ry],[rx,ry],[rx,ry-4]],'#161718',1.7)
+ c.fillStyle='#212427';c.font='bold 11px "Segoe UI",sans-serif';c.textAlign='right'
+ c.fillText(grid+' cm',rx,ry-7)
+ c.font='12px "Microsoft YaHei",sans-serif';c.textAlign='left'
+ c.fillText('俯视   /   '+capLabel(attemptsFor(contactList[detailIndex])[trialIndex].cap)+'     X →   Y ↓',13,h-15)
+}
+function inspectMotion(i,trial=0){
+ const item=contactList[i]
+ if(!item)return false
+ const attempts=attemptsFor(item)
+ if(!attempts[trial])return false
+ detailIndex=i;trialIndex=trial
+ const {hit}=attempts[trial], {surfaces,radius}=data.contact
+ $('chooseContact').selectedIndex=i
+ const up=surfaces[hit.destinationID][4]-surfaces[hit.sourceID][4]
+ txt('inspectPath',item.path.name+'　/　路点 '+hit.point+'　/　'+verbs[hit.action])
+ txt('supports',hit.source+' → '+hit.destination)
+ txt('elevation',up?(up>0?'上层高出 ':'下层低于出发台 ')+Math.abs(up)+' cm':'等高断口 '+hit.gapCm+' cm')
+ const rows=$('contactRows')
+ rows.replaceChildren()
+ attempts.forEach(({cap,hit:e},n)=>{
+   const row=make(rows,'tr','',n===trial?'selected':'')
+   const el=make(make(row,'td',''),'button',capLabel(cap))
+   el.setAttribute('aria-pressed',String(trial===n))
+   el.onclick=()=>{inspectMotion(i,n);$('contactRows').querySelectorAll('button')[n].focus({preventScroll:true})}
+   for(const text of [e.spanSeconds.toFixed(2)+' s',e.edgeCm.toFixed(1)+' cm',(e.edgeCm-radius).toFixed(1)+' cm'])make(row,'td',text)
+ })
+ txt('insight',(hit.action==='jump'?'离地距边 '+hit.beforeCm.toFixed(1)+' cm，水平跨过 '+hit.flightCm.toFixed(1)+' cm。':'')+
+   (attempts.length>1?'点选帧率可切换实测落点。':'')+'红线标出碰撞胶囊外沿到最近台边的距离。')
+ txt('projectionNote','半径 '+radius+' cm。俯视图只画两块支撑面的投影。距离取落地瞬间，不能据此推算按键容错。')
+ const ids=$('contactIDs')
+ ids.replaceChildren()
+ for(const [name,value] of [[hit.source,hit.sourceID],[hit.destination,hit.destinationID],['落地坐标 X / Y / Z，厘米',hit.landing.map(v=>v.toFixed(2)).join(' / ')]]){
+   make(ids,'span',name);make(ids,'code',value)
+ }
+ $('actionLink').href='#'+item.key
+ drawContact()
+ return true
+}
+function showMotion(i,scroll){
+ const item=contactList[i]
+ if(!item)return false
+ if(segment!==item.index)change(item.index)
+ const t=item.path.events.find(e=>e[5]===item.e.point)[0]
+ seek(t)
+ if(detailIndex!==i||trialIndex!==0)inspectMotion(i)
+ if(scroll)$('contact').scrollIntoView({block:'start'})
+ return true
+}
+function fromLocation(fragment){
+ return showMotion(contactList.findIndex(v=>'#'+v.key===fragment),true)
+}
+contactList.forEach(({e,path},i)=>{
+ const select=make($('chooseContact'),'option',String(i+1).padStart(2,'0')+'　'+path.name+' · '+e.point+' '+verbs[e.action])
+ select.value=String(i)
+})
+$('chooseContact').onchange=e=>showMotion(Number(e.target.value),false)
+$('prevContact').onclick=()=>showMotion((detailIndex+contactList.length-1)%contactList.length,false)
+$('nextContact').onclick=()=>showMotion((detailIndex+1)%contactList.length,false)
+$('onTrace').onclick=()=>{
+ showMotion(detailIndex,false)
+ $('paths').scrollIntoView({block:'start'})
+}
+window.addEventListener('hashchange',()=>{if(!openTest(location.hash))fromLocation(location.hash)})
+window.addEventListener('load',()=>openTest(location.hash))
+new ResizeObserver(drawContact).observe($('closeup').parentElement)
+change(0)
+if(!fromLocation(location.hash))inspectMotion(0)
+window.addEventListener('resize',fit)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+</script>
+</body>
+</html>

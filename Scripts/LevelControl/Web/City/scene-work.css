@@ -1,0 +1,47 @@
+/* 城市场景首页、工作区导航与草稿。沿用工作台主题。 */
+#start{padding:4vh 6vw}
+#start .startShell{max-width:1100px}
+#start h1{margin:4px 0 15px}
+#entryActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 24px}
+#entryActions button{height:90px;text-align:left;gap:16px;justify-content:flex-start;font-size:16px;border:1px solid #c4c8c9;padding-left:7%;clip-path:var(--cut)}
+#entryActions button:hover,#entryActions #blankCity{background:var(--ink);color:white}
+#entryActions button:hover svg,#entryActions #blankCity svg{color:var(--signal)}
+#entryActions #blankCity:hover{background:#363839}
+#entryActions svg{width:54px;stroke:currentColor;stroke-width:2;fill:none}
+#entryActions small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:4px}
+#cityList{display:flex;gap:7px;margin:11px 0;overflow:auto;padding-bottom:2px}
+#cityList button{max-width:310px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis}
+#cityCount,#recentNote{color:var(--muted)}
+#thumbnail{height:clamp(290px,41vh,480px);align-self:stretch;min-height:100%;justify-items:center;background:#e1e7e7}
+#thumbnail svg{height:100%;min-height:0}
+#start .summary{padding:22px}
+#start .summary h2{font-size:22px;line-height:1.4;overflow-wrap:anywhere}
+#makeCity input{width:100%;height:38px;padding:0 9px;margin:8px 0}
+#newNote{color:var(--orange)}
+#projectTitle{max-width:148px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#sceneTrail,#workRestore{position:absolute;left:14px;top:14px;z-index:3;display:flex;align-items:center;gap:10px;padding:5px 11px 5px 5px;background:var(--ink);color:white;box-shadow:0 3px 10px #0002;font-size:12px;clip-path:var(--cut)}
+#sceneTrail button{background:var(--signal);border:0;font-weight:bold}
+#sceneTrail #sceneBack{color:var(--ink)}
+#workRestore{left:auto;right:14px;top:auto;bottom:58px;padding:8px 10px;border-left:4px solid var(--signal)}
+#workRestore span{color:#ddd}
+#resumeActions{display:flex;gap:10px}
+#resumeActions .primary{margin-left:auto}
+#stash{font-size:12px;color:var(--signal);border:1px solid #666;margin-right:6px;padding:4px 7px}
+#canvas #scenePromptBtn{color:#1a2628;background:var(--signal);border-color:transparent;font-weight:bold}
+#canvas #scenePromptBtn:hover{background:#ffef73}
+#canvas #scenePromptBtn:disabled{background:var(--well);color:#78797a}
+#workspace.blankScene [data-tool=line],#workspace.blankScene #riverTrial,#workspace.blankScene #roadLink,#workspace.blankScene label:has(#roadLink){display:none}
+#workspace.blankScene:not(.editingRoads) aside{visibility:hidden}
+#workspace.planningDistrict #scene [data-building-id]{cursor:zoom-in}
+#workspace .viewbar:first-child{gap:5px}
+#workspace .viewbar:first-child>*{white-space:nowrap}
+#workspace .viewbar:first-child button{font-size:12px}
+#workspace #hint{min-width:0}
+#workspace .viewbar.bottom button{flex:none}
+#workspace #tools{overflow-y:auto}
+@media(max-width:1300px){#projectTitle{max-width:100px}#entryActions button{gap:10px}}
+@media(max-width:1160px){#workspace .viewbar:first-child{padding:0 6px;gap:4px}#workspace .viewbar:first-child button{padding:3px 6px}#workspace.editingRoads #viewName{display:none}#entryActions svg{width:40px}}
+@media(max-width:1020px){#start{padding:24px 3vw}#entryActions small,#kernel{display:none}#views button{padding:0 10px}#stash{max-width:66px}#sceneTrail{top:5px;left:6px}}
+@media(max-width:965px){#workspace.editingRoads .viewbar:first-child{overflow-x:auto}#workspace .viewbar:first-child>*{flex-shrink:0}#workspace #viewNo{display:none}#views .icon{display:none}header .actions{gap:0}header .actions button{padding:6px}}
+@media(max-width:800px){#entryActions{gap:6px}#entryActions svg,#workSummary{display:none}#entryActions button{font-size:13px;height:60px}#cityList{flex-wrap:wrap}}
+

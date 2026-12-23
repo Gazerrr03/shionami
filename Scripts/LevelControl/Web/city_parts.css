@@ -1,0 +1,62 @@
+/* 楼层分色与逐面构件。沿墙范围从 A 至 B，楼层从下往上。 */
+#ceZones {font-size:12px;padding:14px 0;border-block-end:1px solid #dce0e0}
+#ceZones .ce-sub {display:flex;align-items:center;justify-content:space-between;font-size:13px}
+#ceZones .ce-sub small {font:10px Consolas,monospace;letter-spacing:1px;color:#61696b}
+#pxSwath {display:flex;gap:2px;margin:12px 0 8px;font:11px Consolas,monospace;color:#374144}
+#pxSwath div {border-top:12px solid var(--zone);min-width:36px;padding:4px 1px;text-align:center;background:#f3f5f5}
+#ceZones .px-zone {display:grid;grid-template-columns:54px 60px minmax(0,1fr) 36px;gap:6px;align-items:center;margin:5px 0}
+#ceZones .px-zone label {display:flex;align-items:center;gap:4px;font-weight:600;font-size:12px}
+#cityEditor #ceZones input[type=checkbox] {margin:0;width:14px;height:14px;accent-color:#171c1e}
+#ceZones .px-base {height:14px;width:14px;background:#202528;border-left:4px solid #ffda00}
+#cityEditor #ceZones input[type=number] {width:42px;padding:2px 3px;text-align:center}
+#cityEditor #ceZones input[type=color] {width:100%;height:30px;padding:0;border:none;cursor:pointer}
+#cityEditor #ceZones input[type=color]::-webkit-color-swatch-wrapper {padding:1px}
+#cityEditor #ceZones select {min-width:0;width:100%;font-size:12px;padding:3px}
+#cityEditor #ceZones :disabled {opacity:.48}
+#ceZones .px-unit {font-size:11px;color:#747d7f}
+#ceZones .px-bottom,#ceEnvelope .px-mode {display:flex;gap:4px;margin:9px 0}
+#cityEditor :is(#ceZones,#ceEnvelope) :is(.px-bottom,.px-actions,.px-mode,.px-old,.px-row) button {
+  min-width:0;font-size:12px;min-height:30px;flex:1;padding:5px 3px;color:#161b1d;background:#eff1f1;
+  border:0;border-bottom:1px solid #d8dddd;transition:background-color 100ms
+}
+#cityEditor #ceEnvelope .px-old button {margin-top:10px;width:100%}
+#ceEnvelope .px-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+#cityEditor #ceEnvelope .px-actions button {font-weight:600;background:#eaeded}
+#ceEnvelope .px-axes {display:flex;justify-content:space-between;align-items:center;margin:11px 0 5px;color:#647174;font-size:11px}
+#ceEnvelope .px-axes b {font:700 12px Consolas,monospace;color:#171a1c}
+#pxMap {position:relative;touch-action:none;user-select:none;border:1px solid #96a1a5;
+  background:linear-gradient(to top,#c3cecf 1px,transparent 1px) 0 bottom/100% calc(100% / var(--count)),
+    linear-gradient(90deg,#d4dbdc 1px,transparent 1px) 0 0/10% 100%,#f3f6f6}
+#cityEditor #ceEnvelope #pxMap button {position:absolute;display:flex;align-items:center;justify-content:center;font:700 11px Consolas,monospace;
+  padding:0;min-width:0;min-height:4px;overflow:hidden;cursor:grab;touch-action:none;user-select:none;
+  background:#486165;border:1px solid #fff;color:white}
+#cityEditor #ceEnvelope #pxMap button[aria-pressed=true] {background:#ffda00;color:#182123;z-index:1;border-color:#2a3031}
+#cityEditor #ceEnvelope #pxMap button[data-on=false] {background:#dbe2e3;color:#485255;border:1px dashed #708285}
+#cityEditor #ceEnvelope #pxMap button.px-error {background:#d65125;color:white}
+#cityEditor #ceEnvelope #pxMap i {position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;border-inline-start:3px solid #1f2729}
+#pxMap i[data-edge=a] {left:0}
+#pxMap i[data-edge=b] {right:0;transform:rotate(180deg)}
+#ceEnvelope .px-rows {max-height:168px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px}
+#ceEnvelope .px-row {display:grid;grid-template-columns:minmax(0,1fr) 30px 40px 28px;gap:2px;margin-bottom:3px}
+#cityEditor #ceEnvelope .px-row button[data-px=pick] {display:flex;align-items:center;gap:7px;text-align:left;padding-left:6px}
+#ceEnvelope .px-row :is(i,small) {font:11px Consolas,monospace;color:#5b696c}
+#ceEnvelope .px-row div {min-width:0}
+#ceEnvelope .px-row :is(small,b) {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:16px}
+#cityEditor #ceEnvelope .px-row button[data-px=del] {font-size:16px}
+#cityEditor #ceEnvelope .px-row[data-on=false] button[data-px=pick] {opacity:.6}
+#cityEditor #ceEnvelope .px-row.px-error {border-left:3px solid #c53a15}
+#cityEditor #ceEnvelope .px-row[aria-current=true] button[data-px=pick],
+#cityEditor #ceEnvelope .px-mode button[aria-pressed=true],#cityEditor #ceEnvelope [data-px]:is(:hover,:focus-visible),
+#cityEditor #ceZones .px-bottom button:hover {background:#ffdf00;color:#151719}
+#cityEditor #ceEnvelope .px-row button[data-px=del]:hover {background:#a42d17;color:white}
+#cityEditor #ceEnvelope .ev-pair input[data-ev=name] {width:100%;min-width:0;font-size:12px}
+#pxNotice:not(:empty) {font-size:12px;margin-top:6px;color:#a63117}
+
+#cfAI textarea {display:block;width:100%;box-sizing:border-box;background:#eef1f1;resize:vertical;border:0;border-bottom:1px solid #aeb9bc;padding:9px;font:12px/1.6 inherit;color:#101419}
+#cfAI .ce-sub small {margin-left:auto;font:11px Consolas,monospace;letter-spacing:1px}
+#cfAI .cf-actions {display:flex;gap:6px;margin-top:6px}
+#cityEditor #cfAI button {background:#eff1f1;flex:1;font-size:12px;min-height:32px;border:none;color:#181a1d;font-weight:700}
+#cityEditor #cfAI #cfRun {background:#ffdf00}
+#cityEditor #cfAI #cfRun[aria-busy=true] {background:#24282b;color:#fff}
+#cfNote {margin:8px 0;padding:7px 9px;border-left:3px solid #287571;background:#edf4f3;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+#cfNote.error {border-color:#ab3512;color:#932f0d;background:#fff1e5}

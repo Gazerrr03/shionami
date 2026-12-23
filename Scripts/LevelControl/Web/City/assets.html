@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>城市资产库 · 观察边界</title>
+<link rel="stylesheet" href="assets.css">
+<script src="assets.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 44 40" fill="currentColor" aria-hidden="true"><path d="M1 30 18 2h10L11 30zm14 0L31 4l5 8-11 18zm14 0 9-15 5 8-4 7zM1 34h38v4H1z"/></svg>城市资产</div>
+  <nav aria-label="资产视图"><button data-view="catalog" aria-pressed="true">构件库</button><button data-view="plan">开发计划</button><button data-view="rules">生成规则</button></nav>
+  <div id="connection" role="status">读取来源…</div>
+  <button id="hudsonScene" title="用入库母件查看四栋原尺装配" hidden>Hudson 街景</button>
+  <button id="refresh" title="重新导入目录并读取进度" disabled>↻ 重新读取</button>
+</header>
+<main>
+  <aside id="side" aria-label="来源与进度"></aside>
+  <section id="work">
+    <div class="intro"><div><h1 id="heading">正式库</h1><p id="facts">正在核对构件与配方…</p></div><button id="copyList" disabled>复制清单</button></div>
+    <div id="filters">
+      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></svg><input type="search" id="query" aria-label="搜索资产" placeholder="名称、稳定键、网格、端口或负责人"></label>
+      <select id="type" aria-label="构件类型"></select>
+      <select id="pack" aria-label="开发包"></select>
+      <select id="stage" aria-label="开发状态"></select>
+      <button id="reset">重置</button>
+    </div>
+    <div class="line" id="bar"></div>
+    <div id="results"></div>
+    <div id="pages" class="line"></div>
+  </section>
+  <aside id="inspector" aria-label="选中项详情"></aside>
+</main>
+<dialog id="editor">
+  <form id="recordForm">
+    <div class="line"><h2 id="recordTitle">登记开发进度</h2><button type="button" data-close="editor" aria-label="关闭">✕</button></div>
+    <p class="mono" id="recordKey"></p>
+    <div class="fields">
+      <label>开发包<select name="pack"></select></label>
+      <label>状态<select name="stage"></select></label>
+      <label class="wide">负责人<input name="owner" maxlength="50" placeholder="姓名、团队或执行角色"></label>
+      <label class="wide">进展与下一步<textarea name="note" rows="3" maxlength="1200" placeholder="需要补的构件、卡点、接手范围或待决项"></textarea></label>
+      <div class="wide" id="review" hidden>
+        <div id="checks"></div>
+      </div>
+    </div>
+    <p id="formInfo" role="status"></p>
+    <div class="buttons"><button type="button" data-close="editor">取消</button><button id="save" class="primary" type="submit">保存记录</button></div>
+  </form>
+</dialog>
+<dialog id="zoom"><div class="line"><strong id="zoomName"></strong><button data-close="zoom" aria-label="关闭预览">✕</button></div><img id="zoomImg" alt="构件原图"></dialog>
+<div id="toast" hidden role="status"></div>
+</body>
+</html>

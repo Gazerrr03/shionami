@@ -1,0 +1,6068 @@
+{
+  "schemaVersion": 1,
+  "entryType": "assembly",
+  "title": "纽约街景 · 街角书店",
+  "components": [
+    {
+      "id": "library/hudson/bookshop/bookshop_0bb81702d303",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_shop_books_display1",
+      "sourceSizeCm": [
+        400.0,
+        142.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -44.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        142.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        -44.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "弧背精装书与旋压灯橱窗 · 1"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_bd9d07cbb289",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_shop_portal",
+      "sourceSizeCm": [
+        400.0,
+        146.99999,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -46.5,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        146.99999,
+        359.99999
+      ],
+      "positionCm": [
+        600.0,
+        -46.5,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店内开双扇门与双侧弧背书橱"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f1c4e2585035",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_shop_books",
+      "sourceSizeCm": [
+        400.0,
+        142.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -44.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        142.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        -44.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "弧背精装书与旋压灯橱窗 · 门牌"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_4f54a450ad02",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_shop_books_display2",
+      "sourceSizeCm": [
+        400.0,
+        142.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -44.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        142.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        -44.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "弧背精装书与旋压灯橱窗 · 2"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b4f0b92e1c59",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_retail_door_leaf",
+      "sourceSizeCm": [
+        93.64489,
+        22.06,
+        248.78
+      ],
+      "sourceOriginCm": [
+        46.96867,
+        -0.0,
+        125.01
+      ],
+      "sizeCm": [
+        93.64489,
+        22.06,
+        248.78
+      ],
+      "positionCm": [
+        491.4858728,
+        -66.6698597,
+        0.62
+      ],
+      "yawDegrees": -108.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店门活动扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_90e79558a767",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_retail_door_inside",
+      "sourceSizeCm": [
+        93.64489,
+        22.06,
+        248.78
+      ],
+      "sourceOriginCm": [
+        46.96867,
+        -0.0,
+        125.01
+      ],
+      "sizeCm": [
+        93.64489,
+        22.06,
+        248.78
+      ],
+      "positionCm": [
+        708.5141272,
+        -66.6698597,
+        0.62
+      ],
+      "yawDegrees": -72.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店门内侧拉手扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_191d205694a5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_apron",
+      "sourceSizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        13.1094,
+        9.5
+      ],
+      "sizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "positionCm": [
+        200.0,
+        13.1094,
+        359.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店头转层泛水与整石柱脚线"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b898cf08602b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_apron",
+      "sourceSizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        13.1094,
+        9.5
+      ],
+      "sizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "positionCm": [
+        600.0,
+        13.1094,
+        359.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店头转层泛水与整石柱脚线"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a7d945dc3bc8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_apron",
+      "sourceSizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        13.1094,
+        9.5
+      ],
+      "sizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "positionCm": [
+        1000.0,
+        13.1094,
+        359.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店头转层泛水与整石柱脚线"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_56dd0c454278",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_apron",
+      "sourceSizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        13.1094,
+        9.5
+      ],
+      "sizeCm": [
+        400.0,
+        26.21879,
+        19.0
+      ],
+      "positionCm": [
+        1400.0,
+        13.1094,
+        359.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店头转层泛水与整石柱脚线"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f2cf545392f2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fc256f5a55d8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        200.0,
+        1.35,
+        378.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_6bc04f8b15ec",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5428d2b1c387",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        600.0,
+        1.35,
+        378.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_cb304b431759",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_76588324f243",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        1000.0,
+        1.35,
+        378.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2fac163e693f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        -10.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_853bc641fa52",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        1400.0,
+        1.35,
+        378.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2e53efa06b49",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_2",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        199.99999,
+        -29.925,
+        409.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 木百叶"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a56308000eb0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_1",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        599.99999,
+        -29.925,
+        409.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 束帘与台灯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_341972dadecc",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_0",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        999.99999,
+        -29.925,
+        409.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 低垂褶帘"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e868084121b2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_2",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        1399.99999,
+        -29.925,
+        409.99999
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 木百叶"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2802bf4c6e22",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        0.0,
+        11.75,
+        378.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_233407b22dc7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        400.0,
+        11.75,
+        378.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3858f51f0481",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        800.0,
+        11.75,
+        378.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_7b593f5e1fb8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        1200.0,
+        11.75,
+        378.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5b404ff6a03d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        1600.0,
+        11.75,
+        378.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_56af7e44d57b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_r_base",
+      "sourceSizeCm": [
+        399.99,
+        166.0964,
+        209.91999
+      ],
+      "sourceOriginCm": [
+        200.005,
+        83.0482,
+        2.96
+      ],
+      "sizeCm": [
+        399.99,
+        166.0964,
+        209.91999
+      ],
+      "positionCm": [
+        1000.005,
+        83.0482,
+        303.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约消防梯 · 左翼接驳平台 · 右通 · 店梁托座"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a1bfc3afdcd1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_l_base",
+      "sourceSizeCm": [
+        399.98999,
+        166.0964,
+        209.91999
+      ],
+      "sourceOriginCm": [
+        199.99499,
+        83.0482,
+        2.96
+      ],
+      "sizeCm": [
+        399.98999,
+        166.0964,
+        209.91999
+      ],
+      "positionCm": [
+        1399.99499,
+        83.0482,
+        303.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约消防梯 · 右翼起步平台 · 左通 · 店梁托座"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3a7353b187be",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_rise",
+      "sourceSizeCm": [
+        399.98999,
+        166.0964,
+        473.77842
+      ],
+      "sourceOriginCm": [
+        199.99499,
+        83.0482,
+        231.03081
+      ],
+      "sizeCm": [
+        399.98999,
+        166.0964,
+        473.77842
+      ],
+      "positionCm": [
+        1399.99499,
+        83.0482,
+        399.14162
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约消防梯 · 斜跑与上层回廊 · 左通"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a2a53db73a61",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3cfaf2c7fb45",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        200.0,
+        1.35,
+        738.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b7005f4e70af",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_06941c485be5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        600.0,
+        1.35,
+        738.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0912589e6e06",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_663fa8565a20",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        1000.0,
+        1.35,
+        738.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2d19cac566b1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        -10.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_36fcd7b1678a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        1400.0,
+        1.35,
+        738.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0339328c94a9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_1",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        199.99999,
+        -29.925,
+        769.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 束帘与台灯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_8cf079867ebe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_0",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        599.99999,
+        -29.925,
+        769.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 低垂褶帘"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_8efd862f1aff",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_2",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        999.99999,
+        -29.925,
+        769.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 木百叶"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f3da50571e9e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_0",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        1399.99999,
+        -29.925,
+        769.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 低垂褶帘"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0799e07969bd",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        0.0,
+        11.75,
+        738.999975
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fc913515d682",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        400.0,
+        11.75,
+        738.999975
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_86e127c946fb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        800.0,
+        11.75,
+        738.999975
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_89dfa4dd88e3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        1200.0,
+        11.75,
+        738.999975
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_24d1acd0ee7d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        1600.0,
+        11.75,
+        738.999975
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5bca25973f3c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        200.0,
+        15.925,
+        697.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5b943f39a05b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        600.0,
+        15.925,
+        697.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_56affdb40a45",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        1000.0,
+        15.925,
+        697.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_05e799028487",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        1400.0,
+        15.925,
+        697.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_6c599af98b6a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_r",
+      "sourceSizeCm": [
+        399.99,
+        166.0964,
+        240.91998
+      ],
+      "sourceOriginCm": [
+        200.005,
+        83.0482,
+        -12.54
+      ],
+      "sizeCm": [
+        399.99,
+        166.0964,
+        240.91998
+      ],
+      "positionCm": [
+        1000.005,
+        83.0482,
+        632.00002
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约消防梯 · 左翼接驳平台 · 右通 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_affb229d9b6a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_rise",
+      "sourceSizeCm": [
+        399.98999,
+        166.0964,
+        473.77842
+      ],
+      "sourceOriginCm": [
+        199.99499,
+        83.0482,
+        231.03081
+      ],
+      "sizeCm": [
+        399.98999,
+        166.0964,
+        473.77842
+      ],
+      "positionCm": [
+        1399.99499,
+        83.0482,
+        759.14161
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约消防梯 · 斜跑与上层回廊 · 左通"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_09ce1a4b8f23",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0,
+        -10.0,
+        1080.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_4967ba4f6434",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        200.0,
+        1.35,
+        1099.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fb6b35cdf7b6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0,
+        -10.0,
+        1080.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2a2349b0f869",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        600.0,
+        1.35,
+        1099.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_7377f848a99f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0,
+        -10.0,
+        1080.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_050ab9568059",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        1000.0,
+        1.35,
+        1099.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_97389c2fa66f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_core",
+      "sourceSizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -10.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        20.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0,
+        -10.0,
+        1080.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0de412a6459d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_segment_fit",
+      "sourceSizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        1.35,
+        175.0
+      ],
+      "sizeCm": [
+        308.0,
+        48.3,
+        311.99999
+      ],
+      "positionCm": [
+        1400.0,
+        1.35,
+        1099.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约砖楼 · 三心石拱与双轨提拉窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f00efb84b91d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_0",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        199.99999,
+        -29.925,
+        1130.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 低垂褶帘"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_22b5fea9ca2f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_2",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        599.99999,
+        -29.925,
+        1130.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 木百叶"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_754798d58f32",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_0",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        999.99999,
+        -29.925,
+        1130.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 低垂褶帘"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_892ef84e1447",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hud_lining_1",
+      "sourceSizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -29.925,
+        173.5
+      ],
+      "sizeCm": [
+        219.99999,
+        20.15,
+        247.0
+      ],
+      "positionCm": [
+        1399.99999,
+        -29.925,
+        1130.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "红砖书店 · 束帘与台灯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_4a80330f1af8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        0.0,
+        11.75,
+        1099.000015
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_637e4d8cd97c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        400.0,
+        11.75,
+        1099.000015
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_ce21d55d8451",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        800.0,
+        11.75,
+        1099.000015
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_05b8855421a7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        1200.0,
+        11.75,
+        1099.000015
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_94bb2bbce8f2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_order",
+      "sourceSizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "sourceOriginCm": [
+        0.0,
+        11.75,
+        157.0
+      ],
+      "sizeCm": [
+        62.0,
+        23.5,
+        276.00001
+      ],
+      "positionCm": [
+        1600.0,
+        11.75,
+        1099.000015
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕卷草壁柱与分段槽身"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_9e1ea141a595",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        200.0,
+        15.925,
+        1058.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_badb971bad8d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        600.0,
+        15.925,
+        1058.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0dd42c06a36f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        1000.0,
+        15.925,
+        1058.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fc7f04006475",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_string",
+      "sourceSizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        15.925,
+        -1.5
+      ],
+      "sizeCm": [
+        400.0,
+        31.85,
+        41.0
+      ],
+      "positionCm": [
+        1400.0,
+        15.925,
+        1058.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "楼层连续滴水线与折边泛水"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5cbbd57b26cb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_escape_landing_open_r",
+      "sourceSizeCm": [
+        399.99,
+        166.0964,
+        240.91998
+      ],
+      "sourceOriginCm": [
+        200.005,
+        83.0482,
+        -12.54
+      ],
+      "sizeCm": [
+        399.99,
+        166.0964,
+        240.91998
+      ],
+      "positionCm": [
+        1000.005,
+        83.0482,
+        992.00001
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "纽约消防梯 · 左翼接驳平台 · 右通 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_635ef4afbb4a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_attic",
+      "sourceSizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "sourceOriginCm": [
+        200.0,
+        25.0,
+        44.9994
+      ],
+      "sizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "positionCm": [
+        200.0,
+        25.0,
+        1417.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁箱檐与卷草牛腿"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5d32b935a211",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_attic",
+      "sourceSizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "sourceOriginCm": [
+        200.0,
+        25.0,
+        44.9994
+      ],
+      "sizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "positionCm": [
+        600.0,
+        25.0,
+        1417.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁箱檐与卷草牛腿"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_c870ffac31f4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_attic",
+      "sourceSizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "sourceOriginCm": [
+        200.0,
+        25.0,
+        44.9994
+      ],
+      "sizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "positionCm": [
+        1000.0,
+        25.0,
+        1417.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁箱檐与卷草牛腿"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_8c379e1b8f3b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_attic",
+      "sourceSizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "sourceOriginCm": [
+        200.0,
+        25.0,
+        44.9994
+      ],
+      "sizeCm": [
+        400.0,
+        92.0,
+        133.9988
+      ],
+      "positionCm": [
+        1400.0,
+        25.0,
+        1417.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁箱檐与卷草牛腿"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_6f2c91742905",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        0.00318,
+        13.75,
+        654.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_996c5d37ec3e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        400.00318,
+        13.75,
+        654.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a37552ebac53",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        800.00318,
+        13.75,
+        654.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d072bb4fcb35",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        1200.00318,
+        13.75,
+        654.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_6a454c05b6e5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        1600.00318,
+        13.75,
+        654.99997
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b0e424d3fc3e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        0.00318,
+        13.75,
+        1014.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a6c59fa12b15",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        400.00318,
+        13.75,
+        1014.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_218a60ececa3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        800.00318,
+        13.75,
+        1014.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_699a2817bf2f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        1200.00318,
+        13.75,
+        1014.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d5ad699ee36a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        1600.00318,
+        13.75,
+        1014.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d1aef276d9d5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        0.00318,
+        13.75,
+        1375.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_de000b53e8ef",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        400.00318,
+        13.75,
+        1375.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_c2c5fbc08f05",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        800.00318,
+        13.75,
+        1375.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_07bbfe2a66c9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        1200.00318,
+        13.75,
+        1375.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_ad6bd5b88f2a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_capital",
+      "sourceSizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "sourceOriginCm": [
+        0.00318,
+        13.75,
+        21.5
+      ],
+      "sizeCm": [
+        67.99364,
+        27.5,
+        43.0
+      ],
+      "positionCm": [
+        1600.00318,
+        13.75,
+        1375.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "莨苕叶壁柱头"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_76c30eb22d95",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        17.99685,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_54dbb36c1dfe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        139.29685,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_c8e4a8728d35",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        260.69686,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f958a001b9b4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        381.99684,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_89a866711f9c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        417.99683,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_18144dd8b9fe",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        539.29681,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2122eea3305c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        660.69684,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_541fba459bc1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        781.99682,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_8bc9e9f6ca4d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        817.99679,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a973714a14c9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        939.29681,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3aa5361723c0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1060.69679,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d0421e279126",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1181.99682,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_207f4a4d4846",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1217.99679,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_96db866fd3fb",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1339.29691,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_c5676844ce21",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1460.69679,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_7462ad5ad75a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_corbel",
+      "sourceSizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "sourceOriginCm": [
+        -0.00315,
+        24.5,
+        29.0
+      ],
+      "sizeCm": [
+        26.96498,
+        49.0,
+        58.0
+      ],
+      "positionCm": [
+        1581.99682,
+        34.45,
+        1455.9
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁檐托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_19e4fe2b5b53",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_hydrant",
+      "sourceSizeCm": [
+        57.5,
+        44.6,
+        86.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        43.0
+      ],
+      "sizeCm": [
+        57.5,
+        44.6,
+        86.0
+      ],
+      "positionCm": [
+        117.0,
+        276.0,
+        -1.5
+      ],
+      "yawDegrees": 72.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "双向消火栓"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_162fb8f17a2a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        199.99078,
+        15.9,
+        648.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_eff3ed69987b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        599.99078,
+        15.9,
+        648.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_13193b3b4b61",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        999.99078,
+        15.9,
+        648.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3e7c9b3fe263",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        1399.99078,
+        15.9,
+        648.99998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e3eb1859f201",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        199.99078,
+        15.9,
+        1009.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_45fd930f61aa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        599.99078,
+        15.9,
+        1009.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_9fa51b5b1cbf",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        999.99078,
+        15.9,
+        1009.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5bc2e4bae794",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        1399.99078,
+        15.9,
+        1009.00002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_aa750e0443a0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        199.99078,
+        15.9,
+        1368.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_076ea7017704",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        599.99078,
+        15.9,
+        1368.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_c0b106c259a3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        999.99078,
+        15.9,
+        1368.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b81af8532ade",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_keystone",
+      "sourceSizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "sourceOriginCm": [
+        -0.00922,
+        10.4,
+        24.0
+      ],
+      "sizeCm": [
+        31.97975,
+        20.8,
+        48.0
+      ],
+      "positionCm": [
+        1399.99078,
+        15.9,
+        1368.99996
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "卷叶拱心石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e96dd23642f5",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_lampbase",
+      "sourceSizeCm": [
+        51.0,
+        51.0,
+        88.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        44.0
+      ],
+      "sizeCm": [
+        51.0,
+        51.0,
+        88.0
+      ],
+      "positionCm": [
+        1379.99992,
+        267.99998,
+        -1.46
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铁路灯基座"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_7a4a0642be62",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_urn",
+      "sourceSizeCm": [
+        86.5,
+        86.5,
+        90.5
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        45.25
+      ],
+      "sizeCm": [
+        86.5,
+        86.5,
+        90.5
+      ],
+      "positionCm": [
+        436.99999,
+        76.0,
+        -0.64
+      ],
+      "yawDegrees": 5.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铜花钵"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_af2cc89013ee",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_orn_urn",
+      "sourceSizeCm": [
+        86.5,
+        86.5,
+        90.5
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        45.25
+      ],
+      "sizeCm": [
+        86.5,
+        86.5,
+        90.5
+      ],
+      "positionCm": [
+        762.99996,
+        76.0,
+        -0.64
+      ],
+      "yawDegrees": -4.0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "铸铜花钵"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fd826f6dd5ac",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_bookshop_letter_000",
+      "sourceSizeCm": [
+        1.2,
+        519.99999,
+        98.00005
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        49.00002
+      ],
+      "sizeCm": [
+        1.2,
+        519.99999,
+        98.00005
+      ],
+      "positionCm": [
+        -29.445,
+        -400.0,
+        1247.999945
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店山墙 · ARC & QUILL"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b821553ffd90",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_bookshop_letter_001",
+      "sourceSizeCm": [
+        1.2,
+        439.00002,
+        106.99997
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        53.49998
+      ],
+      "sizeCm": [
+        1.2,
+        439.00002,
+        106.99997
+      ],
+      "positionCm": [
+        -29.445,
+        -400.0,
+        1116.499995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店山墙 · BOOKS"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_bce329ed0add",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_bookshop_letter_003",
+      "sourceSizeCm": [
+        1.2,
+        331.99999,
+        71.00005
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        35.50003
+      ],
+      "sizeCm": [
+        1.2,
+        331.99999,
+        71.00005
+      ],
+      "positionCm": [
+        -29.445,
+        -400.0,
+        776.499995
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店山墙 · EST. 1897"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_bc175013e2c1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_bookshop_letter_002",
+      "sourceSizeCm": [
+        1.2,
+        502.00002,
+        83.00009
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        41.50004
+      ],
+      "sizeCm": [
+        1.2,
+        502.00002,
+        83.00009
+      ],
+      "positionCm": [
+        -29.445,
+        -400.0,
+        881.499955
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店山墙 · RARE EDITIONS"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b26a900a1e92",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_drip_back",
+      "sourceSizeCm": [
+        1685.17001,
+        12.58502,
+        19.00001
+      ],
+      "sourceOriginCm": [
+        799.99999,
+        6.29251,
+        9.5
+      ],
+      "sizeCm": [
+        1685.17001,
+        12.58502,
+        19.00001
+      ],
+      "positionCm": [
+        800.0000089,
+        -806.2923704,
+        359.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "整石滴水线 · 背墙"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_99588ebfb228",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_back_course",
+      "sourceSizeCm": [
+        1689.30203,
+        14.651,
+        40.99998
+      ],
+      "sourceOriginCm": [
+        800.00002,
+        7.3255,
+        -1.49999
+      ],
+      "sizeCm": [
+        1689.30203,
+        14.651,
+        40.99998
+      ],
+      "positionCm": [
+        799.9999787,
+        -807.3253604,
+        698.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层腰线 · 背墙"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2bf0374c22c0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_back_course",
+      "sourceSizeCm": [
+        1689.30203,
+        14.651,
+        40.99998
+      ],
+      "sourceOriginCm": [
+        800.00002,
+        7.3255,
+        -1.49999
+      ],
+      "sizeCm": [
+        1689.30203,
+        14.651,
+        40.99998
+      ],
+      "positionCm": [
+        799.9999787,
+        -807.3253604,
+        1058.00004
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层腰线 · 背墙"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_76b2bec4b433",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_stone_back_course",
+      "sourceSizeCm": [
+        1701.17994,
+        26.68,
+        133.99878
+      ],
+      "sourceOriginCm": [
+        799.99997,
+        7.25,
+        44.99936
+      ],
+      "sizeCm": [
+        1701.17994,
+        26.68,
+        133.99878
+      ],
+      "positionCm": [
+        800.0000287,
+        -807.2498604,
+        1417.99993
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "檐口压顶 · 背墙"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_809f39bcbb26",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        0.0,
+        27.60044,
+        702.59998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f8bcd0446744",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        400.0,
+        27.60044,
+        702.59998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_9af3aec2beae",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        800.0,
+        27.60044,
+        702.59998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fc3b7ce5be07",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        1200.0,
+        27.60044,
+        702.59998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3268d59fcefa",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        1600.0,
+        27.60044,
+        702.59998
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d79fa9a34018",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        0.0,
+        27.60044,
+        1062.60002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_7ad41f4ed67d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        400.0,
+        27.60044,
+        1062.60002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_27f512e7b0f3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        800.0,
+        27.60044,
+        1062.60002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1fb221f45207",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        1200.0,
+        27.60044,
+        1062.60002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_da21f2844bd1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_impost",
+      "sourceSizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "sourceOriginCm": [
+        0.0,
+        27.60044,
+        -12.875
+      ],
+      "sizeCm": [
+        69.8,
+        4.99912,
+        9.05
+      ],
+      "positionCm": [
+        1600.0,
+        27.60044,
+        1062.60002
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "壁柱轴线的整石承托"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d28245ea14e7",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_jamb_l",
+      "sourceSizeCm": [
+        57.0,
+        82.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        -28.5,
+        -14.0,
+        180.0
+      ],
+      "sizeCm": [
+        57.0,
+        82.0,
+        359.99999
+      ],
+      "positionCm": [
+        -28.5,
+        -14.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店头隅石与铁梁 · 左回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_98376c392415",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_drip_l",
+      "sourceSizeCm": [
+        56.21879,
+        838.80377,
+        19.00001
+      ],
+      "sourceOriginCm": [
+        -28.1094,
+        -393.18309,
+        9.5
+      ],
+      "sizeCm": [
+        56.21879,
+        838.80377,
+        19.00001
+      ],
+      "positionCm": [
+        -28.1094,
+        -393.18309,
+        359.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "整石滴水线 · 左回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_baf99838c30e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_return_l",
+      "sourceSizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "sourceOriginCm": [
+        -30.925,
+        -391.40051,
+        -1.49999
+      ],
+      "sizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "positionCm": [
+        -30.925,
+        -391.40051,
+        698.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层腰线 · 左回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_137ae6ba30ad",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_return_l",
+      "sourceSizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "sourceOriginCm": [
+        -30.925,
+        -391.40051,
+        -1.49999
+      ],
+      "sizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "positionCm": [
+        -30.925,
+        -391.40051,
+        1058.00004
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层腰线 · 左回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_cba7b3401df0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_stone_return_l",
+      "sourceSizeCm": [
+        101.0,
+        891.59002,
+        133.99878
+      ],
+      "sourceOriginCm": [
+        -50.5,
+        -374.79501,
+        44.99936
+      ],
+      "sizeCm": [
+        101.0,
+        891.59002,
+        133.99878
+      ],
+      "positionCm": [
+        -50.5,
+        -374.79501,
+        1417.99993
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "檐口压顶 · 左回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_11e16c621fed",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_jamb_r",
+      "sourceSizeCm": [
+        57.0,
+        82.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        28.5,
+        -14.0,
+        180.0
+      ],
+      "sizeCm": [
+        57.0,
+        82.0,
+        359.99999
+      ],
+      "positionCm": [
+        1628.5,
+        -14.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "店头隅石与铁梁 · 右回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_8114516caa17",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_drip_r",
+      "sourceSizeCm": [
+        56.21879,
+        838.80377,
+        19.00001
+      ],
+      "sourceOriginCm": [
+        28.1094,
+        -393.18309,
+        9.5
+      ],
+      "sizeCm": [
+        56.21879,
+        838.80377,
+        19.00001
+      ],
+      "positionCm": [
+        1628.1094,
+        -393.18309,
+        359.999985
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "整石滴水线 · 右回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1165bda72176",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_return_r",
+      "sourceSizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "sourceOriginCm": [
+        30.925,
+        -391.40051,
+        -1.49999
+      ],
+      "sizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "positionCm": [
+        1630.925,
+        -391.40051,
+        698.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层腰线 · 右回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3e93308ea504",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_return_r",
+      "sourceSizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "sourceOriginCm": [
+        30.925,
+        -391.40051,
+        -1.49999
+      ],
+      "sizeCm": [
+        61.85,
+        846.50101,
+        40.99998
+      ],
+      "positionCm": [
+        1630.925,
+        -391.40051,
+        1058.00004
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层腰线 · 右回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_65255c2f2506",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_stone_return_r",
+      "sourceSizeCm": [
+        101.0,
+        891.59002,
+        133.99878
+      ],
+      "sourceOriginCm": [
+        50.5,
+        -374.79501,
+        44.99936
+      ],
+      "sizeCm": [
+        101.0,
+        891.59002,
+        133.99878
+      ],
+      "positionCm": [
+        1650.5,
+        -374.79501,
+        1417.99993
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "檐口压顶 · 右回折"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_7a84f526ab1d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_standard",
+      "sourceSizeCm": [
+        40.2,
+        40.2,
+        315.0
+      ],
+      "sourceOriginCm": [
+        0.0,
+        -0.0,
+        241.5
+      ],
+      "sizeCm": [
+        40.2,
+        40.2,
+        315.0
+      ],
+      "positionCm": [
+        1380.00002,
+        268.00001,
+        82.54
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "磨砂灯罩与铸造灯杆"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_19fa1cc41788",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_skirting",
+      "sourceSizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.0,
+        18.5
+      ],
+      "sizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "positionCm": [
+        199.9999995,
+        -802.9999651,
+        0.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "侧背墙勒脚与滴水槽"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_aadf6c409b44",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000026,
+        -784.9999651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_ac4dd39ae876",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        168.0
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "positionCm": [
+        200.0000108,
+        -795.2999651,
+        61.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_37a1698c0732",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_skirting",
+      "sourceSizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.0,
+        18.5
+      ],
+      "sizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "positionCm": [
+        599.9999995,
+        -802.9999651,
+        0.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "侧背墙勒脚与滴水槽"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e52915895240",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000026,
+        -784.9999651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b43972076d95",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        168.0
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "positionCm": [
+        600.0000108,
+        -795.2999651,
+        61.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_cb89270dd19a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_skirting",
+      "sourceSizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.0,
+        18.5
+      ],
+      "sizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "positionCm": [
+        999.9999995,
+        -802.9999651,
+        0.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "侧背墙勒脚与滴水槽"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d9a9f2497968",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000026,
+        -784.9999651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1f9eb818f8ed",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        168.0
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "positionCm": [
+        1000.0000108,
+        -795.2999651,
+        61.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_6d68351e2aa3",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_skirting",
+      "sourceSizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "sourceOriginCm": [
+        200.0,
+        3.0,
+        18.5
+      ],
+      "sizeCm": [
+        400.0,
+        6.0,
+        37.0
+      ],
+      "positionCm": [
+        1399.9999995,
+        -802.9999651,
+        0.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "侧背墙勒脚与滴水槽"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_8aad7a856c7b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000026,
+        -784.9999651,
+        5e-06
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d46cbbb0fe28",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_ground_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        168.0
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        214.0
+      ],
+      "positionCm": [
+        1400.0000108,
+        -795.2999651,
+        61.0
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院防护窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1c11bea3603e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000026,
+        -784.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_70fb71abf9a2",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        200.0000108,
+        -795.2999651,
+        393.99999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_83f90dcbfa9a",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000026,
+        -784.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_2326a0ca9598",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        600.0000108,
+        -795.2999651,
+        393.99999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_ebcb56fa9654",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000026,
+        -784.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_4827369f3173",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        1000.0000108,
+        -795.2999651,
+        393.99999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_001ab434d4d8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000026,
+        -784.9999651,
+        359.999995
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e960a8e630e4",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        1400.0000108,
+        -795.2999651,
+        393.99999
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_36148b676370",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000026,
+        -784.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_84ea6ae93f02",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        200.0000108,
+        -795.2999651,
+        753.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_a9d67ee6ee66",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000026,
+        -784.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b091264ccb20",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        600.0000108,
+        -795.2999651,
+        753.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1681545612d6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000026,
+        -784.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1714d79aa6ee",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        1000.0000108,
+        -795.2999651,
+        753.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e37e92fe136e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000026,
+        -784.9999651,
+        719.999985
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_097f0516fa0e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        1400.0000108,
+        -795.2999651,
+        753.99998
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_f21619bb68f8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        200.0000026,
+        -784.9999651,
+        1080.000025
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_21376431c8f1",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        200.0000108,
+        -795.2999651,
+        1114.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0eeb80b97a3e",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        600.0000026,
+        -784.9999651,
+        1080.000025
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_22ccd72b30df",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        600.0000108,
+        -795.2999651,
+        1114.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_666c14e6105c",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1000.0000026,
+        -784.9999651,
+        1080.000025
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_21eb4cd6898b",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        1000.0000108,
+        -795.2999651,
+        1114.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1f1c71c16bb8",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_core",
+      "sourceSizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        200.0,
+        -15.0,
+        180.0
+      ],
+      "sizeCm": [
+        400.0,
+        30.0,
+        359.99999
+      ],
+      "positionCm": [
+        1400.0000026,
+        -784.9999651,
+        1080.000025
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 洞口墙芯"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_4eddaf6750f9",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_hd_yard_window_fit",
+      "sourceSizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -4.7,
+        154.5
+      ],
+      "sizeCm": [
+        166.0,
+        52.6,
+        241.0
+      ],
+      "positionCm": [
+        1400.0000108,
+        -795.2999651,
+        1114.00002
+      ],
+      "yawDegrees": 179.99999,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "后院砖墙窗 · 窗套窗扇"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_974bdd5f8f28",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_envelope",
+      "sourceSizeCm": [
+        1659.99992,
+        800.0,
+        111.5
+      ],
+      "sourceOriginCm": [
+        799.99996,
+        -400.0,
+        55.75
+      ],
+      "sizeCm": [
+        1659.99992,
+        800.0,
+        111.5
+      ],
+      "positionCm": [
+        799.99996,
+        -400.0,
+        1439.99996
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "锌板咬合屋顶与压顶"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_3db9e17a80e6",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_base_l",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        -18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        -18.0,
+        -400.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "首层 · 锚固砖山墙 · 左"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_d93bde206924",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_l",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        -18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        -18.0,
+        -400.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层 · 锚固砖山墙 · 左"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_abe247671e48",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_l",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        -18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        -18.0,
+        -400.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层 · 锚固砖山墙 · 左"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_1a3ead152479",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_l",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        -18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        -18.0,
+        -400.0,
+        1080.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层 · 锚固砖山墙 · 左"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5655c904d508",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_base_r",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        1618.0,
+        -400.0,
+        5e-06
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "首层 · 锚固砖山墙 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_b22068274f08",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_r",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        1618.0,
+        -400.0,
+        359.999995
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层 · 锚固砖山墙 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_0637e8b6a01f",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_r",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        1618.0,
+        -400.0,
+        719.999985
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层 · 锚固砖山墙 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_ad2ce1770529",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_gable_r",
+      "sourceSizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "sourceOriginCm": [
+        18.0,
+        -400.0,
+        180.0
+      ],
+      "sizeCm": [
+        36.0,
+        800.0,
+        359.99999
+      ],
+      "positionCm": [
+        1618.0,
+        -400.0,
+        1080.000025
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "标准层 · 锚固砖山墙 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_62dfe078ceb0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_rainpipe_l",
+      "sourceSizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "sourceOriginCm": [
+        -38.85,
+        -0.0,
+        772.49997
+      ],
+      "sizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "positionCm": [
+        -38.85,
+        -94.0,
+        2.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "承插雨水管与铸铁管卡 · 左"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e1c85a7de9e0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_rainpipe_l",
+      "sourceSizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "sourceOriginCm": [
+        -38.85,
+        -0.0,
+        772.49997
+      ],
+      "sizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "positionCm": [
+        -38.85,
+        -713.99999,
+        2.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "承插雨水管与铸铁管卡 · 左"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_fb4351816ab0",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_rainpipe_r",
+      "sourceSizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "sourceOriginCm": [
+        38.85,
+        -0.0,
+        772.49997
+      ],
+      "sizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "positionCm": [
+        1638.85,
+        -94.0,
+        2.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "承插雨水管与铸铁管卡 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_e37e4021829d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_rainpipe_r",
+      "sourceSizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "sourceOriginCm": [
+        38.85,
+        -0.0,
+        772.49997
+      ],
+      "sizeCm": [
+        47.7,
+        17.4,
+        1540.99994
+      ],
+      "positionCm": [
+        1638.85,
+        -713.99999,
+        2.0
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "承插雨水管与铸铁管卡 · 右"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_825e79ad0558",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_floor",
+      "sourceSizeCm": [
+        1600.0,
+        649.99999,
+        13.0
+      ],
+      "sourceOriginCm": [
+        800.0,
+        -444.99999,
+        1.5
+      ],
+      "sizeCm": [
+        1600.0,
+        649.99999,
+        13.0
+      ],
+      "positionCm": [
+        800.0,
+        -444.99999,
+        346.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店楼板 · 压缝与托肋"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_95f03cbb4454",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_floor",
+      "sourceSizeCm": [
+        1600.0,
+        649.99999,
+        13.0
+      ],
+      "sourceOriginCm": [
+        800.0,
+        -444.99999,
+        1.5
+      ],
+      "sizeCm": [
+        1600.0,
+        649.99999,
+        13.0
+      ],
+      "positionCm": [
+        800.0,
+        -444.99999,
+        705.99997
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店楼板 · 压缝与托肋"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5e0588525158",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_floor",
+      "sourceSizeCm": [
+        1600.0,
+        649.99999,
+        13.0
+      ],
+      "sourceOriginCm": [
+        800.0,
+        -444.99999,
+        1.5
+      ],
+      "sizeCm": [
+        1600.0,
+        649.99999,
+        13.0
+      ],
+      "positionCm": [
+        800.0,
+        -444.99999,
+        1066.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "书店楼板 · 压缝与托肋"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_cfca3e1b8e56",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_pavement",
+      "sourceSizeCm": [
+        1919.49998,
+        1162.5,
+        17.83
+      ],
+      "sourceOriginCm": [
+        799.99999,
+        -243.75,
+        -9.085
+      ],
+      "sizeCm": [
+        1919.49998,
+        1162.5,
+        17.83
+      ],
+      "positionCm": [
+        799.99999,
+        -243.75,
+        -18.0
+      ],
+      "yawDegrees": 0,
+      "collision": true,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "石板铺装与缘石"
+    },
+    {
+      "id": "library/hudson/bookshop/bookshop_5b16abd45d6d",
+      "kind": "asset_mesh",
+      "assetPath": "/Game/AI_layout/Hudson/Meshes/SM_HD_set_stacks",
+      "sourceSizeCm": [
+        415.63999,
+        466.00001,
+        294.57998
+      ],
+      "sourceOriginCm": [
+        199.99999,
+        -232.0,
+        145.70999
+      ],
+      "sizeCm": [
+        415.63999,
+        466.00001,
+        294.57998
+      ],
+      "positionCm": [
+        599.99999,
+        -232.0,
+        -1.58
+      ],
+      "yawDegrees": 0,
+      "collision": false,
+      "editorGroup": "纽约街景 · 街角书店",
+      "editorLabel": "入口后区陈列"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+/* 街坊、道路与地块沿用工作台的左右栏和黑白黄选中态。 */
+#blockTools,#blockDetails,#roadTools{padding:12px;line-height:1.6;font-size:12px;min-width:0}
+:is(#blockTools,#blockDetails,#roadTools) [hidden],#blockTools[hidden],#roadTools[hidden],#blockDetails[hidden]{display:none!important}
+:is(#blockTools,#roadTools) button{font:inherit;min-height:31px;padding:5px 7px;border:1px solid #d4d4cf;background:white;color:#171916;text-align:center}
+:is(#blockTools,#roadTools) button:hover:not(:disabled){border-color:#111;background:#fff8bd}
+:is(#blockTools,#roadTools) button[aria-pressed=true],#bpSave:not(:disabled),#roadTools #generate:not(:disabled){background:#ffe000;color:#111;border-color:#111;font-weight:700}
+#blockTools #bpAuto{background:#202120;color:white;border-color:#202120}
+#bpList button,#bpUses>div,.bpPair,#blockDetails label{display:flex;gap:6px;width:100%;align-items:center;justify-content:space-between}
+#bpList button+button{margin-top:3px}
+#bpList button small{font-variant-numeric:tabular-nums;font-size:11px}
+#blockDetails :is(label,.bpPair){min-height:32px;line-height:1.45}
+#blockDetails .bpPair strong{text-align:right;font-variant-numeric:tabular-nums}
+#bpList,#bpUses{margin-bottom:12px}
+#bpList{max-height:112px;overflow:auto}
+#blockTools #bpUses label{display:flex;align-items:center;gap:6px;flex:1;white-space:nowrap}
+#blockTools #bpUses input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:#171916}
+#bpUses>div{padding:4px 0;border-bottom:1px solid #deded8}
+#bpUses button{font-size:11px;min-height:25px;padding:3px 6px}
+#bpLayouts,#bpRoadActions,#roadTools #roadModes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0}
+#roadTools #roadModes button:last-child{grid-column:1/-1}
+:is(#blockTools,#roadTools) .wide,#roadTools #roadExit,#roadTools #roadBuild{display:block;width:100%;margin:6px 0}
+#blockDetails :is(select,input[type=number]){width:84px;min-height:28px;background:#fff;color:#111;border:1px solid #ccc;padding:4px}
+.bpPair,#blockDetails label{padding:7px 0;border-bottom:1px solid #e9e9e4}
+.bpSection{border-top:2px solid #1b1b19;margin-top:18px;padding:9px 0 6px;font-weight:700}
+#bpMsg{line-height:1.8;margin:14px 0;border-left:4px solid #ffdc00;padding:8px 10px;background:#f3f3f0;overflow-wrap:anywhere}
+#bpMsg.bpBad{background:#fff4b8}
+.bpPart{margin:7px 0;overflow-wrap:anywhere}
+.bpPart small{display:block;color:#72726c}
+#bpDiff{margin-top:9px;cursor:pointer;max-height:180px;overflow:auto}
+.bpElevation{display:flex;align-items:center;gap:2px;margin-top:4px}
+.bpElevation small{min-width:24px}
+#bpSelected .bpElevation button{min-width:0;overflow:hidden;padding:0;font-size:11px;height:25px;background:#f3f3ef;border:1px solid #d1d1cd}
+#bpSelected .bpElevation button[aria-pressed=true]{background:#ffdf00;border-color:#171817}
+#blockDetails p,#roadTools p{color:#52534f;margin:8px 0}
+body.street-mode #panelBuild .siteFlow .siteStep:not([aria-current=step]):not(#openBlocks):not(#street){display:none}
+body.street-mode #roads .street-row:empty{display:none}
+body.street-mode #roads #roadSelect{width:100%}
+body.block-mode #streetBar{display:none}
+#bpParams select{font-variant-numeric:tabular-nums}
+#siteActions{padding:10px 12px;font-size:12px}
+#siteActions[hidden],#siteActions [hidden]{display:none!important}
+#siteActions>div,#siteActions :is(.pe-tabs,.pe-actions,#terrainTools){display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}
+#siteActions :is(h3,.pe-wide,.wide,#parcelSketch,.pe-tabs,#terrainTools,#terrainSave,#terrainExit,#parcelExit,#parcelAuto){grid-column:1/-1}
+#siteActions h3{margin:9px 0 5px}
+#siteActions .pe-tabs{grid-template-columns:1.25fr 1fr .75fr}
+#siteActions button{font:inherit;padding:5px 4px;min-height:32px;height:auto;white-space:normal;background:white;color:#171916;border:1px solid #d4d4cf}
+#siteActions button:is(:hover,[aria-pressed=true]):enabled,#siteActions :is(#parcelSave,#terrainSave):enabled{color:#101110;background:#ffe000;border-color:#151615;font-weight:700}
+#siteActions button:disabled{opacity:.5}
+#siteInspector :is(.te-two,.pe-actions):empty{display:none}
+
+#roadPresets>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#roadTools #roadPresets [data-net]{display:grid;justify-items:center;gap:4px;font-size:11px;padding:7px 0}
+#roadPresets svg{width:38px;height:30px}
+#rpParams label{display:flex;justify-content:space-between;margin:5px 0;align-items:center}
+#rpParams :is(input,select){width:86px}
+#rpParams p{font-size:12px;line-height:1.55}
+#bpDimensions[hidden],#bpTempo[hidden],#bpInside[hidden],#roadTools [hidden],#blockTools [hidden]{display:none!important}
+#designRoofs button{width:100%;background:#ffe000;border:1px solid #151515;padding:8px;margin-bottom:6px}

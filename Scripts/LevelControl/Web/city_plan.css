@@ -1,0 +1,156 @@
+/* 逐层室内设计，右边沿用建筑面板。色块标注功能、净空和选中对象。 */
+#cityEditor #ceTabs .ce-choices:has([data-value=plan]){
+  display:flex;flex-wrap:wrap;justify-content:flex-start;gap:0;padding:0
+}
+#cityEditor #ceTabs .ce-choices:has([data-value=plan]) button{flex:1 1 25%;height:32px;white-space:nowrap;font-size:12px;min-width:0;padding:2px}
+#cityEditor #ceTabs .ce-choices:has([data-value=plan]) button:nth-child(n+5){background:#f3f5f5}
+#cityEditor #ceTabs .ce-choices:has([data-value=plan]) button[aria-pressed=true]{background:#ffe232;color:#15191a}
+#cityEditor #ceTabs .ce-choices:has([data-value=plan]) button[aria-pressed=true]::after{display:none}
+#cityPlanOpen{display:block;border:1px solid #cbd0d2;color:#182225;background:#ffe231;font-weight:700;margin:8px 0;padding:9px;width:100%}
+#ipCanvas{position:absolute;inset:0;background:#e9edee;isolation:isolate;color:#202426;overflow:hidden}
+#ipCanvas[hidden],#ipInfo[hidden],#ipNote[hidden]{display:none}
+.ip-map>:is(#ceTag,#ceGuide,#ceViewNote),.ip-split>:is(#ceTag,#ceGuide,#ceViewNote){display:none}
+#cityEditor .ip-split #ipCanvas{right:50%;border-right:3px solid #202729}
+#cityEditor .ip-split canvas{left:50%;right:0;width:50%}
+#ipSvg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline:none;user-select:none}
+#ipSvg [data-ip-label]{cursor:pointer}
+#ipSvg [data-ip-shape]{cursor:move}
+#ipSvg:not([data-tool=pick]),#ipSvg:not([data-tool=pick]) *{cursor:crosshair}
+#ipSvg text{pointer-events:none;font-family:'Microsoft YaHei UI',sans-serif}
+#ipSvg :is([data-ip-index],.ip-length) text{font-family:Consolas,monospace;font-weight:bold;paint-order:stroke;stroke:#ffffffe8;stroke-width:2px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#ipTitle,#ipHint,#ipInfo{position:absolute;left:16px;pointer-events:none;max-width:calc(100% - 32px);font:12px/1.55 'Microsoft YaHei UI',sans-serif}
+#ipTitle{top:62px;font-weight:700}
+#ipTitle b{background:#1b2124;color:#ffe000;padding:6px 10px;font:bold 14px Consolas,monospace}
+#ipTitle span{font:12px Consolas,monospace;color:#546165}
+#ipHint{bottom:12px;background:#ffffffca;color:#415056;padding:4px 9px}
+#ipInfo{bottom:48px;background:#212728;color:#fff;border-left:4px solid #ffe100;padding:7px 12px;display:-webkit-box;-webkit-line-clamp:3;overflow:hidden;-webkit-box-orient:vertical}
+#ipInfo.is-bad{border-color:#ff7646}
+#cityEditor #ipPanel{font-size:12px;padding:4px 0 18px;color:#283135}
+#cityEditor #ipPanel header{display:flex;align-items:center;justify-content:space-between;height:auto;gap:8px;border:0;border-left:4px solid #ffda00;color:#141a1c;font-size:14px;font-weight:bold;background:none;margin:16px 0 10px;padding:0 0 0 8px}
+#ipPanel header small{font:11px Consolas,monospace;letter-spacing:1.4px;color:#637074}
+#ipPanel .ip-row{display:flex;align-items:stretch;gap:5px;margin:7px 0}
+#ipPanel .ip-row>*{flex:1 1 0;min-width:0}
+#cityEditor #ipPanel :is(input,button,select,textarea){font:12px/1.4 'Microsoft YaHei UI',sans-serif;border:1px solid #d0d7d7;background:#fff;color:#202528;border-radius:0;padding:7px;min-height:32px;height:auto;box-sizing:border-box}
+#cityEditor #ipPanel :is(input,textarea){width:100%;margin:4px 0 0;background:#eff2f3;border-color:transparent;border-bottom-color:#a2aaac}
+#cityEditor #ipPanel input[type=number]{font:14px Consolas,monospace}
+#cityEditor #ipPanel :is(input,select,textarea):focus{outline:2px solid #277c77;outline-offset:-2px}
+#cityEditor #ipPanel textarea{resize:vertical;min-height:56px;font-size:13px;line-height:1.65;user-select:text}
+#cityEditor #ipPanel button{cursor:pointer;font-weight:600;padding:7px 4px}
+#cityEditor #ipPanel button:hover{background:#e7eded}
+#cityEditor #ipPanel button[aria-pressed=true]{background:#202528;color:#ffe300;border-color:#202528}
+#cityEditor #ipPanel .ip-primary{background:#ffe000;flex:1.7 1 0;border-color:#efcf00;min-height:38px}
+#cityEditor #ipPanel .ip-primary:hover{background:#ffd000}
+#ipPanel .ip-stats{padding:7px 10px;color:#5b6265;background:#f1f3f4;font-size:12px}
+#ipPanel .ip-stats b{font:bold 16px Consolas,monospace;color:#1c2529}
+#ipPanel p,#ipPanel label{font:12px/1.6 'Microsoft YaHei UI',sans-serif;color:#515e63;margin:4px 0}
+#ipPanel .ip-card{padding:10px;background:#f1f4f5;border-left:3px solid #d1aa05;margin-top:8px}
+#cityEditor #ipPanel .ip-card input{background:#fff}
+#ipPanel .ip-card summary{cursor:pointer}
+#ipNote{background:#e4f1ed;color:#236254;padding:8px 10px;line-height:1.6;margin:7px 0;overflow-wrap:anywhere}
+#ipNote.is-bad{color:#983415;background:#ffede4}
+#ipPanel .ip-rooms{margin:12px 0 8px}
+#cityEditor #ipPanel .ip-rooms button{width:100%;display:flex;align-items:center;gap:8px;padding:8px 6px;border:0;border-bottom:1px solid #e1e5e5;text-align:left}
+#ipPanel .ip-rooms i{font:bold 11px/22px Consolas,monospace;width:24px;text-align:center;color:#1f3338;flex:none}
+#ipPanel .ip-rooms b{min-width:0;font-weight:600;overflow-wrap:anywhere}
+#ipPanel .ip-rooms span{margin-left:auto;font:13px Consolas,monospace;white-space:nowrap}
+#ipLayerPaint{border-block:1px solid #dde2e3;margin:10px 0 0;padding:8px 0}
+#ipLayerPaint summary{cursor:pointer;color:#243338;font-weight:600}
+#ipLayerPaint summary span{float:right;font-weight:400;color:#56686d}
+#ipPanel #ipPaint{min-inline-size:0;padding:0;border:0;margin:9px 0 4px}
+#ipPanel .ip-paint-head{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-bottom:7px}
+#ipPanel .ip-paint-head span{color:#536269;font-size:11px}
+#ipPanel .ip-finish-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#cityEditor #ipPanel .ip-finish-list button{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:3px;font-size:11px;font-weight:500;padding:4px 2px;min-width:0}
+#cityEditor #ipPanel .ip-finish-list button[aria-pressed=true]{background:#1d2528;color:#fff}
+#cityEditor #ipPanel .ip-finish-list button[aria-pressed=true]::after{content:"";position:absolute;right:0;top:0;border-top:12px solid #ffe200;border-left:12px solid transparent}
+#ipPanel .ip-finish-list i{height:16px;margin:0 2px;justify-self:stretch;box-shadow:inset 0 0 0 1px #13252f15}
+#ipPanel :is([data-ip-finish=oak],[data-ip-finish=walnut]) i{background-image:repeating-linear-gradient(3deg,transparent 0 3px,#3e24141c 3px 4px,#ffffed1a 4px 5px)}
+#ipPanel [data-ip-finish=metal] i{background-image:linear-gradient(125deg,transparent 10%,#ffffff6b 46%,#38454b21 68%,transparent)}
+#ipPanel [data-ip-finish=brick] i{background-image:linear-gradient(#fff3e04a 1px,transparent 1px),linear-gradient(90deg,#fff3e04a 1px,transparent 1px);background-size:12px 6px}
+#ipPanel [data-ip-finish=stone] i{background-image:linear-gradient(153deg,transparent 12%,#f6f8fa80 13%,transparent 25%,#61594942 29%,transparent 38%,#f6f8fa40 70%,transparent 75%)}
+#ipPanel .ip-shade{display:grid;grid-template-columns:52px minmax(80px,1fr) minmax(68px,.9fr);gap:5px;margin-top:7px}
+#cityEditor #ipPanel .ip-shade input{margin:0;min-width:0;border:1px solid #cfd7d7;font:600 13px Consolas,monospace}
+#cityEditor #ipPanel #ipTint{height:100%;padding:3px;cursor:pointer;background:white}
+#ipTint::-webkit-color-swatch-wrapper{padding:0}
+#ipTint::-webkit-color-swatch{border:0}
+#cityEditor #ipPanel #ipHex:invalid{border-color:#c25b27}
+#cityEditor #ipPanel #ipPaint [data-ip=paint-floor]{display:block;width:100%;margin-top:6px;background:#f0f2f2}
+#cityEditor #ipPanel #ipPaint [data-ip=paint-floor]:hover{border-color:#1c262b}
+#cityEditor #ipPanel #ipPaint:disabled :is(input,button){opacity:.55;cursor:not-allowed}
+#cityEditor #ipPanel #ipPaint button:focus-visible{outline:2px solid #267775;outline-offset:0}
+@media(max-width:1120px){
+ #cityEditor .ip-split #ipCanvas{right:0;bottom:50%;border-right:0;border-bottom:2px solid #202729}
+ #cityEditor .ip-split canvas{top:50%;left:0;width:100%;height:50%}
+ .ip-split #ipTitle,.ip-split #ipHint{display:none}
+}
+@media(max-height:720px){#ipTitle{top:51px}#ipHint{bottom:7px}#ipInfo{bottom:37px}}
+
+/* 试排使用右侧参数栏。比较时保留平面可缩放区域。 */
+#ipSvg .ip-tags text{paint-order:stroke;stroke:#ffffffea;stroke-width:2.8px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#ipCompare{margin:12px 0}
+#ipCompare .ip-trial,#ipCompare .ip-headline{display:flex;align-items:center;justify-content:space-between}
+#ipCompare .ip-trial{font-size:14px;font-weight:bold;border-left:4px solid #ffe300;padding-left:8px}
+#ipCompare small{font:11px Consolas,monospace;color:#586165;letter-spacing:1px}
+#ipCompare .ip-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+#cityEditor #ipCompare .ip-options button{padding:5px 4px;display:grid;gap:3px;border-color:#d1dadb}
+#ipCompare .ip-options svg{width:100%;height:48px}
+#ipCompare .ip-options b{font:bold 13px Consolas,monospace}
+#ipCompare .ip-options span{font-size:11px;font-weight:500}
+#ipCompare .ip-headline{margin:12px 0 6px;font-size:13px}
+#ipCompare .ip-headline span{font:12px Consolas,'Microsoft YaHei UI',sans-serif;color:#5c6b71}
+#ipCompare .ip-metrics{display:grid;grid-template-columns:repeat(3,1fr);background:#eef2f2;padding:9px 0;margin:8px 0}
+#ipCompare .ip-metrics span{border-left:1px solid #c9d1d2;padding-left:10px;color:#516268;font-size:11px}
+#ipCompare .ip-metrics span:first-child{border:0}
+#ipCompare .ip-metrics b{display:block;color:#182426;font:bold 15px Consolas,monospace;margin-top:4px}
+#ipCompare .ip-result{display:flex;align-items:center;padding:5px;gap:6px;border-bottom:1px solid #e2e5e5}
+#ipCompare .ip-result:hover{background:#fff4b7}
+#ipCompare .ip-result i{width:23px;font:bold 11px/20px Consolas;text-align:center}
+#ipCompare .ip-result span{margin-left:auto;font:13px Consolas}
+#ipCompare .ip-warn{color:#a94817}
+#ipCompare .ip-deviations{margin:8px 0;background:#f1f3f3;padding:8px}
+#ipCompare .ip-deviations summary{cursor:pointer}
+
+
+#ipRules{margin:9px 0;border:1px solid #dbe0df}
+#ipRules summary{cursor:pointer;background:#eef1f1;padding:9px;color:#1d292f;font-weight:650}
+#ipRules summary small{float:right;font:11px/18px Consolas,monospace;letter-spacing:1.6px;color:#58646a}
+#ipRules[open] summary{color:white;background:#22282a}
+#ipRules[open] summary small{color:#ffe100}
+#ipRules .ip-rule-pad{padding:8px}
+#ipRules .ip-param-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+#cityEditor #ipRules label{margin:0;min-width:0}
+#cityEditor #ipRules select{display:block;width:100%;margin:4px 0 0}
+#cityEditor #ipRules input{padding:4px 5px;margin:3px 0 0;min-width:0;min-height:26px;accent-color:#19796f}
+#cityEditor #ipRules input:invalid{outline:1px solid #da5625}
+#cityEditor #ipRules input[type=checkbox]{width:15px;height:15px;min-height:15px;margin:0;cursor:pointer}
+#ipRules .ip-schedule{display:grid;grid-template-columns:minmax(54px,1fr) 18% 24% 13%;align-items:center;gap:2px 5px;margin:12px 0;padding-top:8px;border-top:1px solid #dbe0df}
+#ipRules .ip-schedule input[type=checkbox]{justify-self:center}
+#ipRules .ip-schedule b{font-size:11px;color:#5b6a6d}
+#ipRules .ip-schedule b:last-of-type{text-align:center}
+#ipRules .ip-check{display:flex;gap:6px;align-items:center}
+#ipRules .ip-weights{padding-top:8px;margin-top:10px;border-top:1px solid #dbe0df}
+#ipRules .ip-weight{display:grid;grid-template-columns:64px 1fr 27px;align-items:center;gap:6px}
+#cityEditor #ipRules input[type=range]{cursor:pointer;padding:0;margin:0;accent-color:#242b2b}
+#ipRules output{text-align:right;font:bold 13px Consolas;color:#1c2426}
+#ipCompare .ip-fits{display:flex;justify-content:space-between;gap:4px;font:11px/1.6 'Microsoft YaHei UI',sans-serif;color:#426069}
+#cityEditor #ipPanel button:disabled{cursor:not-allowed;opacity:.45}
+#ipPanel .ip-library select{flex:3}
+
+/* 灰空间与协作。分区的虚线仅出现在平面图，不加粗为墙。 */
+#ipPanel #ipAI{margin:9px 0 8px;background:#f6f8f8;border:1px solid #ced8d8}
+#ipPanel #ipAI summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;background:#212729;color:white;padding:10px;font:bold 13px 'Microsoft YaHei UI',sans-serif}
+#ipPanel #ipAI summary::before{content:'+';font:bold 16px/12px Consolas;color:#ffe300;margin-right:8px}
+#ipPanel #ipAI[open] summary::before{content:'−'}
+#ipAI summary small{margin-left:auto;font:11px Consolas,'Microsoft YaHei UI',sans-serif;letter-spacing:1px;color:#ffe500}
+#ipAI .ip-ai-body{padding:8px 9px}
+#ipAI .ip-ai-foot{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:11px;color:#526465}
+#ipAI .ip-ai-foot button{min-width:76px}
+#cityEditor #ipPanel #ipPrompt{background:white;border:1px solid #c5cece}
+#ipAIStatus{padding:7px 8px;margin:7px 0;border-left:3px solid #2f857c;background:#e0eeea;color:#185752;font-size:12px;overflow-wrap:anywhere}
+#ipAIStatus.is-bad{border-color:#c85224;color:#8e3416;background:#faede3}
+#ipCompare .ip-result small{font-weight:normal;color:#50726f;font-size:10px}
+#ipPanel :is(.ip-headline,.ip-stats){flex-wrap:wrap}
+#ipPanel .ip-materials i{display:block;height:12px;border:1px dashed #869a9a;margin-bottom:4px}
+#ipPanel .ip-gray-note{border-left:3px solid #659d99;background:#eef5f3;padding:6px 8px}
+#cityEditor #ipPanel .ip-layout button{font-size:12px}
+

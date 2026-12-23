@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>观察边界 · 自动跑图记录</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#eef0f1;color:#171819}header{background:#161719;color:white;padding:13px 4vw;display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px}header:before{content:"";width:22px;height:22px;background:repeating-linear-gradient(90deg,#ffe000 0 6px,transparent 6px 9px);transform:skew(-25deg)}header small{color:#b4babb;font:11px system-ui;letter-spacing:1.4px;margin-left:6px}main{width:min(1250px,94vw);margin:22px auto}.top,.info,footer,.bar{display:flex;align-items:center;gap:12px}.top{justify-content:space-between;flex-wrap:wrap;margin-bottom:17px}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:16px}p{font-size:13px;color:#687278}.stats{display:flex;gap:26px}.stats b{font:700 22px/1.3 "Segoe UI",sans-serif;display:block}.stats span{color:#696e71;font-size:12px}.view{display:grid;grid-template-columns:1fr 335px;background:white;border:1px solid #d4d9da}.track{position:relative;min-width:0;background:#1e2125}.info{position:absolute;left:14px;top:14px;flex-wrap:wrap;color:#eee;font-size:12px;z-index:1;background:#131518de;padding:8px 12px}.tag{background:#ffe000;color:#111;padding:3px 7px;font-weight:bold}.bar{padding:11px;background:white}.bar input{accent-color:#161719;flex:1;min-width:55px}#time{font-size:12px;font-weight:bold}.map{width:100%;height:clamp(320px,53vh,610px);display:block}.elev{display:block;width:100%;height:70px;background:#181a1e;cursor:crosshair}.map{cursor:crosshair;background:linear-gradient(90deg,#2c3035 1px,transparent 1px),linear-gradient(#2c3035 1px,transparent 1px);background-size:32px 32px}button,select{border:0;font:inherit;background:#eceef0;padding:7px 11px;cursor:pointer;color:inherit}button:hover,select:hover{background:#dfe4e6}#play{background:#ffe000;font-weight:700}aside{border-left:1px solid #dadfe0;display:flex;flex-direction:column;min-height:0}.pad{padding:17px;border-bottom:1px solid #dadee0}.log{height:0;flex:1;overflow:auto}.log button{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;text-align:left;background:white;padding:11px 14px;border-bottom:1px solid #e6eaeb;width:100%}.log button:hover,.log button.active{background:#f0f3f4;box-shadow:inset 4px 0 #161719}.log small{font-size:11px;color:#657079;display:block}.log b{font-size:13px}.log em{font-size:12px;font-style:normal;text-align:center;background:#e4e9ea;padding:5px 2px}.log .adjust{background:#fff8c6}.adjust em{background:#ffe000}.muted{font-size:12px;color:#5c686d}footer{justify-content:space-between;flex-wrap:wrap;padding:10px 0}.callout{display:block;width:100%;text-align:left;background:#fff6b9;font-weight:700;padding:14px 17px}.callout:hover{background:#ffea56}.callout:empty{display:none}#loc{margin-top:6px}#pts circle{fill:#aeb8bd;stroke:#1a1c1e;stroke-width:1}#pts .jump{fill:#ff9759}#pts .climb{fill:#42ded1}#pts .drop{fill:#bb9aff}#pts .special{fill:#ffe000}.bar button{white-space:nowrap}button:focus-visible,select:focus-visible{outline:3px solid #4677cb;outline-offset:-3px}
+@media(max-width:820px){.view{grid-template-columns:1fr}.log{max-height:290px;height:auto}.stats{gap:16px}.stats b{font-size:18px}.bar{gap:5px}.map{height:385px}.bar button,.bar select{font-size:12px;padding:7px}#time{font-size:11px}header small{display:none}#back{display:none}.info{left:5px;top:5px;padding:6px}.top{gap:10px}}
+.track{display:flex;flex-direction:column}.map{flex:1 1 auto}.map text{font-size:13px;fill:#fff;paint-order:stroke;stroke:#171819;stroke-width:3px;letter-spacing:1px}.map #ruler{stroke:#a2a9ad;stroke-width:1.5}.track{overflow:hidden}
+</style>
+<header>观察边界 <small>LIVE LAYOUT　 /　 AUTO RUN</small></header>
+<main><div class="top"><div><h1 id="name"></h1><p id="desc"></p></div><div class="stats" id="stats"></div></div>
+<div class="view"><section class="track">
+<div class="info"><span class="tag" id="state"></span><span id="now"></span></div>
+<svg id="map" class="map" viewBox="0 0 840 515" aria-label="点选俯视轨迹定位时间">
+<path id="total" fill="none" stroke="#727e87" stroke-width="5" stroke-linejoin="round"/>
+<path id="past" fill="none" stroke="#ffe000" stroke-width="4" stroke-linejoin="round"/>
+<g id="pts"></g><g><text id="start">起点</text><text id="end"></text><path id="ruler" fill="none"/><text id="scale" x="28" y="488"></text></g><circle id="pin" cx="0" cy="0" r="8" stroke="#15191b" stroke-width="3" fill="#fff"/>
+</svg><svg id="elev" class="elev" viewBox="0 0 840 70" preserveAspectRatio="none" aria-label="脚底高程随时间变化，点选跳转"><path id="profile" fill="#3f494f" stroke="#83939c" stroke-width="1.5"/><path id="mark" stroke="#ffe000" stroke-width="2"/></svg>
+<div class="bar"><button id="play">播放</button><button id="back">起点</button><input id="scrub" aria-label="回放时间" type="range" min="0" step=".01"><span id="time"></span><select id="speed" aria-label="速度"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select>×</div></section>
+<aside><div class="pad"><h2>动作记录</h2><p id="loc"></p></div><button class="callout" id="focus"></button><div class="log" id="log"></div></aside></div>
+<footer class="muted"><span>点选轨迹、高程图或动作记录可跳转。黄线为已走路段，白点为当前采样。</span><span id="count"></span></footer></main>
+<script type="application/json" id="data">__DATA__</script><script>
+const $=id=>document.getElementById(id), d=JSON.parse($('data').textContent), s=d.samples, rows=d.events, T=d.seconds;
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)), fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const words={walk:'步行',jump:'跳跃',climb:'攀爬',drop:'下落',Falling:'腾空',Mantling:'翻上',Hanging:'悬挂',Grounded:'着地'};
+const span=i=>{const a=s.map(p=>p[i]);return [Math.min(...a),Math.max(...a)]};
+const [x,X]=span(1),[y,Y]=span(2),[z,Z]=span(3),k=Math.min(766/Math.max(1,X-x),429/Math.max(1,Y-y));
+const pts=s.map(p=>[+(420+(p[1]-(x+X)/2)*k).toFixed(2),+(273+(p[2]-(y+Y)/2)*k).toFixed(2)]);
+const path=a=>'M'+a.join(' L');
+const unit=[2500,1000,500,200,100,50,10].find(cm=>cm*k<100)||1;
+$('scale').textContent=unit/100+' m';
+$('ruler').setAttribute('d','M28 495 v6 h'+(unit*k)+' v-6');
+$('start').setAttribute('transform','translate('+(pts[0][0]-33)+' '+(pts[0][1]-10)+')');
+$('end').setAttribute('transform','translate('+(pts.at(-1)[0]+10)+' '+(pts.at(-1)[1]-12)+')');
+$('end').textContent=d.ok?'终点':'受阻';
+$('total').setAttribute('d',path(pts));
+$('profile').setAttribute('d',path(s.map(p=>[(840*p[0]/T).toFixed(2),(58-45*(p[3]-z)/Math.max(1,Z-z)).toFixed(2)]))+' L840 70 L0 70Z');
+$('name').textContent=d.name+' · 自动跑图';
+$('desc').textContent=d.runner+'　/　'+d.blocks+' 件白盒　/　'+(d.ok?'全程通过':'遇到卡点');
+$('count').textContent=d.count.toLocaleString()+' 个采样　·　脚底高度 '+(z/100).toFixed(1)+' 至 '+(Z/100).toFixed(1)+' 米';
+function put(parent,tag,text){const a=document.createElement(tag);a.textContent=text;parent.append(a);return a}
+for(const [v,t] of [[fmt(T),'用时'],[d.meters.toFixed(1)+' m','水平里程'],[d.reached+' / '+d.total,'目标'],[d.jumps+' / '+d.climbs,'跳跃 / 攀爬']]){
+ const box=put($('stats'),'div','');put(box,'b',v);put(box,'span',t)
+}
+let playing=false,t=0,prev=0,tick=0;
+function index(v){let l=0,h=s.length-1;while(l<h){const m=(l+h+1)>>1;if(s[m][0]<=v)l=m;else h=m-1}return l}
+for(const r of rows){
+ const a=pts[index(r.time)],o=document.createElementNS('http://www.w3.org/2000/svg','circle');
+ o.setAttribute('cx',a[0]);o.setAttribute('cy',a[1]);o.setAttribute('r',r.kind==='walk'?2.5:6);
+ o.setAttribute('class',r.changed?'special':r.kind);$('pts').append(o);
+ if(r.kind==='walk'&&!r.changed&&!r.error)continue;
+ const b=put($('log'),'button','');r.el=b;
+ if(r.changed||r.error)b.className='adjust';
+ put(b,'span',fmt(r.time)).className='muted';
+ const cell=put(b,'div','');put(cell,'b',r.area||'落点');put(cell,'small','第 '+r.point+' 点 · '+(r.error?'受阻':r.changed?'高度差 '+r.delta+' cm':'已落地'));
+ put(b,'em',r.error?'卡点':r.changed&&r.kind==='jump'?'补跳':words[r.kind]);b.onclick=()=>show(r.time);
+ if((r.changed||r.error)&&!$('focus').textContent){$('focus').textContent=r.error||'第 '+r.point+' 点　台面高度差 '+r.delta+' cm，'+(r.kind==='jump'?'补跳':words[r.kind])+'通过　↗';$('focus').onclick=()=>show(Math.max(0,r.time-2.6))}
+}
+if(!$('log').children.length)put($('log'),'p','本次为连续步行。').className='pad';
+$('scrub').max=T;
+function show(v){
+ t=clamp(v,0,T);const i=index(t),p=s[i],h=pts[i],r=rows.find(m=>m.time>=t-.005)||rows.at(-1);
+ $('past').setAttribute('d',path(pts.slice(0,i+1)));$('pin').setAttribute('cx',h[0]);$('pin').setAttribute('cy',h[1]);
+ $('mark').setAttribute('d','M'+840*t/T+' 0 v70');$('time').textContent=fmt(t)+' / '+fmt(T);$('scrub').value=t;
+ $('now').textContent=(r.area||'自动路线')+'　·　第 '+r.point+' 点　·　'+(words[p[4]]||p[4]);
+ $('state').textContent=t>=T?(d.ok?'已完成':'已停止'):'实测轨迹';
+ $('loc').textContent=['X','Y','Z'].map((c,j)=>c+' '+(p[j+1]/100).toFixed(2)).join('　')+' m';
+ for(const m of rows)if(m.el)m.el.classList.toggle('active',m===r)
+}
+function step(ms){if(!playing)return;show(t+(ms-prev)*Number($('speed').value)/1000);prev=ms;if(t<T)tick=requestAnimationFrame(step);else stopPlay()}
+function stopPlay(){cancelAnimationFrame(tick);playing=false;$('play').textContent='播放'}
+$('play').onclick=()=>{if(playing)return stopPlay();if(t>=T)show(0);playing=true;prev=performance.now();$('play').textContent='暂停';tick=requestAnimationFrame(step)};
+$('back').onclick=()=>{stopPlay();show(0)};
+$('scrub').oninput=e=>show(+e.target.value);
+$('elev').onclick=e=>show(T*e.offsetX/$('elev').clientWidth);
+$('map').onclick=e=>{
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('map').getScreenCTM().inverse());
+ const dist=a=>(a[0]-p.x)**2+(a[1]-p.y)**2;
+ show(s[pts.reduce((b,a,i)=>dist(a)<dist(pts[b])?i:b,0)][0])
+};
+show(T)
+</script></html>

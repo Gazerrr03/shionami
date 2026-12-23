@@ -1,0 +1,5114 @@
+[
+  {
+    "name": "Modern crossing / Metro Facade",
+    "tags": [
+      "modular",
+      "shop",
+      "facade",
+      "city"
+    ],
+    "stage": "technical-pilot",
+    "source": "environments/modern_crossing/MetroFacade.blend",
+    "source_sha256": "067eaef60b9ac7de3944656a3c17a1f53f0d63eb3d694fa162b6a8ac8f58f129",
+    "description": "360 cm storefront modules, real doorways and mitred turns",
+    "id": "metro_facade",
+    "type": "kit",
+    "category": "kits",
+    "components": [
+      {
+        "id": "metro_facade_kit_chamfer_200_v01",
+        "dims_m": [
+          2.1,
+          2.1,
+          3.6
+        ],
+        "tris": 124,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_chamfer_200_v01.in",
+          "metro_facade_kit_chamfer_200_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_curtain_400_v01",
+        "dims_m": [
+          4.0,
+          0.32,
+          3.6
+        ],
+        "tris": 240,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_curtain_400_v01.in",
+          "metro_facade_kit_curtain_400_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_door_200_v01",
+        "dims_m": [
+          2.0,
+          0.55,
+          3.6
+        ],
+        "tris": 120,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_door_200_v01.in",
+          "metro_facade_kit_door_200_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_end_50_v01",
+        "dims_m": [
+          0.5,
+          0.26,
+          3.6
+        ],
+        "tris": 36,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_end_50_v01.in"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_grid_400_v01",
+        "dims_m": [
+          4.0,
+          0.32,
+          3.6
+        ],
+        "tris": 252,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_grid_400_v01.in",
+          "metro_facade_kit_grid_400_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_pier_100_v01",
+        "dims_m": [
+          1.0,
+          0.33,
+          3.6
+        ],
+        "tris": 72,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_pier_100_v01.in",
+          "metro_facade_kit_pier_100_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_ribbon_400_v01",
+        "dims_m": [
+          4.0,
+          0.32,
+          3.6
+        ],
+        "tris": 132,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_ribbon_400_v01.in",
+          "metro_facade_kit_ribbon_400_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_round_r200_v01",
+        "dims_m": [
+          2.1,
+          2.1,
+          3.6
+        ],
+        "tris": 1232,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_round_r200_v01.in",
+          "metro_facade_kit_round_r200_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_shop_400_v01",
+        "dims_m": [
+          4.0,
+          1.21,
+          3.6
+        ],
+        "tris": 252,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_shop_400_v01.in",
+          "metro_facade_kit_shop_400_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_tall_400_v01",
+        "dims_m": [
+          4.0,
+          0.32,
+          3.6
+        ],
+        "tris": 192,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_tall_400_v01.in",
+          "metro_facade_kit_tall_400_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_turn_45_v01",
+        "dims_m": [
+          1.0707,
+          0.6707,
+          3.6
+        ],
+        "tris": 160,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_turn_45_v01.in",
+          "metro_facade_kit_turn_45_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_wall_100_v01",
+        "dims_m": [
+          1.0,
+          0.25,
+          3.6
+        ],
+        "tris": 48,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_wall_100_v01.in",
+          "metro_facade_kit_wall_100_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_wall_200_v01",
+        "dims_m": [
+          2.0,
+          0.25,
+          3.6
+        ],
+        "tris": 60,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_wall_200_v01.in",
+          "metro_facade_kit_wall_200_v01.out"
+        ]
+      },
+      {
+        "id": "metro_facade_kit_wall_400_v01",
+        "dims_m": [
+          4.0,
+          0.25,
+          3.6
+        ],
+        "tris": 84,
+        "meshes": 1,
+        "connectors": [
+          "metro_facade_kit_wall_400_v01.in",
+          "metro_facade_kit_wall_400_v01.out"
+        ]
+      }
+    ],
+    "tris": 3004,
+    "materials": [
+      "LL_Facade_AB",
+      "LL_Glazing",
+      "LL_Lumina"
+    ],
+    "contract": "kits/metro_facade/kit.md",
+    "path": "kits/metro_facade/metro_facade.blend",
+    "catalog": "kits/metro_facade/catalog.json",
+    "report": "kits/metro_facade/reopen.json",
+    "thumbnail": "kits/metro_facade/thumb.png"
+  },
+  {
+    "name": "星仪街区 / Aurelle",
+    "tags": [
+      "modular",
+      "mansard",
+      "clock",
+      "arcade"
+    ],
+    "stage": "engine-verified",
+    "source": "library/kits/aurelle/aurelle.blend",
+    "source_sha256": "630926b112dfc9ca2d6ab8c59e9f0139002b7179362f4c2733313cb9f7cb7b6a",
+    "description": "4 m 开间、八角凸塔、弧面剧院、钟楼与折线屋顶",
+    "id": "aurelle",
+    "type": "kit",
+    "category": "kits",
+    "components": [
+      {
+        "id": "AU_Arch",
+        "dims_m": [
+          4.0,
+          0.43,
+          3.6
+        ],
+        "tris": 1608,
+        "meshes": 1,
+        "connectors": [
+          "AU_Arch.in",
+          "AU_Arch.out"
+        ]
+      },
+      {
+        "id": "AU_ArcDusky",
+        "dims_m": [
+          4.0,
+          0.43,
+          3.6
+        ],
+        "tris": 1608,
+        "meshes": 1,
+        "connectors": [
+          "AU_ArcDusky.in",
+          "AU_ArcDusky.out"
+        ]
+      },
+      {
+        "id": "AU_ArcClay",
+        "dims_m": [
+          4.0,
+          0.43,
+          3.6
+        ],
+        "tris": 1608,
+        "meshes": 1,
+        "connectors": [
+          "AU_ArcClay.in",
+          "AU_ArcClay.out"
+        ]
+      },
+      {
+        "id": "AU_Rose",
+        "dims_m": [
+          4.0,
+          0.46,
+          7.2
+        ],
+        "tris": 3232,
+        "meshes": 1,
+        "connectors": [
+          "AU_Rose.in0",
+          "AU_Rose.out0",
+          "AU_Rose.in360",
+          "AU_Rose.out360"
+        ]
+      },
+      {
+        "id": "AU_PedimentBay",
+        "dims_m": [
+          4.0,
+          0.485,
+          3.6
+        ],
+        "tris": 616,
+        "meshes": 1,
+        "connectors": [
+          "AU_PedimentBay.in",
+          "AU_PedimentBay.out"
+        ]
+      },
+      {
+        "id": "AU_Sash",
+        "dims_m": [
+          4.0,
+          0.44,
+          3.6
+        ],
+        "tris": 940,
+        "meshes": 1,
+        "connectors": [
+          "AU_Sash.in",
+          "AU_Sash.out"
+        ]
+      },
+      {
+        "id": "AU_SashCool",
+        "dims_m": [
+          4.0,
+          0.44,
+          3.6
+        ],
+        "tris": 940,
+        "meshes": 1,
+        "connectors": [
+          "AU_SashCool.in",
+          "AU_SashCool.out"
+        ]
+      },
+      {
+        "id": "AU_Clay",
+        "dims_m": [
+          4.0,
+          0.44,
+          3.6
+        ],
+        "tris": 940,
+        "meshes": 1,
+        "connectors": [
+          "AU_Clay.in",
+          "AU_Clay.out"
+        ]
+      },
+      {
+        "id": "AU_ClayCool",
+        "dims_m": [
+          4.0,
+          0.44,
+          3.6
+        ],
+        "tris": 940,
+        "meshes": 1,
+        "connectors": [
+          "AU_ClayCool.in",
+          "AU_ClayCool.out"
+        ]
+      },
+      {
+        "id": "AU_Plinth",
+        "dims_m": [
+          4.0,
+          0.45,
+          3.6
+        ],
+        "tris": 1024,
+        "meshes": 1,
+        "connectors": [
+          "AU_Plinth.in",
+          "AU_Plinth.out"
+        ]
+      },
+      {
+        "id": "AU_Rustica",
+        "dims_m": [
+          4.0,
+          0.44,
+          3.6
+        ],
+        "tris": 1300,
+        "meshes": 1,
+        "connectors": [
+          "AU_Rustica.in",
+          "AU_Rustica.out"
+        ]
+      },
+      {
+        "id": "AU_Brick",
+        "dims_m": [
+          4.0,
+          0.43,
+          3.6
+        ],
+        "tris": 180,
+        "meshes": 1,
+        "connectors": [
+          "AU_Brick.in",
+          "AU_Brick.out"
+        ]
+      },
+      {
+        "id": "AU_Ashlar",
+        "dims_m": [
+          4.0,
+          0.43,
+          3.6
+        ],
+        "tris": 180,
+        "meshes": 1,
+        "connectors": [
+          "AU_Ashlar.in",
+          "AU_Ashlar.out"
+        ]
+      },
+      {
+        "id": "AU_Entry",
+        "dims_m": [
+          4.0696,
+          0.43,
+          3.6
+        ],
+        "tris": 3084,
+        "meshes": 1,
+        "connectors": [
+          "AU_Entry.in",
+          "AU_Entry.out"
+        ]
+      },
+      {
+        "id": "AU_Boutique",
+        "dims_m": [
+          4.0696,
+          0.435,
+          3.6
+        ],
+        "tris": 2780,
+        "meshes": 1,
+        "connectors": [
+          "AU_Boutique.in",
+          "AU_Boutique.out"
+        ]
+      },
+      {
+        "id": "AU_Kiosk",
+        "dims_m": [
+          4.0696,
+          0.435,
+          3.6
+        ],
+        "tris": 2780,
+        "meshes": 1,
+        "connectors": [
+          "AU_Kiosk.in",
+          "AU_Kiosk.out"
+        ]
+      },
+      {
+        "id": "AU_Corner",
+        "dims_m": [
+          0.67,
+          0.67,
+          3.6
+        ],
+        "tris": 824,
+        "meshes": 1,
+        "connectors": [
+          "AU_Corner.in",
+          "AU_Corner.out"
+        ]
+      },
+      {
+        "id": "AU_Valance",
+        "dims_m": [
+          3.5,
+          1.1,
+          1.044298
+        ],
+        "tris": 1592,
+        "meshes": 1,
+        "connectors": [
+          "AU_Valance.mount"
+        ]
+      },
+      {
+        "id": "AU_Juliet",
+        "dims_m": [
+          2.29,
+          0.73,
+          1.15
+        ],
+        "tris": 1668,
+        "meshes": 1,
+        "connectors": [
+          "AU_Juliet.mount"
+        ]
+      },
+      {
+        "id": "AU_Balustrade",
+        "dims_m": [
+          4.13,
+          1.1,
+          2.07
+        ],
+        "tris": 2072,
+        "meshes": 1,
+        "connectors": [
+          "AU_Balustrade.mount"
+        ]
+      },
+      {
+        "id": "AU_Flowers",
+        "dims_m": [
+          1.994676,
+          0.731261,
+          0.951575
+        ],
+        "tris": 5424,
+        "meshes": 1,
+        "connectors": [
+          "AU_Flowers.mount"
+        ]
+      },
+      {
+        "id": "AU_Horloge",
+        "dims_m": [
+          11.74,
+          1.52273,
+          2.892346
+        ],
+        "tris": 904,
+        "meshes": 1,
+        "connectors": [
+          "AU_Horloge.mount"
+        ]
+      },
+      {
+        "id": "AU_Halo",
+        "dims_m": [
+          0.272,
+          1.915,
+          1.893324
+        ],
+        "tris": 1676,
+        "meshes": 1,
+        "connectors": [
+          "AU_Halo.mount"
+        ]
+      },
+      {
+        "id": "AU_Pennant",
+        "dims_m": [
+          0.105,
+          1.64,
+          2.58
+        ],
+        "tris": 760,
+        "meshes": 1,
+        "connectors": [
+          "AU_Pennant.mount"
+        ]
+      },
+      {
+        "id": "AU_Ivy",
+        "dims_m": [
+          4.356033,
+          0.685966,
+          2.819578
+        ],
+        "tris": 11800,
+        "meshes": 1,
+        "connectors": [
+          "AU_Ivy.mount"
+        ]
+      },
+      {
+        "id": "AU_Oriel",
+        "dims_m": [
+          4.0,
+          3.796998,
+          3.6
+        ],
+        "tris": 4304,
+        "meshes": 1,
+        "connectors": [
+          "AU_Oriel.in",
+          "AU_Oriel.out"
+        ]
+      },
+      {
+        "id": "AU_OrielRed",
+        "dims_m": [
+          4.0,
+          3.796998,
+          3.6
+        ],
+        "tris": 4304,
+        "meshes": 1,
+        "connectors": [
+          "AU_OrielRed.in",
+          "AU_OrielRed.out"
+        ]
+      },
+      {
+        "id": "AU_OrielBase",
+        "dims_m": [
+          4.0,
+          3.741998,
+          3.6
+        ],
+        "tris": 3996,
+        "meshes": 1,
+        "connectors": [
+          "AU_OrielBase.in",
+          "AU_OrielBase.out"
+        ]
+      },
+      {
+        "id": "AU_OrielDim",
+        "dims_m": [
+          4.0,
+          3.796998,
+          3.6
+        ],
+        "tris": 4304,
+        "meshes": 1,
+        "connectors": [
+          "AU_OrielDim.in",
+          "AU_OrielDim.out"
+        ]
+      },
+      {
+        "id": "AU_Lantern",
+        "dims_m": [
+          3.769429,
+          3.769428,
+          6.89
+        ],
+        "tris": 6328,
+        "meshes": 1,
+        "connectors": [
+          "AU_Lantern.mount"
+        ]
+      },
+      {
+        "id": "AU_Dial",
+        "dims_m": [
+          7.18,
+          7.18,
+          6.71
+        ],
+        "tris": 24036,
+        "meshes": 1,
+        "connectors": [
+          "AU_Dial.mount"
+        ]
+      },
+      {
+        "id": "AU_Cupola",
+        "dims_m": [
+          5.943559,
+          5.943559,
+          7.13
+        ],
+        "tris": 2800,
+        "meshes": 1,
+        "connectors": [
+          "AU_Cupola.mount"
+        ]
+      },
+      {
+        "id": "AU_Mansard",
+        "dims_m": [
+          4.0,
+          2.565,
+          2.73
+        ],
+        "tris": 580,
+        "meshes": 1,
+        "connectors": [
+          "AU_Mansard.mount"
+        ]
+      },
+      {
+        "id": "AU_Hip",
+        "dims_m": [
+          2.566885,
+          2.571569,
+          2.61
+        ],
+        "tris": 204,
+        "meshes": 1,
+        "connectors": [
+          "AU_Hip.mount"
+        ]
+      },
+      {
+        "id": "AU_Deck",
+        "dims_m": [
+          4.0,
+          4.0,
+          0.23
+        ],
+        "tris": 152,
+        "meshes": 1,
+        "connectors": [
+          "AU_Deck.mount"
+        ]
+      },
+      {
+        "id": "AU_Dormer",
+        "dims_m": [
+          1.74,
+          1.845,
+          2.15
+        ],
+        "tris": 1600,
+        "meshes": 1,
+        "connectors": [
+          "AU_Dormer.mount"
+        ]
+      },
+      {
+        "id": "AU_Oculus",
+        "dims_m": [
+          1.14,
+          1.46,
+          1.14
+        ],
+        "tris": 536,
+        "meshes": 1,
+        "connectors": [
+          "AU_Oculus.mount"
+        ]
+      },
+      {
+        "id": "AU_Flue",
+        "dims_m": [
+          1.42,
+          0.87,
+          2.49
+        ],
+        "tris": 832,
+        "meshes": 1,
+        "connectors": [
+          "AU_Flue.mount"
+        ]
+      },
+      {
+        "id": "AU_Pediment",
+        "dims_m": [
+          6.57,
+          0.375,
+          1.64
+        ],
+        "tris": 1192,
+        "meshes": 1,
+        "connectors": [
+          "AU_Pediment.mount"
+        ]
+      },
+      {
+        "id": "AU_BoxOffice",
+        "dims_m": [
+          5.340815,
+          5.340815,
+          3.75
+        ],
+        "tris": 6340,
+        "meshes": 1,
+        "connectors": [
+          "AU_BoxOffice.in0",
+          "AU_BoxOffice.out0"
+        ]
+      },
+      {
+        "id": "AU_Billboard",
+        "dims_m": [
+          4.723303,
+          4.829648,
+          7.2
+        ],
+        "tris": 2940,
+        "meshes": 1,
+        "connectors": [
+          "AU_Billboard.in0",
+          "AU_Billboard.out0",
+          "AU_Billboard.in360",
+          "AU_Billboard.out360"
+        ]
+      },
+      {
+        "id": "AU_Rotunda",
+        "dims_m": [
+          4.724052,
+          4.724052,
+          3.6
+        ],
+        "tris": 5844,
+        "meshes": 1,
+        "connectors": [
+          "AU_Rotunda.in0",
+          "AU_Rotunda.out0"
+        ]
+      },
+      {
+        "id": "AU_Dome",
+        "dims_m": [
+          9.34,
+          9.34,
+          2.895659
+        ],
+        "tris": 1500,
+        "meshes": 1,
+        "connectors": [
+          "AU_Dome.mount"
+        ]
+      },
+      {
+        "id": "AU_Floor",
+        "dims_m": [
+          4.0,
+          4.0,
+          0.15
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "AU_Floor.mount"
+        ]
+      }
+    ],
+    "tris": 122284,
+    "materials": [
+      "AU_Trim",
+      "AU_Brick",
+      "AU_Stone",
+      "AU_Slate",
+      "AU_Parallax"
+    ],
+    "contract": "kits/aurelle/kit.md",
+    "path": "kits/aurelle/aurelle.blend",
+    "catalog": "kits/aurelle/catalog.json",
+    "report": "kits/aurelle/reopen.json",
+    "thumbnail": "kits/aurelle/previews/clock.png"
+  },
+  {
+    "id": "garden_wuchang",
+    "type": "kit",
+    "category": "kits",
+    "name": "花园门廊与武昌街区 / Garden & Wuchang",
+    "tags": [
+      "modular",
+      "garden",
+      "wuchang",
+      "武昌",
+      "门楼",
+      "花园",
+      "街道"
+    ],
+    "stage": "engine-verified",
+    "source": "library/kits/garden_wuchang/garden_wuchang.blend",
+    "source_sha256": "3197d798b7b7d30a35b831fd10c3bbbe00ddd194cd4a5c4b474f28a408207f1c",
+    "description": "155 个 Blender 集合，按 66 个花园、89 个武昌构件分类，另有 4 组可独立放置的样例。",
+    "components": [
+      {
+        "id": "SM_A01_LongitudinalArch_L",
+        "dims_m": [
+          0.533,
+          2.939298,
+          1.426113
+        ],
+        "tris": 10180,
+        "meshes": 1,
+        "connectors": [
+          "SM_A01_LongitudinalArch_L.mount"
+        ]
+      },
+      {
+        "id": "SM_A01_LongitudinalArch_R",
+        "dims_m": [
+          0.533,
+          2.939298,
+          1.426113
+        ],
+        "tris": 10180,
+        "meshes": 1,
+        "connectors": [
+          "SM_A01_LongitudinalArch_R.mount"
+        ]
+      },
+      {
+        "id": "SM_A02_SpandrelAndCornice_L",
+        "dims_m": [
+          0.622959,
+          2.998,
+          0.381
+        ],
+        "tris": 4288,
+        "meshes": 1,
+        "connectors": [
+          "SM_A02_SpandrelAndCornice_L.mount"
+        ]
+      },
+      {
+        "id": "SM_A02_SpandrelAndCornice_R",
+        "dims_m": [
+          0.622959,
+          2.998,
+          0.381
+        ],
+        "tris": 4288,
+        "meshes": 1,
+        "connectors": [
+          "SM_A02_SpandrelAndCornice_R.mount"
+        ]
+      },
+      {
+        "id": "SM_A03_RearAshlarPier_L",
+        "dims_m": [
+          0.62,
+          0.405,
+          2.55
+        ],
+        "tris": 4092,
+        "meshes": 1,
+        "connectors": [
+          "SM_A03_RearAshlarPier_L.mount"
+        ]
+      },
+      {
+        "id": "SM_A03_RearAshlarPier_R",
+        "dims_m": [
+          0.62,
+          0.405,
+          2.55
+        ],
+        "tris": 4092,
+        "meshes": 1,
+        "connectors": [
+          "SM_A03_RearAshlarPier_R.mount"
+        ]
+      },
+      {
+        "id": "SM_A04_SpringAndCorbel_L",
+        "dims_m": [
+          0.710367,
+          2.785354,
+          0.592
+        ],
+        "tris": 3272,
+        "meshes": 1,
+        "connectors": [
+          "SM_A04_SpringAndCorbel_L.mount"
+        ]
+      },
+      {
+        "id": "SM_A04_SpringAndCorbel_R",
+        "dims_m": [
+          0.710367,
+          2.785354,
+          0.592
+        ],
+        "tris": 3272,
+        "meshes": 1,
+        "connectors": [
+          "SM_A04_SpringAndCorbel_R.mount"
+        ]
+      },
+      {
+        "id": "SM_C01_CofferAndRebate",
+        "dims_m": [
+          3.9919,
+          3.02345,
+          0.2625
+        ],
+        "tris": 3356,
+        "meshes": 1,
+        "connectors": [
+          "SM_C01_CofferAndRebate.mount"
+        ]
+      },
+      {
+        "id": "SM_C02_DiamondRibs",
+        "dims_m": [
+          2.146511,
+          2.444129,
+          0.075979
+        ],
+        "tris": 816,
+        "meshes": 1,
+        "connectors": [
+          "SM_C02_DiamondRibs.mount"
+        ]
+      },
+      {
+        "id": "SM_C03_Medallion",
+        "dims_m": [
+          1.364849,
+          1.498849,
+          0.053
+        ],
+        "tris": 11900,
+        "meshes": 1,
+        "connectors": [
+          "SM_C03_Medallion.mount"
+        ]
+      },
+      {
+        "id": "SM_C04_CeilingBacking",
+        "dims_m": [
+          4.66,
+          3.625,
+          0.319
+        ],
+        "tris": 108,
+        "meshes": 1,
+        "connectors": [
+          "SM_C04_CeilingBacking.mount"
+        ]
+      },
+      {
+        "id": "SM_E01_BackdropWest",
+        "dims_m": [
+          4.113,
+          0.8285,
+          5.46
+        ],
+        "tris": 6480,
+        "meshes": 1,
+        "connectors": [
+          "SM_E01_BackdropWest.mount"
+        ]
+      },
+      {
+        "id": "SM_E02_BackdropEast",
+        "dims_m": [
+          4.113001,
+          0.8285,
+          5.46
+        ],
+        "tris": 6480,
+        "meshes": 1,
+        "connectors": [
+          "SM_E02_BackdropEast.mount"
+        ]
+      },
+      {
+        "id": "SM_F01_Privet01",
+        "dims_m": [
+          1.428591,
+          1.084674,
+          0.89695
+        ],
+        "tris": 61028,
+        "meshes": 1,
+        "connectors": [
+          "SM_F01_Privet01.mount"
+        ]
+      },
+      {
+        "id": "SM_F01_Privet02",
+        "dims_m": [
+          1.56242,
+          1.051138,
+          0.830085
+        ],
+        "tris": 62144,
+        "meshes": 1,
+        "connectors": [
+          "SM_F01_Privet02.mount"
+        ]
+      },
+      {
+        "id": "SM_F01_Privet03",
+        "dims_m": [
+          1.468797,
+          1.024176,
+          0.741756
+        ],
+        "tris": 61498,
+        "meshes": 1,
+        "connectors": [
+          "SM_F01_Privet03.mount"
+        ]
+      },
+      {
+        "id": "SM_F02_ExteriorRightRoses",
+        "dims_m": [
+          1.345772,
+          0.817273,
+          4.530614
+        ],
+        "tris": 29830,
+        "meshes": 1,
+        "connectors": [
+          "SM_F02_ExteriorRightRoses.mount"
+        ]
+      },
+      {
+        "id": "SM_F03_LeftMarginIvy",
+        "dims_m": [
+          1.19255,
+          0.73853,
+          4.456091
+        ],
+        "tris": 19484,
+        "meshes": 1,
+        "connectors": [
+          "SM_F03_LeftMarginIvy.mount"
+        ]
+      },
+      {
+        "id": "SM_F04_SmallInteriorRose",
+        "dims_m": [
+          1.002082,
+          0.49195,
+          1.667246
+        ],
+        "tris": 2760,
+        "meshes": 1,
+        "connectors": [
+          "SM_F04_SmallInteriorRose.mount"
+        ]
+      },
+      {
+        "id": "SM_F05_SelectedBloomClusters",
+        "dims_m": [
+          4.681497,
+          1.456872,
+          2.970561
+        ],
+        "tris": 5052,
+        "meshes": 1,
+        "connectors": [
+          "SM_F05_SelectedBloomClusters.mount"
+        ]
+      },
+      {
+        "id": "SM_F06_ClimberVariant000",
+        "dims_m": [
+          1.06316,
+          0.645646,
+          3.579185
+        ],
+        "tris": 29830,
+        "meshes": 1,
+        "connectors": [
+          "SM_F06_ClimberVariant000.mount"
+        ]
+      },
+      {
+        "id": "SM_F06_ClimberVariant001",
+        "dims_m": [
+          1.291941,
+          0.784582,
+          4.349389
+        ],
+        "tris": 29830,
+        "meshes": 1,
+        "connectors": [
+          "SM_F06_ClimberVariant001.mount"
+        ]
+      },
+      {
+        "id": "SM_F06_ClimberVariant002",
+        "dims_m": [
+          1.170822,
+          0.711028,
+          3.941634
+        ],
+        "tris": 29830,
+        "meshes": 1,
+        "connectors": [
+          "SM_F06_ClimberVariant002.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_1_1",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.041431
+        ],
+        "tris": 2160,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_1_1.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_1_2",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.041536
+        ],
+        "tris": 2160,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_1_2.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_1_3",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.041511
+        ],
+        "tris": 2160,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_1_3.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_2_1",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.041436
+        ],
+        "tris": 2160,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_2_1.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_2_2",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.041493
+        ],
+        "tris": 2160,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_2_2.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_2_3",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.041487
+        ],
+        "tris": 2160,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_2_3.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_3_1",
+        "dims_m": [
+          3.366,
+          1.676,
+          0.04137
+        ],
+        "tris": 1080,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_3_1.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_3_2",
+        "dims_m": [
+          3.366,
+          1.676,
+          0.041405
+        ],
+        "tris": 1944,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_3_2.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_3_3",
+        "dims_m": [
+          3.7035,
+          1.676,
+          0.04107
+        ],
+        "tris": 1188,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_3_3.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_4_1",
+        "dims_m": [
+          1.341,
+          0.834,
+          0.040305
+        ],
+        "tris": 324,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_4_1.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_4_2",
+        "dims_m": [
+          3.7035,
+          0.834,
+          0.040939
+        ],
+        "tris": 648,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_4_2.mount"
+        ]
+      },
+      {
+        "id": "SM_G01_SlabMat_4_3",
+        "dims_m": [
+          1.0035,
+          0.834,
+          0.040184
+        ],
+        "tris": 216,
+        "meshes": 1,
+        "connectors": [
+          "SM_G01_SlabMat_4_3.mount"
+        ]
+      },
+      {
+        "id": "SM_G02_PavingJointSubstrate",
+        "dims_m": [
+          12.8,
+          6.8,
+          0.14
+        ],
+        "tris": 108,
+        "meshes": 1,
+        "connectors": [
+          "SM_G02_PavingJointSubstrate.mount"
+        ]
+      },
+      {
+        "id": "SM_G03_PlanterKerbRun",
+        "dims_m": [
+          3.537,
+          0.16,
+          0.096
+        ],
+        "tris": 756,
+        "meshes": 1,
+        "connectors": [
+          "SM_G03_PlanterKerbRun.mount"
+        ]
+      },
+      {
+        "id": "SM_G04_PlanterSoilTray",
+        "dims_m": [
+          3.44,
+          1.34,
+          0.035
+        ],
+        "tris": 108,
+        "meshes": 1,
+        "connectors": [
+          "SM_G04_PlanterSoilTray.mount"
+        ]
+      },
+      {
+        "id": "SM_G21_LooseStoneSlab",
+        "dims_m": [
+          0.666,
+          0.413,
+          0.04
+        ],
+        "tris": 108,
+        "meshes": 1,
+        "connectors": [
+          "SM_G21_LooseStoneSlab.mount"
+        ]
+      },
+      {
+        "id": "SM_G22_LoosePlanterKerb",
+        "dims_m": [
+          0.501,
+          0.16,
+          0.096
+        ],
+        "tris": 108,
+        "meshes": 1,
+        "connectors": [
+          "SM_G22_LoosePlanterKerb.mount"
+        ]
+      },
+      {
+        "id": "SM_P01_Base_L",
+        "dims_m": [
+          0.84968,
+          0.929521,
+          0.505
+        ],
+        "tris": 1128,
+        "meshes": 1,
+        "connectors": [
+          "SM_P01_Base_L.mount"
+        ]
+      },
+      {
+        "id": "SM_P01_Base_R",
+        "dims_m": [
+          0.84968,
+          0.929521,
+          0.505
+        ],
+        "tris": 1128,
+        "meshes": 1,
+        "connectors": [
+          "SM_P01_Base_R.mount"
+        ]
+      },
+      {
+        "id": "SM_P02_TerracottaShaft_L",
+        "dims_m": [
+          0.680798,
+          0.734,
+          2.34711
+        ],
+        "tris": 15788,
+        "meshes": 1,
+        "connectors": [
+          "SM_P02_TerracottaShaft_L.mount"
+        ]
+      },
+      {
+        "id": "SM_P02_TerracottaShaft_R",
+        "dims_m": [
+          0.680798,
+          0.734,
+          2.34711
+        ],
+        "tris": 15788,
+        "meshes": 1,
+        "connectors": [
+          "SM_P02_TerracottaShaft_R.mount"
+        ]
+      },
+      {
+        "id": "SM_P03_Capital_L",
+        "dims_m": [
+          0.896731,
+          0.947463,
+          1.159
+        ],
+        "tris": 3980,
+        "meshes": 1,
+        "connectors": [
+          "SM_P03_Capital_L.mount"
+        ]
+      },
+      {
+        "id": "SM_P03_Capital_R",
+        "dims_m": [
+          0.896731,
+          0.947463,
+          1.159
+        ],
+        "tris": 3980,
+        "meshes": 1,
+        "connectors": [
+          "SM_P03_Capital_R.mount"
+        ]
+      },
+      {
+        "id": "SM_P04_PendantTrim_L",
+        "dims_m": [
+          0.619423,
+          0.619423,
+          0.726
+        ],
+        "tris": 2984,
+        "meshes": 1,
+        "connectors": [
+          "SM_P04_PendantTrim_L.mount"
+        ]
+      },
+      {
+        "id": "SM_P04_PendantTrim_R",
+        "dims_m": [
+          0.619423,
+          0.619423,
+          0.726
+        ],
+        "tris": 2984,
+        "meshes": 1,
+        "connectors": [
+          "SM_P04_PendantTrim_R.mount"
+        ]
+      },
+      {
+        "id": "SM_S01_LightingContext_ShadowCanopy",
+        "dims_m": [
+          5.881328,
+          4.25372,
+          1.546957
+        ],
+        "tris": 560,
+        "meshes": 1,
+        "connectors": [
+          "SM_S01_LightingContext_ShadowCanopy.mount"
+        ]
+      },
+      {
+        "id": "SM_W03_OuterHoodAndEndKey",
+        "dims_m": [
+          2.500447,
+          0.170015,
+          0.583727
+        ],
+        "tris": 2626,
+        "meshes": 1,
+        "connectors": [
+          "SM_W03_OuterHoodAndEndKey.mount"
+        ]
+      },
+      {
+        "id": "SM_W04_OuterArchVoussoirs",
+        "dims_m": [
+          2.187598,
+          0.091,
+          0.421385
+        ],
+        "tris": 4012,
+        "meshes": 1,
+        "connectors": [
+          "SM_W04_OuterArchVoussoirs.mount"
+        ]
+      },
+      {
+        "id": "SM_W05_MasonryMortarBed",
+        "dims_m": [
+          5.37,
+          0.19,
+          4.23
+        ],
+        "tris": 1012,
+        "meshes": 1,
+        "connectors": [
+          "SM_W05_MasonryMortarBed.mount"
+        ]
+      },
+      {
+        "id": "SM_W06_InnerArch",
+        "dims_m": [
+          1.774159,
+          0.105368,
+          0.303668
+        ],
+        "tris": 952,
+        "meshes": 1,
+        "connectors": [
+          "SM_W06_InnerArch.mount"
+        ]
+      },
+      {
+        "id": "SM_W07_HeaderCutBricks",
+        "dims_m": [
+          1.709,
+          0.1,
+          0.199
+        ],
+        "tris": 376,
+        "meshes": 1,
+        "connectors": [
+          "SM_W07_HeaderCutBricks.mount"
+        ]
+      },
+      {
+        "id": "SM_W08_LeftBrickJamb",
+        "dims_m": [
+          2.14007,
+          0.14751,
+          1.869
+        ],
+        "tris": 10770,
+        "meshes": 1,
+        "connectors": [
+          "SM_W08_LeftBrickJamb.mount"
+        ]
+      },
+      {
+        "id": "SM_W09_RightBrickJamb",
+        "dims_m": [
+          2.356808,
+          0.147849,
+          1.869
+        ],
+        "tris": 12210,
+        "meshes": 1,
+        "connectors": [
+          "SM_W09_RightBrickJamb.mount"
+        ]
+      },
+      {
+        "id": "SM_W10_UpperBrickWall",
+        "dims_m": [
+          5.37,
+          0.147798,
+          1.497
+        ],
+        "tris": 21840,
+        "meshes": 1,
+        "connectors": [
+          "SM_W10_UpperBrickWall.mount"
+        ]
+      },
+      {
+        "id": "SM_W11_BrickPlinthCourses",
+        "dims_m": [
+          5.37,
+          0.147789,
+          0.708
+        ],
+        "tris": 10880,
+        "meshes": 1,
+        "connectors": [
+          "SM_W11_BrickPlinthCourses.mount"
+        ]
+      },
+      {
+        "id": "SM_W12_BlindArcadeFrieze",
+        "dims_m": [
+          5.16,
+          0.35,
+          0.505
+        ],
+        "tris": 9416,
+        "meshes": 1,
+        "connectors": [
+          "SM_W12_BlindArcadeFrieze.mount"
+        ]
+      },
+      {
+        "id": "SM_W13_RearCorbelAndDentils",
+        "dims_m": [
+          3.56,
+          0.355,
+          0.297
+        ],
+        "tris": 3192,
+        "meshes": 1,
+        "connectors": [
+          "SM_W13_RearCorbelAndDentils.mount"
+        ]
+      },
+      {
+        "id": "SM_W14_RearPlatformString",
+        "dims_m": [
+          5.06,
+          0.21,
+          0.54
+        ],
+        "tris": 432,
+        "meshes": 1,
+        "connectors": [
+          "SM_W14_RearPlatformString.mount"
+        ]
+      },
+      {
+        "id": "SM_W15_WindowFrame",
+        "dims_m": [
+          1.648,
+          0.1405,
+          1.761143
+        ],
+        "tris": 3016,
+        "meshes": 1,
+        "connectors": [
+          "SM_W15_WindowFrame.mount"
+        ]
+      },
+      {
+        "id": "SM_W16_WindowGlass",
+        "dims_m": [
+          1.512,
+          0.015,
+          1.657332
+        ],
+        "tris": 136,
+        "meshes": 1,
+        "connectors": [
+          "SM_W16_WindowGlass.mount"
+        ]
+      },
+      {
+        "id": "SM_W17_CurtainAndInterior",
+        "dims_m": [
+          2.01,
+          0.237264,
+          2.179592
+        ],
+        "tris": 12012,
+        "meshes": 1,
+        "connectors": [
+          "SM_W17_CurtainAndInterior.mount"
+        ]
+      },
+      {
+        "id": "SM_W18_SillAndDrip",
+        "dims_m": [
+          1.994,
+          0.41,
+          0.111793
+        ],
+        "tris": 216,
+        "meshes": 1,
+        "connectors": [
+          "SM_W18_SillAndDrip.mount"
+        ]
+      },
+      {
+        "id": "SM_Arcade_Calligraphy",
+        "dims_m": [
+          3.0,
+          3.361,
+          4.0
+        ],
+        "tris": 3872,
+        "meshes": 1,
+        "connectors": [
+          "SM_Arcade_Calligraphy.mount"
+        ]
+      },
+      {
+        "id": "SM_Arcade_Cashier",
+        "dims_m": [
+          3.0,
+          3.36,
+          4.0
+        ],
+        "tris": 3480,
+        "meshes": 1,
+        "connectors": [
+          "SM_Arcade_Cashier.mount"
+        ]
+      },
+      {
+        "id": "SM_Arcade_Display",
+        "dims_m": [
+          3.0,
+          3.361,
+          4.0
+        ],
+        "tris": 3624,
+        "meshes": 1,
+        "connectors": [
+          "SM_Arcade_Display.mount"
+        ]
+      },
+      {
+        "id": "SM_Arcade_Recess",
+        "dims_m": [
+          3.0,
+          3.36,
+          4.0
+        ],
+        "tris": 2396,
+        "meshes": 1,
+        "connectors": [
+          "SM_Arcade_Recess.mount"
+        ]
+      },
+      {
+        "id": "SM_Backing",
+        "dims_m": [
+          3.0,
+          7.0,
+          3.0
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Backing.mount"
+        ]
+      },
+      {
+        "id": "SM_Banner",
+        "dims_m": [
+          0.726593,
+          0.193185,
+          3.64
+        ],
+        "tris": 1708,
+        "meshes": 1,
+        "connectors": [
+          "SM_Banner.mount"
+        ]
+      },
+      {
+        "id": "SM_Bay_Oriel",
+        "dims_m": [
+          3.0,
+          1.205,
+          4.0
+        ],
+        "tris": 1796,
+        "meshes": 1,
+        "connectors": [
+          "SM_Bay_Oriel.mount"
+        ]
+      },
+      {
+        "id": "SM_Billboard",
+        "dims_m": [
+          9.0,
+          0.770353,
+          6.0
+        ],
+        "tris": 55384,
+        "meshes": 1,
+        "connectors": [
+          "SM_Billboard.mount"
+        ]
+      },
+      {
+        "id": "SM_Bollard_Globe",
+        "dims_m": [
+          0.452,
+          0.452,
+          0.506
+        ],
+        "tris": 1660,
+        "meshes": 1,
+        "connectors": [
+          "SM_Bollard_Globe.mount"
+        ]
+      },
+      {
+        "id": "SM_Bollard_Stone",
+        "dims_m": [
+          0.19,
+          0.19,
+          0.46
+        ],
+        "tris": 1292,
+        "meshes": 1,
+        "connectors": [
+          "SM_Bollard_Stone.mount"
+        ]
+      },
+      {
+        "id": "SM_Bracket_Pair",
+        "dims_m": [
+          2.693,
+          1.0,
+          1.0
+        ],
+        "tris": 1208,
+        "meshes": 1,
+        "connectors": [
+          "SM_Bracket_Pair.mount"
+        ]
+      },
+      {
+        "id": "SM_Canopy_1",
+        "dims_m": [
+          8.263645,
+          9.208118,
+          7.853337
+        ],
+        "tris": 166484,
+        "meshes": 1,
+        "connectors": [
+          "SM_Canopy_1.mount"
+        ]
+      },
+      {
+        "id": "SM_Canopy_2",
+        "dims_m": [
+          8.477424,
+          8.43556,
+          7.600688
+        ],
+        "tris": 166484,
+        "meshes": 1,
+        "connectors": [
+          "SM_Canopy_2.mount"
+        ]
+      },
+      {
+        "id": "SM_Coping_Turn",
+        "dims_m": [
+          0.721,
+          0.721,
+          0.17
+        ],
+        "tris": 432,
+        "meshes": 1,
+        "connectors": [
+          "SM_Coping_Turn.mount"
+        ]
+      },
+      {
+        "id": "SM_Court_300",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.12
+        ],
+        "tris": 1232,
+        "meshes": 1,
+        "connectors": [
+          "SM_Court_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Cycle",
+        "dims_m": [
+          1.678184,
+          0.779752,
+          1.2985
+        ],
+        "tris": 18928,
+        "meshes": 1,
+        "connectors": [
+          "SM_Cycle.mount"
+        ]
+      },
+      {
+        "id": "SM_District_Title",
+        "dims_m": [
+          3.887053,
+          0.127,
+          1.736939
+        ],
+        "tris": 2088,
+        "meshes": 1,
+        "connectors": [
+          "SM_District_Title.mount"
+        ]
+      },
+      {
+        "id": "SM_Divider_300",
+        "dims_m": [
+          3.092,
+          0.351,
+          0.601
+        ],
+        "tris": 4072,
+        "meshes": 2,
+        "connectors": [
+          "SM_Divider_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Eave_300",
+        "dims_m": [
+          3.0,
+          1.839,
+          0.58
+        ],
+        "tris": 152,
+        "meshes": 1,
+        "connectors": [
+          "SM_Eave_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Edge_Fill",
+        "dims_m": [
+          3.0,
+          0.4,
+          0.137
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Edge_Fill.mount"
+        ]
+      },
+      {
+        "id": "SM_Edge_Return",
+        "dims_m": [
+          3.0,
+          0.2,
+          0.137
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Edge_Return.mount"
+        ]
+      },
+      {
+        "id": "SM_Facade_Cassette",
+        "dims_m": [
+          3.0,
+          0.3,
+          3.0
+        ],
+        "tris": 38796,
+        "meshes": 1,
+        "connectors": [
+          "SM_Facade_Cassette.mount"
+        ]
+      },
+      {
+        "id": "SM_Floor_300",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.137
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Floor_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Grass_100",
+        "dims_m": [
+          1.17572,
+          1.206592,
+          0.208253
+        ],
+        "tris": 4800,
+        "meshes": 1,
+        "connectors": [
+          "SM_Grass_100.mount"
+        ]
+      },
+      {
+        "id": "SM_Grate_600",
+        "dims_m": [
+          0.598,
+          0.3,
+          0.1725
+        ],
+        "tris": 1320,
+        "meshes": 1,
+        "connectors": [
+          "SM_Grate_600.mount"
+        ]
+      },
+      {
+        "id": "SM_Gravel_300",
+        "dims_m": [
+          3.17572,
+          1.504636,
+          0.253253
+        ],
+        "tris": 19192,
+        "meshes": 4,
+        "connectors": [
+          "SM_Gravel_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Hall_300",
+        "dims_m": [
+          3.0,
+          6.6,
+          4.1
+        ],
+        "tris": 544,
+        "meshes": 1,
+        "connectors": [
+          "SM_Hall_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Header_Rosso",
+        "dims_m": [
+          3.23,
+          1.374,
+          1.5
+        ],
+        "tris": 1012,
+        "meshes": 1,
+        "connectors": [
+          "SM_Header_Rosso.mount"
+        ]
+      },
+      {
+        "id": "SM_Header_Umber",
+        "dims_m": [
+          3.0,
+          1.357,
+          1.5
+        ],
+        "tris": 1032,
+        "meshes": 1,
+        "connectors": [
+          "SM_Header_Umber.mount"
+        ]
+      },
+      {
+        "id": "SM_Hedge_100",
+        "dims_m": [
+          1.177943,
+          0.545353,
+          0.563617
+        ],
+        "tris": 7248,
+        "meshes": 1,
+        "connectors": [
+          "SM_Hedge_100.mount"
+        ]
+      },
+      {
+        "id": "SM_Hoarding",
+        "dims_m": [
+          3.0,
+          0.144,
+          2.128
+        ],
+        "tris": 1588,
+        "meshes": 1,
+        "connectors": [
+          "SM_Hoarding.mount"
+        ]
+      },
+      {
+        "id": "SM_Hydrant",
+        "dims_m": [
+          0.392,
+          0.311,
+          0.595
+        ],
+        "tris": 5532,
+        "meshes": 1,
+        "connectors": [
+          "SM_Hydrant.mount"
+        ]
+      },
+      {
+        "id": "SM_Jamb_Rosso",
+        "dims_m": [
+          3.23,
+          1.634,
+          4.0
+        ],
+        "tris": 12608,
+        "meshes": 4,
+        "connectors": [
+          "SM_Jamb_Rosso.mount"
+        ]
+      },
+      {
+        "id": "SM_Jamb_Umber",
+        "dims_m": [
+          3.0,
+          1.357,
+          4.0
+        ],
+        "tris": 12628,
+        "meshes": 4,
+        "connectors": [
+          "SM_Jamb_Umber.mount"
+        ]
+      },
+      {
+        "id": "SM_Kerb_Corner",
+        "dims_m": [
+          0.3,
+          0.3,
+          0.207
+        ],
+        "tris": 108,
+        "meshes": 1,
+        "connectors": [
+          "SM_Kerb_Corner.mount"
+        ]
+      },
+      {
+        "id": "SM_Kerb_Drain",
+        "dims_m": [
+          3.0,
+          0.3,
+          0.25
+        ],
+        "tris": 1672,
+        "meshes": 2,
+        "connectors": [
+          "SM_Kerb_Drain.mount"
+        ]
+      },
+      {
+        "id": "SM_Kerb_Plain",
+        "dims_m": [
+          3.0,
+          0.3,
+          0.207
+        ],
+        "tris": 404,
+        "meshes": 1,
+        "connectors": [
+          "SM_Kerb_Plain.mount"
+        ]
+      },
+      {
+        "id": "SM_Kerb_Ramp",
+        "dims_m": [
+          3.0,
+          0.3,
+          0.206363
+        ],
+        "tris": 232,
+        "meshes": 1,
+        "connectors": [
+          "SM_Kerb_Ramp.mount"
+        ]
+      },
+      {
+        "id": "SM_Kiosk_Stele",
+        "dims_m": [
+          0.96,
+          0.666,
+          3.146
+        ],
+        "tris": 540,
+        "meshes": 1,
+        "connectors": [
+          "SM_Kiosk_Stele.mount"
+        ]
+      },
+      {
+        "id": "SM_Lane_Bay",
+        "dims_m": [
+          3.0,
+          3.3145,
+          3.0
+        ],
+        "tris": 1308,
+        "meshes": 1,
+        "connectors": [
+          "SM_Lane_Bay.mount"
+        ]
+      },
+      {
+        "id": "SM_Lane_Flat",
+        "dims_m": [
+          3.0,
+          3.238187,
+          3.0
+        ],
+        "tris": 2312,
+        "meshes": 1,
+        "connectors": [
+          "SM_Lane_Flat.mount"
+        ]
+      },
+      {
+        "id": "SM_Lantern",
+        "dims_m": [
+          0.399633,
+          0.399633,
+          3.657
+        ],
+        "tris": 816,
+        "meshes": 1,
+        "connectors": [
+          "SM_Lantern.mount"
+        ]
+      },
+      {
+        "id": "SM_Lattice_300",
+        "dims_m": [
+          3.0,
+          0.083,
+          1.5
+        ],
+        "tris": 1056,
+        "meshes": 1,
+        "connectors": [
+          "SM_Lattice_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Leader_400",
+        "dims_m": [
+          0.143,
+          0.1445,
+          4.0
+        ],
+        "tris": 396,
+        "meshes": 1,
+        "connectors": [
+          "SM_Leader_400.mount"
+        ]
+      },
+      {
+        "id": "SM_Leaf_L",
+        "dims_m": [
+          0.7185,
+          0.124398,
+          2.4
+        ],
+        "tris": 2264,
+        "meshes": 1,
+        "connectors": [
+          "SM_Leaf_L.mount"
+        ]
+      },
+      {
+        "id": "SM_Leaf_R",
+        "dims_m": [
+          0.7185,
+          0.124398,
+          2.4
+        ],
+        "tris": 2264,
+        "meshes": 1,
+        "connectors": [
+          "SM_Leaf_R.mount"
+        ]
+      },
+      {
+        "id": "SM_Manhole",
+        "dims_m": [
+          0.624,
+          0.624,
+          0.016396
+        ],
+        "tris": 5484,
+        "meshes": 1,
+        "connectors": [
+          "SM_Manhole.mount"
+        ]
+      },
+      {
+        "id": "SM_Mural_600",
+        "dims_m": [
+          6.0,
+          0.568,
+          3.5
+        ],
+        "tris": 1968,
+        "meshes": 1,
+        "connectors": [
+          "SM_Mural_600.mount"
+        ]
+      },
+      {
+        "id": "SM_Parapet_Cap",
+        "dims_m": [
+          3.0,
+          0.601,
+          0.17
+        ],
+        "tris": 216,
+        "meshes": 1,
+        "connectors": [
+          "SM_Parapet_Cap.mount"
+        ]
+      },
+      {
+        "id": "SM_Pave_Chisel",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.127507
+        ],
+        "tris": 968,
+        "meshes": 1,
+        "connectors": [
+          "SM_Pave_Chisel.mount",
+          "SM_Pave_Chisel.in",
+          "SM_Pave_Chisel.out"
+        ]
+      },
+      {
+        "id": "SM_Pave_Rootwell",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.1375
+        ],
+        "tris": 10780,
+        "meshes": 1,
+        "connectors": [
+          "SM_Pave_Rootwell.mount"
+        ]
+      },
+      {
+        "id": "SM_Pave_Setts",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.127694
+        ],
+        "tris": 9284,
+        "meshes": 1,
+        "connectors": [
+          "SM_Pave_Setts.mount",
+          "SM_Pave_Setts.in",
+          "SM_Pave_Setts.out"
+        ]
+      },
+      {
+        "id": "SM_Pavilion_Screen",
+        "dims_m": [
+          3.0,
+          0.24,
+          3.0
+        ],
+        "tris": 12312,
+        "meshes": 1,
+        "connectors": [
+          "SM_Pavilion_Screen.mount"
+        ]
+      },
+      {
+        "id": "SM_Pier_Rosso",
+        "dims_m": [
+          0.58,
+          0.559,
+          3.475
+        ],
+        "tris": 5152,
+        "meshes": 1,
+        "connectors": [
+          "SM_Pier_Rosso.mount"
+        ]
+      },
+      {
+        "id": "SM_Pier_Umber",
+        "dims_m": [
+          0.58,
+          0.559,
+          3.383
+        ],
+        "tris": 5152,
+        "meshes": 1,
+        "connectors": [
+          "SM_Pier_Umber.mount"
+        ]
+      },
+      {
+        "id": "SM_Planter_300",
+        "dims_m": [
+          3.0,
+          0.954,
+          0.998412
+        ],
+        "tris": 32220,
+        "meshes": 4,
+        "connectors": [
+          "SM_Planter_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Planter_Box",
+        "dims_m": [
+          1.20905,
+          1.2,
+          1.072412
+        ],
+        "tris": 14936,
+        "meshes": 3,
+        "connectors": [
+          "SM_Planter_Box.mount"
+        ]
+      },
+      {
+        "id": "SM_Planter_End",
+        "dims_m": [
+          0.126,
+          0.578,
+          0.576
+        ],
+        "tris": 220,
+        "meshes": 1,
+        "connectors": [
+          "SM_Planter_End.mount"
+        ]
+      },
+      {
+        "id": "SM_Plinth_300",
+        "dims_m": [
+          3.0,
+          0.069,
+          0.223
+        ],
+        "tris": 324,
+        "meshes": 1,
+        "connectors": [
+          "SM_Plinth_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Portal_Rosso_Open",
+        "dims_m": [
+          3.23,
+          1.634,
+          4.0
+        ],
+        "tris": 17136,
+        "meshes": 6,
+        "connectors": [
+          "SM_Portal_Rosso_Open.mount"
+        ]
+      },
+      {
+        "id": "SM_Portal_Rosso_Shut",
+        "dims_m": [
+          3.23,
+          1.634,
+          4.0
+        ],
+        "tris": 17136,
+        "meshes": 6,
+        "connectors": [
+          "SM_Portal_Rosso_Shut.mount"
+        ]
+      },
+      {
+        "id": "SM_Portal_Umber_Open",
+        "dims_m": [
+          3.0,
+          1.357,
+          4.0
+        ],
+        "tris": 17156,
+        "meshes": 6,
+        "connectors": [
+          "SM_Portal_Umber_Open.mount"
+        ]
+      },
+      {
+        "id": "SM_Portal_Umber_Shut",
+        "dims_m": [
+          3.0,
+          1.357,
+          4.0
+        ],
+        "tris": 17156,
+        "meshes": 6,
+        "connectors": [
+          "SM_Portal_Umber_Shut.mount"
+        ]
+      },
+      {
+        "id": "SM_Rail_Pair",
+        "dims_m": [
+          2.876,
+          0.092,
+          0.364
+        ],
+        "tris": 2056,
+        "meshes": 1,
+        "connectors": [
+          "SM_Rail_Pair.mount"
+        ]
+      },
+      {
+        "id": "SM_Rail_Post",
+        "dims_m": [
+          0.308,
+          0.351,
+          0.601
+        ],
+        "tris": 2016,
+        "meshes": 1,
+        "connectors": [
+          "SM_Rail_Post.mount"
+        ]
+      },
+      {
+        "id": "SM_Return_Loggia",
+        "dims_m": [
+          3.0,
+          1.269,
+          4.0
+        ],
+        "tris": 736,
+        "meshes": 1,
+        "connectors": [
+          "SM_Return_Loggia.mount"
+        ]
+      },
+      {
+        "id": "SM_Road_Asphalt",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.127
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Road_Asphalt.mount"
+        ]
+      },
+      {
+        "id": "SM_Road_Crossing",
+        "dims_m": [
+          3.0,
+          3.0,
+          0.1309
+        ],
+        "tris": 220,
+        "meshes": 1,
+        "connectors": [
+          "SM_Road_Crossing.mount"
+        ]
+      },
+      {
+        "id": "SM_Screen_Gate",
+        "dims_m": [
+          3.027,
+          0.407,
+          2.321
+        ],
+        "tris": 1572,
+        "meshes": 1,
+        "connectors": [
+          "SM_Screen_Gate.mount"
+        ]
+      },
+      {
+        "id": "SM_Service_Round",
+        "dims_m": [
+          0.306,
+          0.306,
+          0.01
+        ],
+        "tris": 2620,
+        "meshes": 1,
+        "connectors": [
+          "SM_Service_Round.mount"
+        ]
+      },
+      {
+        "id": "SM_Shop_Books",
+        "dims_m": [
+          3.0,
+          3.211,
+          4.0
+        ],
+        "tris": 4452,
+        "meshes": 1,
+        "connectors": [
+          "SM_Shop_Books.mount"
+        ]
+      },
+      {
+        "id": "SM_Shop_Food",
+        "dims_m": [
+          3.0,
+          4.03,
+          4.0
+        ],
+        "tris": 4596,
+        "meshes": 1,
+        "connectors": [
+          "SM_Shop_Food.mount"
+        ]
+      },
+      {
+        "id": "SM_Shop_Museum",
+        "dims_m": [
+          3.0,
+          3.211,
+          4.0
+        ],
+        "tris": 5132,
+        "meshes": 1,
+        "connectors": [
+          "SM_Shop_Museum.mount"
+        ]
+      },
+      {
+        "id": "SM_Shop_Tea",
+        "dims_m": [
+          3.0,
+          4.03,
+          4.0
+        ],
+        "tris": 4612,
+        "meshes": 1,
+        "connectors": [
+          "SM_Shop_Tea.mount"
+        ]
+      },
+      {
+        "id": "SM_Sign_Crossing",
+        "dims_m": [
+          0.75,
+          0.216593,
+          3.131
+        ],
+        "tris": 916,
+        "meshes": 1,
+        "connectors": [
+          "SM_Sign_Crossing.mount"
+        ]
+      },
+      {
+        "id": "SM_Sign_Silence",
+        "dims_m": [
+          3.336593,
+          0.246593,
+          4.254
+        ],
+        "tris": 2508,
+        "meshes": 1,
+        "connectors": [
+          "SM_Sign_Silence.mount"
+        ]
+      },
+      {
+        "id": "SM_Sign_Straight",
+        "dims_m": [
+          0.53,
+          0.1685,
+          3.15
+        ],
+        "tris": 416,
+        "meshes": 1,
+        "connectors": [
+          "SM_Sign_Straight.mount"
+        ]
+      },
+      {
+        "id": "SM_Signal",
+        "dims_m": [
+          0.47,
+          0.591593,
+          3.45
+        ],
+        "tris": 4090,
+        "meshes": 1,
+        "connectors": [
+          "SM_Signal.mount"
+        ]
+      },
+      {
+        "id": "SM_Stair_Screen",
+        "dims_m": [
+          4.18735,
+          1.3265,
+          3.346601
+        ],
+        "tris": 13860,
+        "meshes": 1,
+        "connectors": [
+          "SM_Stair_Screen.mount"
+        ]
+      },
+      {
+        "id": "SM_Swifts",
+        "dims_m": [
+          2.518138,
+          1.934151,
+          3.696026
+        ],
+        "tris": 12664,
+        "meshes": 1,
+        "connectors": [
+          "SM_Swifts.mount"
+        ]
+      },
+      {
+        "id": "SM_Terrace_Slab",
+        "dims_m": [
+          3.0,
+          4.067,
+          0.242
+        ],
+        "tris": 88,
+        "meshes": 1,
+        "connectors": [
+          "SM_Terrace_Slab.mount"
+        ]
+      },
+      {
+        "id": "SM_Tower_300",
+        "dims_m": [
+          3.0,
+          0.685,
+          3.6
+        ],
+        "tris": 644,
+        "meshes": 1,
+        "connectors": [
+          "SM_Tower_300.mount"
+        ]
+      },
+      {
+        "id": "SM_Turn_Quoin",
+        "dims_m": [
+          0.644,
+          0.644,
+          4.0
+        ],
+        "tris": 416,
+        "meshes": 1,
+        "connectors": [
+          "SM_Turn_Quoin.mount"
+        ]
+      },
+      {
+        "id": "SM_Wall_Ash",
+        "dims_m": [
+          3.0,
+          0.4,
+          4.0
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Wall_Ash.mount",
+          "SM_Wall_Ash.in",
+          "SM_Wall_Ash.out"
+        ]
+      },
+      {
+        "id": "SM_Wall_Kiln",
+        "dims_m": [
+          3.0,
+          0.4,
+          4.0
+        ],
+        "tris": 12,
+        "meshes": 1,
+        "connectors": [
+          "SM_Wall_Kiln.mount",
+          "SM_Wall_Kiln.in",
+          "SM_Wall_Kiln.out"
+        ]
+      },
+      {
+        "id": "SM_Window_Ash",
+        "dims_m": [
+          3.0,
+          0.549,
+          4.0
+        ],
+        "tris": 1680,
+        "meshes": 1,
+        "connectors": [
+          "SM_Window_Ash.mount",
+          "SM_Window_Ash.in",
+          "SM_Window_Ash.out"
+        ]
+      },
+      {
+        "id": "SM_Window_Sill",
+        "dims_m": [
+          3.0,
+          0.549,
+          4.0
+        ],
+        "tris": 1248,
+        "meshes": 1,
+        "connectors": [
+          "SM_Window_Sill.mount"
+        ]
+      },
+      {
+        "id": "SM_Window_Tall",
+        "dims_m": [
+          3.0,
+          0.549,
+          4.0
+        ],
+        "tris": 1680,
+        "meshes": 1,
+        "connectors": [
+          "SM_Window_Tall.mount",
+          "SM_Window_Tall.in",
+          "SM_Window_Tall.out"
+        ]
+      },
+      {
+        "id": "SM_Wire_Tree",
+        "dims_m": [
+          6.126016,
+          0.653,
+          6.307
+        ],
+        "tris": 2574,
+        "meshes": 1,
+        "connectors": [
+          "SM_Wire_Tree.mount"
+        ]
+      }
+    ],
+    "tris": 1212232,
+    "materials": [
+      "GW_R5_Side_arch_stone_weathered_6b6a46",
+      "GW_R5_Coffer_moulded_lip_20cc2c",
+      "GW_Limestone_c7fe07",
+      "GW_Coffer_shaded_limestone_8957ce",
+      "GW_Arcade_age_softened_stone_ab4187",
+      "GW_Mortar_766a66",
+      "GW_MI_Course_d973c0",
+      "GW_MI_Fascia_8bc05c",
+      "GW_MI_Powder_2fe8e4",
+      "GW_MI_RedFace_c61c24",
+      "GW_MI_Tube_f4cac0",
+      "GW_MI_glass_161328",
+      "GW_MI_iron_71a29a",
+      "GW_MI_Merlot_9fc00b",
+      "GW_MI_BronzeInk_b2a238",
+      "GW_MI_ClayA_d3b5ca",
+      "GW_MI_WhiteInk_0aeaf5",
+      "GW_MI_ChalkBoard_ce31c2",
+      "GW_MI_bronze_bfb9e6",
+      "GW_MI_Wash_b68b03",
+      "GW_MI_shade_e2198c",
+      "GW_MI_indigo_889db3",
+      "GW_MI_steel_02a541",
+      "GW_MI_smoke_28868c",
+      "GW_MI_Soot_c4923b",
+      "GW_MI_RainLip_3ef009",
+      "GW_MI_Reveal_42a3ee",
+      "GW_MI_Pearlescent_bf94c5",
+      "GW_MI_Gunmetal_0e9a81",
+      "GW_MI_Alba_4635a4",
+      "GW_MI_alloy_bef45d",
+      "GW_MI_Seal_2869bc",
+      "GW_MI_Shale_185ff8",
+      "GW_R5_Coffer_field_quiet_minera_99984e",
+      "GW_MI_bark_fb2dc8",
+      "GW_MI_leaf3_a1d51f",
+      "GW_MI_leaf4_db0829",
+      "GW_MI_leaf2_fbda2f",
+      "GW_MI_leaf0_936735",
+      "GW_MI_leaf5_02472c",
+      "GW_MI_leaf7_68d8c7",
+      "GW_MI_leaf1_bf84b8",
+      "GW_MI_leaf6_5ee0b4",
+      "GW_MI_granite_80d61f",
+      "GW_MI_lime_05a5d1",
+      "GW_MI_stone_2e5a0a",
+      "GW_MI_Rubber_88d85d",
+      "GW_MI_black_7a5171",
+      "GW_MI_Clearcoat_0d5b9a",
+      "GW_MI_red_ab71ae",
+      "GW_MI_Livery_87b44c",
+      "GW_MI_Reflect_7cebee",
+      "GW_MI_Acrylic_b4caaa",
+      "GW_MI_Tangerine_daacc4",
+      "GW_OlivePaint_f9be2f",
+      "GW_Shadow_aa0e7e",
+      "GW_Brick_26abf7",
+      "GW_Portico_Dark_duff_52c171",
+      "GW_Portico_Deep_olive_7f0055",
+      "GW_Portico_Garden_olive_4e0fd5",
+      "GW_Portico_Yellow_green_hedge_36709e",
+      "GW_Portico_Young_lime_2b05dc",
+      "GW_Portico_Soft_gold_tips_e2e618",
+      "GW_Portico_Green_brown_twigs_da2ea5",
+      "GW_Portico_Mature_vine_ce2109",
+      "GW_Portico_Sunlit_vine_fcf997",
+      "GW_Portico_Cool_vine_4f34db",
+      "GW_Portico_Vine_shoot_11ab7f",
+      "GW_Portico_Rose_core_amber_6da0df",
+      "GW_Portico_Rose_gold_1c8f66",
+      "GW_Portico_Rose_butter_1f6ad8",
+      "GW_Portico_Rose_light_edge_856fdb",
+      "GW_R10_Paver_stone_physical_mic_d790c7",
+      "GW_Soil_981c95",
+      "GW_MI_dark_7324b7",
+      "GW_MI_Oxide_389275",
+      "GW_MI_Casting_da8eed",
+      "GW_MI_soil_75d632",
+      "GW_MI_paver_8a92c9",
+      "GW_MI_bell_734c26",
+      "GW_MI_fence_d226c0",
+      "GW_MI_Caulk_2715e1",
+      "GW_MI_snow_7bb3b4",
+      "GW_MI_light_09ab8f",
+      "GW_MI_patina_4ea0b6",
+      "GW_MI_terrace_48a49c",
+      "GW_MI_MapSand_c846f7",
+      "GW_MI_SeaGreen_5960ce",
+      "GW_R5_Column_stone_muted_buff_495635",
+      "GW_Plinth_e660f9",
+      "GW_Terracotta_8be6e6",
+      "GW_MI_groove_63e21c",
+      "GW_MI_p2_962597",
+      "GW_MI_p4_9f6988",
+      "GW_MI_p1_cfb283",
+      "GW_MI_p0_bca7d8",
+      "GW_MI_p3_5e2a81",
+      "GW_MI_rose_5a63b1",
+      "GW_MI_Slip_839f94",
+      "GW_MI_Ground_da0fcc",
+      "GW_MI_chalk_420eeb",
+      "GW_LM_Offstage_Canopy_4dbc47",
+      "GW_MI_brick_c12e8c",
+      "GW_MI_festive_9123ff",
+      "GW_MI_saffron_79a725",
+      "GW_MI_yellow_c5be86",
+      "GW_MI_blue_49d0e0",
+      "GW_MI_stoplamp_bf4fe7",
+      "GW_MI_greenlamp_d85f42",
+      "GW_MI_amber_299fe7",
+      "GW_MI_porcelain_4d0005",
+      "GW_MI_shadowglass_84129e",
+      "GW_MI_skyglass_70a5ee",
+      "GW_R9_Uneven_clay_and_filled_jo_2a8af9",
+      "GW_R8_Weathered_iron_rich_clay__4c07c7",
+      "GW_Glass_745b5a",
+      "GW_Curtain_9cfa03",
+      "GW_MI_coal_8d28e5",
+      "GW_MI_Dado_285c58",
+      "GW_MI_Gutter_dd05cc",
+      "GW_MI_Lintel_02af00"
+    ],
+    "contract": "kits/garden_wuchang/kit.md",
+    "path": "kits/garden_wuchang/garden_wuchang.blend",
+    "catalog": "kits/garden_wuchang/catalog.json",
+    "report": "kits/garden_wuchang/reopen.json",
+    "thumbnail": "kits/garden_wuchang/thumbs/gallery.png"
+  },
+  {
+    "name": "纽约街景 / Hudson",
+    "id": "hudson",
+    "type": "kit",
+    "category": "kits",
+    "stage": "installed",
+    "tags": [
+      "modular",
+      "limestone",
+      "brick",
+      "storefront",
+      "neoclassical"
+    ],
+    "description": "石灰岩老楼、街角书店、公共图书馆与红砖咖啡馆，可拆分装配。",
+    "source": "library/kits/hudson/hudson.blend",
+    "source_sha256": "ab7f32fe0997a92a88a9f1180b254b9cd8609d88ac6126d99e5b0a19e2ca203d",
+    "components": [
+      {
+        "id": "SM_HD_shop_books_display1",
+        "dims_m": [
+          4.0,
+          1.42,
+          3.5999999
+        ],
+        "tris": 46226,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_shop_books_display1.in",
+          "SM_HD_shop_books_display1.out",
+          "SM_HD_shop_books_display1.foot",
+          "SM_HD_shop_books_display1.head"
+        ]
+      },
+      {
+        "id": "SM_HD_shop_portal",
+        "dims_m": [
+          4.0,
+          1.4699999,
+          3.5999999
+        ],
+        "tris": 35636,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_shop_portal.in",
+          "SM_HD_shop_portal.out",
+          "SM_HD_shop_portal.foot",
+          "SM_HD_shop_portal.head",
+          "SM_HD_shop_portal.hinge_l",
+          "SM_HD_shop_portal.hinge_r"
+        ]
+      },
+      {
+        "id": "SM_HD_shop_books",
+        "dims_m": [
+          4.0,
+          1.42,
+          3.5999999
+        ],
+        "tris": 50286,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_shop_books.in",
+          "SM_HD_shop_books.out",
+          "SM_HD_shop_books.foot",
+          "SM_HD_shop_books.head"
+        ]
+      },
+      {
+        "id": "SM_HD_shop_books_display2",
+        "dims_m": [
+          4.0,
+          1.42,
+          3.5999999
+        ],
+        "tris": 46714,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_shop_books_display2.in",
+          "SM_HD_shop_books_display2.out",
+          "SM_HD_shop_books_display2.foot",
+          "SM_HD_shop_books_display2.head"
+        ]
+      },
+      {
+        "id": "SM_HD_retail_door_leaf",
+        "dims_m": [
+          0.9364489,
+          0.2206,
+          2.4878
+        ],
+        "tris": 1512,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_retail_door_leaf.pivot"
+        ]
+      },
+      {
+        "id": "SM_HD_retail_door_inside",
+        "dims_m": [
+          0.9364489,
+          0.2206,
+          2.4878
+        ],
+        "tris": 1512,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_retail_door_inside.pivot"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_apron",
+        "dims_m": [
+          4.0,
+          0.2621879,
+          0.19
+        ],
+        "tris": 1032,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_apron.in",
+          "SM_HD_hd_apron.out",
+          "SM_HD_hd_apron.upper",
+          "SM_HD_hd_apron.upper_end"
+        ]
+      },
+      {
+        "id": "SM_HD_hud_segment_core",
+        "dims_m": [
+          4.0,
+          0.2,
+          3.5999999
+        ],
+        "tris": 328,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hud_segment_core.in",
+          "SM_HD_hud_segment_core.out",
+          "SM_HD_hud_segment_core.foot",
+          "SM_HD_hud_segment_core.head",
+          "SM_HD_hud_segment_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_hud_segment_fit",
+        "dims_m": [
+          3.08,
+          0.483,
+          3.1199999
+        ],
+        "tris": 15136,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hud_segment_fit.opening",
+          "SM_HD_hud_segment_fit.lining",
+          "SM_HD_hud_segment_fit.key"
+        ]
+      },
+      {
+        "id": "SM_HD_hud_lining_2",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 1464,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hud_lining_2.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_hud_lining_1",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 5008,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hud_lining_1.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_hud_lining_0",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 3608,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hud_lining_0.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_order",
+        "dims_m": [
+          0.62,
+          0.235,
+          2.7600001
+        ],
+        "tris": 3020,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_order.foot",
+          "SM_HD_hd_order.head"
+        ]
+      },
+      {
+        "id": "SM_HD_escape_landing_open_r_base",
+        "dims_m": [
+          3.9999,
+          1.660964,
+          2.0991999
+        ],
+        "tris": 21608,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_escape_landing_open_r_base.attachment",
+          "SM_HD_escape_landing_open_r_base.side"
+        ]
+      },
+      {
+        "id": "SM_HD_escape_landing_open_l_base",
+        "dims_m": [
+          3.9998999,
+          1.660964,
+          2.0991999
+        ],
+        "tris": 21608,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_escape_landing_open_l_base.attachment",
+          "SM_HD_escape_landing_open_l_base.side",
+          "SM_HD_escape_landing_open_l_base.step"
+        ]
+      },
+      {
+        "id": "SM_HD_escape_rise",
+        "dims_m": [
+          3.9998999,
+          1.660964,
+          4.7377842
+        ],
+        "tris": 35796,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_escape_rise.attachment",
+          "SM_HD_escape_rise.side",
+          "SM_HD_escape_rise.toe",
+          "SM_HD_escape_rise.return"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_string",
+        "dims_m": [
+          4.0,
+          0.3185,
+          0.41
+        ],
+        "tris": 4028,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_string.in",
+          "SM_HD_hd_string.out",
+          "SM_HD_hd_string.upper",
+          "SM_HD_hd_string.lower",
+          "SM_HD_hd_string.upper_end",
+          "SM_HD_hd_string.lower_end",
+          "SM_HD_hd_string.impost_0",
+          "SM_HD_hd_string.impost_1"
+        ]
+      },
+      {
+        "id": "SM_HD_escape_landing_open_r",
+        "dims_m": [
+          3.9999,
+          1.660964,
+          2.4091998
+        ],
+        "tris": 21240,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_escape_landing_open_r.attachment",
+          "SM_HD_escape_landing_open_r.side"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_attic",
+        "dims_m": [
+          4.0,
+          0.92,
+          1.339988
+        ],
+        "tris": 12448,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_attic.in",
+          "SM_HD_hd_attic.out",
+          "SM_HD_hd_attic.lower",
+          "SM_HD_hd_attic.lower_end",
+          "SM_HD_hd_attic.bracket_0",
+          "SM_HD_hd_attic.bracket_1",
+          "SM_HD_hd_attic.bracket_2",
+          "SM_HD_hd_attic.bracket_3"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_capital",
+        "dims_m": [
+          0.6799364,
+          0.275,
+          0.43
+        ],
+        "tris": 35928,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_capital.foot",
+          "SM_HD_orn_capital.head"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_corbel",
+        "dims_m": [
+          0.2696498,
+          0.49,
+          0.58
+        ],
+        "tris": 37676,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_corbel.seat"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_hydrant",
+        "dims_m": [
+          0.575,
+          0.446,
+          0.86
+        ],
+        "tris": 29504,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_hydrant.base"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_keystone",
+        "dims_m": [
+          0.3197975,
+          0.208,
+          0.48
+        ],
+        "tris": 20322,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_keystone.seat"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_lampbase",
+        "dims_m": [
+          0.51,
+          0.51,
+          0.88
+        ],
+        "tris": 32014,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_lampbase.mast",
+          "SM_HD_orn_lampbase.base"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_urn",
+        "dims_m": [
+          0.865,
+          0.865,
+          0.905
+        ],
+        "tris": 50614,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_urn.base"
+        ]
+      },
+      {
+        "id": "SM_HD_bookshop_letter_000",
+        "dims_m": [
+          0.012,
+          5.1999999,
+          0.9800005
+        ],
+        "tris": 4064,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_bookshop_letter_000.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_bookshop_letter_001",
+        "dims_m": [
+          0.012,
+          4.3900002,
+          1.0699997
+        ],
+        "tris": 2540,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_bookshop_letter_001.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_bookshop_letter_003",
+        "dims_m": [
+          0.012,
+          3.3199999,
+          0.7100005
+        ],
+        "tris": 3028,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_bookshop_letter_003.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_bookshop_letter_002",
+        "dims_m": [
+          0.012,
+          5.0200002,
+          0.8300009
+        ],
+        "tris": 4784,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_bookshop_letter_002.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_drip_back",
+        "dims_m": [
+          16.8517001,
+          0.1258502,
+          0.1900001
+        ],
+        "tris": 200,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_drip_back.in",
+          "SM_HD_hd_drip_back.out"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_back_course",
+        "dims_m": [
+          16.8930203,
+          0.14651,
+          0.4099998
+        ],
+        "tris": 444,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_back_course.in",
+          "SM_HD_hd_back_course.out"
+        ]
+      },
+      {
+        "id": "SM_HD_stone_back_course",
+        "dims_m": [
+          17.0117994,
+          0.2668,
+          1.3399878
+        ],
+        "tris": 700,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_stone_back_course.in",
+          "SM_HD_stone_back_course.out"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_impost",
+        "dims_m": [
+          0.698,
+          0.0499912,
+          0.0905
+        ],
+        "tris": 156,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_impost.seat"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_jamb_l",
+        "dims_m": [
+          0.57,
+          0.82,
+          3.5999999
+        ],
+        "tris": 2790,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_jamb_l.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_drip_l",
+        "dims_m": [
+          0.5621879,
+          8.3880377,
+          0.1900001
+        ],
+        "tris": 928,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_drip_l.front",
+          "SM_HD_hd_drip_l.back",
+          "SM_HD_hd_drip_l.base"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_return_l",
+        "dims_m": [
+          0.6185,
+          8.4650101,
+          0.4099998
+        ],
+        "tris": 2150,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_return_l.front",
+          "SM_HD_hd_return_l.back"
+        ]
+      },
+      {
+        "id": "SM_HD_stone_return_l",
+        "dims_m": [
+          1.01,
+          8.9159002,
+          1.3399878
+        ],
+        "tris": 3626,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_stone_return_l.front",
+          "SM_HD_stone_return_l.back"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_jamb_r",
+        "dims_m": [
+          0.57,
+          0.82,
+          3.5999999
+        ],
+        "tris": 2790,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_jamb_r.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_drip_r",
+        "dims_m": [
+          0.5621879,
+          8.3880377,
+          0.1900001
+        ],
+        "tris": 928,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_drip_r.front",
+          "SM_HD_hd_drip_r.back",
+          "SM_HD_hd_drip_r.base"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_return_r",
+        "dims_m": [
+          0.6185,
+          8.4650101,
+          0.4099998
+        ],
+        "tris": 2150,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_return_r.front",
+          "SM_HD_hd_return_r.back"
+        ]
+      },
+      {
+        "id": "SM_HD_stone_return_r",
+        "dims_m": [
+          1.01,
+          8.9159002,
+          1.3399878
+        ],
+        "tris": 3626,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_stone_return_r.front",
+          "SM_HD_stone_return_r.back"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_standard",
+        "dims_m": [
+          0.402,
+          0.402,
+          3.15
+        ],
+        "tris": 11344,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_standard.mast"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_yard_skirting",
+        "dims_m": [
+          4.0,
+          0.06,
+          0.37
+        ],
+        "tris": 220,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_yard_skirting.in",
+          "SM_HD_hd_yard_skirting.out",
+          "SM_HD_hd_yard_skirting.trim"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_yard_ground_core",
+        "dims_m": [
+          4.0,
+          0.3,
+          3.5999999
+        ],
+        "tris": 64,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_yard_ground_core.in",
+          "SM_HD_hd_yard_ground_core.out",
+          "SM_HD_hd_yard_ground_core.foot",
+          "SM_HD_hd_yard_ground_core.head",
+          "SM_HD_hd_yard_ground_core.opening",
+          "SM_HD_hd_yard_ground_core.trim"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_yard_ground_fit",
+        "dims_m": [
+          1.66,
+          0.526,
+          2.14
+        ],
+        "tris": 3928,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_yard_ground_fit.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_yard_window_core",
+        "dims_m": [
+          4.0,
+          0.3,
+          3.5999999
+        ],
+        "tris": 64,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_yard_window_core.in",
+          "SM_HD_hd_yard_window_core.out",
+          "SM_HD_hd_yard_window_core.foot",
+          "SM_HD_hd_yard_window_core.head",
+          "SM_HD_hd_yard_window_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_yard_window_fit",
+        "dims_m": [
+          1.66,
+          0.526,
+          2.41
+        ],
+        "tris": 2740,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_yard_window_fit.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_set_envelope",
+        "dims_m": [
+          16.5999992,
+          8.0,
+          1.115
+        ],
+        "tris": 2712,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_envelope.base"
+        ]
+      },
+      {
+        "id": "SM_HD_set_gable_base_l",
+        "dims_m": [
+          0.36,
+          8.0,
+          3.5999999
+        ],
+        "tris": 988,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_gable_base_l.lower",
+          "SM_HD_set_gable_base_l.upper"
+        ]
+      },
+      {
+        "id": "SM_HD_set_gable_l",
+        "dims_m": [
+          0.36,
+          8.0,
+          3.5999999
+        ],
+        "tris": 988,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_gable_l.lower",
+          "SM_HD_set_gable_l.upper"
+        ]
+      },
+      {
+        "id": "SM_HD_set_gable_base_r",
+        "dims_m": [
+          0.36,
+          8.0,
+          3.5999999
+        ],
+        "tris": 988,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_gable_base_r.lower",
+          "SM_HD_set_gable_base_r.upper"
+        ]
+      },
+      {
+        "id": "SM_HD_set_gable_r",
+        "dims_m": [
+          0.36,
+          8.0,
+          3.5999999
+        ],
+        "tris": 988,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_gable_r.lower",
+          "SM_HD_set_gable_r.upper"
+        ]
+      },
+      {
+        "id": "SM_HD_set_rainpipe_l",
+        "dims_m": [
+          0.477,
+          0.174,
+          15.4099994
+        ],
+        "tris": 4628,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_rainpipe_l.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_set_rainpipe_r",
+        "dims_m": [
+          0.477,
+          0.174,
+          15.4099994
+        ],
+        "tris": 4628,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_rainpipe_r.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_set_floor",
+        "dims_m": [
+          16.0,
+          6.4999999,
+          0.13
+        ],
+        "tris": 2200,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_floor.top"
+        ]
+      },
+      {
+        "id": "SM_HD_set_pavement",
+        "dims_m": [
+          19.1949998,
+          11.625,
+          0.1783
+        ],
+        "tris": 9516,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_pavement.base"
+        ]
+      },
+      {
+        "id": "SM_HD_set_stacks",
+        "dims_m": [
+          4.1563999,
+          4.6600001,
+          2.9457998
+        ],
+        "tris": 49122,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_set_stacks.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_002",
+        "dims_m": [
+          0.3700008,
+          0.012,
+          0.145
+        ],
+        "tris": 524,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_002.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_004",
+        "dims_m": [
+          1.3299999,
+          0.012,
+          0.1800001
+        ],
+        "tris": 2896,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_004.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_003",
+        "dims_m": [
+          1.33,
+          0.012,
+          0.1800001
+        ],
+        "tris": 2448,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_003.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_006",
+        "dims_m": [
+          0.012,
+          4.5999999,
+          0.9200001
+        ],
+        "tris": 2540,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_006.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_001",
+        "dims_m": [
+          1.6900001,
+          0.012,
+          0.1889999
+        ],
+        "tris": 4420,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_001.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_008",
+        "dims_m": [
+          0.012,
+          3.2599998,
+          0.46
+        ],
+        "tris": 2600,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_008.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_005",
+        "dims_m": [
+          0.012,
+          5.3399997,
+          0.96
+        ],
+        "tris": 2364,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_005.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_007",
+        "dims_m": [
+          0.012,
+          5.3499999,
+          0.9000001
+        ],
+        "tris": 3688,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_007.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_letter_000",
+        "dims_m": [
+          0.9400005,
+          0.0120001,
+          0.171
+        ],
+        "tris": 2032,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_letter_000.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_brasserie",
+        "dims_m": [
+          4.0,
+          0.47,
+          3.5999999
+        ],
+        "tris": 23112,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_brasserie.in",
+          "SM_HD_cafe_brasserie.out",
+          "SM_HD_cafe_brasserie.foot",
+          "SM_HD_cafe_brasserie.head"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_buffet",
+        "dims_m": [
+          4.0,
+          2.5981679,
+          3.4429998
+        ],
+        "tris": 16746,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_buffet.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_canopy",
+        "dims_m": [
+          7.0602002,
+          1.7649,
+          1.0283573
+        ],
+        "tris": 5092,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_canopy.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_chimney",
+        "dims_m": [
+          1.5999999,
+          0.93,
+          3.25
+        ],
+        "tris": 1456,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_chimney.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_corner",
+        "dims_m": [
+          0.89,
+          0.85,
+          10.5782001
+        ],
+        "tris": 4810,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_corner.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_corner_r",
+        "dims_m": [
+          0.89,
+          0.85,
+          10.5782001
+        ],
+        "tris": 4810,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_corner_r.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_crown",
+        "dims_m": [
+          17.8199998,
+          13.42,
+          1.339988
+        ],
+        "tris": 2784,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_crown.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_door",
+        "dims_m": [
+          4.0,
+          0.723043,
+          3.6149999
+        ],
+        "tris": 27104,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_door.in",
+          "SM_HD_cafe_door.out",
+          "SM_HD_cafe_door.foot",
+          "SM_HD_cafe_door.head"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_floor_oak",
+        "dims_m": [
+          16.0,
+          11.88,
+          0.16
+        ],
+        "tris": 2488,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_floor_oak.base"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_floor_rib",
+        "dims_m": [
+          16.0,
+          11.88,
+          0.16
+        ],
+        "tris": 2488,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_floor_rib.base"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_fan",
+        "dims_m": [
+          0.76,
+          0.4001,
+          0.6984975
+        ],
+        "tris": 1256,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_fan.mount"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_frieze",
+        "dims_m": [
+          3.9449998,
+          0.1861623,
+          0.572
+        ],
+        "tris": 8904,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_frieze.in",
+          "SM_HD_cafe_frieze.out",
+          "SM_HD_cafe_frieze.bracket_0",
+          "SM_HD_cafe_frieze.bracket_1",
+          "SM_HD_cafe_frieze.bracket_2",
+          "SM_HD_cafe_frieze.bracket_3"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_gooseneck",
+        "dims_m": [
+          1.8099999,
+          0.494,
+          4.1324999
+        ],
+        "tris": 6016,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_gooseneck.mast"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_herb",
+        "dims_m": [
+          0.9190794,
+          0.5790793,
+          1.0985355
+        ],
+        "tris": 13492,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_herb.base"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_lift_core",
+        "dims_m": [
+          4.0,
+          0.2,
+          3.5999999
+        ],
+        "tris": 64,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_lift_core.in",
+          "SM_HD_cafe_lift_core.out",
+          "SM_HD_cafe_lift_core.foot",
+          "SM_HD_cafe_lift_core.head",
+          "SM_HD_cafe_lift_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_lift_fit",
+        "dims_m": [
+          2.04,
+          0.886,
+          2.7926686
+        ],
+        "tris": 2192,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_lift_fit.opening",
+          "SM_HD_cafe_lift_fit.lining",
+          "SM_HD_cafe_lift_fit.fan"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_party",
+        "dims_m": [
+          4.0,
+          0.235,
+          3.5999999
+        ],
+        "tris": 780,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_party.in",
+          "SM_HD_cafe_party.out",
+          "SM_HD_cafe_party.foot",
+          "SM_HD_cafe_party.head"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_rainpipe",
+        "dims_m": [
+          0.24,
+          0.24,
+          10.5599999
+        ],
+        "tris": 3596,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_rainpipe.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_shade_0",
+        "dims_m": [
+          1.6,
+          0.09,
+          0.431
+        ],
+        "tris": 420,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_shade_0.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_shade_1",
+        "dims_m": [
+          1.6,
+          0.09,
+          0.855
+        ],
+        "tris": 804,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_shade_1.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_shade_2",
+        "dims_m": [
+          1.6,
+          0.09,
+          1.3319999
+        ],
+        "tris": 1236,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_shade_2.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_shade_3",
+        "dims_m": [
+          1.4899999,
+          0.0272,
+          2.02
+        ],
+        "tris": 1312,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_shade_3.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_sidewalk",
+        "dims_m": [
+          19.22,
+          16.22,
+          0.1779
+        ],
+        "tris": 17176,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_sidewalk.base"
+        ]
+      },
+      {
+        "id": "SM_HD_cafe_terrace",
+        "dims_m": [
+          1.78,
+          0.616631,
+          0.8054
+        ],
+        "tris": 3512,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_cafe_terrace.base"
+        ]
+      },
+      {
+        "id": "SM_HD_stone_attic",
+        "dims_m": [
+          4.0,
+          0.92,
+          1.339988
+        ],
+        "tris": 12436,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_stone_attic.in",
+          "SM_HD_stone_attic.out",
+          "SM_HD_stone_attic.lower",
+          "SM_HD_stone_attic.lower_end",
+          "SM_HD_stone_attic.bracket_0",
+          "SM_HD_stone_attic.bracket_1",
+          "SM_HD_stone_attic.bracket_2",
+          "SM_HD_stone_attic.bracket_3"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_arch_core",
+        "dims_m": [
+          4.0,
+          0.2,
+          3.5999999
+        ],
+        "tris": 328,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_arch_core.in",
+          "SM_HD_spring_arch_core.out",
+          "SM_HD_spring_arch_core.foot",
+          "SM_HD_spring_arch_core.head",
+          "SM_HD_spring_arch_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_arch_fit",
+        "dims_m": [
+          3.08,
+          0.483,
+          3.1199999
+        ],
+        "tris": 15136,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_arch_fit.opening",
+          "SM_HD_spring_arch_fit.lining",
+          "SM_HD_spring_arch_fit.key"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_arch_lining0",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 3608,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_arch_lining0.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_arch_lining1",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 5008,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_arch_lining1.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_arch_lining2",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 1464,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_arch_lining2.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_atelier",
+        "dims_m": [
+          4.0,
+          3.25,
+          3.6399999
+        ],
+        "tris": 43524,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_atelier.in",
+          "SM_HD_spring_atelier.out",
+          "SM_HD_spring_atelier.foot",
+          "SM_HD_spring_atelier.head"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_drum",
+        "dims_m": [
+          0.62,
+          0.23522,
+          2.7600001
+        ],
+        "tris": 3682,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_drum.foot",
+          "SM_HD_spring_drum.head"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_flank_base_core",
+        "dims_m": [
+          4.0,
+          0.3,
+          3.5999999
+        ],
+        "tris": 64,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_flank_base_core.in",
+          "SM_HD_spring_flank_base_core.out",
+          "SM_HD_spring_flank_base_core.foot",
+          "SM_HD_spring_flank_base_core.head",
+          "SM_HD_spring_flank_base_core.opening",
+          "SM_HD_spring_flank_base_core.trim"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_flank_base_fit",
+        "dims_m": [
+          1.66,
+          0.526,
+          2.14
+        ],
+        "tris": 3848,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_flank_base_fit.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_flank_upper_core",
+        "dims_m": [
+          4.0,
+          0.3,
+          3.5999999
+        ],
+        "tris": 64,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_flank_upper_core.in",
+          "SM_HD_spring_flank_upper_core.out",
+          "SM_HD_spring_flank_upper_core.foot",
+          "SM_HD_spring_flank_upper_core.head",
+          "SM_HD_spring_flank_upper_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_flank_upper_fit",
+        "dims_m": [
+          1.66,
+          0.526,
+          2.41
+        ],
+        "tris": 2644,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_flank_upper_fit.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_flatroof",
+        "dims_m": [
+          16.6399997,
+          8.0,
+          1.335
+        ],
+        "tris": 1992,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_flatroof.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_hall",
+        "dims_m": [
+          4.0,
+          3.25,
+          3.6399999
+        ],
+        "tris": 31220,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_hall.in",
+          "SM_HD_spring_hall.out",
+          "SM_HD_spring_hall.foot",
+          "SM_HD_spring_hall.head"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_rear_base_fit",
+        "dims_m": [
+          1.66,
+          0.526,
+          2.14
+        ],
+        "tris": 3928,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_rear_base_fit.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_rear_upper_fit",
+        "dims_m": [
+          1.66,
+          0.526,
+          2.41
+        ],
+        "tris": 2740,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_rear_upper_fit.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_rwp",
+        "dims_m": [
+          0.31,
+          0.3864,
+          18.7700005
+        ],
+        "tris": 6780,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_rwp.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_tall_core",
+        "dims_m": [
+          4.0,
+          0.2,
+          3.5999999
+        ],
+        "tris": 328,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_tall_core.in",
+          "SM_HD_spring_tall_core.out",
+          "SM_HD_spring_tall_core.foot",
+          "SM_HD_spring_tall_core.head",
+          "SM_HD_spring_tall_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_tall_fit",
+        "dims_m": [
+          3.08,
+          0.483,
+          3.1199999
+        ],
+        "tris": 15168,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_tall_fit.opening",
+          "SM_HD_spring_tall_fit.lining",
+          "SM_HD_spring_tall_fit.key"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_tall_lining0",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 3608,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_tall_lining0.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_tall_lining1",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 5008,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_tall_lining1.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_tall_lining2",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          2.47
+        ],
+        "tris": 1464,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_tall_lining2.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_temple_core",
+        "dims_m": [
+          4.0,
+          0.2,
+          3.5999999
+        ],
+        "tris": 328,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_temple_core.in",
+          "SM_HD_spring_temple_core.out",
+          "SM_HD_spring_temple_core.foot",
+          "SM_HD_spring_temple_core.head",
+          "SM_HD_spring_temple_core.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_temple_fit",
+        "dims_m": [
+          3.1199999,
+          0.483,
+          3.1899999
+        ],
+        "tris": 21006,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_temple_fit.opening",
+          "SM_HD_spring_temple_fit.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_temple_lining0",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          1.9856598
+        ],
+        "tris": 3608,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_temple_lining0.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_temple_lining1",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          1.9856598
+        ],
+        "tris": 5008,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_temple_lining1.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_temple_lining2",
+        "dims_m": [
+          2.1999999,
+          0.2015,
+          1.9856598
+        ],
+        "tris": 1464,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_temple_lining2.lining"
+        ]
+      },
+      {
+        "id": "SM_HD_spring_window",
+        "dims_m": [
+          4.0,
+          2.03,
+          3.5999999
+        ],
+        "tris": 45650,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_spring_window.in",
+          "SM_HD_spring_window.out",
+          "SM_HD_spring_window.foot",
+          "SM_HD_spring_window.head"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_civiccapital",
+        "dims_m": [
+          1.36,
+          1.29,
+          1.1799999
+        ],
+        "tris": 76844,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_civiccapital.foot",
+          "SM_HD_orn_civiccapital.head"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_eagle",
+        "dims_m": [
+          2.4000001,
+          0.49,
+          1.245
+        ],
+        "tris": 83516,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_eagle.seat"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_lion",
+        "dims_m": [
+          1.04,
+          2.4599928,
+          1.45
+        ],
+        "tris": 70366,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_lion.base"
+        ]
+      },
+      {
+        "id": "SM_HD_orn_lion_r",
+        "dims_m": [
+          1.04,
+          2.4599928,
+          1.45
+        ],
+        "tris": 70366,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_orn_lion_r.base"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_civic_fan",
+        "dims_m": [
+          3.7360001,
+          1.3609999,
+          5.2059999
+        ],
+        "tris": 23348,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_civic_fan.opening",
+          "SM_HD_hd_civic_fan.pediment"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_civic_plinth",
+        "dims_m": [
+          1.48,
+          2.76,
+          1.1899999
+        ],
+        "tris": 1068,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_civic_plinth.base",
+          "SM_HD_hd_civic_plinth.seat"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_civic_shaft",
+        "dims_m": [
+          1.26,
+          1.26,
+          6.0159998
+        ],
+        "tris": 15276,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_civic_shaft.foot",
+          "SM_HD_hd_civic_shaft.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_arcade_300",
+        "dims_m": [
+          3.0,
+          0.996,
+          4.96
+        ],
+        "tris": 8048,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_arcade_300.in",
+          "SM_HD_hd_lib_arcade_300.out",
+          "SM_HD_hd_lib_arcade_300.foot",
+          "SM_HD_hd_lib_arcade_300.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_arcade_330",
+        "dims_m": [
+          3.3,
+          0.996,
+          4.96
+        ],
+        "tris": 8048,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_arcade_330.in",
+          "SM_HD_hd_lib_arcade_330.out",
+          "SM_HD_hd_lib_arcade_330.foot",
+          "SM_HD_hd_lib_arcade_330.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_attic_320",
+        "dims_m": [
+          3.1999998,
+          0.816,
+          1.74
+        ],
+        "tris": 1716,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_attic_320.in",
+          "SM_HD_hd_lib_attic_320.out",
+          "SM_HD_hd_lib_attic_320.foot",
+          "SM_HD_hd_lib_attic_320.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_attic_330",
+        "dims_m": [
+          3.3,
+          0.816,
+          1.74
+        ],
+        "tris": 1716,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_attic_330.in",
+          "SM_HD_hd_lib_attic_330.out",
+          "SM_HD_hd_lib_attic_330.foot",
+          "SM_HD_hd_lib_attic_330.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_cornice",
+        "dims_m": [
+          27.3587828,
+          16.5587823,
+          4.7189994
+        ],
+        "tris": 16104,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_cornice.column_0",
+          "SM_HD_hd_lib_cornice.column_1",
+          "SM_HD_hd_lib_cornice.column_2",
+          "SM_HD_hd_lib_cornice.column_3",
+          "SM_HD_hd_lib_cornice.column_4",
+          "SM_HD_hd_lib_cornice.column_5"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_court",
+        "dims_m": [
+          30.9200001,
+          21.5299997,
+          0.1791
+        ],
+        "tris": 16900,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_court.base"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_dentil",
+        "dims_m": [
+          1.5475,
+          0.31,
+          0.3199997
+        ],
+        "tris": 1328,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_dentil.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_dentil_end",
+        "dims_m": [
+          1.1149998,
+          0.1488999,
+          0.1499996
+        ],
+        "tris": 888,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_dentil_end.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_eaglet",
+        "dims_m": [
+          2.52,
+          0.54,
+          0.4899998
+        ],
+        "tris": 852,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_eaglet.seat"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_pediment",
+        "dims_m": [
+          2.6599998,
+          0.34,
+          0.5796869
+        ],
+        "tris": 2344,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_pediment.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_inscription",
+        "dims_m": [
+          6.1562617,
+          0.0155433,
+          0.25
+        ],
+        "tris": 7056,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_inscription.wall"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_portal",
+        "dims_m": [
+          5.48,
+          1.82,
+          7.187
+        ],
+        "tris": 23150,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_portal.in",
+          "SM_HD_hd_lib_portal.out",
+          "SM_HD_hd_lib_portal.opening",
+          "SM_HD_hd_lib_portal.foot"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_reading",
+        "dims_m": [
+          3.78,
+          1.6599999,
+          6.8099997
+        ],
+        "tris": 27228,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_reading.opening"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_study_300",
+        "dims_m": [
+          3.0,
+          0.816,
+          2.227
+        ],
+        "tris": 1716,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_study_300.in",
+          "SM_HD_hd_lib_study_300.out",
+          "SM_HD_hd_lib_study_300.foot",
+          "SM_HD_hd_lib_study_300.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_study_330",
+        "dims_m": [
+          3.3,
+          0.816,
+          2.227
+        ],
+        "tris": 1716,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_study_330.in",
+          "SM_HD_hd_lib_study_330.out",
+          "SM_HD_hd_lib_study_330.foot",
+          "SM_HD_hd_lib_study_330.head"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_stylobate",
+        "dims_m": [
+          26.7600002,
+          18.5539989,
+          1.8667999
+        ],
+        "tris": 13132,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_stylobate.base",
+          "SM_HD_hd_lib_stylobate.column_0",
+          "SM_HD_hd_lib_stylobate.column_1",
+          "SM_HD_hd_lib_stylobate.column_2",
+          "SM_HD_hd_lib_stylobate.column_3",
+          "SM_HD_hd_lib_stylobate.column_4",
+          "SM_HD_hd_lib_stylobate.column_5",
+          "SM_HD_hd_lib_stylobate.front_0",
+          "SM_HD_hd_lib_stylobate.front_1",
+          "SM_HD_hd_lib_stylobate.front_2",
+          "SM_HD_hd_lib_stylobate.front_3",
+          "SM_HD_hd_lib_stylobate.front_4"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_wreath",
+        "dims_m": [
+          4.98,
+          1.9428001,
+          7.187
+        ],
+        "tris": 21634,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_wreath.in",
+          "SM_HD_hd_lib_wreath.out",
+          "SM_HD_hd_lib_wreath.foot"
+        ]
+      },
+      {
+        "id": "SM_HD_hd_lib_wreath_w",
+        "dims_m": [
+          4.98,
+          1.9428001,
+          7.187
+        ],
+        "tris": 21634,
+        "meshes": 1,
+        "connectors": [
+          "SM_HD_hd_lib_wreath_w.in",
+          "SM_HD_hd_lib_wreath_w.out",
+          "SM_HD_hd_lib_wreath_w.foot"
+        ]
+      }
+    ],
+    "tris": 1596552,
+    "materials": [
+      "MI_HD_Brick",
+      "MI_HD_Capital",
+      "MI_HD_CivicCapital",
+      "MI_HD_Corbel",
+      "MI_HD_Eagle",
+      "MI_HD_Hydrant",
+      "MI_HD_Keystone",
+      "MI_HD_LampBase",
+      "MI_HD_Lion",
+      "MI_HD_Stone",
+      "MI_HD_Trim",
+      "MI_HD_Urn",
+      "M_HD_CylinderGlass",
+      "M_HD_Opal"
+    ],
+    "contract": "kits/hudson/kit.md",
+    "path": "kits/hudson/hudson.blend",
+    "catalog": "kits/hudson/catalog.json",
+    "thumbnail": "kits/hudson/thumbs/bookshop.png"
+  }
+]

@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict');
+const web='../../Scripts/LevelControl/Web/';
+const R=require(web+'city_recipe.js'),A=require(web+'city_plan_ai.js'),P=require(web+'city_plan.js'),
+      G=require(web+'city_gray.js'),C=require(web+'city_program.js');
+const c=require('./plan_fixture.json'),b=R.scan([c])[0],s=R.init(b,[c]),ctx=P.context(s,1,R.solve(s));
+const q=G.options(ctx,'展厅、2个展销区、体验区、库房、营业厅、收银区、休息室、仓库、试衣间，通道1.8米')[0];
+const before=JSON.stringify(q.level),t=q.level.rooms.find(r=>r.name==='体验区'),[w1,w2]=q.level.walls;
+const key=w1.id+'/'+w1.doors[0].id;
+const edit=(op,id,cm=0,text='')=>({op,id,cm,text});
+const revise=(...edits)=>A.refine(ctx,q,{edits});
+assert.deepEqual(A.instant(q.level,'只把体验区改成木地板，不改动任何其他区域或墙门。'),[edit('zone',t.id,0,'wood')]);
+assert.deepEqual(A.instant(q.level,'把展销区改成石材'),[]);
+assert.deepEqual(A.instant(q.level,'体验区换木地板，库房门向右移 20 cm'),[]);
+const material=revise(edit('zone',t.id,0,'wood'));
+assert.deepEqual(material.level.walls,q.level.walls);
+assert.deepEqual(material.level.rooms,q.level.rooms.map(r=>r.id===t.id?{...r,zone:'wood'}:r));
+assert.equal(material.metrics.doors,4);
+const n=revise(edit('door',key,15),edit('shiftWall',w2.id,10),edit('finish',w1.id,0,'oak'));
+assert.equal(n.level.walls[0].doors[0].offsetCm,w1.doors[0].offsetCm+15);
+assert.equal(n.level.walls[1].a[0],w2.a[0]+10);assert.equal(n.level.walls[0].finish,'oak');assert(n.lines.length);
+const x=R.compose(b,[c],{...s,plan:P.update(null,n.level)},R.solve({...s,plan:P.update(null,n.level)}));R.validate(x);
+assert.throws(()=>revise(edit('name',t.id,0,'改过的名称'),edit('moveY',t.id,17000)),/越过|越界/);
+assert.throws(()=>revise(edit('zone',t.id,0,'<script>')),/灰空间/);
+assert.throws(()=>revise(edit('width',key,50)),/门净宽/);
+assert.throws(()=>revise(edit('door',key,300)),/门洞/);
+assert.throws(()=>revise(edit('moveX','missing',200)),/灰空间/);
+assert.throws(()=>revise(edit('run','cmd')),/不支持/);
+assert.throws(()=>revise(...Array(17).fill(edit('name',t.id,0,'展台'))),/16/);
+assert.equal(JSON.stringify(q.level),before);
+assert.equal(C.parse('展厅、体验区。体验区用石材。').rooms.length,2);
+assert(G.options(ctx,'展厅35㎡')[0].rows[0].net<46);
+console.log('PASS room operations · move, shift, finish, atomic validation, explicit area');
+

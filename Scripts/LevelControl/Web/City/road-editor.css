@@ -1,0 +1,84 @@
+/* 道路工具和建筑工作区共用顶栏、画布、主题色与历史按钮。 */
+.editingRoads aside:not(#roadInspector),.editingRoads .legend{display:none}
+.editingRoads #canvas{grid-template-rows:38px 46px minmax(0,1fr) 60px 37px}
+#roadDock{display:flex;align-items:center;justify-content:center;background:var(--ink2);color:white;gap:5px;padding:6px 10px;overflow-x:auto}
+#roadDock>b{white-space:nowrap;font-size:12px;margin-right:10px}
+#roadDock button{height:46px;gap:9px;flex-shrink:0;color:#fafafa;background:#414446;border:1px solid #55595b;font-size:12px;padding:4px 12px}
+#roadDock button[data-quick]{min-width:114px;justify-content:flex-start}
+#roadDock button:hover{background:#585d60}
+#roadDock button[aria-pressed=true]{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+#roadDock #quickRemove[aria-pressed=true]{background:#b93e1d;border-color:#ff865e;color:white}
+#roadDock svg:not(.icon){width:48px;height:34px}
+#roadDock small{display:block;font:12px var(--mono);text-align:left}
+#roadDock i{height:29px;border-left:1px solid #6b6d70;margin:0 5px}
+#pcgState{font:12px var(--mono);color:var(--muted)}
+#roadAutoLabel{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer;font-size:12px}
+#roadAutoLabel:has(input:disabled){cursor:default;color:var(--muted)}
+#roadAuto{margin:0;accent-color:var(--ink)}
+@media(max-width:820px){.editingRoads #viewName{display:none}}
+@media(max-width:720px){#workspace.editingRoads{grid-template-rows:44px minmax(400px,65vw) auto}}
+@media(max-width:1160px){#roadDock>b{display:none}#roadDock button{padding:4px 8px}#roadDock button[data-quick]{min-width:96px}#roadDock svg:not(.icon){width:36px}}
+@media(max-width:940px){#roadDock{justify-content:flex-start}#roadDock button[data-quick]{min-width:62px;justify-content:center}#roadDock svg:not(.icon){display:none}}
+.editingRoads #scene{cursor:crosshair}
+.editingRoads #scene[data-mode=move]{cursor:default}
+.editingRoads #scene[data-mode=move] [data-road-index]{cursor:move}
+.editingRoads #scene [data-area],.editingRoads #scene [data-item]{pointer-events:none}
+.roadLayer.hideFurniture [data-furniture]{display:none}
+#roadBar{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--rule);padding:6px 10px;overflow-x:auto}
+#roadBar button{border:none;padding:6px 10px;gap:5px}
+#roadBar #endRoad{border:1px solid var(--rule);font-size:12px;margin-left:4px}
+#roadBar label,.roadFlags label,#markingFields label{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px}
+#roadBar input,.roadGroup input[type=checkbox]{accent-color:var(--ink);margin:1px 3px}
+#roadBar label{margin:0 4px}
+#roadOverlay,#roadScale{position:absolute;bottom:15px;pointer-events:none;font:12px var(--mono)}
+#roadOverlay{left:14px;display:flex;box-shadow:0 2px 4px #0002;background:var(--ink);color:white;clip-path:var(--cut)}
+#roadOverlay>*{padding:7px 12px}
+#roadOverlay b{color:var(--signal);border-right:1px solid #555}
+#roadScale{right:20px;text-align:center;background:#ffffffca;border:solid currentColor;border-width:0 2px 2px;padding:2px 0;color:#283638}
+#roadState{font-size:12px;font-weight:bold}
+#roadState:before{content:'';display:inline-block;width:8px;height:8px;background:var(--signal);margin-right:6px}
+#roadInspector .roadGroup{padding:11px 0}
+#roadInspector button{font-size:12px}
+.roadActions,.roadGrid{display:flex;gap:5px;margin-top:8px}
+.roadActions button{flex:1;padding:6px 4px}
+.roadActions button#roadConvert{flex:1.7}
+.roadActions button#roadDelete:enabled{color:#973d12}
+#roadList{margin-top:9px}
+#roadList select{flex:1;height:32px;font-weight:600}
+.roadGroup select{padding:4px 6px;font:inherit;background:#f0f1f2;border:1px solid var(--rule);min-width:0}
+#roadSection{margin-top:10px;display:flex;align-items:stretch;background:#dbdbce;color:#191a1a;min-height:32px}
+#roadSection span{display:grid;place-items:center;font:600 12px var(--mono)}
+.strip2{background:var(--ink2);color:var(--signal)}
+.strip1,.strip3{background:#b87b60;color:white}
+.roadGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.roadGrid label{display:flex;align-items:stretch;flex-direction:column;gap:3px;color:#50565a;font-size:12px}
+.roadGrid input[type=number]{width:100%;padding:5px 6px;text-align:left;color:var(--ink)}
+.roadGrid input:invalid,#markingFields input:invalid{outline:1px solid var(--orange)}
+.roadFlags{margin-top:10px;gap:5px}
+.roadGroup details{border-bottom:1px solid #e2e3e4;padding:8px 0}
+.roadGroup details:last-child{border:none;padding-bottom:1px}
+.roadGroup summary{cursor:pointer;list-style:none;font-weight:600}
+.roadGroup summary:after{content:'＋';float:right;font-family:var(--mono)}
+.roadGroup details[open] summary:after{content:'−'}
+.roadGroup details[open] summary{margin-bottom:9px}
+.roadGroup .row+label,#rulesOpen{margin-top:10px}
+#markingFields>.row{margin-top:6px}
+#roadFooter{border-top:1px solid var(--rule);padding:9px 15px 13px;font-size:12px}
+#roadMessage{margin-top:6px;line-height:1.6;max-height:74px;overflow:auto;background:#f1f3f3;padding:7px 9px;border-left:3px solid #8c9695}
+#roadMessage.bad{background:#fff3df;color:var(--orange);border-color:var(--orange)}
+#roadReview{padding-left:0;padding-right:0}
+#roadJSON{width:100%;min-height:50vh;resize:vertical;font:13px/1.45 var(--mono);padding:12px;background:#f5f7f7;margin:12px 0}
+#jsonError{color:var(--orange)}
+#landRows,#slopeNote,#presetOptions p,.roadGroup details p{margin-top:9px;color:var(--muted);font-size:12px}
+#presetOptions{padding:3px 9px 10px;background:#f3f5f6;margin-top:7px}
+#presetOptions button[data-preset]{display:flex;flex-direction:column;font-size:11px}
+#presetOptions svg{width:47px;height:38px}
+#placeRoads{width:100%;margin-top:10px}
+#roadInspector .scroll{flex:1;min-height:0}
+#roadInspector .title{position:sticky;top:0;z-index:2}
+#dialog{max-height:85vh;overflow-y:auto}
+#dialog td{overflow-wrap:anywhere}
+@media(max-width:1190px){#roadBar button{padding:6px 8px}#roadBar label{margin:0}.crumb{display:none}}
+@media(max-width:1010px){#roadBar button .icon{display:none}#roadBar{gap:1px}#roadBar button{padding:6px}#roadBar #endRoad{padding:4px}#views button{padding:0 9px}}
+@media(max-width:900px){#projects,header>.divider{display:none}}
+@media(max-width:720px){.editingRoads #canvas{grid-template-rows:32px 42px minmax(0,1fr) 54px 32px}.editingRoads #roadInspector .scroll{overflow:visible}#roadOverlay{bottom:6px;left:6px;font-size:10px}#roadScale{bottom:6px;right:6px}#roadBar{padding:5px}#roadBar button{padding:4px 7px}}

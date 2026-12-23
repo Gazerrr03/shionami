@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type": "Feature", "properties": {"layer":"MAIN", "name":"West"}, "geometry": {"type":"LineString","coordinates":[[121.4682,31.235],[121.469,31.235]]}},
+    {"type": "Feature", "properties": {"layer":"MAIN", "name":"East"}, "geometry": {"type":"LineString","coordinates":[[121.469,31.235],[121.4698,31.235]]}},
+    {"type": "Feature", "properties": {"layer":"SIDE", "name":"North"}, "geometry": {"type":"LineString","coordinates":[[121.469,31.235],[121.469,31.23565]]}}
+  ]
+}

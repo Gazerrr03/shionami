@@ -1,0 +1,59 @@
+#streetRecognition, #markingStyle {
+  margin: 8px 0;
+  border: solid #d1d5d6;
+  border-width: 1px 0;
+  background: #f6f7f7;
+  color: #23282c;
+  font-size: 12px;
+}
+#streetRecognition summary, #markingStyle summary {
+  cursor: pointer;
+  padding: 9px 7px;
+  font-weight: 700;
+}
+#streetRecognition summary small {
+  float: right;
+  font: 10px/16px Consolas,monospace;
+  color: #5b666e;
+  letter-spacing: 1px;
+}
+#streetRecognition[open] summary, #markingStyle[open] summary {
+  background: #24292d;
+  color: #fff;
+  box-shadow: inset 3px 0 #ffe000;
+}
+#streetRecognition[open] summary small {color:#ffe000}
+#streetRecognition label, #roads #markingStyle label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+  min-height: 28px;
+  color: inherit;
+}
+#streetRecognition input, #markingStyle input {margin:0;accent-color:#202629}
+#streetRecognition input[type=checkbox], #markingStyle input[type=checkbox] {width:14px;height:14px}
+#streetRecognition > label {padding: 1px 7px}
+#streetRecognition #markThreshold {min-width:0;flex:1;height:18px;padding:0}
+#streetRecognition #markValue {width:37px;text-align:right;font:12px Consolas,monospace}
+#streetRecognition p {margin:5px 7px;overflow-wrap:anywhere;font-size:11px;line-height:1.5}
+#streetRecognition select {font-size:12px;min-width:0;width:100%;margin:0}
+#streetRecognition .markRow {display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px}
+#streetRecognition #markItems {height:106px;padding:0;overflow:auto;background:white}
+#streetRecognition #markItems option {padding:3px 5px}
+#streetRecognition #markItems option:checked {background:#ffe000;color:#14181c}
+#streetRecognition > small,#markingStyle small {display:block;color:#565e64;margin:4px 6px 8px;font-size:11px}
+#markingStyle fieldset {border:0;margin:0;padding:4px;min-width:0}
+#roads #markingStyle > label {margin:5px 7px}
+#markDirection {flex:1;min-width:0;font-size:12px}
+#markingStyle fieldset:disabled {opacity:.56}
+#markingStyle fieldset > div {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 68px 14px;
+  align-items:center;
+  gap:4px;
+  margin:3px;
+}
+#markingStyle input[type=number] {height:27px;min-width:0;width:100%;padding:4px;font:13px Consolas,monospace}
+#originalRoads {margin-bottom:8px}

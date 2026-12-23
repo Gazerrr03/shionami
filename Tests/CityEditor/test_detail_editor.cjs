@@ -1,0 +1,43 @@
+const {run,read,assert,fs,path}=require('./workbench_v4.cjs');
+const key='rain/architecture/far/skystack/body';
+const seed=read('Examples/RainCrossing.json');
+run('DetailWeb',{scene:seed},async({p,root,frame,shot,ready,load,prompts})=>{
+  const click=async sel=>{await p.click(sel);await frame();};
+  const open=async()=>{await p.evaluate(id=>CityEditor.openByAnchor(id),key);await p.waitForSelector('#cityEditor[open]');};
+  const save=async()=>{await click('#ceSave');await p.waitForFunction(()=>!$('cityEditor').open&&!pending);await ready();};
+  async function receive(name,mode){
+    await p.selectOption('[data-mi=mode]','auto');
+    await p.setInputFiles('#ceMassFile','Examples/P1Detail/'+name+'.obj');
+    await p.waitForSelector('#ceDetailReview[data-detail='+mode+']',{timeout:36000});
+    await p.waitForFunction(()=>!$('ceSave').disabled&&!$('ceMassFile').disabled);
+    await frame();
+  }
+  await open();
+  if(await p.locator('[data-set=priority][data-value=P1][aria-pressed=false]').count())await click('#cityEditor [data-set=priority][data-value=P1]');
+  if(await p.locator('#ceMassGo').count())await click('#ceMassGo');
+  await receive('CanopyOverlay','overlay');
+  await p.locator('#ceDetailReview').scrollIntoViewIfNeeded();
+  assert(await p.locator('#ceAccessGo').count());await shot('Overlay');
+  await receive('CornerShop','complete');await p.locator('#ceDetailReview').scrollIntoViewIfNeeded();
+  assert.equal(await p.locator('#ceAccessGo').count(),0);
+  assert.equal(await p.locator('#ceModel').getAttribute('data-triangles'),'1280');
+  await shot('Complete');await click('#ceUndo');assert(await p.locator('#ceAccessGo').count());
+  await click('#ceRedo');await save();
+  const c=load().objects[key];assert.equal(c.cityDetail.mode,'complete');
+  assert.equal(JSON.parse(c.cityModules).length,1);assert.equal(c.cityMassing.levelsCm.length,3);
+  fs.writeFileSync(path.join(root,'Building.json'),JSON.stringify(c));
+  await p.reload();await ready();await open();await p.waitForSelector('#ceDetailReview');
+  await p.waitForFunction(()=>$('ceModel').dataset.triangles==='1280');
+  await p.selectOption('#ceFloor','1');await shot('FloorOne');await p.selectOption('#ceFloor','0');await shot('Reopened');
+  assert(await p.isDisabled('#ceSave'));
+  await receive('CanopyOverlay','overlay');await save();
+  const alt=load().objects[key];assert.equal(alt.cityDetail.mode,'overlay');assert(JSON.parse(alt.cityModules).length>10);
+  fs.writeFileSync(path.join(root,'OverlayBuilding.json'),JSON.stringify(alt));
+  await p.reload();await ready();
+  await p.waitForFunction(()=>objects.get('rain/architecture/far/skystack/body').cityDetail.mode==='overlay');
+  await open();await p.waitForSelector('#ceDetailReview');
+  await p.waitForFunction(()=>+$('ceModel').dataset.triangles>164);
+  await click('#ceMassDetach');await save();
+  const detached=load().objects[key];assert(!detached.cityDetail&&!detached.cityMassing);
+  console.log('P1 detail browser OK',c.cityDetail.digest,alt.cityDetail.digest,prompts);
+}).catch(e=>{console.error(e);process.exitCode=1;});

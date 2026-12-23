@@ -1,0 +1,83 @@
+/* 图层只影响主视口的 SVG，不改试排和提交数据。 */
+.editingRoads #scene[data-hidden-layers~="buildings"] :is(.blockBuildings,[data-scene-layer="buildings"]),
+.editingRoads #scene[data-hidden-layers~="parcels"] [data-scene-layer="parcels"],
+.editingRoads #scene[data-hidden-layers~="ground"] [data-scene-layer="ground"],
+.editingRoads #scene[data-hidden-layers~="greenery"] [data-scene-layer="greenery"],
+.editingRoads #scene[data-hidden-layers~="roads"] :is([data-scene-layer="roads"],[data-road]),
+.editingRoads #scene[data-hidden-layers~="fixtures"] [data-scene-layer="fixtures"],
+.editingRoads #scene[data-hidden-layers~="shadows"] [data-scene-layer="shadows"],
+.editingRoads #scene[data-hidden-layers~="labels"] :is([data-scene-layer="labels"],.blockGround text,.blockBuildings text,[data-height-label]){display:none}
+#canvas{position:relative}
+#workspace:not(.editingRoads) :is(#sceneTools,#scenePanel){display:none}
+#sceneTools{margin-left:auto;display:flex;align-items:center;gap:2px;flex-shrink:0}
+.editingRoads #sceneTools~#compare{margin-left:0}
+#sceneTools button{border:1px solid transparent;gap:4px;padding:4px 7px;position:relative}
+#sceneTools .icon,#scenePanel .icon{width:16px;height:16px;stroke-width:1.85}
+#sceneTools button:hover{background:#edf0f0}
+#sceneTools button[aria-expanded=true]{background:var(--ink);color:var(--signal);clip-path:var(--cut)}
+#sceneTools button.custom:after{content:'';width:6px;height:6px;background:var(--signal);border:1px solid var(--ink);position:absolute;right:1px;top:1px}
+#scenePanel{position:absolute;z-index:5;right:min(22%,226px);top:42px;width:min(348px,calc(100% - 16px));overflow:auto;max-height:calc(100% - 52px);background:#fff;border:1px solid var(--ink);box-shadow:0 8px 24px #15232232;color:var(--ink);font-size:13px}
+#scenePanel button{font-size:12px}
+#scenePanel [data-panel]{padding:12px 13px 0}
+#scenePanel .scenePanelTitle,#scenePanel .scenePanelFoot{display:flex;align-items:center;justify-content:space-between}
+#scenePanel .scenePanelTitle{height:40px;background:var(--ink);color:#fff;padding:0 8px 0 15px}
+#scenePanel h3:before{background:var(--signal)}
+#sceneClose{padding:4px;color:#fff;border:0;background:transparent}
+#sceneClose:hover{color:var(--signal);background:#343638}
+#scenePanel .scenePanelFoot{min-height:39px;border-top:1px solid var(--rule);margin-top:11px;color:var(--muted);font-size:12px}
+#scenePanel .scenePanelFoot .text{padding:3px 0 3px 6px;border:0}
+#scenePanel .scenePanelFoot .text:disabled{background:transparent;color:#8d9493}
+#sceneLayerList,#sceneBindList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px}
+#sceneLayerList button,#sceneBindList button{gap:8px;justify-content:flex-start;padding:8px 9px;min-width:0;min-height:35px;text-align:left}
+#sceneLayerList button{color:var(--muted);background:#f4f5f5;border-color:transparent;font-weight:500}
+#sceneLayerList button[aria-pressed=true]{color:var(--ink);border-color:#c8cfd0;font-weight:600;background:#fff}
+#sceneLayerList button:hover,#sceneBindList button:hover{border-color:#596062;background:#f0f3ee}
+#sceneLayerList button i{display:block;width:13px;height:13px;background:var(--swatch);border:1px solid #5e6b6b77}
+#sceneLayerList [data-layer=buildings]{--swatch:#e1e9e6}
+#sceneLayerList [data-layer=parcels]{--swatch:repeating-linear-gradient(-45deg,#f5f1dd 0 3px,#dccb9e 3px 4px)}
+#sceneLayerList [data-layer=roads]{--swatch:#858e91}
+#sceneLayerList [data-layer=fixtures]{--swatch:#34484b}
+#sceneLayerList [data-layer=greenery]{--swatch:#98bd94}
+#sceneLayerList [data-layer=ground]{--swatch:#d7e3c9}
+#sceneLayerList [data-layer=labels]{--swatch:#ffe300}
+#sceneLayerList [data-layer=shadows]{--swatch:linear-gradient(135deg,#fff 50%,#9eafaa 50%)}
+#sceneLayerList button[aria-pressed=false] i{filter:grayscale(1);opacity:.5}
+#sceneLayerList .icon{margin-left:auto}
+#sceneLayerList [aria-pressed=true] .icon:last-child,#sceneLayerList [aria-pressed=false] .icon:first-of-type{display:none}
+#sceneLayerList [aria-pressed=true] .icon{color:#2d4f49}
+#sceneBindList button{justify-content:space-between;padding:6px 10px}
+#sceneBindList kbd{font:600 13px var(--mono);min-width:24px;text-align:center;background:#f3f4f3;border:1px solid #c9cecf;border-bottom-width:2px}
+#sceneBindList .custom kbd{background:#fff4a4}
+#sceneBindList [aria-pressed=true]{background:var(--signal);border-color:var(--ink)}
+#sceneBindHint{margin-top:10px;color:var(--muted);font-size:12px;line-height:1.65}
+#sceneBindHint.error{color:var(--orange)}
+#scenePanel .sceneQuery{display:flex;align-items:center;gap:7px;padding-left:9px;background:#f4f5f5;border:1px solid #bcc2c3}
+#scenePanel .sceneQuery:focus-within{border-color:var(--ink);box-shadow:0 2px 0 var(--signal)}
+#sceneQuery{flex:1;padding:7px 8px 7px 0;border:0;outline:none;box-shadow:none;background:transparent;font-size:13px}
+#sceneFilters{display:flex;gap:1px;margin:10px 0}
+#sceneFilters button{padding:3px 6px;flex:1;border:0}
+#sceneFilters [aria-pressed=true]{background:var(--signal);color:var(--ink);clip-path:var(--cut)}
+#sceneMatches{overflow:auto;max-height:min(340px,calc(100dvh - 372px));min-height:52px;overscroll-behavior:contain;color:var(--muted);font-size:12px}
+#sceneMatches button{display:grid;grid-template-columns:auto minmax(0,1fr) 17px;grid-template-rows:auto auto;align-items:center;justify-items:start;width:100%;border:0;border-top:1px solid #e4e8e8;gap:2px 8px;text-align:left;padding:7px 8px 7px 10px;font-weight:400}
+#sceneMatches b{color:var(--ink);font-weight:700;font-size:13px}
+#sceneMatches span,#sceneMatches small{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sceneMatches small{grid-column:1/3;font:12px var(--mono)}
+#sceneMatches .icon{grid-row:1/3;grid-column:3;color:#60716f}
+#sceneMatches button[aria-selected=true]{background:#fff8cc;box-shadow:inset 3px 0 0 var(--signal)}
+#sceneMatches button:hover{background:#eff2ed;box-shadow:inset 3px 0 0 #709287}
+@media(max-width:1270px){
+ #sceneTools span{display:none}
+ #sceneTools button{padding:4px 6px}
+ #scenePanel{right:15%}
+}
+@media(max-width:1010px){
+ #canvas>.viewbar:first-child{gap:5px;padding:0 7px}
+ #sceneTools{gap:0}
+ #scenePanel{right:8px}
+}
+@media(max-width:760px){
+ #scenePanel{right:6px}
+ #sceneTools button{padding:3px}
+ #sceneLayerList,#sceneBindList{gap:4px}
+ #sceneFilters button{padding:4px}
+}

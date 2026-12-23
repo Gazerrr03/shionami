@@ -1,0 +1,108 @@
+/* 真实回传轮廓和执行端数据，隔离工作台中测试绘制、变更、求解、保存与重开。 */
+'use strict';
+const {run,read,assert,fs,path}=require('./workbench_v4.cjs');
+const R=require('../../Scripts/LevelControl/Web/city_recipe.js');
+const c=read(path.join(__dirname,'plan_fixture.json')),key=c.id,b=R.scan([c])[0],s=R.init(b,[c]);
+const loaded=R.compose(b,[c],s,R.solve(s));
+const viewport=process.argv.includes('--laptop')?{width:1280,height:780}:{width:1620,height:1000};
+run('IndoorV5'+viewport.width,{scene:{components:[loaded]}},async({p,root,frame,shot,ready,load,prompts})=>{
+  const click=async sel=>{await p.click(sel);await frame();};
+  const action=k=>click('[data-ip="'+k+'"]');
+  const tab=k=>click('#cityEditor [data-set="tab"][data-value="'+k+'"]');
+  const open=async()=>{
+    await p.evaluate(id=>CityEditor.openByAnchor(id),key);
+    await p.waitForSelector('#cityEditor[open]');await tab('plan');await p.waitForSelector('#ipSvg');
+  };
+  const loc=(x,y)=>p.evaluate(([x,y])=>{
+    const el=document.getElementById('ipSvg'),pt=el.createSVGPoint();pt.x=x;pt.y=-y;
+    const q=pt.matrixTransform(el.getScreenCTM());return [q.x,q.y];},[x,y]);
+  const at=async(x,y)=>{await p.mouse.click(...await loc(x,y));await frame();};
+  const stats=()=>p.textContent('.ip-stats');
+  const note=()=>p.textContent('#ipNote');
+  const field=async(sel,v)=>{await p.fill(sel,v);await p.press(sel,'Tab');await frame();};
+  const paint=key=>click('[data-ip-finish="'+key+'"]');
+  const choice=()=>p.getAttribute('#ipPaint [data-ip-finish][aria-pressed="true"]','data-ip-finish');
+  const layerPaint=async()=>{
+    if(!await p.locator('#ipLayerPaint[open]').count())await click('#ipLayerPaint summary');
+    assert.equal(await p.getAttribute('#ipPaint','data-mode'),'layer');
+  };
+  await open();
+  await action('wall');await paint('brick');await field('#ipHex','#AC624E');
+  await at(-450,250);await p.keyboard.down('Shift');await at(450,350);
+  await p.keyboard.up('Shift');await p.keyboard.press('Escape');await frame();
+  assert.match(await stats(),/1 段墙/,await note());
+  await at(-245,250);
+  assert.equal(await choice(),'brick');assert.equal(await p.inputValue('#ipHex'),'#AC624E');
+  await action('glass');assert.ok(await p.isDisabled('#ipTint'));assert.ok(await p.isDisabled('[data-ip-finish="oak"]'));
+  await action('glass');assert.equal(await choice(),'plaster');
+  // 落点在墙轴上侧 10 cm，避免像素取整使不同视口猜到相反的开门侧。
+  await action('door');await at(0,260);
+  assert.match(await stats(),/1 扇门/,await note());
+  await field('[data-ip-value=widthCm]','1.15');await action('hinge');await action('swing');
+  await p.mouse.move(...await loc(0,250));await p.mouse.down();await p.mouse.move(...await loc(120,250),{steps:5});await p.mouse.up();await frame();
+  await shot('Manual');
+  await click('#ceUndo');await click('#ceRedo');
+  await at(-245,250);await paint('oak');
+  const original=await p.inputValue('#ipHex');
+  await p.locator('#ipTint').evaluate(input=>{
+    for(const c of ['#875336','#784633','#b17a4c']){
+      input.value=c;input.dispatchEvent(new Event('input',{bubbles:true}));
+      if(!input.isConnected)throw Error('拖色时不应重建取色器');
+    }
+  });
+  assert.equal(await p.inputValue('#ipHex'),'#B17A4C');
+  assert.equal(await p.locator('[data-ip-sample]').first().getAttribute('stroke'),'#B17A4C');
+  await p.dispatchEvent('#ipTint','change');await frame();
+  await click('#ceUndo');await at(-245,250);
+  assert.equal(await p.inputValue('#ipHex'),original);
+  await click('#ceRedo');await at(-245,250);
+  assert.equal(await p.inputValue('#ipHex'),'#B17A4C');
+  await action('restore-color');assert.equal(await p.inputValue('#ipHex'),original);
+  await field('#ipHex','123ZZZ');assert.equal(await p.inputValue('#ipHex'),original);
+  assert.match(await note(),/六位/);
+  await field('#ipHex','b17a4c');assert.equal(await p.inputValue('#ipHex'),'#B17A4C');
+  await shot('WallPicker');
+  await p.selectOption('#ipFloor','2');await frame();await action('work');await action('brief');await action('generate');
+  assert.equal(await p.locator('[data-ip-mark]').count(),6,await note());
+  await action('opt1');await action('assign');assert.match(await note(),/方案 B/);
+  await p.locator('[data-ip-room]').first().click();await field('#ipName','宾客接待');
+  await action('map');await layerPaint();
+  assert.equal(await choice(),'plaster');assert.equal(await p.inputValue('#ipHex'),'#DFD9CC');
+  await action('paint-floor');await at(-2160,-368);
+  assert.match(await p.textContent('.ip-card'),/w7/);
+  await paint('walnut');assert.equal(await choice(),'walnut');
+  assert.equal(await p.locator('[data-ip-room]').count(),6);
+  await action('map');await p.evaluate(()=>document.querySelector('#ceFields').scrollTop=0);
+  await shot('Office');await action('split');await frame();await shot('Split');
+  assert.ok(await p.locator('[data-ip-index]').count());
+  assert.deepEqual(await p.locator('.ip-rooms i').allTextContents(),['01','02','03','04','05','06']);
+  await p.mouse.move(...await loc(-1850,-450));await p.mouse.wheel(0,-630);await frame();
+  await at(-2160,-368);assert.equal(await choice(),'walnut');
+  await shot('WallFinish');await p.keyboard.press('f');
+  await p.selectOption('#ipFloor','3');await frame();await action('home');
+  await p.fill('#ipBrief','两室一厅一卫，主卧靠窗，走道净宽1.4米');await action('generate');await action('assign');
+  assert.equal(await p.locator('[data-ip-room]').count(),4,await note());
+  await layerPaint();await paint('stone');await action('paint-floor');
+  await tab('facade');await click('#cityEditor [data-set="facadeFinish"][data-value="street"]');
+  await click('#ceSave');await p.waitForFunction(()=>!document.getElementById('cityEditor').open&&!pending);
+  const x=load().objects[key],l=x.cityPlan.levels,w=l[0].walls[0];
+  fs.writeFileSync(path.join(root,'Result.json'),JSON.stringify(x));
+  assert.equal(x.cityForm.facadeFinish,'street');assert.equal(l.length,3);
+  assert.equal(w.a[1],w.b[1]);assert.equal(w.doors.length,1);assert.equal(w.doors[0].widthCm,115);
+  assert.ok(w.doors[0].offsetCm>=550);assert.equal(l[1].rooms[0].name,'宾客接待');
+  assert.equal(w.id,'w1');assert.equal(w.finish,'oak');assert.equal(w.tint,'#B17A4C');
+  assert.equal(w.doors[0].swing,-1);assert.equal(w.doors[0].hinge,'right');
+  assert.ok(l[1].walls.filter(w=>w.id!=='w7'&&!w.glazed).every(w=>w.finish==='plaster'&&!w.tint));
+  const office=l[1].walls.find(w=>w.id==='w7');
+  assert.equal(office.finish,'walnut');assert.equal(office.doors.length,1);
+  assert.ok(l[2].walls.every(w=>w.glazed||w.finish==='stone'));
+  const rows=JSON.parse(x.cityModules);
+  assert.ok(rows.some(q=>q[0].includes('/f1/plan/w1/')&&q[1]==='ip_oak_B17A4C'));
+  assert.ok(rows.some(q=>q[0].includes('/f2/plan/w7/')&&q[1]==='ip_walnut_785139'));
+  assert.ok(rows.some(q=>q[0].includes('/f2/plan/')&&q[1]==='ip_plaster_DFD9CC'));
+  assert.ok(rows.some(q=>q[0].includes('/f3/plan/')&&q[1]==='ip_stone_B2A695'));
+  await p.reload();await ready();await open();await p.selectOption('#ipFloor','2');await frame();
+  assert.match(await p.textContent('#ipPanel'),/宾客接待/);assert.ok(await p.isDisabled('#ceSave'));
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#ipPanel,.ip-row,.ip-finish-list,.ip-shade')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.className)),[]);
+  await shot('Reopened');console.log('PASS indoor editor',viewport.width,'Wall',w,'rooms',l.map(f=>f.rooms.length),prompts.length);
+},viewport).catch(e=>{console.error(e.stack);process.exitCode=1;});

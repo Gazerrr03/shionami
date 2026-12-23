@@ -1,0 +1,64 @@
+/* 矩形片区编辑沿用道路试排布局，保留采纳、撤销与检查入口。 */
+.planningDistrict #roadBar,.planningDistrict #roadDock,.planningDistrict #roadInspector .scroll>.roadGroup{display:none}
+#districtBar{display:flex;align-items:center;gap:5px;border-bottom:1px solid var(--rule);padding:5px 10px;overflow-x:auto}
+#districtBar button{border:none;padding:6px 11px;white-space:nowrap;font-size:13px;gap:5px}
+#districtBar span:not(.spacer){font-size:12px;color:var(--muted);white-space:nowrap;margin-right:4px}
+#districtBar i{color:#8a908e;font-size:19px}
+#districtBar button[aria-pressed=true]{background:var(--signal);color:var(--ink);clip-path:var(--cut);font-weight:bold}
+#districtBody .roadGrid select{color:var(--ink);min-height:29px}
+#districtPicker{margin-top:8px;gap:10px}
+#districtChoose{flex:1;height:30px}
+#districtChoose:disabled{opacity:1;color:var(--ink);appearance:none;padding-left:10px}
+#districtBody b{font-size:12px;font-variant-numeric:tabular-nums}
+#districtCoordinates summary{font-size:12px;color:var(--muted)}
+#districtTrees #pcgDetails{padding:0}
+#districtTrees summary{font-size:12px}
+#districtGates{margin-top:8px;display:grid;grid-template-columns:repeat(5,1fr)}
+#districtGates button{padding:5px 8px}
+#districtGates button+button{border-left:0}
+#districtGates button[aria-pressed=true]{background:#16645b;border-color:#16645b;color:white;font-weight:bold}
+#districtGateName,#districtSource,#districtNote{font-size:12px;line-height:1.6;color:var(--muted)}
+#districtGateName{color:#16645b}
+.districtCheck{display:flex;align-items:center;font-size:12px;gap:4px;margin-top:9px}
+#districtRun{margin-top:12px;gap:10px}
+#districtGenerate{padding:8px;flex:1}
+#districtNote{margin:8px 0 12px}
+#districtNote.bad{color:#a23812}
+#districtDock{display:flex;align-items:center;padding:4px 12px;background:var(--ink2);color:white}
+#districtStats{display:flex;align-items:center;justify-content:center;text-align:center;width:100%}
+#districtStats>div{flex:1;max-width:170px;white-space:nowrap}
+#districtStats>div+div{border-left:1px solid #505557}
+#districtStats span{font-size:11px;color:#c4ccca}
+#districtStats b{font:600 17px var(--mono);display:block;margin-top:2px}
+#districtStats>div:nth-child(3) b{color:var(--signal)}
+#districtDock.calculating b{opacity:.55}
+#districtFrame text{font-family:var(--mono)}
+#districtFrame [data-handle=move]{cursor:move}
+#districtFrame :is([data-handle=n],[data-handle=s]){cursor:ns-resize}
+#districtFrame :is([data-handle=e],[data-handle=w]){cursor:ew-resize}
+#districtFrame :is([data-handle=nw],[data-handle=se]){cursor:nwse-resize}
+#districtFrame :is([data-handle=ne],[data-handle=sw]){cursor:nesw-resize}
+#districtFrame [data-handle]:hover rect:last-child{fill:var(--signal);stroke-width:2.5}
+#districtFrame [data-gate]{cursor:pointer}
+#districtFrame [data-gate]:hover circle:last-of-type{fill:var(--signal)}
+#districtFrame [data-gate]:hover path{stroke:var(--ink)}
+.planningDistrict.drawingDistrict #scene:not(.panning),.drawingDistrict #districtFrame [data-handle]{cursor:crosshair}
+@media(max-height:800px){
+ #roadInspector #districtBody .roadGroup{padding:7px 0}
+ #districtBody .roadGrid{gap:6px 10px;margin-top:6px}
+ #districtBody .roadGrid label{gap:2px}
+ #districtBody .roadGrid input[type=number]{padding:4px 6px}
+ #districtBody .roadGrid select{min-height:27px}
+}
+@media(max-width:1060px){
+ #districtBar{gap:3px;padding:4px 6px}
+ #districtBar button{padding:5px 8px}
+ #districtBar button .icon{display:none}
+}
+@media(max-width:900px){
+ #districtBar span:not(.spacer){display:none}
+ #districtBar button{padding:5px 7px}
+ #districtDock{padding:4px}
+ #districtStats span{font-size:10px}
+ #districtStats b{font-size:15px}
+}

@@ -1,0 +1,34 @@
+/* 场地规划 · 地形 */
+body.terrain-mode .views :is(#start,#xy){display:none}
+@media(min-width:650px) and (max-width:1080px){body.terrain-mode .views{flex-direction:row}}
+#siteInspector #terrainPanel{padding:12px;font-size:12px;color:var(--ink);border:0;line-height:1.45}
+#terrainPanel :is(button,input,select){font-size:12px;min-width:0;box-shadow:none;min-height:30px}
+#terrainPanel :is(input,select){width:100%;margin:3px 0 0;padding:4px 6px;font-variant-numeric:tabular-nums;background:#f0f2f2}
+#terrainPanel input[type=checkbox]{min-height:0;width:auto;margin:0;accent-color:#232526}
+#terrainPanel input[type=range]{min-height:18px;padding:0;accent-color:#242727;cursor:pointer}
+#terrainPanel :is(label,details){display:block;color:#485156}
+#terrainPanel .te-head,#terrainPanel .te-title,#terrainPanel .te-check{display:flex;align-items:center;gap:7px}
+#terrainPanel .te-head{font-size:15px;margin-bottom:8px}
+#terrainPanel :is(.te-title,.te-head) small{font:600 9px var(--mono);letter-spacing:.13em;color:#667175}
+#terrainPanel .te-title{padding:12px 0 7px;border-top:1px solid #e1e3e4;margin-top:10px;font-weight:700}
+#terrainPanel .te-head button,#terrainPanel .te-title small,#terrainPanel output{margin-left:auto}
+#terrainPanel .te-title:before{content:'';background:#232526;width:4px;height:12px;transform:skew(-14deg)}
+#terrainPanel .te-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+#terrainPanel .te-two button{padding:5px 3px}
+#terrainPanel summary{cursor:pointer;font-weight:650;padding:9px 0 4px}
+#terrainPanel .te-help,#terrainPanel #terrainNote{font-size:12px;line-height:1.56;color:#586268;margin:7px 0}
+#terrainPanel button[aria-pressed=true],#terrainPanel #terrainNew{background:var(--signal);color:#1b1c1c;border-color:var(--signal);font-weight:700}
+#terrainPanel .te-save{position:sticky;bottom:0;background:white;border-top:1px solid #e0e3e4;margin-top:12px;padding:5px 0 8px}
+#terrainPanel #terrainSave{width:100%;background:var(--ink);color:white;height:36px;font-weight:700}
+#terrainPanel #terrainSave:not(:disabled):hover{color:var(--ink);background:var(--signal)}
+#terrainPanel #terrainNote.bad{color:#993400;padding:5px;background:#fff1df}
+#terrainPanel .te-check{margin-top:7px}
+#terrainPanel output{font:600 12px var(--mono);color:#1a1b1c}
+#terrainPanel .te-data{padding:10px;background:#222527;color:#f6f7f7;margin-bottom:9px;font:500 11px/1.8 var(--mono);clip-path:var(--cut)}
+#terrainPanel #terrainSpan{font-weight:700;color:var(--signal)}
+#terrainPanel #terrainBadgeText{color:#dde6eb;letter-spacing:.1em}
+#terrainPanel .te-ramp{height:5px;margin:5px 0;background:linear-gradient(to right,#aac3c6,#d3e0d2,#f6edce,#d4bf99)}
+#terrainMeter{position:absolute;left:12px;bottom:12px;padding:7px 11px;z-index:3;pointer-events:none;font:600 12px var(--mono);background:#1d2022;color:#fff;clip-path:var(--cut)}
+#terrainMeter b{color:var(--signal);padding-right:6px}
+#terrainPanel button:disabled{opacity:.5}
+@media(max-width:940px){#terrainPanel .te-save{position:static}}

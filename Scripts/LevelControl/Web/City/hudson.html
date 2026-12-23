@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Hudson 街景总装 · 城市编辑器</title>
+ <link rel="icon" href="data:,">
+ <link rel="stylesheet" href="/city.css">
+ <link rel="stylesheet" href="/hudson.css">
+</head>
+<body>
+<header>
+ <h1><svg viewBox="0 0 27 28" fill="#ffe300" aria-hidden="true"><path d="M1 6 13 1v11L1 17zm0 14 12-5v8L1 28zm15-19 10 5v11l-10-5zm0 14 10 5v8l-10-5z"/></svg>街景总装</h1>
+ <span class="brand">HUDSON</span>
+ <nav id="views" aria-label="查看范围"></nav>
+ <div class="actions">
+  <button id="assets" title="在新页查看城市资产库">资产库</button>
+  <span class="divider"></span>
+  <button id="focus" class="primary" disabled title="仅移动独立 UE 测试场景的镜头">UE 聚焦</button>
+ </div>
+</header>
+<main id="stage">
+ <canvas id="street" aria-label="可旋转的 Hudson 三维街景。点击构件查看详情。"></canvas>
+ <div id="hudTools" hidden>
+  <div><button id="assembled" aria-pressed="true">总装</button><button id="split" aria-pressed="false" title="沿各栋中心分解原件　X">拆分</button></div>
+  <div><button id="hudFit" title="复位镜头　F">全貌</button><button id="walk" title="沿人行道观察">街面</button><button id="night" aria-pressed="false" title="切换预览光照　N">夜景</button></div>
+ </div>
+ <div id="loading" role="status"><i></i><strong id="progress">正在核对总装配方…</strong></div>
+ <aside id="info" hidden>
+  <div class="row"><b id="owner"></b><button id="close" aria-label="取消选择" title="取消选择　Esc">×</button></div>
+  <h2 id="title"></h2><code id="key"></code>
+  <p id="measure"></p><p id="coords"></p>
+  <div id="ops"><button id="solo" aria-pressed="false">单独查看</button><button id="match" aria-pressed="false">同类</button><button id="copy">复制键</button></div>
+ </aside>
+ <output id="feedback" role="status" hidden></output>
+ <div id="caption" hidden>
+  <h2 id="name"></h2><span id="count"></span>
+ </div>
+</main>
+<footer>
+ <strong id="mode">WebGL · 自由透视</strong>
+ <span id="totals"></span>
+ <span class="spacer"></span>
+ <span>点选构件　拖动旋转　中键平移　滚轮缩放　双击聚焦</span>
+</footer>
+<script type="module" src="/hudson.js"></script>
+</body>
+</html>

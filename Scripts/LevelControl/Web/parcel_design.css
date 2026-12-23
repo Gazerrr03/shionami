@@ -1,0 +1,42 @@
+/* 沿用地块编辑侧栏，保留主平面与三维白模的取景。 */
+#parcelPanel #paDesign {margin:7px 0;border-block:1px solid #b5bec2}
+#parcelPanel #paDesign[hidden],#parcelPanel #paDesign [hidden] {display:none}
+#paDesign summary {display:flex;align-items:center;gap:6px;font-size:13px;list-style:none;padding:10px 5px;cursor:pointer}
+#paDesign summary::before {content:"+";display:grid;place-items:center;width:17px;height:17px;font:700 15px var(--mono);background:var(--signal);color:#1b2123}
+#paDesign[open] summary {background:#202528;color:white}
+#paDesign[open] summary::before {content:"−"}
+#parcelPanel #paDesign summary small {margin-left:auto;font-size:11px;letter-spacing:0}
+#parcelPanel #paDesign[open] summary small {color:var(--signal)}
+#parcelPanel #paDesign label {font-size:11px;white-space:nowrap;font-weight:600}
+#parcelPanel .pa-grid,#parcelPanel .pa-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#parcelPanel .pa-grid label {margin:0}
+#parcelPanel #paDesign :is(select,textarea,input){border:1px solid transparent;border-bottom:1px solid #bfc8ca;border-radius:0}
+#parcelPanel #paDesign :is(select,textarea,input):focus {outline:2px solid #d7bd00}
+#paDesign textarea {display:block;box-sizing:border-box;width:100%;margin-top:4px;resize:vertical;padding:6px 7px;line-height:1.55;font-size:12px;background:#f4f5f6;color:#151a1d}
+#parcelPanel #paStart,#parcelPanel #paApply {background:var(--signal);color:#14181a;border:0}
+#parcelPanel #paStart:enabled:hover,#parcelPanel #paApply:enabled:hover {background:#ffea52}
+#parcelPanel #paPrivacy {font-size:11px;color:#636e73}
+#paReview {border-top:1px solid #c6cecf;padding:8px 0}
+#paReview .pa-head {display:flex;align-items:center;justify-content:space-between;gap:2px;font-size:12px}
+#paReview[data-source=codex] strong {color:#137068}
+#parcelPanel #paCancel {font-size:11px;height:25px;background:#eef0f0}
+#paRows {display:grid;gap:3px;max-height:225px;overflow:auto;overscroll-behavior:contain}
+#parcelPanel #paRows button {display:grid;gap:2px;text-align:left;white-space:normal;height:auto;padding:6px 7px;border:0;background:#f0f3f3;border-left:3px solid #A7B4B7}
+#parcelPanel #paRows button:hover {background:#e0ebed;border-color:#29887f}
+#paReview #paRows span {font-size:11px;font-weight:400;color:#515e62}
+#parcelPanel #paStatus {font-size:12px;overflow-wrap:anywhere}
+#parcelPanel #paStatus.pe-error {color:#a0360d;padding:6px;background:#fff2df}
+#parcelPanel:has(#paDesign[open]) .pe-bottom {position:static}
+#parcelPanel:has(#paDesign[open]) #parcelIndex {max-height:190px}
+#parcelPanel:has(#paDesign[open]) #parcelNote {font-size:11px}
+
+#parcelPanel #paDesign .pa-mode {display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700}
+#parcelPanel #paDesign .pa-mode select {margin:0;flex:1;font-weight:700;background:#e6eced}
+#paRows i {display:inline-block;width:33px;height:10px;margin-right:6px;vertical-align:-1px;border:1px solid #17222427}
+#paRows em {font-style:normal;font-size:11px;color:#99460f}
+#parcelPanel #paMass {display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}
+#parcelPanel #paMass :is(.pa-grid,label:last-child) {grid-column:1/-1}
+#parcelPanel #paMass label {margin:0}
+#parcelPanel #paMass select {font:600 12px sans-serif;padding-inline:4px}
+#parcelPanel #paMass .pa-grid label {grid-column:auto}
+#paDesign[open] {padding-bottom:6px}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>观察边界 · 城市编辑器</title>
+<link rel="stylesheet" href="/city.css">
+<link rel="stylesheet" href="/road-editor.css">
+<link rel="stylesheet" href="/block-editor.css">
+<link rel="stylesheet" href="/district-tool.css">
+<link rel="stylesheet" href="/refine-tool.css">
+<link rel="stylesheet" href="/studio.css">
+<link rel="stylesheet" href="/scene-tools.css">
+<link rel="stylesheet" href="/scene-prompt.css">
+<link rel="stylesheet" href="/scene-work.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+ <button id="home" title="城市项目首页" aria-label="城市项目首页">
+  <svg viewBox="0 0 44 40" fill="currentColor" aria-hidden="true"><path d="M1 30 18 2h10L11 30zm14 0L31 4l5 8-11 18zm14 0 9-15 5 8-4 7zM1 34h38v4H1z"/></svg>
+  <span>观察边界<small>LIVE LAYOUT</small></span>
+ </button>
+ <span class="divider"></span>
+ <button id="projects" data-icon="folder" title="项目与地图">城市编辑器</button><span class="crumb">›</span><b class="crumb" id="projectTitle"></b>
+ <nav aria-label="视图" id="views">
+  <button data-view="plan" data-icon="plan" title="总平面　1">总平面</button>
+  <button data-view="mass" data-icon="mass" title="体量　2">体量</button>
+  <button data-view="front" data-icon="front" title="沿街立面　3">沿街立面</button>
+ </nav>
+ <div class="actions">
+  <button id="stash" hidden title="暂存工作区与视角，保留试排，不采纳　Ctrl + S">暂存</button>
+  <button id="undo" data-icon="undo" aria-label="撤销" title="撤销　Ctrl + Z" disabled></button>
+  <button id="redo" data-icon="redo" aria-label="重做" title="重做　Ctrl + Y" disabled></button>
+  <span class="divider"></span>
+  <button id="assets" title="在新标签页管理构件与开发计划">资产库</button>
+  <button id="help" data-icon="help" title="操作说明与快捷键">说明</button>
+ </div>
+</header>
+<main id="start">
+ <div class="startShell">
+  <div class="label"><i></i> CITY EDITOR　/　UE 5.9</div>
+  <div class="row"><h1>城市场景</h1><span class="label">本机项目　/　米</span></div>
+  <div id="entryActions">
+   <button id="blankCity"><svg viewBox="0 0 64 50"><path d="M2 27 29 13 61 29 33 44Z" fill="#ffe300"/><path d="M2 27 33 44 61 29M14 22l31 16m-24-1 28-15M31 2v22m-11-11h22"/></svg><span>新建空场<small>从空地开始画路或框选片区</small></span></button>
+   <button id="importCity"><svg viewBox="0 0 64 50"><path d="M4 8l18 6L40 7l19 6v30l-19-6-18 7L4 38Z" fill="#fff"/><path d="M22 14v30m18-37v30"/><path stroke="#c6a600" stroke-width="4" d="m4 31 10-7 12 1 14-9 19 7"/></svg><span>导入图纸<small>定位中心线，直接生成可编辑道路</small></span></button>
+   <button id="demoCity"><svg viewBox="0 0 64 50"><path d="m3 33 26-15 32 15-26 14Z" fill="#ffe300"/><path d="M9 31V16l8-4 10 5v14l-8 5zM29 26V6l9-4 10 5v21l-9 4zM39 38V26l8-4 10 5v11l-8 5Z" fill="#fff"/><path d="m9 16 10 5 8-4m-8 4v15M29 6l10 5 9-4m-9 4v21m0-6 10 5 8-4m-8 4v12"/></svg><span>体验六街坊<small>从片区直接进入建筑精修</small></span></button>
+  </div>
+  <div class="row"><h3>打开已有场景</h3><span id="cityCount"></span></div>
+  <div id="cityList"></div>
+  <section class="mapCard">
+   <div id="thumbnail"></div>
+   <div class="summary"><div class="label">01　/　独立测试地图</div>
+    <h2 id="recentName">河岸街坊</h2><p id="homeMap">CityPhase1Test</p>
+    <p id="recentNote">打开工程后可继续编辑道路、片区和单栋建筑。</p>
+    <dl id="homeFacts"></dl>
+    <button id="open" class="primary" disabled>正在连接…</button>
+   </div>
+  </section>
+  <p class="footnote" id="homeNote">工程在本机保存。采纳后可撤销，关闭后可继续编辑。</p>
+ </div>
+</main>
+<main id="workspace" hidden>
+ <nav id="tools" aria-label="编辑工具">
+   <button data-tool="select" data-icon="cursor" title="选择与查看　V">选择</button>
+   <button data-tool="road" data-icon="road" title="道路编辑　R">道路</button>
+   <button data-tool="district" data-icon="district" title="框选片区自动生成路网和建筑　D">片区</button>
+   <button data-tool="blocks" data-icon="blocks" title="按围合街坊分地和排楼　H">街坊</button>
+   <button data-tool="refine" data-icon="refine" title="精修建筑外观、首层和屋顶　J">精修</button>
+   <button data-tool="line" data-icon="path" title="折线测量与里程切分　M">测线</button>
+   <hr>
+   <button data-tool="parcel" data-icon="lots" title="预览分地　P">分地</button>
+   <button data-tool="building" data-icon="build" title="预览建筑　G">排楼</button>
+   <button data-tool="check" data-icon="check" title="范围与规划检查　C">检查</button>
+   <button id="fit" data-icon="fit" title="显示完整街坊　F">全图</button>
+ </nav>
+ <section id="canvas">
+   <div class="viewbar"><b class="serial" id="viewNo">01</b><b id="viewName"></b>
+    <div class="legend"><span>现状</span><span>试排</span><span>已采纳</span><span>保护</span></div>
+    <button id="scenePromptBtn" hidden title="中文试排　T">✦ 试排</button>
+    <button id="compare" title="按住 B 对照">按住看原状</button>
+    <button id="display" disabled title="尚未连接独立测试图">UE 预览</button>
+   </div>
+   <div id="viewport" tabindex="0" aria-label="城市视口">
+    <svg id="scene" role="group" xmlns="http://www.w3.org/2000/svg" aria-label="临街用地与建筑"></svg>
+    <div id="sceneTrail" hidden><button id="sceneBack">← 返回片区</button><span id="sceneFocus"></span></div>
+    <div id="workRestore" hidden><strong>发现暂存试排</strong><span id="workSummary"></span><button class="primary" id="workReview">查看差异</button></div>
+    <div id="toast" role="status" hidden></div>
+   </div>
+   <div class="viewbar bottom"><span id="hint"></span>
+    <span class="spacer"></span><button id="minus" aria-label="缩小">−</button><button id="zoom" title="恢复全图">100%</button><button id="plus" aria-label="放大">＋</button>
+   </div>
+ </section>
+ <aside>
+  <div class="scroll">
+   <div class="row title"><strong>街坊编辑</strong><span id="state"></span></div>
+   <section id="target">
+    <div class="row"><h2 id="selection">河岸街坊</h2><span class="num" id="area"></span></div>
+    <div class="zones"><button data-zone="zone-west">西段 · 36 m</button><button data-zone="zone-east">东段 · 48 m</button>
+    <button id="lock" aria-label="锁定选区" title="锁定选区"></button></div>
+   </section>
+   <section id="controls">
+    <div class="row"><h3>临街分地</h3><span class="label">PARCEL</span></div>
+    <div id="fields"></div>
+   </section>
+   <section id="stats">
+    <div class="row"><h3 id="statsTitle"></h3><span id="type"></span></div>
+    <div id="metrics"></div>
+    <div id="reason" role="status"></div>
+   </section>
+   <section id="details" hidden></section>
+   <section id="linePanel" hidden>
+    <div class="row"><h3>折线测量</h3><span class="label">SURVEY</span></div>
+    <p>在平面图连续点选，按回车结束。按住 Shift 锁定水平或垂直。</p>
+    <dl id="lengths"></dl>
+    <label>切分里程 / m <input type="number" id="station" step="0.1" min="0.01"></label>
+    <input type="range" id="fraction" aria-label="切分比例" min="1" max="99">
+    <div class="row"><button id="pointBack">撤回一点</button><button id="lineFinish" class="dark">结束测线</button><button id="lineReset">重画</button></div>
+    <p id="surveyStatus">测线仅用于定位，不生成道路。</p>
+   </section>
+  </div>
+  <section id="commitArea">
+   <div class="row"><strong id="delta"></strong><button id="more" class="text">查看明细</button></div>
+   <label id="permit" hidden><input type="checkbox" id="allow">允许替换本段已采纳的自动结果</label>
+   <div class="confirm"><button id="cancel" disabled>放弃预览</button><button id="commit" class="primary" disabled>采纳试排</button></div>
+  </section>
+ </aside>
+</main>
+<footer><strong id="map">CityPhase1Test</strong><span>UE 5.9</span><b id="rev"></b><span id="kernel"></span><span class="spacer"></span><span id="coords"></span><span id="connection">● 正在连接</span></footer>
+<dialog id="dialog"><div class="row"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="dialogBody"></div><div id="dialogActions"></div></dialog>
+</body>
+</html>

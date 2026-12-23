@@ -1,0 +1,29 @@
+#roads #streetImport{margin:0 0 8px}
+#roads #rvPanel{padding:0 0 12px;border-bottom:1px solid var(--rule);margin-bottom:10px}
+#rvPanel :is(input,div)[hidden],#rvPanel[hidden]{display:none!important}
+#roads #rvPanel .street-title{margin:0 0 9px;display:flex;justify-content:space-between}
+#roads #rvDrop{height:47px;background:#f4f5f5;border:1px dashed #929b9e;font-size:13px}
+#roads #rvDrop:is(:hover,.rv-hover){border-color:#262829;background:#fff7a9}
+#roads #rvPanel .rv-txt,#rvStatus{font-size:11px;line-height:1.6;color:#545b5e;margin:6px 0;overflow-wrap:anywhere}
+#roads #rvStatus{background:#ebf1f1;padding:6px 8px;border-left:3px solid #198689}
+#roads #rvStatus.rv-error{background:#fff0dd;border-color:#cd5614;color:#8d3808}
+#rvLines{width:100%;height:164px;display:block;position:static;touch-action:none;cursor:crosshair;background-color:#24292b;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:16px 16px}
+#roads #rvPanel .rv-tools{display:flex;align-items:center;gap:4px;margin:5px 0}
+#roads #rvPanel .rv-tools button{height:25px;padding:2px 5px}
+#roads #rvCount{margin-left:auto;letter-spacing:0}
+#rvLayers,#rvFeatures{max-height:130px;overflow:auto;overscroll-behavior:contain}
+#roads #rvPanel :is(#rvLayers,#rvFeatures) label{display:flex;align-items:center;gap:6px;padding:5px 1px;cursor:pointer;border-bottom:1px solid #e9eeee}
+#roads #rvPanel :is(#rvLayers,#rvFeatures) label:hover{background:#fffad3}
+#roads #rvPanel :is(#rvLayers,#rvFeatures) span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1;font-size:12px}
+#rvPanel :is(#rvLayers,#rvFeatures) b{font:11px var(--mono)}
+#roads #rvPanel input[type=checkbox]{accent-color:#232729;width:14px;height:14px;margin:0;display:inline}
+#roads #rvPanel select{display:block;width:100%;margin-top:2px;background:#f4f5f5}
+#roads #rvPanel details{margin:7px 0;background:#fff;padding:0}
+#roads #rvPanel summary{font-size:12px;font-weight:bold;cursor:pointer;padding:4px 0}
+#roads #rvPanel :is(#rvAnchor,#rvClose){margin-top:6px}
+#roads #rvPanel #rvAdd{background:var(--signal);height:34px;color:#191b1c;border-color:#191b1c}
+#roads #rvPanel #rvAdd:disabled{opacity:.45}
+#roads #rvPanel #rvFocus{margin-top:6px}
+#roads:has(#rvPanel:not([hidden])) .street-save{position:static}
+#roads #rvPanel:has(#rvControls:not([hidden])) #rvDrop{height:28px}
+#roads #rvPanel:has(#rvControls:not([hidden])) #rvDrop+.rv-txt{display:none}

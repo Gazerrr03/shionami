@@ -1,0 +1,6 @@
+# UE 5.9 Windows CPython 3.13 x64. 安装到项目 Saved/Tools/Massing，不写入引擎。
+rhino3dm==9.2.0 --hash=sha256:c871a3f7f64d9596c8ea50d35bd7fee71219c447755830937543ed59e9e7802c
+shapely==2.2.0 --hash=sha256:1eaa2cb64cdedaf65d6bc86f2819c9cd7d6d68f969aa3ebfdc93743ab581f437
+numpy==2.5.5 --hash=sha256:e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68
+mapbox_earcut==2.1.0 --hash=sha256:0224b889f67b2868b4cf4dc3ba7dd7006122ece2199159147edce80e05df079c
+trimesh==5.2.5 --hash=sha256:4e0bc8cfa393a2367d3a08a442f9f41e2de36537cb9f258ce7d7cba2d523f503

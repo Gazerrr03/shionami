@@ -1,0 +1,49 @@
+/* 地块编辑占用主平面，保留两个视窗及现有工作台命令栏。 */
+body.parcel-mode .views :is(#start,#xy,#lotAction){display:none}
+body.parcel-mode #siteInspector{scrollbar-gutter:stable}
+body.parcel-mode #plan{touch-action:none;cursor:crosshair}
+@media(min-width:650px) and (max-width:1080px){body.parcel-mode .views{flex-direction:row}}
+@media(max-width:940px){
+ body.parcel-mode #siteInspector #parcelPanel{max-width:540px;margin:0 auto}
+ body.parcel-mode #parcelPanel .pe-bottom{position:static}
+}
+#siteInspector #parcelPanel{padding:12px}
+#parcelPanel :is(.pe-head,h4,.pe-actions,.pe-tabs,.pe-card>div){display:flex;align-items:center;gap:6px;justify-content:space-between}
+#parcelPanel .pe-head{font-size:15px;border-left:4px solid var(--signal);padding-left:8px;margin-bottom:10px}
+#parcelPanel small{font:600 10px var(--mono);letter-spacing:.09em;color:#61686e}
+#parcelPanel h4{font-weight:700;font-size:13px;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--rule)}
+#parcelPanel :is(button,input,select){height:31px;font-size:12px;min-width:0;border:1px solid var(--rule);padding:3px 7px}
+#parcelPanel button{font-weight:650;white-space:nowrap}
+#parcelPanel :is(.pe-actions,.pe-tabs) button{flex:1}
+#parcelPanel :is(.pe-tabs,.pe-actions){margin:7px 0}
+#parcelPanel p{font-size:12px;line-height:1.6;color:#4e585e;margin:6px 0}
+#parcelPanel .pe-card{background:#212428;color:#fff;clip-path:var(--cut);margin:10px 0;padding:11px 10px}
+#parcelPanel .pe-card small{color:#f4f4f4}
+#parcelPanel .pe-card strong{color:var(--signal);font:700 15px var(--mono)}
+#parcelPanel .pe-card span{display:block;margin-top:6px;font-size:11px;color:#d2d8dd}
+#parcelPanel label{font-size:12px;margin:7px 0;display:block}
+#parcelPanel :is(input,select){display:block;width:100%;margin-top:4px;background:#f4f5f6;font:600 13px var(--mono);color:#202427}
+#parcelPanel .pe-wide{width:100%;margin-top:5px;height:35px}
+#parcelPanel :is([aria-pressed=true],#parcelBuild:enabled,#parcelMerge:enabled){background:var(--signal);color:#141516;border-color:var(--signal)}
+#parcelPanel #parcelSave{background:#202428;color:#fff}
+#parcelPanel #parcelSave:enabled:hover{background:#40474c}
+#parcelPanel .pe-bottom{position:sticky;bottom:0;background:#fff;padding:4px 0 8px;border-top:1px solid var(--rule)}
+#parcelIndex{display:grid;grid-template-columns:repeat(auto-fill,minmax(33px,1fr));gap:3px;max-height:123px;overflow:auto;margin:7px 0 10px}
+#siteDirectory #parcelIndex button{font:650 12px var(--mono);height:28px;padding:3px}
+#parcelPanel #parcelNote.pe-error{background:#fff1df;color:#9b3a0c;padding:5px;overflow-wrap:anywhere}
+#parcelPanel #parcelLevelTip{font-size:11px;border-left:2px solid #adb3b5;padding:1px 7px}
+#parcelTerrace .pe-levels{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 6px;
+  font-size:11px;color:#4d5559;background:#f1f3f4;border-left:3px solid var(--signal);padding:8px 7px}
+#parcelTerrace .pe-levels b{font:650 12px var(--mono);color:#181f23;text-align:right;overflow-wrap:anywhere}
+#parcelTerrace summary{cursor:pointer;font-size:12px;font-weight:600;margin:6px 0;line-height:1.8}
+#parcelGradeRows{max-height:200px;overflow:auto;overscroll-behavior:contain}
+#parcelGradeRows>div{border-top:1px solid var(--rule);padding:6px 0;color:#4d5559;font:11px/1.6 var(--mono)}
+#parcelGradeRows span,#parcelGradeRows strong{display:block}
+#parcelGradeRows strong{color:#1c2125;font-size:12px}
+#parcelPanel #parcelLevelHint{font-size:11px;color:#804411;background:#fff4d2;padding:6px 7px}
+#parcelTerrace .pe-height-input{display:flex;gap:4px;align-items:center;margin-top:6px;flex-wrap:wrap}
+#parcelPanel .pe-height-input label{flex-basis:100%;margin:0}
+#parcelPanel .pe-height-input input{margin:0;flex:1 0 64px;width:0}
+#parcelPanel .pe-height-input button{padding:3px 8px}
+#parcelPanel .pe-height-input #parcelUnify{min-width:84px;background:#202428;color:white}
+#parcelPanel .pe-height-input #parcelUnify:enabled:hover{background:var(--signal);color:#161819}

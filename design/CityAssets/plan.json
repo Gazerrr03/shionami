@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "focus": "用一段 8 米底商住宅验证首层商铺、独立入口与标准层。先查净空、收口和夜景，再扩展同族构件。",
+  "packs": [
+    {
+      "id": "retail", "name": "商业建筑首层", "priority": "P0", "target": 20, "layer": "L3 · 立面",
+      "pilot": "4 米双开门商铺", "role": "立面接入", "mode": "先审母件，再补配方",
+      "next": "先拼 8 米首层，再试 90° 圆角和末端封口。橱窗、招牌、雨棚分开挂接。",
+      "gate": "商铺净洞 180 × 250 cm。检查折角压条、雨棚净空、掠射玻璃与夜间灯带。早期 City 系列独立试排。",
+      "keys": ["metro_facade/shop_400", "metro_facade/round_r200", "metro_facade/chamfer_200", "metro_facade/turn_45", "metro_facade/end_50", "city/retail", "city/arcshop", "city/flatshop", "city/shutter", "city/hood", "city/sign", "city/marquee", "aurelle/boutique", "aurelle/kiosk", "aurelle/valance", "aurelle/corner"],
+      "examples": ["metro_facade/example/corner_shop", "city/display", "aurelle/gallery"]
+    },
+    {
+      "id": "entry", "name": "建筑出入口", "priority": "P0", "target": 10, "layer": "L3 · 立面",
+      "pilot": "2 米住宅单元门", "role": "建筑接入与通行", "mode": "核对门廊、门洞及碰撞",
+      "next": "与商铺共排首层。把门前平台、门槛、人行道和室内完成面接起来，再试入口移位。",
+      "gate": "Metro 单元门净洞 120 × 238 cm。星仪门厅 180 × 250 cm。从门内外双向走测，原洞口恢复阻挡，商铺入口不重复计件。",
+      "keys": ["metro_facade/door_200", "aurelle/entry", "city/portal", "wuchang/leaf_r", "garden/p03_capital_l", "garden/p03_capital_r"],
+      "examples": ["city/entry"]
+    },
+    {
+      "id": "residential", "name": "住宅建筑立面", "priority": "P0", "target": 20, "layer": "L3 · 立面",
+      "pilot": "两开间住宅标准层", "role": "建筑规则与立面", "mode": "先审母件，再补配方",
+      "next": "用 4 米格栅窗与长窗拼 8 米标准层。比较沿街商住、联排和独栋，保留首层入口与手改窗格。",
+      "gate": "按 wall_360 拼接，转角各边扣一次。窗格换色不增网格。武昌 300 × 400 cm 墙系独立核验。",
+      "keys": ["metro_facade/grid_400", "metro_facade/tall_400", "metro_facade/wall_100", "metro_facade/wall_200", "metro_facade/wall_400", "city/window", "city/sill", "city/gold", "aurelle/sash", "aurelle/clay", "aurelle/brick", "aurelle/arch", "wuchang/window_ash", "wuchang/window_tall"],
+      "examples": ["metro_facade/example/return_court", "aurelle/terrace"]
+    },
+    {
+      "id": "office", "name": "办公建筑立面", "priority": "P0", "target": 15, "layer": "L3 · 立面",
+      "pilot": "幕窗、带窗与竖肋", "role": "技术美术", "mode": "先审母件，再补配方",
+      "next": "各做一段直幕墙和转角。对比横带窗、玻璃幕窗与竖肋，试改一个开间，核对邻层和远景。",
+      "gate": "固定开间不拉伸。验窗间墙连续性、玻璃遮挡、Trim 相位、100 与 200 段重复墙芯网格数。",
+      "keys": ["metro_facade/curtain_400", "metro_facade/ribbon_400", "metro_facade/pier_100", "city/ribbon", "city/fin", "city/arcupper", "city/flatupper", "city/round", "city/band", "city/screen"],
+      "examples": ["city/office", "city/upper", "city/tower"]
+    },
+    {
+      "id": "balcony", "name": "阳台与栏杆", "priority": "P0", "target": 10, "layer": "L3 · 立面",
+      "pilot": "现代挑台与首末栏板", "role": "硬表面建模", "mode": "核对宿主后补母件",
+      "next": "先试已有窗栏与回廊阳台。测安装面和外挑量，确定现代薄板、立柱、转角和端头的缺口。",
+      "gate": "facade_mount 与 gw_wuchang_mount 分开。检查板边收口、嵌墙深度、护栏碰撞和可进门扇扫掠空间。街道路栏不混用。",
+      "keys": ["aurelle/juliet", "aurelle/balustrade", "wuchang/rail_pair", "wuchang/rail_post"]
+    },
+    {
+      "id": "road", "name": "市政道路设施", "priority": "P0", "target": 30, "layer": "L4 · 街道细节",
+      "pilot": "路口信号灯与一段护栏", "role": "街具与道路规则", "mode": "复用街具，补布置规则",
+      "next": "在一个路口查灯杆与支架朝向，排 3 跨共 4 柱。把沿街灯、排水口、标志和消防栓排入设施带。",
+      "gate": "柱距 186、218、210 cm，横档套筒调长。过街区和门前禁放，坡面贴脚。旧场景灯光与标线不叠加。",
+      "keys": ["street_props_v4/AvenueLamp", "street_props_v4/TrafficHead", "street_props_v4/WalkHead", "street_props_v4/CrossButton", "street_props_v4/Bollard", "street_props_v4/KerbRail", "street_props_v4/Hydrant", "street_props_v4/Cabinet", "street_props_v4/SignPost", "street_props_v4/DrainGrate", "street_props_v4/UtilityLid", "wuchang/sign_crossing", "wuchang/sign_straight", "wuchang/sign_silence", "wuchang/kerb_ramp", "city/pole", "city/light", "city/rail", "city/post", "city/tactile"],
+      "examples": ["city/junction"]
+    },
+    {
+      "id": "green", "name": "树木及灌木", "priority": "P0", "target": 25, "layer": "L4 · 景观",
+      "pilot": "乔木、女贞与路侧树池", "role": "植被与性能", "mode": "复用筛选，缺种再补",
+      "next": "筛选写实乔木、树池和独立灌木。查树冠轮廓、风动、树根标高与绿带采样，缺种列来源和授权。",
+      "gate": "先扣路灯、入口、视距三角与地下设施。树池只生成一次，检查近远景切换、重开位置和稳定种子。",
+      "keys": ["city/tree", "city/bush", "garden/f01_privet01", "garden/f01_privet02", "garden/f01_privet03", "garden/f02_exteriorrightroses", "garden/f04_smallinteriorrose"],
+      "examples": ["garden/gallery"]
+    },
+    {
+      "id": "roof", "name": "屋顶设备", "priority": "P1", "target": 15, "layer": "L4 · 屋面",
+      "pilot": "通风机座与检修净空", "role": "设备建模与屋顶规则", "mode": "先定挂点，补设备",
+      "next": "先从平屋顶扣除楼梯出口、通行带和手工屋面。核对机座与管线接口，再做通风机、冷却塔和检修走道。",
+      "gate": "复核 roof_mount 标高、外轮廓、排水与重复生成。外墙空调不计屋顶冷却设备，平顶只作宿主。",
+      "keys": [], "examples": ["aurelle/deck", "aurelle/flue", "city/ac", "city/coping"]
+    },
+    {
+      "id": "life", "name": "街道生活设施", "priority": "P1", "target": 30, "layer": "L4 · 街道细节",
+      "pilot": "长椅与花箱休息点", "role": "街具设计", "mode": "复用与补件",
+      "next": "先做一段外摆，座椅朝向人行空间。按商业和居住场景核对垃圾桶、站亭、咖啡桌椅及车架缺口。",
+      "gate": "脚底贴坡，避开入口与盲道，留足座前、桌边和背后净空。区分装饰与通行碰撞。",
+      "keys": ["street_props_v4/SlatBench", "street_props_v4/PostBox", "street_props_v4/StreetFlag", "city/seat", "city/pot", "wuchang/planter_end"], "examples": []
+    },
+    {
+      "id": "vehicle", "name": "交通车辆", "priority": "P1", "target": 20, "layer": "L4 · 街道细节",
+      "pilot": "自行车与静态泊位", "role": "外部资产评审", "mode": "先查授权与规格",
+      "next": "先查自行车尺度和轮胎接地。汽车、货车、公交按授权来源、轮廓、轴距与 LOD 建候选表。",
+      "gate": "校验车位占地、朝向、碰撞和远景代理。车辆运动另行评估。未核验授权的资产不发布。",
+      "keys": []
+    },
+    {
+      "id": "bridge", "name": "桥梁基础构件", "priority": "P1", "target": 15, "layer": "L2 · 结构",
+      "pilot": "一跨桥面与桥墩", "role": "道路几何与结构", "mode": "先验证纵断面",
+      "next": "等纵断面与道路层级稳定，再定桥台、桥墩、伸缩缝和护栏接口。桥面按曲线生成。",
+      "gate": "核验上下层道路互不误连、桥下净空、拼缝和碰撞。斜拉索及特殊桥塔单列。",
+      "keys": []
+    },
+    {
+      "id": "landmark", "name": "地标建筑", "priority": "P2", "target": 5, "layer": "L1–L5 · 专项",
+      "pilot": "转角公共建筑轮廓", "role": "建筑设计与主美", "mode": "选址后定制",
+      "next": "先用既有钟楼与剧院比较街口视线，确定地标位置与镜头。普通开间复用，独有外壳单列。",
+      "gate": "业态与轮廓确认后再定级。核验天际线、近景入口和受保护体量。历史整楼只作比例参考。",
+      "keys": [], "examples": ["aurelle/clock", "aurelle/theatre", "aurelle/guild"]
+    }
+  ],
+  "generators": [
+    ["建筑", "L1–L2", "基底、退台、楼层、墙板和平屋顶由规则生成。", "先排沿街商住、联排、独栋与转角公共建筑，保留手工入口。"],
+    ["立面", "L3", "开间先扣转角与入口，再排标准件，余量超限给出厘米数。", "Metro 与星仪各拼一段直墙、门和转角，试切风格。"],
+    ["道路", "L2", "横断面、路口、人行道、路缘与过街线按道路几何生成。", "验证丁字、十字与短路段，旧地面标识去重。"],
+    ["街坊", "L1", "道路红线围合街坊，划分地块和可建轮廓。", "河岸东段 48 米分 6 宗，保护老铺和通巷。"],
+    ["街具", "L4", "按设施带、用途和临街空间投放母件。", "先排市政件与禁放区，再排休憩点。"],
+    ["景观", "L4", "植被按种植范围、树池与稳定种子布置。", "保留入口视线，换树不重算楼体和道路。"],
+    ["材质", "L5", "大面平铺、型材 Trim、老化遮罩与夜窗按宿主控制。", "同机位核对棋盘格、PBR、雨天积水和明暗窗节奏。"]
+  ]
+}

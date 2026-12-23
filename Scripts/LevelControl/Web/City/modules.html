@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立面模块 · 城市编辑器</title>
+<link rel="stylesheet" href="/city.css">
+<link rel="stylesheet" href="/modules.css">
+</head>
+<body>
+<header>
+ <b id="modTitle"><svg width="27" height="28" viewBox="0 0 27 28" fill="#ffe300" aria-hidden="true"><path d="M1 6 13 1v11L1 17zm0 14 12-5v8L1 28zm15-19 10 5v11l-10-5zm0 14 10 5v8l-10-5z"/></svg>立面模块</b>
+ <select id="modBuilding" aria-label="切换楼栋"></select><span id="modState"></span>
+ <div class="actions">
+  <button id="modUndo" title="撤销　Ctrl + Z" disabled>撤销</button>
+  <button id="modRedo" title="重做　Ctrl + Y" disabled>重做</button>
+  <span class="divider"></span>
+  <button id="modPreview" title="发送到 UE 测试图并保持镜头，不写入街区试排" disabled>UE 预览</button>
+  <button id="modFocus" title="发送到 UE 测试图并将 UE 镜头移向本栋，不写入街区试排" disabled>UE 聚焦</button>
+  <button id="modSave" class="primary" title="将本栋立面应用到街区试排　Ctrl + S" disabled>应用到街区</button>
+  <button id="modClose" title="返回街区　Esc">返回街区</button>
+ </div>
+</header>
+<main id="modMain">
+ <section id="modScene" aria-label="楼栋预览">
+  <div id="modViewport">
+   <canvas id="ceModel" aria-label="点击选槽，拖动旋转，中键或按住 Shift 平移，滚轮缩放"></canvas>
+   <canvas id="ceLabels" aria-hidden="true"></canvas>
+   <div class="modBar">
+    <div>
+     <button id="modReal" aria-pressed="true" title="原位查看模块">材质实景</button>
+     <button id="modSplit" aria-pressed="false" title="拉开立面模块，按类型标色　X">
+      <svg viewBox="0 0 20 20" class="icon" aria-hidden="true"><path d="m1 6 9-4 9 4-9 4zM1 10l9 4 9-4M1 14l9 4 9-4"/></svg>拆分</button>
+    </div>
+    <div>
+     <button id="modFit" title="重置视角　F">全貌</button>
+     <button id="modStreet" title="1.65 米视点，切回材质实景">街面</button>
+     <button id="modContext" aria-pressed="true" title="显示街道和邻楼">环境</button>
+     <button id="modNight" aria-pressed="false" title="切换日夜　N">夜景</button>
+    </div>
+   </div>
+   <div id="modFeedback" hidden role="status"></div>
+   <div id="modKey"></div>
+  </div>
+  <nav id="modFaces" aria-label="四面展开，从左到右为开间，从下到上为楼层"></nav>
+ </section>
+ <aside id="modSide">
+  <section>
+   <div class="row"><h2 id="modLabel">选择立面模块</h2><b id="modKind"></b></div>
+   <button id="modId" title="复制稳定 ID"></button>
+   <div class="row modDims"><div><small>宽 × 高 × 厚　cm</small><strong id="modSize"></strong></div>
+    <div><small>沿边 / 外向</small><strong id="modYaw"></strong></div>
+   </div>
+   <details id="modPorts">
+    <summary>入端与出端 · 世界坐标</summary>
+    <div id="modCoords"></div>
+    <button id="modCopy">复制 ID、尺寸与端点</button>
+   </details>
+  </section>
+  <section>
+   <div class="row"><h3>替换范围</h3><span id="modAffected"></span></div>
+   <div id="modScopes">
+    <button data-scope="slot" aria-pressed="true">单槽</button>
+    <button data-scope="face" title="选定外墙的全部楼层">整面</button>
+    <button data-scope="floor" title="选定楼层的四面外墙">整层</button>
+    <button data-scope="same" title="本栋内相同模块">同类</button>
+   </div>
+   <div class="row"><h3>模块类型</h3><small>数字为本栋用量</small></div>
+   <div id="modPalette"></div>
+   <p id="modHint"></p>
+   <div class="row modResets"><button id="modReset">恢复所选</button><button id="modResetAll">重置本栋</button></div>
+  </section>
+  <section class="modExport">
+   <div class="row"><h3>全区模块详单</h3><strong id="modTotal"></strong></div>
+   <div class="row"><button id="modJson">导出 JSON</button><button id="modCsv">导出 CSV</button><button id="modSpecs" title="按类型、制作尺寸汇总数量，导出 CSV">制作规格</button></div>
+  </section>
+ </aside>
+</main>
+<footer>
+ <strong id="modCount"></strong><span id="modMaterial"></span>
+ <span class="spacer"></span>
+ <span>点击选槽　拖动旋转　中键平移　滚轮缩放　双击复位</span>
+</footer>
+<script src="/Scripts/LevelControl/Web/city_pbr.js"></script>
+<script src="/Scripts/LevelControl/Web/city_view.js"></script>
+<script src="/street-context.js"></script>
+<script src="/modules.js"></script>
+</body>
+</html>
