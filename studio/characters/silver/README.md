@@ -18,6 +18,7 @@
 | Z3 · 礼服分层 | 腰带、双翻领、肩章和贴肩发束分层，补 32 个状态的蒙皮检查 | [记录](wardrobe-Z3/study.md) · [预览](wardrobe-Z3/index.html) |
 | Z6 · 连续外套 | 门襟、肩背和双袖共用连续网格，支持整件显隐、布线与抬臂检查 | [记录](studies/wardrobe-Z6/study.md) · [预览](studies/wardrobe-Z6/index.html) · [单件外套](studies/wardrobe-Z6/Silver-Coat-Z6.glb) |
 | Z7 · 肩袖与腋下 | 右臂五档姿势校正、十机位对照与 21 档蒙皮检查 | [记录](studies/wardrobe-Z7/study.md) · [预览](studies/wardrobe-Z7/index.html) · [拉伸对照](reviews/wardrobe-Z7/strain.png) |
+| 06B · 俯身倾听 | 保留 05F2 皱眉、05G2 冷漠，新增俯身、颔首与含笑抬眼 | [工程与还原说明](studies/expressions-06B/study.md) · [逐帧预览](studies/expressions-06B/index.html) · [动作定格](studies/expressions-06B/preview/poses.png) |
 
 这些版本仍是本机评审稿。网页的实时描线、风动和转面联动只在预览器中计算，独立 GLB 保留蒙皮、材质和形态键。
 
