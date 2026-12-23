@@ -1,0 +1,40 @@
+# Local Unreal products and preferences
+Binaries/
+Build/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.suo
+*.VC.db
+*.vcxproj*
+*.pdb
+*.dll
+*.log
+*.user
+*.tmp
+*.bak
+__pycache__/
+*.py[cod]
+# Local projects, private packs, credentials and personal settings
+/Content/*
+!/Content/.gitkeep
+/Plugins/LiveLayout/Content/
+*.uasset
+*.umap
+*.ubulk
+*.uexp
+*.zip
+*.7z
+.env
+.env.*
+.codex/
+*.pem
+*.key
+*.pfx
+/Config/User*.ini
+# Default input bindings are generated per host on first launch.
+/Config/DefaultInput.ini

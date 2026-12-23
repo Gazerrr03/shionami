@@ -1,0 +1,14 @@
+{
+    "FileVersion": 3,
+    "EngineAssociation": "5.9",
+    "Category": "Level Design",
+    "Description": "Whitebox Editor",
+    "Modules": [
+        { "Name": "Whitebox", "Type": "Runtime", "LoadingPhase": "Default" }
+    ],
+    "Plugins": [
+        { "Name": "LiveLayout", "Enabled": true },
+        { "Name": "AndroidFileServer", "Enabled": false },
+        { "Name": "ModelContextProtocol", "Enabled": true, "Optional": true }
+    ]
+}

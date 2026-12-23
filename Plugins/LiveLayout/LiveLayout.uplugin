@@ -1,0 +1,21 @@
+{
+    "FileVersion": 3,
+    "Version": 11,
+    "VersionName": "0.5.6",
+    "FriendlyName": "LiveLayout",
+    "Description": "沉浸式关卡白盒与现场试跑",
+    "Category": "Level Design",
+    "EnabledByDefault": true,
+    "CanContainContent": true,
+    "IsBetaVersion": true,
+    "Modules": [
+        { "Name": "LiveLayoutRuntime", "Type": "Runtime", "LoadingPhase": "Default" },
+        { "Name": "LiveLayoutEditor", "Type": "Editor", "LoadingPhase": "PostEngineInit" },
+        { "Name": "LiveLayoutToolsets", "Type": "Editor", "LoadingPhase": "PostEngineInit" }
+    ],
+    "Plugins": [
+        { "Name": "GeometryProcessing", "Enabled": true },
+        { "Name": "ToolsetRegistry", "Enabled": true },
+        { "Name": "ModelContextProtocol", "Enabled": false, "Optional": true }
+    ]
+}
