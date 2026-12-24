@@ -4,6 +4,32 @@
 
 [面部制作计划与选型记录](FACE-PLAN.md) · [Blender 母版](YeXuan.blend) · [四视图](reference/Turnaround.png) · [眉眼近景](reference/Eyes.png) · [基线测量脚本](baseline.py)
 
+## 09A · 雪山画室
+
+[打开两种画法的离线对照页](studies/easel-09A2/index.html) · [手持画板](studies/painting-09A1/board.mp4) · [调色盘与画架](studies/easel-09A2/easel.mp4)
+
+保留两种动作。克隆后直接打开对照页，或在仓库根目录用 Blender 4.5 LTS 和 Python 3 重建可编辑工程。将 `BLENDER` 环境变量设为 Blender 可执行文件路径，默认使用 `blender`。输出目录需尚不存在。
+
+```sh
+python3 studio/characters/silver/studies/rebuild-09A.py .work/silver-09A
+```
+
+脚本使用 [06B 母版](studies/expressions-06B/study.md)，依次生成温室 `Silver-09A0.blend`、画板 `Painting.blend` 和画架 `Easel.blend`，无需渲染视频。
+
+### 09A0 · 雪山上的玻璃温室
+
+白银的画室在雪山上，玻璃温室里长满紫罗兰藤。先定场景和站位，再排交谈动作。第一版让海和灯出现在画布上，窗外保留雪峰。三种状态共用同一房间。
+
+[五个机位与制作记录](studies/glasshouse-09A0/study.md) · [Blender 场景生成脚本](studies/glasshouse-09A0/build.py)。本轮为静态试排，花量、陈设、灯光与站位尚待审美确认。
+
+### 09A1 · 坐姿写生
+
+新增胡桃木靠背椅。白银坐在画架旁，左手托画板、右手执笔，勾远山、画水纹、停笔抬眼。花色改成浅紫并减少花量，脸部单独校色。[动作、光色对照与制作记录](studies/painting-09A1/study.md) · [Blender 动作脚本](studies/painting-09A1/paint.py)。这一版为离线表演评审稿，尚未接入家园。
+
+### 09A2 · 画架前的灯影
+
+另一种坐姿写生。左手托调色盘，右手蘸暖黄，在画架上的海景里补三笔灯影。保留 09A1，可在离线页按进度并排看两种动作。[镜头与复现步骤](studies/easel-09A2/study.md) · [动作脚本](studies/easel-09A2/easel.py) · [笔触检查](studies/easel-09A2/check_scene.py)
+
 ## 近期研究版本
 
 从 15、16C-3 继续，最近依次完成身体、肖像、头发、头部到衣装的分阶段研究。每一版保留独立工程、对照图和复现记录，未替换游戏中的澪。

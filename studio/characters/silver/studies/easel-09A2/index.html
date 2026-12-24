@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雪山画室 · 两种画法</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#29253d;background:radial-gradient(ellipse at 93% 3%,#e6e3f6,transparent 50%),#f9f9fc;font:15px/1.5 system-ui,"PingFang SC",sans-serif;min-height:100vh}
+main{width:min(95%,1160px);margin:auto;padding:clamp(20px,4vh,44px) 0}
+main.dual{width:min(96%,1610px)}
+header,nav,.time,footer,#marks{display:flex;align-items:center;gap:10px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:20px}
+h1{font:600 clamp(24px,3vw,36px)/1.25 "Songti SC","STSong",serif;letter-spacing:.09em;margin:6px 0 0}
+small{letter-spacing:.18em;font-weight:600;color:#746991}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer;padding:8px 15px;border-radius:999px}
+button:hover{background:#e4e0f0}
+button[aria-pressed=true],#play{background:#56477b;color:white}
+nav{padding:4px;background:#ffffff99;border:1px solid #fff;border-radius:30px;gap:0}
+#stage{display:grid;gap:12px}
+.dual #stage{grid-template-columns:1fr 1fr}
+figure{position:relative;margin:0;min-width:0}
+video{display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#dddbea}
+figcaption{position:absolute;left:14px;top:12px;background:#242239ad;color:#fff;border-radius:5px;padding:4px 10px;font-size:13px;letter-spacing:.07em;display:none}
+.dual figcaption{display:block}
+.time{padding:15px 0;gap:14px;border-bottom:1px solid #dcd9e5}
+input{flex:1;min-width:30px;accent-color:#62518e;cursor:pointer}
+output{font-size:14px;font-variant-numeric:tabular-nums;color:#58506c}
+#play{min-width:76px}
+#speed{width:70px;padding:7px;border:1px solid #c7bfd8}
+footer{padding:16px 0;color:#5d5576;font-size:14px}
+#marks{gap:6px;flex-wrap:wrap}
+#marks button{padding:6px 12px;border:1px solid #d9d4e4}
+#marks button[aria-current=true]{background:#e5dff4;border-color:#b9add3}
+@media(max-width:760px){
+ main,main.dual{width:94%}
+ header{gap:16px;margin-bottom:12px}
+ nav{width:100%}nav button{flex:auto;padding:7px 4px;font-size:14px}
+ .dual #stage{grid-template-columns:1fr}
+ .time{gap:7px}output{font-size:12px}
+ #play,#speed{min-width:52px;width:52px;padding:6px 2px;font-size:14px}
+ video{border-radius:12px}figcaption{font-size:11px;left:8px;top:8px}
+ #marks button{padding:5px 10px}
+}
+</style>
+<main>
+<header><div><small>白银　/　雪山画室</small><h1>海面上的灯影</h1></div>
+<nav aria-label="查看方式"><button data-mode="0" aria-pressed="true">画架与调色盘</button><button data-mode="1">手持画板</button><button data-mode="2">并排看</button></nav></header>
+<div id="stage">
+<figure><video playsinline muted preload="auto" src="easel.mp4"></video><figcaption>09A2　画架与调色盘</figcaption></figure>
+<figure hidden><video playsinline muted preload="auto" src="../painting-09A1/board.mp4"></video><figcaption>09A1　手持画板</figcaption></figure>
+</div>
+<div class="time"><button id="play">播放</button><input aria-label="画面进度" type="range" min="0" max="107" step="1" value="0"><output>1 / 108 帧</output><button id="speed" aria-label="切换播放速度">1×</button></div>
+<footer><div id="marks" aria-label="暂停查看动作"></div><span id="note"></span></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), videos=[...document.querySelectorAll('video')], tabs=[...document.querySelectorAll('nav button')]
+const cuts=[[[12,'蘸色'],[29,'伸臂'],[60,'灯影'],[98,'收笔']],[[1,'坐姿'],[28,'远山'],[64,'水纹'],[88,'抬眼'],[108,'末笔']]]
+const frames=[108,120],slider=$('input')
+let mode=0, speed=1, running=false, serial=0
+const master=()=>mode===1?1:0, current=()=>videos[master()], duration=i=>frames[i]/18
+function update(){
+  const f=Math.min(frames[master()]-1,Math.floor(current().currentTime*18+.0001))
+  slider.value=f
+  $('output').value=(f+1)+' / '+frames[master()]+' 帧'
+  const active=[...$('#marks').children].filter(b=>Number(b.dataset.f)<=f+1).pop()
+  for(const b of $('#marks').children)b.setAttribute('aria-current',String(b===active))
+}
+function rates(){
+  videos.forEach((v,i)=>v.playbackRate=speed*(mode===2?duration(i)/duration(0):1))
+  $('#speed').textContent=speed+'×'
+}
+function seek(ratio){
+  videos.forEach((v,i)=>{v.currentTime=Math.min(duration(i)-.01,Math.max(0,ratio*duration(i)))})
+  update()
+}
+function pause(){
+  serial++;running=false;videos.forEach(v=>v.pause());$('#play').textContent='播放'
+}
+function play(){
+  if(current().ended)seek(0)
+  running=true;$('#play').textContent='暂停'
+  rates()
+  const id=++serial
+  videos.forEach((v,i)=>{
+    if(mode===2||master()===i)v.play().catch(()=>{if(id===serial)pause()})
+  })
+}
+function choose(next){
+  const ratio=current().currentTime/duration(master()),resume=running
+  pause();mode=next
+  tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)))
+  $('main').classList.toggle('dual',mode===2)
+  videos.forEach((v,i)=>v.parentNode.hidden=mode!==2&&i!==master())
+  slider.max=frames[master()]-1
+  $('#marks').replaceChildren()
+  for(const [f,label] of cuts[master()]){
+    const b=document.createElement('button')
+    b.textContent=label;b.dataset.f=f;b.onclick=()=>{pause();seek((f-1+.15)/frames[master()])}
+    $('#marks').append(b)
+  }
+  $('#note').textContent=mode===2?'按片长比例同步，帧数以画架版为准':'点选动作即可定格，方向键可逐帧查看'
+  seek(ratio);rates()
+  if(resume)play()
+}
+function tick(){
+  if(running){
+    update()
+    if(mode===2&&!videos[1].seeking){
+      const t=videos[0].currentTime*duration(1)/duration(0)
+      if(Math.abs(videos[1].currentTime-t)>.09)videos[1].currentTime=t
+    }
+  }
+  requestAnimationFrame(tick)
+}
+videos.forEach(v=>v.onended=()=>{if(running&&v===current()){seek(0);play()}})
+tabs.forEach((b,i)=>b.onclick=()=>choose(i))
+$('#play').onclick=()=>running?pause():play()
+$('#speed').onclick=()=>{speed=speed===1?.5:1;rates()}
+slider.oninput=()=>{pause();seek((Number(slider.value)+.15)/frames[master()])}
+document.onkeydown=e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    e.preventDefault();slider.value=+slider.value+(e.key==='ArrowRight'?1:-1);slider.oninput()
+  }
+}
+choose(0);tick();play()
+</script>
+</html>

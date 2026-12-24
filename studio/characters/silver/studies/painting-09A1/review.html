@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪山画室 · 白银的写生练习</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#282842;--muted:#6b6b84;--accent:#534873;--line:#d6d6e4}
+body{margin:0;background:radial-gradient(ellipse at top right,#e5e2f5,transparent 62%),#f7f7fb;color:var(--ink);font:15px/1.7 system-ui,'PingFang SC',sans-serif;min-height:100vh}
+main{max-width:1120px;margin:auto;padding:32px}
+header,.row,nav,.controls{display:flex;align-items:center;gap:8px}
+header,.row{justify-content:space-between}
+header{margin-bottom:22px}
+h1,h2,p{margin:0}
+h1,h2{font-family:'Songti SC',serif;letter-spacing:.08em;line-height:1.5}
+h1{font-size:34px}h2{font-size:22px}
+small,footer{color:var(--muted);font-size:13px;letter-spacing:.08em}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:24px;border:1px solid var(--line);background:#ffffffac;padding:7px 16px;color:inherit}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid #aa98d7;outline-offset:3px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+video,img{display:block;width:100%;border-radius:16px}
+video{aspect-ratio:16/9;background:#19192d}
+.panel{background:#fff9;border-radius:20px;padding:14px;box-shadow:0 10px 32px #3c315411}
+.row{margin:13px 6px 0;flex-wrap:wrap}
+.controls{flex-wrap:wrap;justify-content:flex-start}
+.controls button{font-size:13px;padding:6px 13px}
+p{font-size:15px;color:#555373;max-width:56em}
+article{padding:12px 18px}
+p{margin-top:8px}
+.triple{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+figure{margin:0}
+figcaption{font-size:14px;text-align:center;padding:7px 0}
+#room{aspect-ratio:16/9}
+footer{margin-top:14px;text-align:center}
+@media(max-width:730px){main{padding:15px 10px}header{display:block;margin:0 4px 14px}h1{font-size:27px}nav{margin-top:12px}.panel{padding:7px}.controls{gap:5px}.controls button,button{font-size:13px;padding:6px 10px}article{padding:14px 6px 8px}h2{font-size:19px}small,footer{font-size:11px}.row{margin:9px 2px 3px}p{font-size:14px}.triple{grid-template-columns:1fr}figure{max-width:440px;margin:auto}}
+</style>
+<main>
+<header><div><small>白银　/　09A1　　雪山画室</small><h1>画板上的暮色</h1></div>
+<nav aria-label="评审内容"><button aria-pressed="true">坐姿写生</button><button aria-pressed="false">脸部光色</button><button aria-pressed="false">紫罗兰藤</button></nav></header>
+<section class="panel">
+<video controls playsinline loop muted preload="metadata" poster="@poster@" src="@film@"></video>
+<div class="row">
+<div class="controls" id="steps"><button data-f="1">坐姿</button><button data-f="22">勾山脊</button><button data-f="59">画水纹</button><button data-f="78">停笔抬眼</button><button data-f="98">收笔</button></div>
+<button id="speed">半速看动作</button></div>
+<article><h2>在雪山上画海</h2><p>他把画板斜托在膝前，先沿着远山勾出一道线，给水面添几笔。抬眼停了一会儿，才又把笔落回纸面。</p></article>
+</section>
+<section class="panel" hidden>
+<div class="triple">
+<figure><img alt="旧版，发灰的脸部" src="@old@"><figcaption>原版　·　柔光 51 W</figcaption></figure>
+<figure><img alt="单独增强柔光，衣服变亮" src="@fill@"><figcaption>仅加强柔光　·　195 W</figcaption></figure>
+<figure><img alt="调亮肤色，保持原有场景灯" src="@local@"><figcaption>新版　·　柔光 51 W</figcaption></figure>
+</div>
+<article><h2>为什么只有衬衫变亮了？</h2><p>沿用 09A0 的站姿和机位。脸部颜色由绘制好的明暗和自发光节点决定，场景灯很难改变它。中间一张把正面柔光调到近四倍，脸颊的读数几乎没动。右图恢复灯光，单独调亮面部、耳朵和脖子，给肤色加了一点暖色。</p></article>
+</section>
+<section class="panel" hidden>
+<img id="room" src="@room@" alt="雪山玻璃温室全景">
+<div class="row"><div id="flowers" class="controls"><button aria-pressed="false">09A0　原版</button><button aria-pressed="true">09A1　浅紫</button></div><small>入口机位</small></div>
+<article><h2>把白色拱架露出来</h2><p>沿用原来的藤和叶，拱顶的花疏得更多，窗下花槽保留得密一些。新版保留约四成花朵，花色调成偏白的浅紫。画架旁换成了带靠背的胡桃木椅。</p></article>
+</section>
+<footer>Blender 4.5　 /　120 帧　 /　18 fps　 /　无声动作预览</footer>
+</main>
+<script>
+const buttons=s=>Array.from(document.querySelectorAll(s+' button'))
+const video=document.querySelector('video'),room=document.querySelector('#room'),current=room.src
+function mark(list,i){list.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+buttons('nav').forEach((b,i)=>b.onclick=()=>{
+ mark(buttons('nav'),i)
+ document.querySelectorAll('section').forEach((s,j)=>s.hidden=j!==i)
+ if(i)video.pause()
+})
+const steps=buttons('#steps')
+steps.forEach(b=>b.onclick=()=>{video.currentTime=(Number(b.dataset.f)-.85)/18;video.play().catch(()=>{})})
+video.ontimeupdate=()=>mark(steps,steps.filter(b=>video.currentTime*18+1.001>=+b.dataset.f).length-1)
+const speed=document.querySelector('#speed')
+speed.onclick=()=>{video.playbackRate=video.playbackRate===1 ? 0.5 : 1;speed.textContent=video.playbackRate===1?'半速看动作':'恢复原速'}
+buttons('#flowers').forEach((b,i)=>b.onclick=()=>{
+ mark(buttons('#flowers'),i)
+ room.src=i?current:'@before@'
+})
+</script>
+</html>
