@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪山画室 · 与叶瑄交谈</title>
+<link rel="stylesheet" href="/chat.css">
+<link rel="icon" href="data:,">
+<main>
+<header><div class="brand"><svg viewBox="0 0 50 55" width="44" fill="none" stroke="currentColor" aria-hidden="true"><path d="M4 49V24a21 21 0 1 1 42 0v25zM4 42l13-14 8 9 7-6 14 13M9 49l8-10 6 6 9-8 10 12M25 3v9"/><path d="M25 10q0 9 8 9-8 0-8 10 0-10-8-10 8 0 8-9" fill="currentColor"/></svg><div><small>白银　/　09C</small><h1>雪山画室</h1></div></div>
+<nav aria-label="关系"><button data-mode="guardian" aria-pressed="true">长辈</button><button data-mode="partner">恋人</button><button data-mode="admiral">白银提督</button></nav></header>
+<div class="body">
+<section aria-label="窗边写生">
+<div id="stage">
+<video id="work" muted playsinline preload="auto" loop src="/work.mp4"></video>
+<video id="lift" muted playsinline preload="auto" src="/lift.mp4"></video>
+<video id="agree" muted playsinline preload="auto" src="/agree.mp4"></video>
+<video id="return" muted playsinline preload="auto" src="/return.mp4"></video>
+<img id="original" alt="海上的灯塔" src="/original.png">
+<img id="light" alt="灯光下的倒影" src="/light.png">
+<img id="sea" alt="青蓝海面" src="/sea.png">
+<button id="gaze">轻唤他</button>
+</div>
+<div id="palette"><span>画架</span><button data-art="original">原稿</button><button data-art="light">灯影</button><button data-art="sea">海色</button><button id="person">看他</button></div>
+<div id="context"><span id="connection">连接本机模型中</span><span id="hint">正在写生</span></div>
+</section>
+<article>
+<div class="heading"><div><h2>叶瑄</h2><span id="role"></span></div><button id="mem">便签 <span id="qty">0</span></button><button id="clear">清空</button></div>
+<div id="log" role="log" aria-live="polite"></div>
+<div id="quick"><button>今天有点累。</button><button>在画什么？</button><button>想你了。</button></div>
+<form id="ask"><textarea id="say" placeholder="和叶瑄说点什么…" rows="2" aria-label="消息" maxlength="600"></textarea><div class="end"><small>Enter 发送　Shift + Enter 换行</small><button id="send" class="primary">发送 ↑</button></div></form>
+</article>
+</div>
+<footer>对话在本机生成，可能记错细节。当前标签页保留各自的对话，只有手动写下的便签会长期保存在此浏览器。</footer>
+</main>
+<dialog id="notes">
+<h2 id="notesTitle">便签</h2><p>只对当前关系生效，最多三条。删除便签不会清除聊天记录。</p>
+<ul></ul>
+<form id="add"><input aria-label="新的便签" placeholder="希望他记住的事" required maxlength="100"><button class="primary">记下</button></form>
+<button id="close">返回画室</button></dialog>
+<script type="module" src="/chat.js"></script>
+</html>

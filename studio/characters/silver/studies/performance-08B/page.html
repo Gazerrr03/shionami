@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>白银 08B　原声表演室</title><style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:linear-gradient(145deg,#edf0fa,#fbfaff 65%);color:#242644}main{max-width:1180px;width:94%;margin:22px auto}header,nav,.ctrl,.strip,.times{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:20px}h1{font:600 28px/1.35 "Songti SC",serif;letter-spacing:2px;margin:4px 0}small,.fine,footer{color:#616681;font-size:13px}header small{letter-spacing:2px}button{cursor:pointer;background:transparent;border:0;color:inherit;font:inherit;border-radius:11px;padding:8px 13px;transition:background .15s}button:hover{background:#e5e8f7}button:focus-visible{outline:3px solid #bc834c}nav{background:#e1e4f4;border-radius:14px;padding:4px;gap:0}nav button{font-size:14px;padding:7px 18px}nav [aria-pressed=true]{background:#fff;box-shadow:0 2px 5px #19214511;font-weight:600}
+section{display:grid;grid-template-columns:minmax(0,1fr) 316px;align-items:start;gap:20px}article,aside{background:#fff;border:1px solid #dce0ee;border-radius:20px;overflow:hidden;box-shadow:0 12px 33px #29336709}
+.stage{width:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 35%,#f5f6fc,#cdd5eb);height:clamp(350px,65vh,700px);position:relative}.window{aspect-ratio:15/17;overflow:hidden;height:auto;width:min(100%,max(308px,57.35vh),617.6px);position:relative;max-height:100%;cursor:pointer}.both .window{aspect-ratio:30/17;width:min(100%,max(616px,114.7vh),1235px)}video{width:200%;height:100%;display:block;transform:translateX(-50%)}.base video,.both video{transform:none}.both video{width:100%}.badge{display:none;position:absolute;top:12px;padding:3px 10px;border-radius:22px;color:#fff;background:#202340ad;font-size:12px}.both .badge{display:block}.l{left:2%}.r{right:2%}.both .window:after{content:"";position:absolute;left:50%;height:100%;top:0;border-left:1px solid white;pointer-events:none}
+.deck{padding:10px 18px 13px}.times{font:13px ui-monospace,monospace;color:#5c617d}input{accent-color:#454978;flex:1;min-width:40px;cursor:pointer}.ctrl{margin-top:8px;flex-wrap:wrap;gap:3px}.ctrl button{font-size:14px;padding:6px 10px}.ctrl button[aria-pressed=true]{background:#e6e7f5}#toggle{background:#30355d;color:#fff;min-width:78px}.ctrl .frame{font-variant-numeric:tabular-nums;font-size:13px;color:#636480}.grow{flex:1}
+aside{padding:18px}h2{font-size:16px;margin:0 0 12px}.shot{display:grid;grid-template-columns:26px 1fr auto;align-items:center;width:100%;text-align:left;gap:5px;padding:12px 9px;margin:5px 0}.shot span{font-size:12px;color:#757d9b;font-variant-numeric:tabular-nums}.shot b{font-weight:550}.shot[aria-pressed=true]{background:#32385d;color:#fff}.shot[aria-pressed=true] span{color:#d4d9f7}hr{border:none;height:1px;background:#e5e7f0;margin:17px 0}#tips{margin:6px 0 14px;line-height:1.75;font-size:14px}.cue{width:100%;display:flex;gap:14px;padding:7px 9px;text-align:left;font-size:14px}.cue span{font:13px/1.7 ui-monospace,monospace;color:#676d91}.cue.active{background:#eceefa;color:#34386d}footer{margin:14px 4px 8px;line-height:1.8}
+@media(max-width:850px){section{grid-template-columns:1fr}header{flex-wrap:wrap;margin-bottom:14px}main{margin-top:12px}.stage{height:auto}.window{width:min(100%,55vh)}.both .window{width:100%}.deck{padding:10px}.ctrl{gap:2px}.ctrl button{padding:6px 7px}.shot{padding:9px}.frame{display:none}h1{font-size:23px}aside{padding:14px}.badge{font-size:10px;padding:2px 5px;top:6px}nav button{padding:6px 14px}}
+</style></head><body><main>
+<header><div><small>白银　 /　 08B　　Z7 礼服</small><h1>听见他开口之前</h1></div>
+<nav aria-label="画面对照"><button data-mode="base" aria-pressed="false">A　口型</button><button data-mode="both" aria-pressed="false">并排对照</button><button data-mode="full" aria-pressed="true">B　完整表演</button></nav></header>
+<section><article><div class="stage full" id="stage"><div class="window" id="win"><video id="v" playsinline preload="auto" aria-label="白银原声表演"></video><span class="badge l">A　口型</span><span class="badge r">B　完整表演</span></div></div>
+<div class="deck"><div class="times"><span id="elapsed">0.00</span><input id="slider" type="range" min="0" max="100" value="0" step="1" aria-label="逐帧定位"><span id="total"></span></div>
+<div class="ctrl"><button id="toggle">播放</button><button id="prev">前一帧</button><button id="next">后一帧</button><span class="frame" id="frame"></span><div class="grow"></div><button id="rate" aria-pressed="false">半速</button><button id="loop" aria-pressed="false">循环</button><button id="mute" aria-pressed="false">静音</button></div></div></article>
+<aside><h2>四段原声</h2><div id="shots"></div><hr><small id="source"></small><p id="tips"></p><div id="cues"></div><hr><div class="fine" id="status">切换 A、B 不会中断声音。点时间点定位，按空格播放或暂停。</div></aside></section>
+<footer>同一机位、音轨和口型。B 增加眉眼、视线、头颈与肩部表演。口型按响度和手工标记估算，音频取自本地 08A4 存档。第四段包含《重塑》结局，梦醒后的一问单独标出。</footer>
+</main><script>
+const shots=[
+ ['管束里的关心','重塑 · 03 / 05','第一句看着你下指令。第二句前先垂一下眼，再把视线抬回来。试着判断哪一瞬间能听出他的担心。',[[.34,'叫你过来'],[2.18,'停顿与垂眼'],[4.08,'重新对视']]],
+ ['结束交谈','目标：战争都市 · 09 / 10','眉心先收紧，解释完才转开视线。留意他的目光是否比头部先离开。',[[.31,'压住不悦'],[4.28,'恢复距离'],[5.88,'移开目光']]],
+ ['提督的决定','重塑 · 12 / 16 / 17','依次是复命、拒绝和判断胜负。观察他如何在音量变化很小的情况下，从服从命令转向自己做决定。',[[.21,'复命'],[3.76,'拒绝任务'],[6.53,'判断胜负']]],
+ ['同一句，问了三次','重塑 · 20 / 21 / 23','先看他第一次开口前的两次呼吸。第二次仍然低着头，第三次已经梦醒，终于能看着对方等回答。',[[.21,'第一次 · 两次吸气'],[4.78,'说出第一个字'],[7.19,'问完后半句'],[9.18,'第二次 · 呢喃'],[11.03,'转场 · 梦醒'],[12.01,'第三次 · 等回应']]]
+]
+const movies=EMBEDDED
+const el=id=>document.getElementById(id),v=el('v'),slider=el('slider')
+let at=-1,buttons=[],markers=[],speed=1
+function press(b,y){b.setAttribute('aria-pressed',String(y))}
+function paint(){
+ const t=v.currentTime||0,f=Math.min(+slider.max,Math.floor(t*30+.001))
+ slider.value=f;el('frame').textContent='第 '+(f+1)+' 帧';el('elapsed').textContent=t.toFixed(2);el('toggle').textContent=v.paused?'播放':'暂停'
+ markers.forEach((m,k)=>m.classList.toggle('active',t>=m.t&&(!markers[k+1]||t<markers[k+1].t)))
+}
+function tick(){paint();if(!v.paused)requestAnimationFrame(tick)}
+function seek(t){v.pause();v.currentTime=Math.max(0,Math.min(t,slider.max/30));paint()}
+function toggle(){if(v.paused){if(v.ended||v.currentTime>=slider.max/30)v.currentTime=0;v.play().catch(e=>{if(e.name!=='AbortError')el('status').textContent='未能播放，请用浏览器打开本地页面。'})}else v.pause()}
+function choose(i,play=true){
+ v.pause();at=i;const [title,source,tip,cues]=shots[i]
+ buttons.forEach((b,j)=>press(b,j===i))
+ el('source').textContent=source;el('tips').textContent=tip;el('cues').replaceChildren()
+ markers=cues.map(([t,label])=>{const b=document.createElement('button');b.className='cue';b.t=t;b.innerHTML='<span>'+t.toFixed(2)+' s</span>'+label;b.onclick=()=>seek(t);el('cues').append(b);return b})
+ slider.max=movies[i].frames-1;el('total').textContent=(movies[i].frames/30).toFixed(2)
+ v.src=movies[i].src;v.defaultPlaybackRate=speed;v.playbackRate=speed;paint();if(play)toggle()
+}
+buttons=shots.map(([title],i)=>{const b=document.createElement('button');b.className='shot';b.innerHTML='<span>0'+(i+1)+'</span><b>'+title+'</b><span>'+(movies[i].frames/30).toFixed(1)+' s</span>';b.onclick=()=>choose(i);el('shots').append(b);return b})
+const modes=document.querySelectorAll('[data-mode]')
+modes.forEach(b=>b.onclick=()=>{el('stage').className='stage '+b.dataset.mode;modes.forEach(a=>press(a,a===b))})
+el('win').onclick=el('toggle').onclick=toggle;el('prev').onclick=()=>seek((+slider.value-1)/30);el('next').onclick=()=>seek((+slider.value+1)/30)
+slider.oninput=()=>seek(+slider.value/30)
+el('rate').onclick=()=>{speed=speed===1 ? .5 : 1;v.playbackRate=speed;press(el('rate'),speed===.5)}
+el('loop').onclick=()=>{v.loop=!v.loop;press(el('loop'),v.loop)}
+el('mute').onclick=()=>{v.muted=!v.muted;press(el('mute'),v.muted)}
+v.onplay=tick;v.onpause=v.onseeked=v.onloadeddata=paint
+v.onended=()=>{if(at<3&&!v.loop)choose(at+1);else paint()}
+document.onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){e.preventDefault();toggle()}}
+choose(0,false)
+</script></body></html>

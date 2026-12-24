@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白银 · 长辈、恋人和白银提督</title>
+<style>
+:root{--ink:#262843;--light:#666b85;--accent:#505785;--pale:#e6e9f5;--line:#dddfee;font-family:system-ui,"PingFang SC",sans-serif;color:var(--ink);background:#f5f6fb;font-size:15px;line-height:1.65}
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 8% 12%,#e4e9fb,transparent 56%),radial-gradient(ellipse at 95% 80%,#f2e8f5,transparent 60%);min-height:100vh}
+body[data-mode=partner]{--accent:#665386;--pale:#efe8f7}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;border-radius:10px;padding:8px 13px}
+button:hover{background:var(--pale)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #877ec1;outline-offset:3px}
+main{max-width:1080px;padding:30px 24px;margin:auto}
+header,.row,.audio,.actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:22px}
+h1,h2,p{margin:0}
+h1,h2,.reply{font-family:"Songti SC","Noto Serif CJK SC",serif}
+h1{font-size:29px;letter-spacing:.1em}
+h2{font-size:28px;letter-spacing:.08em}
+small,.meta,footer{font-size:13px;color:var(--light)}
+.meta{letter-spacing:.15em}
+.switch{display:flex;gap:4px;background:#ffffffad;border:1px solid white;padding:5px;border-radius:15px}
+.switch button{min-width:106px;font-weight:550}
+.switch [aria-pressed=true],.primary,.primary:hover{background:var(--accent);color:white}
+.grid{display:grid;grid-template-columns:36% 1fr;gap:22px;align-items:start}
+aside,article,details{background:#ffffffed;border:1px solid #fff;border-radius:23px;box-shadow:0 12px 40px #3637630a}
+aside{overflow:hidden}
+img{width:100%;aspect-ratio:720/816;object-fit:cover;display:block}
+.bio{padding:18px 22px 21px}
+#note{min-height:53px;margin:5px 0 13px;font-size:14px;color:#515773}
+.audio{border-top:1px solid var(--line);padding-top:14px;gap:6px}
+#voice{padding:7px 12px;background:var(--pale);color:var(--accent);font-size:14px}
+article{padding:24px 26px;min-height:100%;display:flex;flex-direction:column}
+.observation{margin-top:auto;padding-top:26px}
+.observation>div{padding:14px 18px;background:#f8f8fc;border-radius:14px;color:#565c79;font-size:14px}
+.observation p{margin-top:4px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);margin:12px 0 21px;gap:6px}
+nav button{border:1px solid var(--line);padding:6px}
+nav [aria-pressed=true]{background:var(--pale);border-color:var(--accent);color:var(--accent);font-weight:600}
+#compare{color:var(--accent);font-size:14px;padding:4px 8px}
+#compare[aria-pressed=true]{background:var(--pale)}
+.ask{text-align:right;margin:16px 0 11px}
+.ask span{display:inline-block;background:var(--pale);border-radius:16px 4px 16px 16px;padding:10px 16px;text-align:left}
+.reply{font-size:20px;line-height:1.78;font-weight:500}
+.label{display:block;color:var(--accent);font-size:13px;margin-bottom:3px;letter-spacing:.08em}
+.answer{padding-left:14px;border-left:2px solid #c9c6e2;margin-bottom:12px}
+.answer.other{border-color:#e2e4ee;color:#515874}
+.both .reply{font-size:18px}
+.actions{margin-top:22px;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap}
+#next{max-width:100%;text-align:left}
+details{border-radius:16px;margin-top:18px;padding:14px 20px}
+summary{cursor:pointer}
+pre{color:#474e68;white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.9}
+a{color:var(--accent);text-underline-offset:4px}
+footer{margin-top:14px;text-align:center}
+@media(max-width:780px){
+ main{padding:16px 12px}header{margin-bottom:13px;gap:8px}h1{font-size:23px}.meta{font-size:11px}
+ .switch button{min-width:63px;padding:7px 10px}.grid{display:block}
+ aside{display:flex;border-radius:16px;margin-bottom:12px}img{width:32%;object-position:50% 30%;max-height:196px;aspect-ratio:auto;object-fit:cover}
+ .bio{padding:12px;flex:1}h2{font-size:20px}#note{font-size:13px;margin:4px 0 8px;min-height:0}
+ .audio{padding-top:8px;flex-wrap:wrap}.audio small{font-size:11px}#voice{padding:4px 8px;font-size:12px}
+ article{padding:14px 16px;border-radius:16px}.reply,.both .reply{font-size:17px}
+ nav{margin:10px 0 14px;gap:5px}nav button{font-size:14px;padding:5px}
+ .actions{gap:6px;margin-top:15px;padding-top:12px}.actions button{font-size:14px;padding:8px 10px}
+ footer{text-align:left}details{margin-top:12px}small{font-size:12px}
+}
+
+body[data-mode=admiral]{--accent:#344963;--pale:#e3ebf5}
+#refs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#refs:empty{display:none}
+#refs button,#filters button{font-size:13px;background:white;border:1px solid var(--line);padding:5px 10px}
+#refs button:hover,#filters [aria-pressed=true]{background:var(--accent);color:white}
+#library{scroll-margin-top:12px}
+#library h2{font-size:22px}
+#filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+#recording{width:100%;height:40px;margin:12px 0 4px}
+#clips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+#clips button{border:1px solid var(--line);text-align:left}
+#clips small{display:block}
+#clips [aria-current=true]{background:var(--pale);border-color:var(--accent)}
+#sourceNote{color:var(--light);margin-top:6px}
+#listening{background:#f5f7fb;padding:15px;border-radius:14px}
+#listening a{font-size:13px}
+@media(max-width:780px){
+ header{display:block}.switch{margin-top:10px}.switch button{flex:1;white-space:nowrap}
+ nav button{font-size:13px;padding:6px 1px}
+ #clips{grid-template-columns:repeat(2,1fr)}#clips button{font-size:13px;padding:7px}
+ #clips small{font-size:11px}#library{padding:14px}.audio{flex-wrap:wrap}
+}
+</style>
+<main>
+<header>
+ <div><div class="meta">白银　/　08C2</div><h1>此刻的我们</h1></div>
+ <div class="switch" role="group" aria-label="关系"><button data-mode="guardian">长辈</button><button data-mode="partner">恋人</button><button data-mode="admiral">白银提督</button></div>
+</header>
+<div class="grid">
+ <aside>
+  <img id="face" alt="白银">
+  <div class="bio">
+   <h2 id="subtitle"></h2><p id="note"></p>
+   <div class="audio"><small>原声参考</small><button id="voice"></button><audio id="player" preload="none"></audio></div>
+  </div>
+ </aside>
+ <article>
+  <div class="row"><small id="count"></small><button id="compare" aria-pressed="false">对照三种回答</button></div>
+  <nav id="topics" aria-label="选择情境"></nav>
+  <div id="lines" aria-live="polite"></div>
+  <div class="actions"><button class="primary" id="next"></button><button id="step">下一组 →</button></div>
+  <div class="observation"><div><span id="tag" class="meta"></span><p id="nuance"></p><div id="refs"></div></div></div>
+ </article>
+</div>
+<details id="library" hidden>
+ <summary>提督原声馆　·　24 段对白，含《重塑》剧透</summary>
+ <div id="filters" role="group" aria-label="按情境选择录音"></div>
+ <div id="listening">
+  <small id="where"></small><h2 id="clipName"></h2><p id="comment"></p>
+  <audio id="recording" controls preload="metadata"></audio>
+  <div class="row"><a id="source" target="_blank" rel="noopener">剧情出处</a><label><input type="checkbox" id="auto"> 组内连播</label><a id="save" download>保存 MP3</a></div>
+ </div>
+ <div id="clips"></div>
+ <small id="sourceNote"></small>
+</details>
+<details>
+ <summary id="summary"></summary>
+ <pre id="prompt"></pre>
+ <a id="download" download>保存当前人设文本</a>
+</details>
+<footer>对白为原创试写，原声仅供听语气。随时切换，保留同一道题。浏览器只记住你选的关系。</footer>
+</main>
+<script type="module">
+import { createSession, modes, promptFor } from './relationship.mjs'
+import { scenes, turnsFor } from './scenes.mjs'
+const assets = null
+const $ = id => document.getElementById(id)
+const key = 'shionami.silver.relationship.v1'
+let selected = 'admiral'
+try {
+  const value = localStorage.getItem(key)
+  if (Object.hasOwn(modes, value)) selected = value
+} catch {}
+const session = createSession(selected)
+const player = $('player')
+let scene = scenes.findIndex(item=>item.title==='交锋'), second = false, compare = false
+const buttons = [...document.querySelectorAll('button[data-mode]')]
+
+const recording = $('recording')
+const catalog = assets?.admiral.catalog
+let playlist = [], current
+const pad = n=>String(n).padStart(2,'0')
+function loadClip(clip, play) {
+  current = clip
+  recording.pause()
+  recording.src = clip.src
+  $('where').textContent = '《'+clip.source+'》　'+clip.listener+(clip.old?'　沿用 '+clip.old:'')
+  $('clipName').textContent = pad(clip.id)+'　'+clip.title
+  $('comment').textContent = clip.note
+  $('source').href = clip.url
+  $('save').href = clip.src
+  $('save').download = clip.file
+  for(const b of $('clips').children) b.setAttribute('aria-current', Number(b.value)===clip.id)
+  if(play) {
+    player.pause()
+    recording.play().catch(error=>{if(error.name!=='AbortError') $('comment').textContent='请点播放器继续。'})
+  }
+}
+function showGroup(group, focusId) {
+  playlist = catalog.clips.filter(c=>group==='全部'||c.group===group)
+  for (const b of $('filters').children) b.setAttribute('aria-pressed', b.textContent===group)
+  $('clips').replaceChildren(...playlist.map(clip=>{
+    const b=document.createElement('button')
+    b.value=clip.id
+    b.textContent=pad(clip.id)+'　'+clip.title
+    const meta=document.createElement('small')
+    meta.textContent=clip.listener+' · '+Math.round(clip.end-clip.start)+' 秒'
+    b.append(meta)
+    b.onclick=()=>{
+      loadClip(clip,true)
+      if($('listening').getBoundingClientRect().top<0) $('listening').scrollIntoView({block:'start'})
+    }
+    return b
+  }))
+  loadClip(playlist.find(c=>c.id===focusId) || playlist[0],!!focusId)
+}
+if (catalog) {
+  $('library').hidden=false
+  $('sourceNote').textContent=catalog.credit
+  for (const group of ['全部', ...new Set(catalog.clips.map(c=>c.group))]) {
+    const b=document.createElement('button')
+    b.textContent=group
+    b.onclick=()=>showGroup(group)
+    $('filters').append(b)
+  }
+  showGroup('全部')
+  recording.onplay=()=>player.pause()
+  recording.onended=()=>{
+    const next=playlist[playlist.indexOf(current)+1]
+    if($('auto').checked&&next) loadClip(next,true)
+  }
+  $('library').ontoggle=()=>{if(!$('library').open) recording.pause()}
+}
+function changeMode(mode) {
+  recording.pause()
+  $('library').open=false
+  player.pause()
+  session.select(mode)
+  const profile = modes[mode]
+  document.body.dataset.mode = mode
+  for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.mode === mode)
+  $('subtitle').textContent = profile.title
+  $('note').textContent = profile.note
+  $('face').hidden = $('voice').parentElement.hidden = !assets
+  if (assets) {
+    $('face').src = assets[mode].image
+    player.src = mode === 'admiral' ? catalog.clips.find(c=>c.id===23).src : assets[mode].voice
+    player.load()
+    voiceLabel()
+  }
+  $('summary').textContent = '查看白银的说话习惯 · ' + profile.name
+  const text = promptFor(mode)
+  $('prompt').textContent = text.replaceAll('{{mate.name}}','白银')
+  $('download').href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(text)
+  $('download').download = '白银-' + profile.name + '.md'
+  render()
+}
+function voiceLabel() {
+  $('voice').textContent = (player.paused ? '▷  ' : '暂停  ') + modes[session.mode].voice
+}
+player.onplay = player.onpause = player.onended = voiceLabel
+$('voice').onclick = async () => {
+  if (!player.paused) return player.pause()
+  recording.pause()
+  try { await player.play() } catch(e) { if (e.name !== 'AbortError') $('voice').textContent = '无法播放，重试' }
+}
+for (const b of buttons) b.onclick = () => {
+  if (session.mode === b.dataset.mode) return
+  changeMode(b.dataset.mode)
+  try { localStorage.setItem(key,session.mode) } catch {}
+}
+function choose(i) {
+  scene = i
+  second = false
+  render()
+}
+scenes.forEach(({title}, i) => {
+  const b = document.createElement('button')
+  b.textContent = title
+  b.onclick = () => choose(i)
+  $('topics').append(b)
+})
+$('step').onclick = () => choose((scene+1)%scenes.length)
+$('next').onclick = () => { second = !second; render() }
+$('compare').onclick = () => { compare = !compare; render() }
+
+function render() {
+  const {refs, nuance} = scenes[scene]
+  const turns = turnsFor(scenes[scene])
+  const mode = session.mode
+  $('tag').textContent = '说话的分寸　/　'+modes[mode].name
+  $('nuance').textContent = nuance[mode]
+  $('refs').replaceChildren()
+  if(catalog && (mode==='admiral'||compare)) for(const id of refs) {
+    const clip=catalog.clips.find(c=>c.id===id)
+    const b=document.createElement('button')
+    b.textContent='▷ '+pad(id)+' '+clip.title
+    b.onclick=()=>{
+      $('library').open=true
+      showGroup(clip.group,id)
+      $('library').scrollIntoView({block:'start'})
+    }
+    $('refs').append(b)
+  }
+  const list = $('lines')
+  list.replaceChildren()
+  list.classList.toggle('both', compare)
+  $('compare').setAttribute('aria-pressed',compare)
+  $('compare').textContent = compare ? '只看' + modes[mode].name : '对照三种回答'
+  $('count').textContent = '对话试读　' + (scene+1) + ' / ' + scenes.length
+  ;[...$('topics').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===scene))
+  // Recreate only the chosen script prefix. The comparison column is read-only.
+  session.reset()
+  for (const {user, responses} of turns.slice(0, second ? 2 : 1)) {
+    const question = document.createElement('div')
+    question.className = 'ask'
+    const span = document.createElement('span')
+    span.textContent = user
+    question.append(span)
+    list.append(question)
+    for (const id of compare ? [mode,...Object.keys(modes).filter(id=>id!==mode)] : [mode]) {
+      const [mood, reply] = responses[id].split('|')
+      if (id === mode) session.begin(user).finish(reply,mood)
+      const line = document.createElement('div')
+      line.className = id === mode ? 'answer' : 'answer other'
+      const label = document.createElement('span')
+      label.className = 'label'
+      label.textContent = '叶瑄 · ' + modes[id].name
+      const p = document.createElement('p')
+      p.className = 'reply'
+      p.textContent = reply
+      line.append(label,p)
+      list.append(line)
+    }
+  }
+  $('next').textContent = second ? '↶  回到第一句' : '接着说　“' + turns[1].user + '”'
+}
+changeMode(selected)
+</script>
+</html>

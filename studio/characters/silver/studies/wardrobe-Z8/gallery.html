@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白银 · 星纹礼服</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fbfaf8,#ebe8f5);font:15px/1.5 system-ui,sans-serif;color:#302c48;min-height:100svh}
+main{width:min(95%,1450px);margin:auto;padding:20px 0}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:16px}
+h1{font:600 28px "Songti SC",serif;margin:3px 0;letter-spacing:.12em}
+small{color:#746792;letter-spacing:.2em}
+nav{gap:3px;border:1px solid white;border-radius:25px;background:#ffffff99;padding:3px}
+button{cursor:pointer;font:inherit;padding:7px 15px;border:0;border-radius:23px;background:none;color:#584a78}
+button:hover{background:#ebe7f7}
+button[aria-pressed=true]{color:white;background:#594a84}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+[hidden]{display:none}
+figure{background:#b4b7c1;border-radius:15px;overflow:hidden;margin:0;position:relative}
+img{width:100%;max-height:calc(100svh - 166px);object-fit:contain;display:block;cursor:zoom-in}
+figcaption{position:absolute;top:12px;left:12px;font-size:13px;background:#2d2549cb;color:white;border-radius:7px;letter-spacing:.07em;padding:5px 10px;z-index:1}
+p{text-align:center;margin:3px 0;color:#655d78;grid-column:1/-1}
+.zoom img{max-height:none;cursor:zoom-out}
+@media(max-width:750px){button{padding:6px 10px;font-size:14px}nav{border-radius:15px;justify-content:start}figcaption{position:static;border-radius:0;text-align:center}section{gap:4px}p{font-size:13px;margin-top:12px}.zoom{grid-template-columns:1fr}}
+</style>
+<main><header><div><small>白银　/　服装研究</small><h1>星纹礼服</h1></div><nav>@tabs@</nav></header>
+@pairs@
+</main>
+<script>
+const pages=document.querySelectorAll('section'),tabs=[...document.querySelectorAll('button')]
+for(const tab of tabs)tab.onclick=()=>{
+ for(const b of tabs)b.setAttribute('aria-pressed',String(tab===b))
+ for(const page of pages)page.hidden=page.id!==tab.dataset.view
+}
+for(const page of pages)page.onclick=e=>{if(e.target.tagName==='IMG')page.classList.toggle('zoom')}
+document.onkeydown=e=>{
+ const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+ if(d)tabs[(tabs.findIndex(b=>b.ariaPressed==='true')+d+tabs.length)%tabs.length].click()
+}
+</script></html>

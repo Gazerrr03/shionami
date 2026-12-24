@@ -1,0 +1,50 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>陪你长大 · 白银 08A5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6fa;color:#262945;font:15px/1.65 system-ui,"PingFang SC",sans-serif}main{max-width:1100px;margin:auto;padding:42px 32px}h1,h2{font-family:"Songti SC",serif;margin:0}h1{font-size:36px;letter-spacing:4px}h2{font-size:25px}small,#by,footer,.muted{color:#626780;font-size:13px}header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:24px}header p{max-width:475px;margin:0}.tag{font-size:12px;letter-spacing:.18em;color:#595c84}.grid{display:grid;grid-template-columns:36% 1fr;gap:32px;align-items:start}aside{position:sticky;top:16px;padding:20px;background:white;border:1px solid #e1e2ec;border-radius:18px;box-shadow:0 14px 36px #49478209}img{width:92px;border-radius:12px;float:right;margin:0 0 14px 12px}#by{margin:5px 0 0}#why{clear:both;min-height:75px;margin-top:22px}button{cursor:pointer;border:0;background:#e9eaf3;color:#404569;font:inherit;border-radius:18px;padding:6px 13px}button:hover{background:#dddef1}button.active,#go{color:white;background:#484d7c}nav,.controls{display:flex;gap:6px;flex-wrap:wrap;font-size:14px}.controls{align-items:center;justify-content:center;margin:12px 0 0}#go{width:93px;font-weight:600}#seek{width:100%;margin:0}input{accent-color:#525888}#timer,footer,.track{font-variant-numeric:tabular-nums}#timer{display:flex;justify-content:space-between;font-size:12px;color:#6d7191}a{color:#505786;text-underline-offset:3px}.line{border-top:1px solid #ececf4;margin-top:18px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:7px}#desc{margin:14px 0}.track{display:grid;align-items:center;text-align:left;grid-template-columns:28px 1fr auto;gap:10px;width:100%;border-radius:10px;background:transparent;padding:11px 12px;border-bottom:1px solid #e4e5ed}.track strong{color:#272c49;font-weight:550}.track:hover,.track.on{background:#e6e8f6}.track.on strong{color:#49459b}.track small{display:block}.num{font-size:13px;color:#666e9a}.duration{font-size:13px;text-align:right}footer{margin-top:28px;padding:16px 0;border-top:1px solid #dbddea}#part{margin-top:10px;font-size:13px}#save{display:inline-block;margin-top:9px;font-size:13px}
+@media(max-width:760px){main{padding:20px 14px}.grid,header{display:block}header{margin-bottom:15px}header p{font-size:13px}h1{font-size:29px}aside{padding:14px;top:0;z-index:2;margin-bottom:16px}img{width:62px;margin-bottom:5px}h2{font-size:21px}#why{min-height:0;font-size:14px;margin:14px 0 6px}#part{margin-top:4px}.line{padding-top:6px;margin-top:8px}.controls{margin-top:6px}nav{font-size:13px}nav button{padding:5px 10px}.track{gap:3px;padding:9px 5px}#save{margin-top:6px}}@media(max-height:650px){aside{position:static}}
+</style>
+<main><header><div><div class=tag>白银　/　08A5　　原声手记</div><h1>陪你长大</h1></div><p>从一顿早饭、一次画展，听到他送她走进教室。<br>《脉脉》里的片段和原剧情中紧挨着的几句话，都放在这里。</p></header>
+<div class=grid>
+<aside><img alt="白银 · 安神茶剧照" src="data:image/jpeg;base64,@@IMAGE@@"><div id=number class=tag></div><h2 id=title></h2><div id=by></div><p id=why></p>
+<audio id=player preload=metadata></audio><input id=seek type=range aria-label="播放位置" min=0 max=1000 value=0><div id=timer><span id=time>00:00</span><span id=end></span></div>
+<div class=controls><button id=prev>上一段</button><button id=go>播放</button><button id=next>下一段</button></div>
+<div class=line><label><input type=checkbox id=auto checked>组内连播</label><label><input type=checkbox id=loop>单段循环</label><button id=speed>1×</button></div>
+<div id=part></div><a id=save>单独保存 MP3</a></aside>
+<section><nav id=tabs aria-label=分组></nav><p class=muted id=desc></p><div id=list></div></section></div>
+<footer>含《故人》《紫藤花下》剧透。抉择组涉及后期剧情，单独收听。片名和旁注为整理者概括。<br>@@CREDIT@@<br>《脉脉》标记对应混剪中的部分字幕，时间取近似值。音频全部来自无配乐剧情录屏，播放无需联网。封面沿用 08B2 的安神茶镜头。</footer></main>
+<script>
+const {clips,highlights,reference}=@@DATA@@
+const $=id=>document.getElementById(id), pl=$('player'), pad=n=>String(n).padStart(2,'0'), fmt=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60))
+const groups=['先听六段','脉脉','照料','引导','上学','彼得潘','抉择','全部']
+const desc=['依次听牵手、玩笑、问画、回想、点头和送她上学。','按混剪中的出现顺序排列。部分片段保留了原场景里被剪掉的前后句。','他记得她爱吃什么，也愿意陪她想一个有趣的办法。','从她想尝试的工作，谈到画展、艺术、出名和练习。','从决定学画到走进教室。留意他在哪一步把决定交还给她。','对话对象是杜慧慧。按剧情顺序听，他怎样保护她的自尊，又不让她误会。','含《故人》后段剧透。只用来理解他的矛盾，不作照料场景的默认对白。','按主题排列。第 32 段起涉及《故人》后段剧透。']
+let queue=[],index=0,rate=1
+function group(g){
+ queue=g===0?highlights.map(i=>clips[i-1]):g===1?clips.filter(c=>c.match!==null).sort((a,b)=>a.match-b.match):g===7?clips:clips.filter(c=>c.group===groups[g])
+ ;[...$('tabs').children].forEach((e,i)=>{e.classList.toggle('active',g===i);e.setAttribute('aria-pressed',g===i)})
+ $('desc').textContent=queue.length+' 段　'+desc[g]
+ $('list').replaceChildren(...queue.map((c,i)=>{
+ let b=document.createElement('button');b.className='track';b.innerHTML='<span class=num>'+pad(c.i)+'</span><span><strong>'+c.title+'</strong><small>'+c.group+' · '+c.who+'</small></span><span class=duration>'+fmt(Math.round(c.end-c.start))+(c.match!==null?'<small>脉脉 '+fmt(c.match)+'</small>':'')+'</span>'
+ b.onclick=()=>{if(index===i)toggle();else choose(i,true)};return b}))
+ choose(0,false)
+}
+function choose(i,play){
+ pl.pause();index=(i+queue.length)%queue.length
+ const c=queue[index];pl.src=c.src;pl.playbackRate=rate;pl.defaultPlaybackRate=rate
+ $('title').textContent=c.title;$('why').textContent=c.note;$('number').textContent=pad(c.i)+'　/　'+c.group;$('by').textContent='对'+c.who+'说'
+ $('save').href=c.src;$('save').download=c.file
+ $('part').innerHTML='<a href="'+c.url+'" target="_blank" rel="noopener">《'+c.source+'》'+fmt(c.start)+'</a>'+(c.match!==null?'　<a target="_blank" rel="noopener" href="'+reference+'?t='+c.match+'">《脉脉》约 '+fmt(c.match)+'</a>':'　原剧情补充')
+ $('end').textContent=fmt(Math.round(c.end-c.start));$('time').textContent='00:00';$('seek').value=0
+ ;[...$('list').children].forEach((b,j)=>{b.classList.toggle('on',index===j);b.setAttribute('aria-current',index===j)})
+ if(play)pl.play()
+}
+function toggle(){if(pl.paused)pl.play();else pl.pause()}
+groups.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>group(i);$('tabs').append(b)})
+pl.onplay=()=>$('go').textContent='暂停';pl.onpause=()=>$('go').textContent='播放'
+pl.onended=()=>{if($('auto').checked&&index+1<queue.length)choose(index+1,true)}
+$('loop').onchange=()=>pl.loop=$('loop').checked
+$('go').onclick=toggle;$('prev').onclick=()=>choose(index-1,true);$('next').onclick=()=>choose(index+1,true)
+$('speed').onclick=()=>{rate=rate===1?.85:rate===.85?.7:1;pl.playbackRate=rate;$('speed').textContent=rate+'×'}
+pl.ontimeupdate=()=>{if(pl.duration){$('time').textContent=fmt(pl.currentTime);$('seek').value=1000*pl.currentTime/pl.duration}}
+$('seek').oninput=()=>{if(pl.duration)pl.currentTime=pl.duration*$('seek').value/1000}
+group(0)
+</script></html>

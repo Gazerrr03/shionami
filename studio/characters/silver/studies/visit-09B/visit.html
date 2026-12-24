@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雪山画室 · 岸上的灯</title>
+<style>
+:root{--ink:#302b49;--iris:#574884;--muted:#746b88;--gold:#ab7950;--line:#dad4e5;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 85% 8%,#e3e0f6,transparent 55%),linear-gradient(128deg,#f4f2fc,#fffbf6);color:var(--ink);font:15px/1.6 system-ui,"PingFang SC",sans-serif;min-height:100vh}
+main{margin:auto;width:min(94vw,1080px,max(780px,calc((100svh - 291px) * 1.7778)));padding:clamp(15px,3vh,33px) 0}
+header,nav,#buttons,.say{display:flex;align-items:center}
+header{justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 3px 17px}
+header small{display:block;font-weight:600;font-size:12px;letter-spacing:.24em;color:var(--muted)}
+h1{font:600 clamp(25px,3vw,35px)/1.3 var(--serif);letter-spacing:.12em;margin:5px 0 0}
+button{cursor:pointer;color:inherit;background:none;border:none;font:inherit;touch-action:manipulation}
+button:focus-visible{outline:3px solid #a78545;outline-offset:2px}
+nav{padding:4px;border-radius:24px;background:#ffffffa1;border:1px solid #fff}
+nav button{font-size:14px;padding:7px 17px;border-radius:22px;color:#635579}
+nav button:hover,#buttons button:hover{background:#efeafa}
+nav button[aria-pressed=true],#buttons .primary{background:#574884;color:#fff}
+#buttons .primary:hover{background:#443569}
+article{background:#fffdfe;box-shadow:0 16px 55px #49376e18;border:1px solid #fff;border-radius:22px;overflow:hidden}
+#window{position:relative;aspect-ratio:16/9;isolation:isolate;background:#c4cce0;overflow:hidden}
+video,img,#call{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+video.shown,img.shown{visibility:visible}
+#call{visibility:visible;display:flex;align-items:flex-end;justify-content:center;padding:0 0 3.7%;background:linear-gradient(0deg,#28233955,transparent 25%)}
+#call[hidden]{display:none}
+#call span{padding:8px 23px;background:#211d3cb8;color:white;border:1px solid #fff9;border-radius:24px;font-size:14px;letter-spacing:.1em;backdrop-filter:blur(8px)}
+#call span::before{content:'✦';color:#ffdcac;margin-right:10px}
+#call:hover span{background:#352750e6}
+#tag{position:absolute;top:14px;left:17px;color:white;background:#352e48bc;padding:4px 12px;border-radius:8px;font-size:13px;pointer-events:none}
+section{padding:22px clamp(16px,3.5vw,44px) 24px}
+.say{gap:13px;font-size:13px;color:var(--iris);font-weight:600;letter-spacing:.15em}
+.say::before{content:'';width:7px;height:7px;background:#b28a5b;transform:rotate(45deg)}
+.say::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#dac9bd,transparent)}
+p{font:500 clamp(18px,2.1vw,23px)/1.65 var(--serif);margin:8px 0 18px;letter-spacing:.025em;min-height:1.65em}
+#buttons{flex-wrap:wrap;gap:10px;min-height:44px}
+#buttons button{font-size:15px;border:1px solid var(--line);padding:10px 21px;border-radius:24px;line-height:1.5}
+#buttons button:disabled{opacity:.45;cursor:wait}
+#buttons .plain{margin-left:auto;color:var(--muted);border-color:transparent}
+footer{color:var(--muted);font-size:12px;letter-spacing:.09em;text-align:center;margin-top:15px}
+@media(max-width:650px){
+main{width:94vw}header{gap:14px}nav{width:100%}nav button{flex:auto;padding:6px 4px}
+article{border-radius:14px}section{padding:15px 16px 19px}#buttons{gap:8px}
+#buttons button,#buttons .plain{margin:0;flex:1 1 43%;padding:9px 6px;font-size:14px}
+#call span{font-size:12px;padding:6px 14px}#tag{font-size:11px;top:8px;left:8px}
+p{font-size:18px;min-height:3.3em;margin:7px 0 14px}
+}
+</style>
+<main>
+<header>
+<div><small>白银　/　雪山画室　09B</small><h1>岸上的那盏灯</h1></div>
+<nav aria-label="选择关系"><button data-role="guardian" aria-pressed="true">长辈</button><button data-role="partner" aria-pressed="false">恋人</button><button data-role="admiral" aria-pressed="false">白银提督</button></nav>
+</header>
+<article>
+<div id="window">
+<video id="work" aria-label="白银低头作画" muted playsinline loop preload="auto" src="@work@"></video>
+<video id="lift" aria-label="白银停笔抬眼" muted playsinline preload="auto" src="@lift@"></video>
+<video id="agree" aria-label="白银轻轻点头" muted playsinline preload="auto" src="@agree@"></video>
+<video id="return" aria-label="白银低头继续作画" muted playsinline preload="auto" src="@return@"></video>
+<img id="original" alt="画架上的海景原稿" src="@original@">
+<img id="light" alt="海面压暗，灯光更亮" src="@light@">
+<img id="sea" alt="远灯收弱，海面更开阔" src="@sea@">
+<button id="call" aria-label="轻唤白银"><span>轻唤他</span></button>
+<span id="tag" hidden></span>
+</div>
+<section>
+<div aria-live="polite" aria-atomic="true"><div id="who" class="say"></div><p id="line"></p></div>
+<div id="buttons"></div>
+</section>
+</article>
+<footer>雪山画室　·　手持画板　/　试色只在这次对话中生效</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const roles={
+ guardian:{
+  question:'你希望人第一眼看见海，还是岸上的那盏灯？',
+  light:'先把灯下的海压暗一点。现在退远些看，你第一眼看见了什么？',
+  sea:'那就让灯光淡些。你再看看，海面是不是一直延伸到了远处？',
+  quiet:'好。画放在这儿，我们慢慢看。'
+ },
+ partner:{
+  question:'我倒舍不得你改这片蓝。你呢，想让我先看见海，还是岸上的灯？',
+  light:'原来你想让我看见那盏灯。把海色压深些吧。这样一看，倒像是有人在等我回家。',
+  sea:'那我们想到一处去了。把灯调暗一点，陪我在这里多看一会儿海，好吗？',
+  quiet:'嗯。往我这边坐一点吧，我也想和你一起看。'
+ },
+ admiral:{
+  question:'如果你希望远处的船看见那盏灯，这片海的确亮了些。可你想画的，是灯，还是海？',
+  light:'那就把海面压暗，留住这道反光。即便隔得很远，也能辨出岸的方向。',
+  sea:'是我先入为主了。把灯光收一收，远处的海就显出来了。',
+  quiet:'好。我们在这里停一会儿。'
+ }
+}
+let role='guardian',serial=0,paused=false
+const clips=[...document.querySelectorAll('video')]
+const stage=$('#window'),call=$('#call'),actions=$('#buttons')
+function tell(who,line){
+ $('#who').textContent=who
+ $('#line').textContent=line
+}
+function buttons(...list){
+ actions.replaceChildren()
+ for(const [label,click,kind=''] of list){
+  const button=document.createElement('button')
+  button.textContent=label;button.className=kind;button.onclick=click
+  actions.append(button)
+ }
+}
+function show(id,tag=''){
+ for(const el of stage.querySelectorAll('video,img'))el.classList.toggle('shown',el.id===id)
+ $('#tag').hidden=!tag
+ $('#tag').textContent=tag
+}
+function cancel(){
+ serial++
+ for(const v of clips){v.onended=null;v.pause()}
+ call.hidden=true
+ buttons()
+ return serial
+}
+function play(id,done,start=0){
+ const ticket=serial,v=$('#'+id)
+ v.currentTime=start
+ show(id)
+ v.onended=()=>{if(ticket===serial&&done)done()}
+ v.play().catch(()=>{
+  if(ticket===serial)buttons(['继续播放',()=>play(id,done),'primary'],['回到画室',idle])
+ })
+}
+function idle(start=0){
+ cancel();stage.dataset.state='idle';call.hidden=false;paused=false
+ tell('画室','他正低头写生。画架上，暮色里的灯塔亮着一盏灯。')
+ play('work',null,typeof start==='number'?start:0)
+ buttons(['这幅画的海，是不是蓝得太重了？',ask,'primary'],['暂停画面',toggle,'plain'])
+}
+function toggle(){
+ const v=$('#work')
+ paused=!paused
+ if(paused)v.pause();else v.play().catch(()=>idle())
+ actions.lastChild.textContent=paused?'继续播放':'暂停画面'
+}
+function ask(){
+ cancel();stage.dataset.state='lifting'
+ tell('你','这幅画的海，是不是蓝得太重了？')
+ play('lift',waitForAnswer)
+}
+function waitForAnswer(){
+ stage.dataset.state='waiting'
+ show('lift')
+ tell('叶瑄',roles[role].question)
+ buttons(['我想先看见灯',()=>choose('light')],['我想先看见海',()=>choose('sea')],['先陪我看看',()=>choose('quiet')],['继续画吧',resume,'plain'])
+}
+function choose(choice){
+ cancel();stage.dataset.state='listening'
+ tell('你',({light:'我想先看见岸上的灯。',sea:'我想先看见海。',quiet:'先陪我看看，好吗？'})[choice])
+ play('agree',()=>{
+  stage.dataset.state=choice
+  tell('叶瑄',roles[role][choice])
+  if(choice==='quiet'){
+   buttons(['再聊聊画',waitForAnswer],['继续画吧',resume,'primary'])
+   return
+  }
+  let original=false
+  function swap(){
+   original=!original
+   show(original?'original':choice,original?'原稿':choice==='light'?'试色 · 灯':'试色 · 海')
+   actions.firstChild.textContent=original?'看试色':'看原稿'
+  }
+  show(choice,choice==='light'?'试色 · 灯':'试色 · 海')
+  buttons(['看原稿',swap],['换个想法',waitForAnswer],['继续画吧',resume,'primary'])
+ })
+}
+function resume(){
+ cancel();stage.dataset.state='returning'
+ tell('画室','他又低下头，笔尖轻轻落回纸上。')
+ play('return',()=>idle(29/16))
+}
+call.onclick=ask
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{
+ if(role===b.dataset.role)return
+ role=b.dataset.role
+ for(const other of document.querySelectorAll('nav button'))other.setAttribute('aria-pressed',String(other===b))
+ idle()
+}
+idle()
+</script>
+</html>
