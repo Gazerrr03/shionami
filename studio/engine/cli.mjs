@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { tools, workspace } from './files.mjs'
@@ -63,8 +63,14 @@ function readJsonBody(req, maxBytes = 12 * 1024 * 1024) {
   })
 }
 
+const viewportSources = ['viewport.mjs', 'space.mjs', 'walk.mjs', 'viewpoint.mjs', 'atlas.mjs', 'terrain.mjs']
+  .map(name => fileURLToPath(new URL(name, import.meta.url)))
+const viewportStamp = () => viewportSources.map(p => {
+  try { return statSync(p).mtimeMs } catch { return 0 }
+}).join(':')
+
 export function browse(engine) {
-  let bundle
+  let bundle, bundleStamp = ''
   const pages = new Map([
     ['/', ['index.html', 'text/html']],
     ['/view.mjs', ['view.mjs', 'text/javascript']],
@@ -135,7 +141,11 @@ export function browse(engine) {
       if (pathname === '/catalog') return send(200, engine.catalog())
       if (pathname === '/assets') return send(200, engine.assets())
       if (pathname === '/viewport.mjs') {
-        bundle ??= viewport().catch(e => { bundle = null; console.error(e); throw e })
+        const stamp = viewportStamp()
+        if (!bundle || stamp !== bundleStamp) {
+          bundleStamp = stamp
+          bundle = viewport().catch(e => { bundle = null; bundleStamp = ''; console.error(e); throw e })
+        }
         return send(200, await bundle, 'text/javascript')
       }
       const commentImg = pathname.match(/^\/comment-media\/(c-\d{3,6})\/(before|annotated|after)$/)

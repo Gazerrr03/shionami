@@ -40,12 +40,12 @@ async function scene(hz = 60) {
 
 test('actual rendered surfaces distinguish hair, cheek, fin, shoulder, sleeve, apron, dress and exposed shin', async () => {
   const { t, hit } = await scene()
-  // The lowered V6 shoulder leaves the back locks visible at the old height.
+  // After lifting the V6 shoulder back toward natural height (+2.5cm), back locks remain visible right above it.
   for (const [x, y, zone] of [
     [0.066, 1.44, 'cheek'],
     [0.19, 1.47, 'fin'],
     [0.019, 1.596, 'crown'],
-    [0.16, 1.28, 'crown'],
+    [0.14, 1.31, 'crown'],
     [0.16, 1.254, 'shoulder'],
     [0.25, 0.87, 'sleeve'],
     [0.045, 1.03, 'apron'],
