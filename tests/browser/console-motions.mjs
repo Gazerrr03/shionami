@@ -45,10 +45,10 @@ try {
   await page.waitForFunction(() => document.querySelector('#sp').value.length > 0)
   await page.fill('#sp', '未保存的人设草稿')
   await page.evaluate(async () => {
-    const { PetRig } = await import('/shared/rig.js')
-    const update = PetRig.prototype.update
+    const { PresentationRig } = await import('/shared/presentation-rig.js')
+    const update = PresentationRig.prototype.update
     window.framesDrawn = 0
-    PetRig.prototype.update = function (dt) {
+    PresentationRig.prototype.update = function (dt) {
       window.testRig = this
       window.framesDrawn++
       return update.call(this, dt)

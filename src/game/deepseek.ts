@@ -4,6 +4,7 @@ import { bindDeepSeekFace } from './deepseek-face.ts'
 import { bindIris } from './deepseek-iris.ts'
 import { bindHair, detailBone, type HairCue } from './deepseek-hair.ts'
 import { garmentSupport, walkingSkirt } from './deepseek-skirt.ts'
+import { bindCharacterRig } from '../../shared/character-rig.js'
 
 // The game authors gestures in chest space with +X on the viewer's right.
 // Keep these control points for IK, props and VRM outfits. No old mesh is loaded.
@@ -126,19 +127,31 @@ class AvatarRig {
   private support: ReturnType<typeof garmentSupport>
   private elapsed = 0
   private duration: number
-  constructor({ scene, animations }: GLTF, night: { value: number }, controls: Group) {
+  constructor(gltf: GLTF, night: { value: number }, controls: Group) {
     this.controls = controls
+    // One shared binding entry with the lightweight clients: scene, the single
+    // bone contract, Face/outline binding and the named clip index. The game
+    // still owns its clip sampling, gesture IK, hair/skirt solvers and the
+    // hand-off of `gltf.scene` to the gesture controls.
+    const { scene, bones: sharedBones, face: faceObject, faceBinding, clips } =
+      bindCharacterRig(gltf, bindDeepSeekFace) as {
+        scene: GLTF['scene']
+        bones: Record<string, Object3D>
+        face: SkinnedMesh
+        outline?: SkinnedMesh | null
+        faceBinding: ReturnType<typeof bindDeepSeekFace>
+        clips: Partial<Record<'idle' | 'dance' | 'kick' | 'run', GLTF['animations'][number]>>
+      }
     this.scene = scene
-    const face = scene.getObjectByName('Face') as SkinnedMesh
-    const headLine = (scene.getObjectByName('Head | Line') ?? scene.getObjectByName('Head_|_Line')) as SkinnedMesh | undefined
-    this.face = bindDeepSeekFace(face, headLine)
+    const face = faceObject
+    this.face = faceBinding
     this.emotion = bindIris(face)
     const bones = this.bones
-    for (const bone of face.skeleton.bones) bones[bone.name] = bone
+    Object.assign(bones, sharedBones)
     this.hair = bindHair(bones)
     this.skirt = walkingSkirt(bones)
     this.support = garmentSupport(scene, bones.Chest)
-    const clip = animations.find(a => a.name === 'DeepSeek | Listening')!
+    const clip = clips.idle!
     this.duration = clip.duration
     // Sample before every overlay, even when animation time is frozen.
     // Speech and eyelids always come from the conversation, never the demo.

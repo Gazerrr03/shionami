@@ -6,7 +6,7 @@ const $ = selector => document.querySelector(selector)
 const STEP = 1 / 60
 
 export function createStage({ onTick }) {
-  let THREE, OrbitControls, PetRig
+  let THREE, OrbitControls, PresentationRig
   let renderer, scene, camera, controls, rig, grid
   let rafId = 0
   let running = false
@@ -78,11 +78,11 @@ export function createStage({ onTick }) {
         const [threeMod, orbitMod, rigMod] = await Promise.all([
           import('/vendor/three/build/three.module.js'),
           import('/vendor/three/examples/jsm/controls/OrbitControls.js'),
-          import('/shared/rig.js'),
+          import('/shared/presentation-rig.js'),
         ])
         THREE = threeMod
         OrbitControls = orbitMod.OrbitControls
-        PetRig = rigMod.PetRig
+        PresentationRig = rigMod.PresentationRig
 
         renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
@@ -109,7 +109,7 @@ export function createStage({ onTick }) {
         controls.maxDistance = 5.5
         controls.maxPolarAngle = Math.PI * 0.54
 
-        rig = new PetRig({ scene, camera })
+        rig = new PresentationRig({ scene, camera })
         await rig.load(modelUrl)
         applyCamera(surfaceMode)
         resize()

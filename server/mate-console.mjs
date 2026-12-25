@@ -50,7 +50,13 @@ const assets = new Map([
   ['/tide.svg', ['tide.svg', 'image/svg+xml']],
 ])
 
-const sharedModules = new Set(['rig.js', 'expressions.js', 'motions.js'])
+const sharedModules = new Set([
+  'rig.js',
+  'presentation-rig.js',
+  'character-rig.js',
+  'expressions.js',
+  'motions.js',
+])
 const gameModules = new Set([
   'deepseek-face',
   'deepseek-performance',
