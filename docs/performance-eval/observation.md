@@ -1,4 +1,4 @@
-# 澪刚刚笑了吗？
+# Mate刚刚笑了吗？
 
 [#62](https://github.com/Gazerrr03/shionami/issues/62) 的[对照测试](../../tests/performance-observation.test.mjs)只在内存中启用同一段一秒的「忍笑」，分别走倾听、语音开口、纯字幕三条路径。下表是可控时钟下的播放器输出。时间是测试实际采到的帧，单位为毫秒。未做真人或 Quest 观察。
 

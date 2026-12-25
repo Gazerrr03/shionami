@@ -105,7 +105,7 @@ test('#65 + #66 full smile-restraint challenge: listen -> restrain -> speak -> o
   // Acting.present returns synchronously without ever blocking voice onset!
   const before = performance.now()
   acting.present({
-    speaker: 'mio',
+    speaker: 'mate',
     place: 'room',
     text: '哪有，你继续讲！',
     mood: 'smile',
@@ -139,7 +139,7 @@ test('#65 + #66 full smile-restraint challenge: listen -> restrain -> speak -> o
     memory: { route: 'ordinary', recentTurns: 3, saved: 0, notes: 0, selection: 'no-match' },
   })
   acting.present({
-    speaker: 'mio',
+    speaker: 'mate',
     place: 'room',
     text: '好，我不闹了。',
     mood: 'care',

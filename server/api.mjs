@@ -182,7 +182,7 @@ export function api({
         const judgment = await judge(selected, {
           text: data.text,
           prior: typeof data.prior === 'string' ? data.prior.slice(0, 140) : '',
-          speaker: data.speaker === 'mio' ? 'mio' : 'user',
+          speaker: data.speaker === 'mate' ? 'mate' : 'user',
           mateName: journal.snapshot().mate.name,
           agreement: activeRule,
           observed,

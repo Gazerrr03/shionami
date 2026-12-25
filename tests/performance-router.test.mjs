@@ -12,7 +12,7 @@ const snapshot = id => performanceCases.find(c => c.id === id).input
 test('identical words follow the speaker, prior line, interruption and actual history', () => {
   const select = id => routePerformance(snapshot(id), [answer, listener])
   assert.equal(select('tea-user').skill.id, 'listener')
-  assert.equal(select('tea-mio').skill.id, 'tea')
+  assert.equal(select('tea-mate').skill.id, 'tea')
   assert.equal(select('tea-active').action, 'hold')
   assert.equal(select('tea-correction').action, 'release')
   assert.equal(select('quoted-answer').reason, 'quoted')
@@ -21,7 +21,7 @@ test('identical words follow the speaker, prior line, interruption and actual hi
 })
 
 test('approval, final wording and confidence gate a new score independently of its strength', () => {
-  const input = snapshot('tea-mio')
+  const input = snapshot('tea-mate')
   const choose = (patch, pool = [answer]) => routePerformance({ ...input, ...patch }, pool)
   for (const status of ['draft','retired']) assert.equal(choose({}, [{...answer,status}]).action, 'none')
   assert.equal(choose({}, [{...answer, release: 2}]).reason, 'invalid-score')
@@ -45,7 +45,7 @@ test('each catalog example and all its counterexamples work through the same rou
   for (const skill of pool) {
     const listen = skill.speaker === 'listener'
     const [user, reply] = skill.example
-    const say = text => ({ speaker: listen ? 'user' : 'mio', text: listen ? text : reply,
+    const say = text => ({ speaker: listen ? 'user' : 'mate', text: listen ? text : reply,
       history: listen ? [] : [{ speaker: 'user', text }] })
     assert.equal(routePerformance(say(user), pool).skill?.id, skill.id, skill.intent)
     for (const negative of skill.avoid) {

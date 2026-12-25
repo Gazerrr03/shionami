@@ -73,7 +73,8 @@ class Delivery(unittest.TestCase):
         self.assertIn("agent/index.mjs", harness)
         self.assertTrue(harness <= player)
         self.assertFalse(harness & show)
-        stage = {"shared/rig.js", "shared/expressions.js", "shared/motions.js"}
+        stage = {"shared/rig.js", "shared/presentation-rig.js", "shared/character-rig.js",
+                 "shared/expressions.js", "shared/motions.js"}
         for files in (player, studio):
             self.assertEqual({name for name in files if name.startswith("shared/")}, stage)
             self.assertTrue({"public/motions.json", "mate-console/motion.mjs", "server/motions.mjs",

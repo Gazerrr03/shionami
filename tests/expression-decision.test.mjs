@@ -304,7 +304,7 @@ test('#10 publishes all 12 catalog skills while #64 dynamic restraint keeps prio
   const router = createContextualRouter({ state: new RestraintState() })
   // Everyday non-game skill uses published catalog directly.
   const relief = router({
-    speaker: 'mio',
+    speaker: 'mate',
     history: [{ speaker: 'user', text: '最后一班船，我赶上了！' }],
     text: '那就好，我放心了。',
   }, live)
@@ -313,7 +313,7 @@ test('#10 publishes all 12 catalog skills while #64 dynamic restraint keeps prio
 
   // Active smile-restraint agreement routes through #64 dynamic restraint instead of static stifled-laugh.
   const game = router({
-    speaker: 'mio',
+    speaker: 'mate',
     history: [{ speaker: 'user', text: '你看，那只海鸥又学我走路。' }],
     text: '我没笑，真的。',
     facts: { active: { terms: { activity: '比谁先笑', rule: '嘴角动就算' } } },

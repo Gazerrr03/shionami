@@ -47,8 +47,8 @@ export function summarize(rows) {
   const grades = performanceCases.map((sample) => {
     const row = byId.get(sample.id)
     if (!row) throw Error('missing ' + sample.id)
-    if (row.firstAudioMs != null && sample.input.speaker !== 'mio')
-      throw Error('first audio requires a spoken Mio line')
+    if (row.firstAudioMs != null && sample.input.speaker !== 'mate')
+      throw Error('first audio requires a spoken Mate line')
     return assess(sample, row.decision)
   })
   const count = (flag) => grades.filter((g) => g[flag]).length

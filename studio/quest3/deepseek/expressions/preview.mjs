@@ -82,6 +82,6 @@ export async function preview(skill, model, out) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [score, model, out] = process.argv.slice(2)
-  if (!out) throw Error('preview.mjs SCORE.json Head.blend|Mio.glb NEW_DIR')
+  if (!out) throw Error('preview.mjs SCORE.json MODEL.blend|MODEL.glb NEW_DIR')
   await preview(JSON.parse(readFileSync(score, 'utf8')), model, out)
 }

@@ -52,7 +52,7 @@ export const joyCases = [
     '已经约好憋笑，先努力克制，可以在后段露馅。', 'smile'),
   row('agreed-news', hearing(news, '', { agreement: game }), 3, ['hide', 'leak'],
     '同样替对方高兴，有憋笑约定时先压住笑意。', 'bright'),
-  row('own-caption', hearing('我才没……', joke, { speaker: 'mio', agreement: game, active: true }), null, ['hold'],
+  row('own-caption', hearing('我才没……', joke, { speaker: 'mate', agreement: game, active: true }), null, ['hold'],
     '字幕刚显示前半句，保持倾听时的动作，不启动第二次。', 'smile'),
   row('fragment', hearing('别笑'), null, ['none'],
     '只听到两个字，尚无双方约定，先等对方说完。', 'think'),

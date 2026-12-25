@@ -18,7 +18,7 @@ export function shouldJudgeExpression(input) {
   return true
 }
 
-export function buildExpressionPrompt({ text, prior = '', speaker = 'user', mateName = '澪', agreement = null, observed = 'unknown', phase = 'tentative' }) {
+export function buildExpressionPrompt({ text, prior = '', speaker = 'user', mateName = 'Mate', agreement = null, observed = 'unknown', phase = 'tentative' }) {
   const ruleText = agreement?.terms
     ? [agreement.terms.activity, agreement.terms.rule].filter(Boolean).join('；')
     : typeof agreement === 'string'
@@ -36,7 +36,7 @@ export function buildExpressionPrompt({ text, prior = '', speaker = 'user', mate
 
   const userLines = [
     `阶段：${phase === 'presented' ? '伴侣正在说' : phase === 'confirmed' ? '玩家已说完' : '玩家正在说(临时)'}`,
-    `说话者：${speaker === 'mio' ? mateName : '玩家'}`,
+    `说话者：${speaker === 'mate' ? mateName : '玩家'}`,
     `生效约定：${ruleText}`,
     `近期嘴角采样：${observed}`,
     prior ? `前情：${String(prior).slice(0, 140)}` : '',

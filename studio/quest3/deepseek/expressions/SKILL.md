@@ -1,6 +1,6 @@
 ---
 name: deepseek-expression-author
-description: 将澪的情绪转折编成可审看的表情草稿，判断能否复用、微调或需要补充造型，并用本机 Head V3 预览。
+description: 将 Mate的情绪转折编成可审看的表情草稿，判断能否复用、微调或需要补充造型，并用本机 Head V3 预览。
 ---
 
 # 从情绪到样片
@@ -16,12 +16,12 @@ description: 将澪的情绪转折编成可审看的表情草稿，判断能否�
 
 ```sh
 dir=studio/quest3/deepseek/expressions
-node --experimental-strip-types "$dir/author.mjs" '明明开心却装作不在意' --model "$HEAD_V3" --out .work/happy
+node --experimental-strip-types "$dir/author.mjs" '明明开心却装作不在意' --model "assets/mates/whale-01/models/avatar.glb" --out .work/happy
 node --experimental-strip-types "$dir/author.mjs" '轻一点' --base "$dir/remembered.json" --out .work/lighter
 node --experimental-strip-types "$dir/author.mjs" '鼓腮' --out .work/missing
-node --experimental-strip-types "$dir/preview.mjs" .work/happy/draft.json "$HEAD_V3" .work/replay
+node --experimental-strip-types "$dir/preview.mjs" .work/happy/draft.json "assets/mates/whale-01/models/avatar.glb" .work/replay
 ```
 
-`HEAD_V3` 指向本机 `review/Head.blend` 或 `Mio.glb`。也可调用 `composeDraft(direction, base?)` 和 `await preview(skill, model, out)`。理由在 `decision.json`。有候选时另存通过 `checkSkill` 的 `draft.json`，始终保持草稿状态，不注册到日常对话。
+模型参数可传当前 `avatar.glb` 或本机 `.blend`/`.glb`。也可调用 `composeDraft(direction, base?)` 和 `await preview(skill, model, out)`。理由在 `decision.json`。有候选时另存通过 `checkSkill` 的 `draft.json`，始终保持草稿状态，不注册到日常对话。
 
 先读 `example`，核对触发线索与 `avoid`。在 `preview/preview.mp4` 比较同一时刻的正面、左右 36° 和力度上下限，用 `beat-*.png` 查每拍瞬间。`preview.json` 保留模型指纹、时序、力度及面部权重，`omitted` 标明未展示的部位。样片只看脸，交给创作者判断是否传达了预期。

@@ -687,7 +687,7 @@ export class Conversation {
       }
       if (!this.actingEnabled || !cue || this.muted || signal.aborted || (source === 'caption' && this.hasVoice(line))) return
       finishCue = this.acting.present({
-        speaker: 'mio', place: cue.place, text: line.text, mood: line.mood,
+        speaker: 'mate', place: cue.place, text: line.text, mood: line.mood,
         history: [{ speaker: 'user', text: cue.user }],
         facts: this.facts.current(this.performances),
       }, source, cue.token, this.performances)

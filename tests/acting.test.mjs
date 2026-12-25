@@ -5,7 +5,7 @@ import { DeepSeekPerformance } from '../src/game/deepseek-performance.ts'
 import draft from '../studio/quest3/deepseek/expressions/remembered.json' with { type: 'json' }
 
 const live = { ...draft, status: 'live', reply:['记得'] }
-const input = { speaker: 'mio', history: [{ speaker:'user', text:'我还记得你喜欢蓝色' }], text:'原来你记得' }
+const input = { speaker: 'mate', history: [{ speaker:'user', text:'我还记得你喜欢蓝色' }], text:'原来你记得' }
 const flush = () => new Promise(done => setImmediate(done))
 
 test('at caption and audio onset only the final clause can trigger a score', async () => {

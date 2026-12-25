@@ -33,7 +33,7 @@ const visible = ['place', 'history', 'speaker', 'text', 'event', 'lastPlayed', '
 
 export function modelRequest(input, format = 'qwen') {
   const choices = formats[format]
-  const instruction = `你为澪选择此刻自然的无声反应。只判断表演，不写台词。user 是对方，mio 是澪。
+  const instruction = `你为 Mate选择此刻自然的无声反应。只判断表演，不写台词。user 是对方，mate 是 Mate。
 history 是此前对话，speaker 和 text 是当前说话者和台词。line 是完整台词，pause 是话没说完，interrupt 是打断。
 lastPlayed 是上次表演，active 表示仍在进行，finished 表示已结束。
 可选不干预，或对进行中的表演选择延续、收住。新表演会替换原表演，须在名称${format === 'qwen' ? '前' : '后'}加轻微或普通。

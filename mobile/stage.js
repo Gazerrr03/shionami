@@ -1,9 +1,11 @@
 // The character behind the phone interface.
 //
 // This is the only file in the template that touches the Live2D rig. It reuses
-// the shared binder (../shared/rig.js) read-only: same GLB, same
-// expressions, same blink / gaze / breathing, so the desktop pet and the phone
-// interface can never drift apart.
+// the shared presentation core (/shared/presentation-rig.js) read-only: same
+// GLB, same expressions, same blink / gaze / breathing, so the desktop pet,
+// the phone interface and the console preview can never drift apart. The
+// phone adds only portrait framing and gaze intent; it does not load the
+// desk-pet touch zones, drag/carry or landing state from /shared/rig.js.
 //
 // The framing is the phone-specific part: a portrait crop that keeps her whole
 // figure, her centre line at a third of the width so the capsules have the
@@ -45,12 +47,12 @@ export async function createStage({ canvas, url = '/model/avatar.glb', onReady, 
   const camera = new THREE.PerspectiveCamera(18, 1, 0.1, 60)
   const clock = new THREE.Clock()
 
-  // The rig is a shared, read-only dependency. If another session is in the
-  // middle of changing it, the interface still has to come up: the room and the
-  // conversation simply run without her.
-  let PetRig = null
+  // The presentation rig is a shared, read-only dependency. If another session
+  // is in the middle of changing it, the interface still has to come up: the
+  // room and the conversation simply run without her.
+  let PresentationRig = null
   try {
-    ;({ PetRig } = await import('/shared/rig.js'))
+    ;({ PresentationRig } = await import('/shared/presentation-rig.js'))
   } catch (error) {
     console.warn('[stage] rig unavailable, showing the room only:', error.message)
     onError?.(error)
@@ -87,7 +89,7 @@ export async function createStage({ canvas, url = '/model/avatar.glb', onReady, 
   }
 
   async function load() {
-    rig = new PetRig({ scene, camera })
+    rig = new PresentationRig({ scene, camera })
     await rig.load(url)
     size.copy(rig.size)
     center.copy(rig.center)

@@ -133,7 +133,7 @@ test('from hearing to the displayed caption, repeat and interruption, expose onl
   const { input } = cases.agreed
   assert.equal(input.speaker, 'user')
   assert.deepEqual(cases['own-caption'].input,
-    { ...input, prior: input.text, text: '我才没……', speaker: 'mio', active: true })
+    { ...input, prior: input.text, text: '我才没……', speaker: 'mate', active: true })
   assert.deepEqual(cases.repeat.input, { ...input, prior: input.text, active: true, event: 'repeat' })
   assert.deepEqual(cases.stop.input,
     { ...input, prior: input.text, text: '先停，我是认真的，别笑我。', active: true, event: 'interrupt' })

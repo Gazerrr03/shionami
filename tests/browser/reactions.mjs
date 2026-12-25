@@ -20,8 +20,8 @@ const bundle = await build({
   build: { write:false, lib:{ entry:'tests/browser/reaction-probe.mjs', formats:['iife'], name:'Probe' } },
 })
 const js = bundle[0].output.find(item => item.type === 'chunk').code
-const html = `<!doctype html><meta charset="utf-8"><title>澪 · 合成对话回放</title>
-<h2>澪 · 合成对话回放</h2><button>开始对照</button><p>无麦克风，无存档。先关闭再开启表演。${stereo ? '点击后进入近距 VR，保持原位即可。' : ''}</p>
+const html = `<!doctype html><meta charset="utf-8"><title>Mate · 合成对话回放</title>
+<h2>Mate · 合成对话回放</h2><button>开始对照</button><p>无麦克风，无存档。先关闭再开启表演。${stereo ? '点击后进入近距 VR，保持原位即可。' : ''}</p>
 <canvas></canvas><script src="/probe.js"></script>`
 const pages = new Map([
   ['/', ['text/html',html]], ['/probe.js',['text/javascript',js]],

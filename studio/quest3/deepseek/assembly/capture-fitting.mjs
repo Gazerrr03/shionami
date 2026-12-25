@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 
 const folder = resolve(process.argv[2] || '.work/whale-runtime-15')
-const source = process.argv[3] || 'studio/characters/whale-01/studies/v6-1-support-15/Mio-Support-15.html'
+const source = process.argv[3] || 'studio/characters/whale-01/studies/fitting-15-v6-1/whale-01-fitting-15-v6-1.html'
 const html = await readFile(source, 'utf8')
 if (
   createHash('sha256').update(html).digest('hex') !==

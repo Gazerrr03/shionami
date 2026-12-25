@@ -33,14 +33,14 @@ test('only explicit creative turns expose the Pi tool, edits preserve the origin
   const file=join(dir,'drafts.json')
   const studio=expressionStudio(file)
   for(const bad of [{text:'你有什么表情？'},{text:'她说“设计一个表情”'},{text:'别创作一个表情'},{...input,held:true}])
-    assert.equal(studio.prepare(bad,'澪'),undefined)
+    assert.equal(studio.prepare(bad,'Mate'),undefined)
   const signal=new AbortController()
-  const session=studio.prepare(input,'澪')
+  const session=studio.prepare(input,'Mate')
   const trace={}
   await session.tool.execute('sample',plan,signal.signal)
   session.finish(trace,signal.signal)
   assert.equal(trace.expression.kind,'new')
-  const edit=expressionStudio(file).prepare(revise,'澪')
+  const edit=expressionStudio(file).prepare(revise,'Mate')
   await edit.tool.execute('sample',{start:'眯眼',turn:'保留',settle:'保留'},signal.signal)
   edit.finish(trace,signal.signal)
   const [a,b]=JSON.parse(readFileSync(file))
@@ -57,14 +57,14 @@ test('rehearsal is one-shot, explicit and can compare the previous unpublished v
   const studio=expressionStudio()
   const token=new AbortController().signal
   for(const input of [{text:'设计一个表情，刚听见好消息'},revise]){
-    const session=studio.prepare(input,'澪')
+    const session=studio.prepare(input,'Mate')
     await session.tool.execute('plan',plan,token)
     session.finish({},token)
   }
   for(const text of ['她说试演刚才的表情','不要试演刚才的表情','你平时喜欢试演表情吗？'])
-    assert.equal(studio.rehearse({text},'澪'),undefined)
-  const last=studio.rehearse({text:'澪，试演刚才的表情。'},'澪').rehearsal
-  const prior=studio.rehearse({text:'试演上一版表情'},'澪').rehearsal
+    assert.equal(studio.rehearse({text},'Mate'),undefined)
+  const last=studio.rehearse({text:'Mate，试演刚才的表情。'},'Mate').rehearsal
+  const prior=studio.rehearse({text:'试演上一版表情'},'Mate').rehearsal
   assert.equal(last.version,2)
   assert.equal(prior.version,1)
   const layer=new DeepSeekPerformance()
@@ -81,7 +81,7 @@ test('named rehearsals stay outside the approved library and respect interruptio
   const studio = expressionStudio()
   const actor = new DeepSeekPerformance()
   for (const [name,id] of [['害羞','bashful'],['被记住','remembered'],['分享喜悦','warmth-reply']]) {
-    const { rehearsal } = studio.rehearse({text:'试演'+name+'表情'}, '澪')
+    const { rehearsal } = studio.rehearse({text:'试演'+name+'表情'}, 'Mate')
     assert.equal(rehearsal.id, id)
     assert.equal(rehearsal.status, 'draft')
     const old = actor.token
@@ -92,9 +92,9 @@ test('named rehearsals stay outside the approved library and respect interruptio
     assert.equal(actor.rehearse({...rehearsal, status:'live'}), false)
     actor.reset()
   }
-  assert.equal(studio.rehearse({text:'试演害羞表情',held:true},'澪'), undefined)
-  assert.equal(studio.rehearse({text:'别试演害羞表情'},'澪'), undefined)
-  assert.equal(studio.rehearse({text:'试演刚才的表情'},'澪').rehearsal, undefined)
+  assert.equal(studio.rehearse({text:'试演害羞表情',held:true},'Mate'), undefined)
+  assert.equal(studio.rehearse({text:'别试演害羞表情'},'Mate'), undefined)
+  assert.equal(studio.rehearse({text:'试演刚才的表情'},'Mate').rehearsal, undefined)
 })
 
 test('clearing removes authored drafts, but a malformed file cannot be overwritten by a new take', async t => {
@@ -103,7 +103,7 @@ test('clearing removes authored drafts, but a malformed file cannot be overwritt
   const file = join(dir,'drafts.json')
   const signal = new AbortController().signal
   const studio = expressionStudio(file)
-  const job = studio.prepare(input,'澪')
+  const job = studio.prepare(input,'Mate')
   await job.tool.execute('take',plan,signal)
   job.finish({},signal)
   assert.ok(studio.hasDrafts)
@@ -111,7 +111,7 @@ test('clearing removes authored drafts, but a malformed file cannot be overwritt
   assert.equal(studio.hasDrafts, false)
   assert.throws(()=>readFileSync(file), {code:'ENOENT'})
   writeFileSync(file,'{')
-  const other = expressionStudio(file).prepare(input,'澪')
+  const other = expressionStudio(file).prepare(input,'Mate')
   await other.tool.execute('take',plan,signal)
   const trace = {}
   other.finish(trace,signal)

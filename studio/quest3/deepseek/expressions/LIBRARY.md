@@ -1,4 +1,4 @@
-# 澪的表演库
+# Mate的表演库
 
 [表演原稿与审核记录](../../../../src/game/expressions.json)放在同一份 JSON 里，方便随代码复查。首批十二项均待审。十项对照语境样例，另有两项倾听草稿「听到好消息」和「听到失利」。仅使用合成对话和可公开的审核引用。
 
@@ -7,7 +7,7 @@
 - `skills` 保存符合 [表演格式](README.md) 的原稿，始终写 `status: "draft"`。按 `id` 和 `version` 定位。预览直接取原稿，无需发布。修改已送审的内容时追加更高版本，保留旧稿。
 - `intent` 和 `speaker` 来自原稿。新意图可以直接使用新 ID。同一 ID 的语义和说话角色保持一致。同一语义只占一个候选，换个演法就升版本。
 - 比较名称时统一全半角、大小写，略去空白和标点。`aliases` 每组第一项是展示名，例如「被记住的小惊喜」对应原稿的「被人记住的小惊喜」。同名另起 ID 会被拒绝。其他近义说法由语境审核人判断并补入别名组。
-- `speaker: "listener"` 供倾听时选用。`reply` 是合成演示线索，倾听时不必等澪开口。比如「录取了」和「没录取」需要不同的反应，「如果我被录取了」还没有结果。听到后半句改口时，要复查先前反应是否及时收住。
+- `speaker: "listener"` 供倾听时选用。`reply` 是合成演示线索，倾听时不必等 Mate开口。比如「录取了」和「没录取」需要不同的反应，「如果我被录取了」还没有结果。听到后半句改口时，要复查先前反应是否及时收住。
 
 ## 审核与发布
 
@@ -49,7 +49,7 @@ node studio/quest3/deepseek/expressions/library.mjs record decision.json
 
 ```sh
 node --experimental-strip-types studio/quest3/deepseek/expressions/plates.mjs \
-  src/game/expressions.json "$HEAD_V3" .work/face-plates
+  src/game/expressions.json "assets/mates/whale-01/models/avatar.glb" .work/face-plates
 ```
 
 每个文件名给出 id 和版本。列为正面、36°、正侧，行依次为低、中、高强度、发声、眨眼。preview.json 记录模型指纹、稿件校验值、取样位置和权重。单张表不能验证动作连续性，仍需用 preview.mjs 查看视频。发鳍表现需要带对应骨骼的角色另验。生成检查图不会写入任何发布事件。

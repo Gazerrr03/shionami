@@ -1,6 +1,7 @@
 // Convert fitting 15 to standard unlit glTF. The boot path has no dependency
 // on the fitting room, the source GLB or the offline Chromium baker.
 import { readFile, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS, KHRMaterialsUnlit } from '@gltf-transform/extensions'
@@ -19,12 +20,18 @@ const array = ([start, length], type = Float32Array) =>
 const samples = array(pixels, Uint8Array)
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
 // This import needs the original skeleton and clip bytes, even after a later
-// release replaces the active avatar. Never pick up the current runtime GLB.
-const source = await readFile(
-  process.argv[3] ||
-    JSON.parse(await readFile('studio/characters/whale-01/character.json', 'utf8')).sourceModel
-      .repositoryPath,
+// release replaces the active avatar. The archived V5.1 rig lives in Git at
+// sourceRevision; never pick up the current runtime GLB.
+const manifest = JSON.parse(
+  await readFile('studio/characters/whale-01/character.json', 'utf8'),
 )
+const source = process.argv[3]
+  ? await readFile(process.argv[3])
+  : execFileSync(
+      'git',
+      ['show', `${manifest.sourceRevision}:${manifest.sourceModel.repositoryPath}`],
+      { maxBuffer: 64 * 1024 * 1024 },
+    )
 if (
   createHash('sha256').update(source).digest('hex') !==
   '9ec529f9095997744073462ad4d4fe095b2b208f9dacb69b27e730e34ee16701'

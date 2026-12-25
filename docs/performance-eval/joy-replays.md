@@ -12,7 +12,7 @@ node --test --test-name-pattern '^joy / long-wait$' tests/joy-replays.test.mjs
 ## 两次故意选错
 
 - `long-wait` 选择了先停顿，第一帧却已经笑开。检查输出「0 ms 应为 still，实际为 smile」。如果全程静止，最先出错的是 850 ms。
-- `remembered` 和 `shared` 都是 L3，五标签对照也都是 `bright`。拿到潜水证时可以直接朝对方笑开。把同一个选择用在「我还记得你最爱那一碗」上，检查输出「不接受『直接笑开』」。这例要看澪接到好意时的迟疑和回望。
+- `remembered` 和 `shared` 都是 L3，五标签对照也都是 `bright`。拿到潜水证时可以直接朝对方笑开。把同一个选择用在「我还记得你最爱那一碗」上，检查输出「不接受『直接笑开』」。这例要看 Mate接到好意时的迟疑和回望。
 
 下表是 `long-wait` 从末句可用时起的四个离线采样点。时间仅供复核这组样例，实际播放节奏另验。
 

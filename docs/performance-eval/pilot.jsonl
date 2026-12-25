@@ -1,5 +1,5 @@
 {"id":"tea-user","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":1657.551}
-{"id":"tea-mio","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":748.368}
+{"id":"tea-mate","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":748.368}
 {"id":"tea-pause","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":620.822}
 {"id":"tea-active","decision":{"action":"start","name":"回忆","intensity":"normal"},"decisionMs":610.287}
 {"id":"tea-correction","decision":{"action":"start","name":"回忆","intensity":"subtle"},"decisionMs":760.827}

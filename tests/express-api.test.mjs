@@ -49,7 +49,7 @@ test('extractJudgmentJson parses strict JSON and rejects malformed or out-of-ran
 test('judgeExpression builds scoped prompt and degrades silently on failure or abort', async () => {
   const prompt = buildExpressionPrompt({
     text: '它说这是一对雨刷',
-    mateName: '澪',
+    mateName: 'Mate',
     agreement: { terms: { activity: '比谁先笑', rule: '嘴角动就算' } },
     observed: 'unknown',
     phase: 'tentative',
