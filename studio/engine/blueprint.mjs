@@ -237,3 +237,95 @@ export async function renderTraceBlueprint(host, { signal, onSelectNode }) {
   }
   load('open')
 }
+
+export async function renderRuntimeBlueprint(host, { signal, onSelectNode }) {
+  host.replaceChildren()
+  const bar = el(host, 'div', null, 'bpToolbar')
+  el(bar, 'b', 'Mate 运行时能力总线（只读映射）')
+  const wrap = el(host, 'div', null, 'bpBody')
+  el(wrap, 'p', '正在读取 Mate 控制台运行时能力…', 'bpLoading')
+  try {
+    const res = await fetch('/api/runtime', { signal })
+    if (!res.ok) throw Error('无法读取运行时能力摘要')
+    const data = await res.json()
+    if (signal.aborted) return
+    wrap.replaceChildren()
+
+    if (data.consoleOnline) {
+      const openBtn = el(bar, 'button', '打开 Mate 控制台 →', 'bpAction')
+      openBtn.onclick = () => window.open(data.consoleUrl, '_blank', 'noopener')
+    } else {
+      el(bar, 'small', '控制台离线 · 运行 npm run console 可手动调整游玩态参数')
+    }
+
+    const cfg = data.config ?? {}
+    const rt = data.route ?? {}
+    const gl = data.glass ?? {}
+    const mo = data.motions ?? {}
+    const ex = data.expressions ?? {}
+    const nodes = [
+      {
+        id: 'rt-persona', x: 24, y: 28, w: 202, tone: 'event', badge: 'CONFIG', title: '人设与记忆',
+        rows: [
+          ['系统提示词', `${cfg.personaChars ?? 0} 字`],
+          ['最近轮次 / 收藏', `${cfg.memory?.recentTurns ?? 0} / ${cfg.memory?.savedLimit ?? 0}`],
+          ['技能启用', `${cfg.skills?.enabledCount ?? 0} / ${cfg.skills?.totalCount ?? 0}`],
+        ],
+        note: '来自 mate-console 管理，游玩期间可热调整',
+        detail: cfg,
+      },
+      {
+        id: 'rt-route', x: 256, y: 28, w: 202, tone: 'data', badge: 'BYOK', title: '模型路由（已脱敏）',
+        rows: [
+          ['当前路由', rt.activeProfile?.name || '内置默认'],
+          ['模型', rt.activeProfile?.model || '本地 / 环境变量'],
+          ['已存密钥', rt.activeProfile?.hasKey ? '是 (已隐藏)' : '无'],
+        ],
+        note: '密钥仅留本机，Engine 绝不读取或回显明文',
+        detail: rt,
+      },
+      {
+        id: 'rt-rig', x: 488, y: 28, w: 202, tone: 'exec', badge: 'SHARED RIG', title: '共享角色契约',
+        rows: [
+          ['绑定入口', 'character-rig.js'],
+          ['标准动作槽', `${Object.keys(data.rigContractClips ?? {}).length} 段`],
+          ['表情预设 / 技能', `${ex.presetCount ?? 0} / ${ex.skillCount ?? 0}`],
+        ],
+        note: '游戏、桌宠、手机与 Engine 共用同一份绑定',
+        detail: { clips: data.rigContractClips, expressions: ex },
+      },
+      {
+        id: 'rt-motions', x: 256, y: 214, w: 202, tone: 'tool', badge: 'MOTIONS', title: '动作资产库',
+        rows: [
+          ['程序动作', `${mo.motionCount ?? 0} 个`],
+          ['内嵌动画', `${mo.clipCount ?? 0} 段`],
+          ['修订摘要', String(mo.revision || '—').slice(0, 8)],
+        ],
+        note: 'public/motions.json 单一数据源',
+        detail: mo,
+      },
+      {
+        id: 'rt-glass', x: 488, y: 214, w: 202, tone: 'output', badge: 'VR GLASS', title: 'VR 液态玻璃参数',
+        rows: [
+          ['透明度', `${gl.transparency ?? '—'}%`],
+          ['模糊度', `${gl.blur ?? '—'}%`],
+          ['边缘高光', `${gl.highlight ?? '—'}%`],
+        ],
+        note: `控制台: ${data.consoleOnline ? '在线' : '离线'} · 游戏: ${data.gameOnline ? '在线' : '离线'}`,
+        detail: { glass: gl, consoleUrl: data.consoleUrl, consoleOnline: data.consoleOnline, gameOnline: data.gameOnline },
+      },
+    ]
+
+    const edges = [
+      { from: 'rt-persona', to: 'rt-route', kind: 'exec' },
+      { from: 'rt-route', to: 'rt-rig', kind: 'exec' },
+      { from: 'rt-persona', to: 'rt-motions', kind: 'tool', fromY: 112, toY: 50 },
+      { from: 'rt-motions', to: 'rt-rig', kind: 'tool', fromY: 46, toY: 112 },
+      { from: 'rt-rig', to: 'rt-glass', kind: 'exec', fromY: 118, toY: 56 },
+    ]
+    drawGraph(wrap, { nodes, edges, selectedId: 'rt-rig', onSelectNode })
+    onSelectNode?.(nodes[2])
+  } catch (e) {
+    if (!signal.aborted) { wrap.replaceChildren(); el(wrap, 'p', e.message, 'bpError') }
+  }
+}

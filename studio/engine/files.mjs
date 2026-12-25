@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { resources } from './resources.mjs'
 import { compileTerrain, defaultBlankTerrainSpec } from './terrain.mjs'
 import { commentStore } from './comments.mjs'
+import { createRuntimeBridge } from './runtime-bridge.mjs'
 
 const work = '.work/engine'
 const id = /^[a-z][a-z0-9-]{0,62}$/
@@ -25,6 +26,7 @@ export const tools = {
   walk: 'walk [public|audit] · 用第一人称碰撞规则检验空间路线。',
   at: 'at "<视点链接>" · 按当前现场复核位置、海拔、坡度、朝向和试走 1 米的落点。',
   trace: 'trace [open|disabled|blocked] · 离线重跑 Agent 空间巡检蓝图链路。',
+  runtime: 'runtime [summary|config|route|glass|motions|expressions|rig] · 只读读取 mate-console 管理的运行时能力（人设/记忆/技能/欲望、已脱敏路由、VR 玻璃、动作库、表情库与共享骨骼契约）。',
   scope: '仓库正式资产只读。本机工作区路径 (.work/engine/) 包括 maps/、comments/、buildings/、drafts/，随手改随手删，不污染 Git。',
   paths: {
     'maps/<id>.json': '可生长的地图空间定义（地形 landforms/grading + 路网 roads + 地块 parcels + 构件 solids）',
@@ -161,6 +163,7 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
   }
   const assets = resources(root, locate)
   const comments = commentStore(locate)
+  const runtime = createRuntimeBridge(root)
 
   function sources() {
     const files = []
@@ -324,6 +327,13 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
         title: 'Agent 空间巡检 Trace',
         subtitle: '感知输入 → 上下文与工具组装 → Pi 决策 → 空间可达性检验 → 动作回复',
         blueprintKind: 'trace',
+      },
+      {
+        id: 'blueprint:runtime',
+        category: 'blueprint',
+        title: 'Mate 运行时能力总线',
+        subtitle: '人设 / 记忆 / 技能 / 欲望 / BYOK / 动作表情 / VR 玻璃（独立于 Mate 控制台，只读映射）',
+        blueprintKind: 'runtime',
       }
     )
     return items
@@ -407,6 +417,7 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
     assets: experientialAssets,
     ensureBlankMap,
     comments,
+    runtime,
     preview,
     review,
     apply,

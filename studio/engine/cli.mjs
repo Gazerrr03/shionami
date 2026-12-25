@@ -125,6 +125,10 @@ export function browse(engine) {
         const fresh = engine.ensureBlankMap(true)
         return send(200, { path: fresh.path, revision: fresh.revision })
       }
+      if (pathname === '/api/runtime') {
+        if (req.method !== 'GET') return send(405, {})
+        return send(200, await engine.runtime.status())
+      }
 
       // All repository & catalog endpoints remain strictly GET-only
       if (req.method !== 'GET') return send(405, {})
@@ -219,6 +223,7 @@ export function run(engine, [cmd = 'tools', arg, ...rest]) {
       if (arg && arg !== 'public') fail('支持 walk、walk public 或 walk audit')
       return checkRoute(mapData(engine), { closed: arg === 'public' })
     case 'trace': return import('./playground.mjs').then(({ simulate }) => simulate(traceTarget(engine), arg))
+    case 'runtime': return engine.runtime.inspect(arg || 'summary')
     case 'list': return engine.catalog()
       .filter(f => !arg || JSON.stringify([f.path, f.title, f.value]).toLowerCase().includes(arg.toLowerCase()))
       .map(({ value, ...meta }) => meta)

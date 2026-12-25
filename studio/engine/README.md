@@ -44,6 +44,7 @@ node studio/engine/cli.mjs serve
 | `terrain` / `terrain x,z` / `terrain x1,z1,x2,z2` | 查询当前沙盒地形概览、单点海拔坡度或两点剖面线采样 |
 | `at "<视点链接>"` | 复核任意复制视点的所在分区、海拔、坡度与向前试走 1 米的落点 |
 | `trace [open\|disabled\|blocked]` | 离线运行 Agent 空间巡检蓝图链路 |
+| `runtime [summary\|config\|route\|glass\|motions\|expressions\|rig]` | 只读读取 `mate-console` 管理的运行时能力（人设/记忆/技能/欲望、已脱敏路由、VR 玻璃、动作库、表情库与共享骨骼契约） |
 | `read <path>` / `preview <JSON\|->` / `apply <ticket>` / `undo <ticket>` | 带 SHA-256 `revision` 校验地读取、预览、写入或回滚 `.work/engine/` 下的 `maps/<id>.json`、`buildings/<id>.json`、`drafts/<id>.md\|json` |
 
 运行 `node --test tests/engine.test.mjs tests/harness.test.mjs` 验证地形计算、空间批注存取、工程读写事务、三维步行与多层落点、视点复核、资产解析及离线 Agent 蓝图链路。

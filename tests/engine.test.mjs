@@ -474,6 +474,39 @@ test('the motion manifest resolves to mesh, material and real embedded image dat
   assert.equal(home.value.pictures.length, 0)
 })
 
+test('runtime capability bridge exposes mate-console domains read-only and never leaks secrets', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'tide-rt-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(join(root, '.local'), { recursive: true })
+  writeFileSync(join(root, '.local/byok.json'), JSON.stringify({
+    version: 1,
+    activeId: 'p1',
+    profiles: [{ id: 'p1', name: 'Test Route', baseUrl: 'https://example.invalid/v1', model: 'm1', apiKey: 'sk-SUPER-SECRET-TEST-KEY' }],
+  }))
+  const isolated = workspace(root)
+  const route = run(isolated, ['runtime', 'route'])
+  assert.equal(route.activeProfile.name, 'Test Route')
+  assert.equal(route.activeProfile.hasKey, true)
+  assert.ok(!JSON.stringify(route).includes('sk-SUPER-SECRET-TEST-KEY'))
+
+  const server = browse(project).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port
+  assert.equal((await fetch(url + '/api/runtime', { headers: { Origin: 'https://evil.example' } })).status, 403)
+  const res = await fetch(url + '/api/runtime')
+  assert.equal(res.status, 200)
+  const data = await res.json()
+  assert.ok(data.rigContractClips.idle)
+  assert.ok(typeof data.glass.transparency === 'number')
+  assert.ok(data.motions.clipCount > 0)
+  assert.ok(data.expressions.count > 0)
+  assert.ok(!JSON.stringify(data).includes('apiKey'))
+
+  const avatar = project.catalog().find(f => f.path === 'assets/mates/whale-01/models/avatar.glb')
+  assert.deepEqual(avatar.value.boundRoles.sort(), ['dance', 'idle', 'kick', 'run'])
+})
+
 test('only registered media are served and the audio player can request a byte range', async t => {
   const server = browse(project).listen(0, '127.0.0.1')
   await once(server, 'listening')

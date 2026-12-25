@@ -1,4 +1,4 @@
-import { renderPcgBlueprint, renderTraceBlueprint } from './blueprint.mjs'
+import { renderPcgBlueprint, renderRuntimeBlueprint, renderTraceBlueprint } from './blueprint.mjs'
 import { icon } from './icons.mjs'
 import { createLayoutManager, LAYOUT_PRESETS } from './layout.mjs'
 
@@ -909,6 +909,11 @@ async function openAsset(assetId, startParam = null) {
           comments,
           onSelectNode(node) { selectedCommentId = null; selectedBlueprintNode = node; renderInspector() },
           onOpenMap(mapId) { openAsset(mapId) },
+        })
+      } else if (asset.blueprintKind === 'runtime') {
+        await renderRuntimeBlueprint(bpHost, {
+          signal,
+          onSelectNode(node) { selectedCommentId = null; selectedBlueprintNode = node; renderInspector() },
         })
       } else {
         await renderTraceBlueprint(bpHost, {

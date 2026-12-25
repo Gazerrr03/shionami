@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { lstatSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { publishedVoice } from '../../server/voice-package.mjs'
+import { resolveClips } from '../../shared/character-rig.js'
 
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const types = new Map([['image/png', 'png'], ['image/jpeg', 'jpeg'], ['image/webp', 'webp']])
@@ -40,7 +41,9 @@ function inspect(bytes) {
   }])
   const bones = (g.skins ?? []).reduce((n, s) => n + (s.joints?.length ?? 0), 0)
   const morphs = (g.meshes ?? []).reduce((n, m) => Math.max(n, m.primitives?.[0]?.targets?.length ?? 0), 0)
-  return { meshes, materials, pictures, bones, morphs, clips: (g.animations ?? []).map((a, i) => a.name ?? 'animation_' + i) }
+  const clips = (g.animations ?? []).map((a, i) => a.name ?? 'animation_' + i)
+  const boundRoles = Object.keys(resolveClips(clips.map(name => ({ name }))))
+  return { meshes, materials, pictures, bones, morphs, clips, boundRoles }
 }
 
 function extOf(name) {
