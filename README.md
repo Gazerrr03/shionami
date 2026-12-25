@@ -153,7 +153,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
 | 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |
-| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`，重复操作写成脚本，可复用的制作判断整理成 Skill |
+| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`。只读工程浏览器与本机 Agent 工具在 `studio/engine/`。重复操作写成脚本，可复用的制作判断整理成 Skill |
 | 浏览器运行资产 | `public/` | 角色 GLB 由构建工具按角色清单单独导出。这里放可公开的场景模型、贴图、音频、界面配置和许可。浏览器可直接访问这里的文件。同一成品只存一份，各清单引用其公开路径 |
 | 测试与文档 | `tests/`、`docs/` | 可重复的测试与测试样本放在 `tests/`。设计决策、操作说明和可分享的研究记录放在 `docs/` |
 | 展示与验收 | `output/` | 导览、`output/showcase/` 成片和选定的 `output/qa/` 证据逐项审核后提交。其余截图、录音、日志和 ZIP 留在本机 |
@@ -219,6 +219,7 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 
 | 要做的事 | 入口 |
 | --- | --- |
+| 走进地图、查模型材质、试跑 Agent | [制作引擎试用说明](studio/engine/README.md) · 在源码或制作包中运行 `node studio/engine/cli.mjs serve` 打开只读工程浏览器，运行 `node studio/engine/cli.mjs tools` 查询本机工具 |
 | 了解选择和参考 | [体验设计](docs/体验设计.md) |
 | 自己改角色、住宅或镜头 | [美术与动画管线](docs/美术管线.md) · [三份图像提示词](docs/art-prompts.md) |
 | 调整模型、语音和记忆 | [对话与行为](docs/对话与行为.md) |

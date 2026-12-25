@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>潮间 Engine</title>
+  <link rel="stylesheet" href="/view.css">
+</head>
+<body>
+  <!-- Restrained macOS Liquid Glass Window Toolbar -->
+  <header class="topbar glass-bar">
+    <div class="brand">
+      <span id="brandIcon" class="brandIcon"></span>
+      <b>潮间 Engine</b>
+      <span id="activeTitle" class="crumb">载入中…</span>
+    </div>
+
+    <div id="assetTabs" class="assetTabs" role="tablist" aria-label="已打开窗口"></div>
+
+    <div class="topRight">
+      <div class="panelToggles segmented" role="group" aria-label="面板开关">
+        <button id="toggleLeftBtn" class="icon-btn" title="显示/隐藏 Hierarchy 面板"></button>
+        <button id="toggleBottomBtn" class="icon-btn" title="显示/隐藏 底部面板"></button>
+        <button id="toggleRightBtn" class="icon-btn" title="显示/隐藏 Inspector 面板"></button>
+      </div>
+
+      <div class="layoutMenuWrap">
+        <button id="layoutMenuBtn" class="pill-btn" title="切换工作台布局预设">
+          <span id="layoutIcon"></span>
+          <span>布局</span>
+          <span id="layoutChevron"></span>
+        </button>
+        <div id="layoutPopover" class="glass-popover" hidden></div>
+      </div>
+
+      <button id="themeToggleBtn" class="icon-btn pill-btn" title="切换浅色/深色液态玻璃外观"></button>
+      <button id="resetMapBtn" class="pill-btn" title="恢复为初始空白自然地形" hidden>重置场地</button>
+      <button id="copyViewBtn" class="pill-btn" title="复制当前视点链接">复制视点</button>
+      <span id="statusBadge" class="statusBadge">就绪</span>
+    </div>
+  </header>
+
+  <!-- Unity-Baseline Main 3-Column Resizable Workspace -->
+  <div id="workbench" class="workbench">
+    <aside id="hierarchyPane" class="panel glass-panel hierarchyPanel" aria-label="Hierarchy 层级">
+      <div class="panelHeader">
+        <span class="panelTitle">Hierarchy</span>
+        <div class="panelHeaderActions">
+          <small id="hierarchyMeta"></small>
+          <button id="maxLeftBtn" class="icon-btn mini" title="最大化/还原此面板 (Shift+Space)"></button>
+        </div>
+      </div>
+      <div id="hierarchyTree" class="panelBody treeList"></div>
+    </aside>
+
+    <div id="splitLeft" class="splitter splitter-x" role="separator" aria-orientation="vertical" title="拖动调整宽度，双击恢复默认"></div>
+
+    <main id="viewportPane" class="panel glass-panel viewportPanel" aria-label="中央视口">
+      <div class="viewportHeader">
+        <div id="modeTabs" class="segmented" role="tablist" aria-label="视口模式"></div>
+        <div id="contextTools" class="contextTools"></div>
+        <button id="maxViewportBtn" class="icon-btn mini" title="最大化/还原视口 (Shift+Space)"></button>
+      </div>
+      <div id="viewportHost" class="viewportHost"></div>
+      <div id="viewportFloatBar" class="vpFloatBar" hidden></div>
+      <footer class="viewportStatus">
+        <span id="cursorReadout">移动鼠标查看三维坐标、海拔与坡度</span>
+        <span id="shortcutHint">G 切换视角 · F 聚焦 · C 定格批注 · Shift+Space 最大化</span>
+      </footer>
+    </main>
+
+    <div id="splitRight" class="splitter splitter-x" role="separator" aria-orientation="vertical" title="拖动调整宽度，双击恢复默认"></div>
+
+    <aside id="inspectorPane" class="panel glass-panel inspectorPanel" aria-label="Inspector 检视器">
+      <div class="panelHeader">
+        <span class="panelTitle">Inspector</span>
+        <div class="panelHeaderActions">
+          <small id="inspectorKind">属性</small>
+          <button id="maxRightBtn" class="icon-btn mini" title="最大化/还原此面板 (Shift+Space)"></button>
+        </div>
+      </div>
+      <div id="inspectorBody" class="panelBody"></div>
+    </aside>
+  </div>
+
+  <div id="splitBottom" class="splitter splitter-y" role="separator" aria-orientation="horizontal" title="拖动调整高度，双击恢复默认"></div>
+
+  <!-- Bottom Dock: Project Assets | Comments Queue | Blueprints -->
+  <section id="bottomPane" class="panel glass-panel bottomDock" aria-label="底部资产与批注面板">
+    <div class="dockTabs">
+      <div class="dockTabGroup">
+        <button data-dock="project" class="active"><span class="tabIco" data-ico="folder"></span><span>Project</span></button>
+        <button data-dock="comments"><span class="tabIco" data-ico="pin"></span><span>Comments</span><span id="commentCountBadge" class="pill">0</span></button>
+        <button data-dock="blueprints"><span class="tabIco" data-ico="nodes"></span><span>Blueprints</span></button>
+      </div>
+      <div class="dockRight">
+        <label class="searchField">
+          <span class="searchIco" data-ico="search"></span>
+          <input id="assetSearch" type="search" placeholder="搜索地图、模型、音频或批注…" aria-label="搜索资产或批注">
+        </label>
+        <button id="maxBottomBtn" class="icon-btn mini" title="最大化/还原此面板 (Shift+Space)"></button>
+      </div>
+    </div>
+    <div id="dockBody" class="dockBody"></div>
+  </section>
+
+  <!-- Freeze-Frame 2D Sketch & Spatial Comment Composer -->
+  <dialog id="commentModal" class="commentModal glass-sheet">
+    <div class="modalShell">
+      <div class="modalLeft">
+        <div class="sketchBar">
+          <b>定格画面与标注</b>
+          <div class="sketchTools segmented">
+            <button type="button" data-draw="pen" class="active"><span class="btnIco" data-ico="pen"></span><span>画笔</span></button>
+            <button type="button" data-draw="circle"><span class="btnIco" data-ico="circle"></span><span>圈选</span></button>
+            <button type="button" data-draw="arrow"><span class="btnIco" data-ico="arrowUpRight"></span><span>箭头</span></button>
+          </div>
+          <div class="sketchHistory">
+            <button type="button" id="sketchUndoBtn" class="pill-btn">撤销</button>
+            <button type="button" id="sketchClearBtn" class="pill-btn">清空</button>
+          </div>
+        </div>
+        <div class="sketchCanvasWrap">
+          <canvas id="sketchCanvas"></canvas>
+        </div>
+      </div>
+      <form id="commentForm" class="modalRight">
+        <h3>新建空间批注</h3>
+        <div id="draftContextMeta" class="contextSummary"></div>
+        <label for="commentInput">设计意图与空间体验意见</label>
+        <textarea id="commentInput" rows="5" placeholder="描述你想调整的地形、道路、视线或建筑关系，本机 Agent 可直接读取此坐标与画面…" required></textarea>
+        <div class="modalActions">
+          <button type="button" id="cancelCommentBtn" class="pill-btn">取消</button>
+          <button type="submit" class="primaryBtn">保存批注</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Lightbox Dialog for Before/After & Texture Inspection -->
+  <dialog id="lightboxModal" class="lightboxModal glass-sheet">
+    <div class="lightboxHead">
+      <b id="lightboxTitle">预览</b>
+      <button type="button" id="closeLightboxBtn" class="pill-btn">关闭</button>
+    </div>
+    <img id="lightboxImg" alt="放大预览">
+  </dialog>
+
+  <script type="module" src="/view.mjs"></script>
+</body>
+</html>
