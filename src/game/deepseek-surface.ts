@@ -41,11 +41,14 @@ function region(mesh: SkinnedMesh, i: number) {
   const bone = mesh.skeleton.bones[joint]
   const { x, y, z } = rest.fromBufferAttribute(position, i)
   const name = bone.name
+  const slotName = (mesh.parent && mesh.parent.name && /^(Skirt|Shoulder)/.test(mesh.parent.name)
+    ? mesh.parent.name
+    : mesh.name)
   let zone: Zone
-  if (mesh.name === 'Tail') zone = 'tail'
-  else if (mesh.name === 'Face') zone = 'cheek'
-  else if (mesh.name === 'Locks' || mesh.name === 'Headband') zone = 'crown'
-  else if (mesh.name === 'Hairstyle')
+  if (slotName === 'Tail') zone = 'tail'
+  else if (slotName === 'Face') zone = 'cheek'
+  else if (slotName === 'Locks' || slotName === 'Headband') zone = 'crown'
+  else if (slotName === 'Hairstyle')
     zone = name.startsWith('Fin') ? 'fin' : name.startsWith('Curl') ? 'curl' : 'crown'
   else if (/^(Hand|Index|Middle|Ring|Pinky|Thumb)/.test(name)) zone = 'hand'
   else if (/^(Foot|Toe|Shin|Thigh)/.test(name)) zone = 'leg'
@@ -81,9 +84,16 @@ export class DeepSeekSurface {
   readonly meshes: SkinnedMesh[]
   private cells: Cell[] = []
   constructor(actor: DeepSeek) {
-    this.meshes = ['Body', 'Face', 'Hairstyle', 'Tail', 'Dress', 'Bodice', 'Locks', 'Headband']
-      .map((name) => actor.getObjectByName(name) as SkinnedMesh | undefined)
-      .filter((mesh): mesh is SkinnedMesh => !!mesh?.isSkinnedMesh)
+    const slots = new Set(['Body', 'Face', 'Hairstyle', 'Tail', 'Bodice', 'Sleeves', 'Skirt', 'Hosiery', 'Shoes', 'Dress', 'Locks', 'Headband'])
+    const found: SkinnedMesh[] = []
+    actor.traverse((node) => {
+      const mesh = node as SkinnedMesh
+      if (!mesh.isSkinnedMesh) return
+      const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material
+      if (mat && 'transparent' in mat && mat.transparent) return
+      if (slots.has(mesh.name) || (mesh.parent && slots.has(mesh.parent.name))) found.push(mesh)
+    })
+    this.meshes = found
   }
   private index() {
     for (const mesh of this.meshes) {
@@ -205,7 +215,8 @@ export class ClothFold {
     const center = new Vector3().fromBufferAttribute(hit.mesh.geometry.attributes.position, hit.index)
     this.normal.set(center.x, 0, center.z).normalize()
     this.tangent.set(this.normal.z, 0, -this.normal.x)
-    const outline = hit.mesh.parent!.getObjectByName('Body_|_Line')
+    const root = hit.mesh.parent?.name === 'Skirt' ? hit.mesh.parent.parent! : hit.mesh.parent!
+    const outline = root.getObjectByName('Skirt_|_Line') ?? root.getObjectByName('Body_|_Line')
     for (const mesh of [hit.mesh, outline as SkinnedMesh]) {
       if (!mesh) continue
       const pos = editable(mesh, 'position')

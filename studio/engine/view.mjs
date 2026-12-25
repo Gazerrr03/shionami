@@ -418,7 +418,9 @@ const isOutlineMesh = name => /\|\s*line$/i.test(name)
 function classifyModelMesh(name) {
   if (/^(hairstyle|hair\s*\||locks(\s*\||$))/i.test(name) || /hair|locks/i.test(name)) return 'hair'
   if (/^(face|head\s*\||headband)/i.test(name) || /face|head|eye|brow|lash|mouth/i.test(name)) return 'head'
-  if (/^(body|bodice|dress|apron|shoulder\s+lace)/i.test(name) || /body|dress|bodice|apron|sleeve|lace|shoe|cloth|skirt/i.test(name)) return 'outfit'
+  if (/^body(\s*\||$)/i.test(name)) return 'body'
+  if (/^(bodice|shoulder\s+lace|sleeves|skirt|apron|dress)/i.test(name) || /dress|bodice|apron|sleeve|lace|skirt|cloth/i.test(name)) return 'outfit'
+  if (/^(hosiery|shoes)/i.test(name) || /hosiery|hose|shoe|boot|sock/i.test(name)) return 'footwear'
   return 'other'
 }
 
@@ -429,12 +431,14 @@ function groupModelMeshes(meshes) {
     if (!buckets.has(key)) buckets.set(key, [])
     buckets.get(key).push(m)
   }
-  const hasSemantic = ['hair', 'head', 'outfit'].some(k => buckets.has(k))
+  const hasSemantic = ['hair', 'head', 'body', 'outfit', 'footwear'].some(k => buckets.has(k))
   const defs = hasSemantic
     ? [
         ['hair', '头发'],
         ['head', '面部与头饰'],
-        ['outfit', '身体与服饰'],
+        ['body', '身体'],
+        ['outfit', '服装'],
+        ['footwear', '鞋袜'],
         ['other', '尾部与附件'],
       ]
     : [['other', '网格结构']]

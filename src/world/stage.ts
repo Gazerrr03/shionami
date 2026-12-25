@@ -120,7 +120,7 @@ export async function stage(
   function bindInk() {
     outlines.length = 0
     actor.traverse(item => {
-      if (item instanceof T.Mesh && /^(Body|Tail|Locks)_\|_Line$/.test(item.name)) outlines.push(item)
+      if (item instanceof T.Mesh && /^(Body|Skirt|Sleeves|Hosiery|Shoes|Tail|Locks)_\|_Line$/.test(item.name)) outlines.push(item)
     })
   }
   bindInk()

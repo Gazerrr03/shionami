@@ -7,7 +7,7 @@ const vec = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
 
 // Pick actual surface samples in bind space once. After posing, read the same
 // vertices with all skin influences, including palm and finger articulation.
-export function surfaceMarks(rig: BodyRig, body: SkinnedMesh, tail: SkinnedMesh) {
+export function surfaceMarks(rig: BodyRig, body: SkinnedMesh, tail: SkinnedMesh, shoes?: SkinnedMesh) {
   const out: ContactMark[] = []
   function scanner(mesh: SkinnedMesh) {
     const { position, skinIndex, skinWeight } = mesh.geometry.attributes
@@ -46,6 +46,8 @@ export function surfaceMarks(rig: BodyRig, body: SkinnedMesh, tail: SkinnedMesh)
   }
   const select = scanner(body),
     fluke = scanner(tail)
+  const shoeMesh = shoes ?? (body.parent?.getObjectByName('Shoes') as SkinnedMesh | undefined)
+  const footSelect = shoeMesh?.isSkinnedMesh ? scanner(shoeMesh) : select
   const bone = (id: string) => rig.bind[id].position.clone()
   for (const s of sides) {
     const sign = s === 'L' ? 1 : -1,
@@ -107,10 +109,10 @@ export function surfaceMarks(rig: BodyRig, body: SkinnedMesh, tail: SkinnedMesh)
     const foot = ['Foot' + s, 'Toe' + s],
       ankle = bone('Foot' + s)
     const ground = vec(ankle.x, 0, ankle.z)
-    select('Heel' + s, prefix + '鞋跟', 'foot', foot, ground.clone().add(vec(0, -0.012, -0.027)))
-    select('BallIn' + s, prefix + '前掌内侧', 'foot', foot, ground.clone().add(vec(-sign * 0.046, -0.035, 0.103)))
-    select('BallOut' + s, prefix + '前掌外侧', 'foot', foot, ground.clone().add(vec(sign * 0.025, -0.035, 0.103)))
-    select('Front' + s, prefix + '鞋尖', 'foot', foot, ground, Z)
+    footSelect('Heel' + s, prefix + '鞋跟', 'foot', foot, ground.clone().add(vec(0, -0.012, -0.027)))
+    footSelect('BallIn' + s, prefix + '前掌内侧', 'foot', foot, ground.clone().add(vec(-sign * 0.046, -0.035, 0.103)))
+    footSelect('BallOut' + s, prefix + '前掌外侧', 'foot', foot, ground.clone().add(vec(sign * 0.025, -0.035, 0.103)))
+    footSelect('Front' + s, prefix + '鞋尖', 'foot', foot, ground, Z)
     fluke('Tip' + s, prefix + '鳍尖', 'tail', ['Fluke' + s, 'Tail4'], vec(), vec(sign))
   }
   select('Back', '背部', 'torso', ['Chest', 'Spine'], bone('Chest').add(vec(0, 0, -0.11)))

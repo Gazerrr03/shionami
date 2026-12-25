@@ -107,7 +107,7 @@ test('a cloth pinch is bounded, reversible and separate from the next protest, e
     pointer = ray(0.049, 1.008)
   const pos = () => h.mesh.geometry.attributes.position
   const rest = new Vector3().fromBufferAttribute(pos(), h.index)
-  const ink = actor.getObjectByName('Body_|_Line')
+  const ink = actor.getObjectByName('Skirt_|_Line') ?? actor.getObjectByName('Body_|_Line')
   const copy = (mesh, key = 'position') => {
     const p = mesh.geometry.attributes[key],
       a = new Float32Array(p.count * 3),

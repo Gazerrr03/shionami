@@ -47,7 +47,13 @@ test('DeepSeek clears the skirt on the live walk, including the stair turn and d
   const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '')
   const actor = new DeepSeek(gltf, { value: 0 })
   const body = new Body(actor), mesh = actor.getObjectByName('Body')
-  const dress = patch(mesh, /^(Skirt|Hem)/)
+  let skirtMesh = mesh, best = 0
+  actor.traverse(o => {
+    if (!o.isSkinnedMesh || o.parent?.name !== 'Skirt') return
+    const n = o.geometry.attributes.position.count
+    if (n > best) { best = n; skirtMesh = o }
+  })
+  const dress = patch(skirtMesh, /^(Skirt|Hem)/)
   const legs = patch(mesh, /^(Thigh|Shin|Foot|Toe)/)
   const id = new Matrix4()
   const eyes = new Vector3(...departure.feet)

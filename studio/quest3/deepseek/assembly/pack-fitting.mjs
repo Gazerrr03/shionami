@@ -184,14 +184,22 @@ function influences(o, i, p) {
 function category(o) {
   if (o.name === 'Whale · continuous flukes') return 'Tail'
   if (o.part) return o.ink ? 'Locks | Line' : 'Locks'
-  if (o.transparent) return o.section ? 'Shoulder lace' : 'Apron lace'
-  if (o.name.endsWith('Ink')) return 'Body | Line'
-  if (o.section) {
-    if (['top', 'bow', 'straps', 'frill'].includes(o.section)) return 'Bodice'
-    if (o.section === 'cap') return 'Headband'
-    return 'Dress'
+  if (o.section === 'cap') return 'Headband'
+  if (o.section === 'frill') return 'Shoulder lace'
+  if (['top', 'bow', 'straps', 'collar', 'belt', 'sash'].includes(o.section)) return 'Bodice'
+  if (o.section === 'sleeve' || o.section === 'long' || /^Cuff[LR](Ink)?$/.test(o.name)) {
+    return o.name.endsWith('Ink') ? 'Sleeves | Line' : 'Sleeves'
   }
-  return 'Body'
+  if (/^Hose[LR](Ink)?$/.test(o.name)) {
+    return o.name.endsWith('Ink') ? 'Hosiery | Line' : 'Hosiery'
+  }
+  if (/(Shoe[LR]|Buckle[LR])(Ink)?$/.test(o.name)) {
+    return o.name.endsWith('Ink') ? 'Shoes | Line' : 'Shoes'
+  }
+  if (/^(V6Base)(Ink)?$/.test(o.name)) {
+    return o.name.endsWith('Ink') ? 'Body | Line' : 'Body'
+  }
+  return o.name.endsWith('Ink') ? 'Skirt | Line' : 'Skirt'
 }
 const groups = Map.groupBy(
   parts.filter((p) => !p.feature),
@@ -204,128 +212,163 @@ const p = V(),
   q = V(),
   normal = V(),
   inverse = M()
+const bodyLoadSlots = new Set(['Body', 'Body | Line', 'Hosiery', 'Hosiery | Line', 'Shoes', 'Shoes | Line'])
 for (const [name, objects] of groups) {
-  const count = objects.reduce((t, o) => t + o.n, 0),
-    isInk = name.endsWith('| Line')
-  const alpha = objects[0].transparent
-  const position = new Float32Array(count * 3),
-    normals = new Float32Array(count * 3),
-    uv = new Uint16Array(count * 2)
-  const joint = new Uint8Array(count * 4),
-    weights = new Uint8Array(count * 4),
-    paint = new Uint16Array(count * 4)
-  const target = new Float32Array(count * 3)
-  const triangles = []
-  let offset = 0,
-    amount = 0
-  for (const o of objects) {
-    for (let i = 0; i < o.n; i++) {
-      const k = i + offset
-      p.fromArray(o.pos, i * 3)
-      normal.fromArray(o.normal, i * 3)
-      const mix = influences(o, i, p).filter((x) => x[1] > 0)
-      const sum = mix.reduce((s, pair) => s + pair[1], 0)
-      if (!sum || mix.length > 4) throw Error(o.name + ' bad influences')
-      inverse.elements.fill(0)
-      let accum = 0,
-        previous = 0
-      for (let [b, w] of mix) {
-        if (b === undefined) throw Error('joint ' + o.name)
-        accum += w / sum
-        const part = Math.round(accum * 255) - previous
-        if (part === 0) continue
-        const ix = k * 4 + weights.subarray(k * 4, k * 4 + 4).findIndex((w) => w === 0)
-        joint[ix] = b
-        weights[ix] = part
-        previous += part
-        for (let j = 0; j < 16; j++) inverse.elements[j] += skinFrames[b].elements[j] * (part / 255)
-      }
-      inverse.invert()
-      if (o.ink) p.addScaledVector(normal, 0.00056)
-      const load = name === 'Body' || (isInk && !o.part) ? o.body : o.cloth
-      if (load) {
-        q.fromArray(load, i * 3).sub(V().fromArray(o.pos, i * 3))
-        if (q.lengthSq() > 1e-12) {
-          q.add(p).applyMatrix4(inverse)
-          q.sub(V().copy(p).applyMatrix4(inverse)).toArray(target, k * 3)
-          amount++
+  const isInk = name.endsWith('| Line')
+  // Keep each garment slot as one glTF node. When a slot mixes opaque trims
+  // with translucent gauze/lace (e.g. Shoulder lace, Skirt), emit one primitive
+  // per alpha mode so logical wardrobe slots stay intact without sorting bugs.
+  const subGroups = [
+    [false, objects.filter((o) => !o.transparent)],
+    [true, objects.filter((o) => o.transparent)],
+  ].filter(([, list]) => list.length > 0)
+  const useBodyLoad = bodyLoadSlots.has(name)
+  const targetKey = useBodyLoad ? 'SupportBody' : 'SupportCloth'
+  const mesh = doc.createMesh(name)
+  let meshHasMorph = false
+  let singleStats = null
+
+  for (const [alpha, list] of subGroups) {
+    const count = list.reduce((t, o) => t + o.n, 0)
+    const position = new Float32Array(count * 3),
+      normals = new Float32Array(count * 3),
+      uv = new Uint16Array(count * 2)
+    const joint = new Uint8Array(count * 4),
+      weights = new Uint8Array(count * 4),
+      paint = new Uint16Array(count * 4)
+    const target = new Float32Array(count * 3)
+    const triangles = []
+    let offset = 0,
+      amount = 0
+    for (const o of list) {
+      for (let i = 0; i < o.n; i++) {
+        const k = i + offset
+        p.fromArray(o.pos, i * 3)
+        normal.fromArray(o.normal, i * 3)
+        const mix = influences(o, i, p).filter((x) => x[1] > 0)
+        const sum = mix.reduce((s, pair) => s + pair[1], 0)
+        if (!sum || mix.length > 4) throw Error(o.name + ' bad influences')
+        inverse.elements.fill(0)
+        let accum = 0,
+          previous = 0
+        for (let [b, w] of mix) {
+          if (b === undefined) throw Error('joint ' + o.name)
+          accum += w / sum
+          const part = Math.round(accum * 255) - previous
+          if (part === 0) continue
+          const ix = k * 4 + weights.subarray(k * 4, k * 4 + 4).findIndex((w) => w === 0)
+          joint[ix] = b
+          weights[ix] = part
+          previous += part
+          for (let j = 0; j < 16; j++) inverse.elements[j] += skinFrames[b].elements[j] * (part / 255)
         }
+        inverse.invert()
+        if (o.ink) p.addScaledVector(normal, 0.00056)
+        const load = useBodyLoad ? o.body : o.cloth
+        if (load) {
+          q.fromArray(load, i * 3).sub(V().fromArray(o.pos, i * 3))
+          if (q.lengthSq() > 1e-12) {
+            q.add(p).applyMatrix4(inverse)
+            q.sub(V().copy(p).applyMatrix4(inverse)).toArray(target, k * 3)
+            amount++
+          }
+        }
+        p.applyMatrix4(inverse).toArray(position, k * 3)
+        if (!o.skin) normal.transformDirection(inverse)
+        if (normal.lengthSq() < 0.01) normal.set(0, 1, 0)
+        normal.normalize().toArray(normals, k * 3)
+        const a = (o.pixel + i) * 4
+        const rgba = o.ink ? [40, 52, 90, 255] : o.tile ? [255, 255, 255, 255] : samples.subarray(a, a + 4)
+        paint.set([lut[rgba[0]], lut[rgba[1]], lut[rgba[2]], alpha ? rgba[3] * 257 : 65535], 4 * k)
+        for (let j = 0; j < 2; j++) uv[2 * k + j] = Math.round((o.uv ? o.uv[2 * i + j] : 0.95) * 65535)
       }
-      p.applyMatrix4(inverse).toArray(position, k * 3)
-      if (!o.skin) normal.transformDirection(inverse)
-      if (normal.lengthSq() < 0.01) normal.set(0, 1, 0)
-      normal.normalize().toArray(normals, k * 3)
-      const a = (o.pixel + i) * 4
-      const rgba = o.ink ? [40, 52, 90, 255] : o.tile ? [255, 255, 255, 255] : samples.subarray(a, a + 4)
-      paint.set([lut[rgba[0]], lut[rgba[1]], lut[rgba[2]], alpha ? rgba[3] * 257 : 65535], 4 * k)
-      for (let j = 0; j < 2; j++) uv[2 * k + j] = Math.round((o.uv ? o.uv[2 * i + j] : 0.95) * 65535)
+      for (let i = 0; i < o.index.length; i += 3) {
+        const a = o.index[i] + offset,
+          b = o.index[i + 1] + offset,
+          c = o.index[i + 2] + offset
+        if (o.ink) triangles.push(a, c, b)
+        else triangles.push(a, b, c)
+      }
+      offset += o.n
     }
-    for (let i = 0; i < o.index.length; i += 3) {
-      const a = o.index[i] + offset,
-        b = o.index[i + 1] + offset,
-        c = o.index[i + 2] + offset
-      if (o.ink) triangles.push(a, c, b)
-      else triangles.push(a, b, c)
+    const mat = doc
+      .createMaterial(alpha && subGroups.length > 1 ? `${name} · Lace` : name)
+      .setDoubleSided(!isInk)
+      .setBaseColorTexture(atlas)
+      .setMetallicFactor(0)
+      .setRoughnessFactor(1)
+      .setExtension('KHR_materials_unlit', unlit.createUnlit())
+    if (alpha) mat.setAlphaMode('BLEND')
+    const prim = doc.createPrimitive().setMaterial(mat).setIndices(indices(triangles))
+    for (const [key, type, a, n] of [
+      ['POSITION', 'VEC3', position],
+      ['NORMAL', 'VEC3', normals],
+      ['JOINTS_0', 'VEC4', joint],
+      ['WEIGHTS_0', 'VEC4', weights, true],
+      ['COLOR_0', 'VEC4', paint, true],
+      ['TEXCOORD_0', 'VEC2', uv, true],
+    ])
+      prim.setAttribute(key, attribute(type, a, n))
+    if (amount) meshHasMorph = true
+    prim.setExtras({ __hasMorph: amount > 0 })
+    if (meshHasMorph || amount) {
+      const change = attribute('VEC3', target)
+      if (amount < count * 0.6) change.setSparse(true)
+      prim.addTarget(doc.createPrimitiveTarget(targetKey).setAttribute('POSITION', change))
     }
-    offset += o.n
+    mesh.addPrimitive(prim)
+    if (subGroups.length === 1) singleStats = { count, triangles, position, paint, uv, amount }
   }
-  const mat = doc
-    .createMaterial(name)
-    .setDoubleSided(!isInk)
-    .setBaseColorTexture(atlas)
-    .setMetallicFactor(0)
-    .setRoughnessFactor(1)
-    .setExtension('KHR_materials_unlit', unlit.createUnlit())
-  if (alpha) mat.setAlphaMode('BLEND')
-  const prim = doc.createPrimitive().setMaterial(mat).setIndices(indices(triangles))
-  const mesh = doc.createMesh(name).addPrimitive(prim)
-  for (const [key, type, a, n] of [
-    ['POSITION', 'VEC3', position],
-    ['NORMAL', 'VEC3', normals],
-    ['JOINTS_0', 'VEC4', joint],
-    ['WEIGHTS_0', 'VEC4', weights, true],
-    ['COLOR_0', 'VEC4', paint, true],
-    ['TEXCOORD_0', 'VEC2', uv, true],
-  ])
-    prim.setAttribute(key, attribute(type, a, n))
-  if (amount) {
-    const key = name === 'Body' || name === 'Body | Line' ? 'SupportBody' : 'SupportCloth'
-    const change = attribute('VEC3', target)
-    if (amount < count * 0.6) change.setSparse(true)
-    prim.addTarget(doc.createPrimitiveTarget(key).setAttribute('POSITION', change))
+  // glTF requires identical morph target counts on every primitive of one mesh.
+  if (meshHasMorph) {
+    for (const prim of mesh.listPrimitives()) {
+      if (!prim.listTargets().length) {
+        const count = prim.getAttribute('POSITION').getCount()
+        const zero = attribute('VEC3', new Float32Array(count * 3)).setSparse(true)
+        prim.addTarget(doc.createPrimitiveTarget(targetKey).setAttribute('POSITION', zero))
+      }
+      prim.setExtras({})
+    }
     mesh.setWeights([0])
+  } else {
+    for (const prim of mesh.listPrimitives()) prim.setExtras({})
   }
   const part = doc.createNode(name).setMesh(mesh).setSkin(skin)
   root.listScenes()[0].addChild(part)
-  // The room already switches topology on Quest. Keep the full vertices,
-  // skin and morph order for both modes. Protect UV seams and shaded trims.
-  const attrs = new Float32Array(count * 5)
-  for (let i = 0; i < count; i++) {
-    for (let k = 0; k < 3; k++) attrs[i * 5 + k] = paint[i * 4 + k] / 65535
-    attrs[i * 5 + 3] = uv[i * 2] / 65535
-    attrs[i * 5 + 4] = uv[i * 2 + 1] / 65535
-  }
-  const [lite] = MeshoptSimplifier.simplifyWithAttributes(
-    Uint32Array.from(triangles),
-    position,
-    3,
-    attrs,
-    5,
-    [0.003, 0.003, 0.003, 0.05, 0.05],
-    null,
-    3 * Math.floor((triangles.length / 3) * 0.25),
-    0.0014,
-    ['PreserveFolds', 'ErrorAbsolute'],
-  )
-  if (lite.length && lite.length < triangles.length * 0.9) {
-    const encoded = MeshoptEncoder.encodeIndexBuffer(
-      new Uint8Array(lite.buffer, lite.byteOffset, lite.byteLength),
-      lite.length,
-      4,
+  // Keep meshopt lightIndex only on single-primitive meshes (multi-primitive
+  // nodes expand into a THREE.Group in GLTFLoader, where extras stay on Group).
+  if (singleStats) {
+    const { count, triangles, position, paint, uv, amount } = singleStats
+    const attrs = new Float32Array(count * 5)
+    for (let i = 0; i < count; i++) {
+      for (let k = 0; k < 3; k++) attrs[i * 5 + k] = paint[i * 4 + k] / 65535
+      attrs[i * 5 + 3] = uv[i * 2] / 65535
+      attrs[i * 5 + 4] = uv[i * 2 + 1] / 65535
+    }
+    const [lite] = MeshoptSimplifier.simplifyWithAttributes(
+      Uint32Array.from(triangles),
+      position,
+      3,
+      attrs,
+      5,
+      [0.003, 0.003, 0.003, 0.05, 0.05],
+      null,
+      3 * Math.floor((triangles.length / 3) * 0.25),
+      0.0014,
+      ['PreserveFolds', 'ErrorAbsolute'],
     )
-    part.setExtras({ lightIndex: { count: lite.length, bytes: Buffer.from(encoded).toString('base64') } })
+    if (lite.length && lite.length < triangles.length * 0.9) {
+      const encoded = MeshoptEncoder.encodeIndexBuffer(
+        new Uint8Array(lite.buffer, lite.byteOffset, lite.byteLength),
+        lite.length,
+        4,
+      )
+      part.setExtras({ lightIndex: { count: lite.length, bytes: Buffer.from(encoded).toString('base64') } })
+    }
+    console.log(name, count, triangles.length / 3, amount, lite.length / 3)
+  } else {
+    console.log(name, '(multi-prim:', subGroups.map(([a, l]) => `${a ? 'BLEND' : 'OPAQUE'}:${l.length}`).join(', '), ')')
   }
-  console.log(name, count, triangles.length / 3, amount, lite.length / 3)
 }
 await doc.transform(prune({ keepAttributes: true, keepLeaves: true, keepSolidTextures: true }))
 await writeFile(resolve(dir, 'avatar.glb'), await io.writeBinary(doc))

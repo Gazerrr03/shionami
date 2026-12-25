@@ -57,7 +57,12 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
     for (const shadow of pairs.values()) moving.scene.remove(shadow)
     pairs.clear()
     actor.traverse((source) => {
-      if (source instanceof T.Mesh && /^(Hairstyle|Body|Tail|Face|Dress|Bodice|Locks)$/.test(source.name))
+      if (!(source instanceof T.Mesh)) return
+      const mat = Array.isArray(source.material) ? source.material[0] : source.material
+      if (mat && 'transparent' in mat && mat.transparent) return
+      const slot = source.parent?.name ?? ''
+      if (/^(Hairstyle|Body|Tail|Face|Bodice|Sleeves|Skirt|Hosiery|Shoes|Dress|Locks)$/.test(source.name) ||
+          /^(Skirt|Shoulder_lace|Shoulder lace)$/.test(slot))
         cast(source)
     })
     if (guitar instanceof T.Mesh) cast(guitar)
