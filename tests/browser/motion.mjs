@@ -119,6 +119,11 @@ try {
   await page.waitForSelector('#hud:visible')
   await page.click('#speaker')
   const snap = (label) => page.screenshot({ path: join(out, label + '.png') })
+  function expectMotion(data, steps) {
+    // A facts event may precede the tool result. Require a single motion before speech.
+    assert.deepEqual(data.filter(row => row.motion).map(row => row.motion), [steps], JSON.stringify(data))
+    assert.ok(data.findIndex(row => row.motion) < data.findIndex(row => row.line))
+  }
   const send = async (text, steps) => {
     plan = steps
     const pending = page.waitForResponse((r) => r.url().endsWith('/api/talk'))
@@ -133,7 +138,7 @@ try {
     const agent = data.at(-1)?.agent
     console.log(text, body, agent?.tools)
     if (steps) {
-      assert.deepEqual(data[0].motion, steps, JSON.stringify(data))
+      expectMotion(data, steps)
       assert.equal(agent?.tools[0]?.ok, true)
       assert.ok(!('motion' in data.at(-1).turn))
     } else assert.ok(data.every((row) => !row.motion))
@@ -284,14 +289,13 @@ try {
     device.position.x = centre.x
     device.position.z = centre.z + 0.6
     device.quaternion.set(-Math.sin(0.33), 0, 0, Math.cos(0.33))
-    window.placeFinger = (pose, dx = 0) => {
+    window.placeFinger = (pose) => {
       const h = device.hands.right
       h.poseId = pose
-      // The apron flares just below the waist. At the belt line, its
-      // visible surface lies inside the coarse volume used for hugs.
-      const point = waist.localToWorld(waist.position.clone().set(dx, -0.4, 1))
+      // Approach the V6.1 apron with both open fingertips near the cloth.
+      const point = waist.localToWorld(waist.position.clone().set(0.2, -0.5, 0.87))
       const target = rig.worldToLocal(point).toArray()
-      h.setPin({ anchor: 'index-tip', target, wristRotation: [0.28, -0.04, 0.14, 0.949] })
+      h.setPin({ anchor: 'index-tip', target, wristRotation: [0.441, -0.064, 0.131, 0.885] })
     }
     device.primaryInputMode = 'hand'
     device.hands.left.setPin({ anchor: 'wrist', target: [-0.29, 1, -0.25] })
@@ -359,7 +363,7 @@ try {
     document.querySelector('#chat').requestSubmit()
   })
   const hug = await proposal
-  assert.deepEqual(JSON.parse((await hug.text()).split('\n')[0]).motion, plan)
+  expectMotion((await hug.text()).trim().split('\n').map(row => JSON.parse(row)), plan)
   assert.equal(hug.request().postDataJSON().body.mutual, true)
   await page.waitForFunction(() => part('ContactInspector').userData.readout.includes('等待'))
   await page.evaluate(() => {

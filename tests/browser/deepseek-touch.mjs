@@ -284,11 +284,12 @@ async function testTrackedInput(page, shot) {
     device.position.z = centre.z + 0.6
     device.quaternion.set(-Math.sin(0.33), 0, 0, Math.cos(0.33))
     window.pin = (pose) => {
-      const target = rig.worldToLocal(waist.localToWorld(centre.set(0, -0.4, 1))).toArray()
+      // Align the open thumb and index with the V6.1 apron before closing.
+      const target = rig.worldToLocal(waist.localToWorld(centre.set(0.2, -0.5, 0.87))).toArray()
       if (pose === 'controller') device.controllers.right.position.set(...target)
       else {
         device.hands.right.poseId = pose
-        device.hands.right.setPin({ anchor: 'index-tip', target, wristRotation: [0.28, -0.04, 0.14, 0.949] })
+        device.hands.right.setPin({ anchor: 'index-tip', target, wristRotation: [0.441, -0.064, 0.131, 0.885] })
       }
     }
     const mesh = part('DeepSeek').getObjectByName('Body')

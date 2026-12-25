@@ -34,8 +34,15 @@ export function reachWrist(
   const a = lower.position.length(),
     b = hand.position.length()
   const d = MathUtils.clamp(line.length(), Math.abs(a - b) + 0.001, a + b - 0.001)
+  if (line.lengthSq() < 1e-12) line.copy(lower.position)
   line.normalize()
-  pole.copy(hint).addScaledVector(line, -line.dot(hint)).normalize()
+  pole.copy(hint).addScaledVector(line, -line.dot(hint))
+  if (pole.lengthSq() < 1e-10) {
+    pole.set(0, 0, 1)
+    if (Math.abs(line.z) > .95) pole.set(1, 0, 0)
+    pole.addScaledVector(line, -line.dot(pole))
+  }
+  pole.normalize()
   const along = (a * a - b * b + d * d) / (2 * d)
   bend
     .copy(line)

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>潮间 · 静态站姿排练室</title>
+<style>%CSS%</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+  <svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="#335EAA"/><path d="M5 13q11-3 16 8 5-11 16-8-5 2-5.5 5.5Q30 24 22.6 24L21 30l-1.6-6Q12 24 10.5 18.5 10 15 5 13" fill="white"/><path d="M9 29q5-4 12 0t12 0" stroke="#ACE4FF" stroke-width="2" stroke-linecap="round"/></svg><b>潮间</b></div>
+  <h1>静态站姿排练室</h1>
+  <span class="edition">V6.1</span>
+  <div class="tools">
+   <button id="shade" title="切换手和织物间的接触阴影" aria-pressed="true"><i data-icon="shade"></i>接触阴影</button>
+   <button id="gaps" title="查看三维表面最近间距，圆点可能在遮挡物背后" aria-pressed="false"><i data-icon="measure"></i>测距</button>
+  </div>
+</header>
+<nav aria-label="姿势和对照">
+ <div class="pose" id="poses">
+  <button data-id="A"><b>A</b>双臂垂落</button>
+  <button data-id="B"><b>B</b>单腿承重</button>
+  <button data-id="C"><b>C</b>双手交叠</button>
+ </div>
+ <div class="group" id="layout" aria-label="对照方式">
+  <button data-id="one">单看</button>
+  <button data-id="two">对照上版</button>
+  <button data-id="three">三组并排</button>
+ </div>
+</nav>
+<main id="stage">
+  <canvas id="view" aria-label="鲸鱼娘静态站姿。拖动旋转，滚轮或双指缩放，双击复位"></canvas>
+  <canvas id="markers" aria-hidden="true"></canvas>
+  <div id="labels"></div>
+  <div id="status" role="status">正在载入鲸鱼娘…</div>
+</main>
+<aside id="readings" hidden aria-label="最近表面间距"></aside>
+<footer>
+ <div class="group" id="crop" aria-label="景别">
+  <button data-id="body">全身</button><button data-id="arms">双臂</button>
+  <button data-id="L">左手</button><button data-id="R">右手</button>
+ </div>
+ <span class="hint">拖动旋转　滚轮缩放　按 A / B / C 切换</span>
+ <div class="group" id="angles" aria-label="机位">
+  <button data-id="0">正面</button><button data-id="40">斜侧</button><button data-id="90">左侧</button><button data-id="-90">右侧</button><button data-id="180">背面</button>
+ </div>
+ <button id="reset" title="恢复全身正面" aria-label="复位"><i data-icon="reset"></i></button>
+</footer>
+<script id="data" type="application/json">%CONTACTS%</script>
+<script id="glb" type="application/octet-stream">%GLB%</script>
+<template>%LICENSE%</template>
+<script>%JS%</script>
+</body>
+</html>

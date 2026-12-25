@@ -1,0 +1,404 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color: #172f4d;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --pad: clamp(12px, 2.8vw, 44px);
+  --blue: #2c589f;
+  --line: #d9e4ef;
+  --soft: #edf3fa;
+}
+body {
+  background: white;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 420px;
+}
+header,
+nav,
+footer,
+.brand,
+button,
+.group,
+.tools,
+.pose {
+  display: flex;
+  align-items: center;
+}
+header,
+nav,
+footer {
+  padding-inline: var(--pad);
+  gap: 14px;
+}
+header {
+  padding-block: 12px;
+}
+.brand {
+  font-size: 18px;
+  gap: 8px;
+  letter-spacing: 0.07em;
+}
+.brand svg {
+  width: 34px;
+  height: 34px;
+}
+h1 {
+  border-left: 1px solid var(--line);
+  margin: 0;
+  font-weight: 600;
+  font-size: 16px;
+  padding-left: 14px;
+}
+.edition {
+  color: #7186a1;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.tools {
+  margin-left: auto;
+  gap: 5px;
+}
+button {
+  font: inherit;
+  font-size: 13px;
+  justify-content: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  white-space: nowrap;
+  border-radius: 8px;
+  padding: 0 13px;
+  height: 34px;
+  color: #536681;
+  cursor: pointer;
+  font-weight: 500;
+  touch-action: manipulation;
+}
+button svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+button:hover {
+  background: #e2edf9;
+  color: var(--blue);
+}
+button:focus-visible {
+  outline: 2px solid #2062be;
+  outline-offset: 2px;
+}
+.tools button {
+  padding-inline: 10px;
+}
+.tools button[aria-pressed='true'] {
+  color: var(--blue);
+  background: #ebf3fd;
+}
+nav {
+  padding-block: 4px 12px;
+  justify-content: space-between;
+}
+.pose {
+  gap: 7px;
+}
+.pose button {
+  font-size: 14px;
+  gap: 9px;
+  height: 39px;
+  padding-inline: 11px 15px;
+}
+.pose b {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  font-size: 12px;
+  color: #45659a;
+  background: #eef3fa;
+  border-radius: 6px;
+}
+.pose [aria-pressed='true'] {
+  background: var(--blue);
+  color: white;
+}
+.pose [aria-pressed='true'] b {
+  background: #ffffff2b;
+  color: white;
+}
+.group {
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 1px;
+}
+.group button {
+  border-radius: 7px;
+  height: 31px;
+}
+.group [aria-pressed='true'] {
+  color: #224c8e;
+  background: white;
+  box-shadow: 0 1px 4px #1b45741f;
+  font-weight: 600;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(180deg, #dfeaf5 0%, #f5f9fd 52%, #e1ecf5 100%);
+  border-block: 1px solid var(--line);
+}
+main canvas,
+#labels {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+#view {
+  cursor: grab;
+  touch-action: none;
+}
+#view:active {
+  cursor: grabbing;
+}
+#markers,
+#labels {
+  pointer-events: none;
+}
+#labels {
+  display: flex;
+}
+#labels div {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+}
+#labels div + div {
+  border-left: 1px solid #bbcede80;
+}
+#labels span {
+  display: inline-flex;
+  font-size: 12px;
+  background: #ffffffda;
+  padding: 5px 10px;
+  color: #395980;
+  border-radius: 7px;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 1px 5px #4169920c;
+  white-space: nowrap;
+}
+#labels b {
+  font-weight: 600;
+}
+#status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #425979;
+  max-width: 90%;
+}
+#readings:not([hidden]) {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);
+  background: #f7fafd;
+  font-variant-numeric: tabular-nums;
+}
+#readings section {
+  flex: 1;
+  text-align: center;
+  font-size: 12px;
+  padding: 8px;
+  color: #496381;
+  line-height: 1.8;
+}
+#readings section + section {
+  border-left: 1px solid var(--line);
+}
+#readings span {
+  white-space: nowrap;
+  display: inline-block;
+  margin-inline: 6px;
+}
+#readings em {
+  font-size: 10px;
+  font-weight: 700;
+  font-style: normal;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-right: 4px;
+  border-radius: 50%;
+  color: white;
+  background: #2268a0;
+}
+#readings b {
+  color: #203e64;
+  font-weight: 600;
+}
+footer {
+  padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  gap: 9px;
+}
+.hint {
+  font-size: 12px;
+  color: #637c98;
+  text-align: center;
+  flex: 1;
+}
+#angles {
+  margin-left: auto;
+}
+#reset {
+  padding: 0;
+  width: 34px;
+}
+@media (max-width: 980px) {
+  .hint {
+    display: none;
+  }
+  .group button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 740px) {
+  header {
+    gap: 10px;
+    padding-block: 10px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 30px;
+    height: 30px;
+  }
+  h1 {
+    font-size: 15px;
+    padding-left: 10px;
+  }
+  .tools {
+    gap: 2px;
+  }
+  nav {
+    gap: 6px;
+    padding-block: 0 9px;
+  }
+  .pose {
+    gap: 4px;
+  }
+  .pose button {
+    font-size: 13px;
+    padding: 0 7px;
+    gap: 5px;
+    height: 35px;
+  }
+  .pose b {
+    font-size: 11px;
+    width: 19px;
+    height: 20px;
+  }
+  .group button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  footer {
+    padding-block: 10px;
+    gap: 6px;
+  }
+  #labels div {
+    padding: 9px;
+  }
+  #labels span {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+}
+@media (max-width: 590px) {
+  nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pose {
+    width: 100%;
+  }
+  .pose button {
+    flex: 1;
+  }
+  #layout {
+    background: white;
+    padding: 0;
+    gap: 8px;
+  }
+  #layout button {
+    height: 26px;
+  }
+  #layout [aria-pressed='true'] {
+    box-shadow: none;
+    background: var(--soft);
+  }
+  .edition {
+    display: none;
+  }
+  .tools button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .tools button svg {
+    width: 15px;
+  }
+  footer {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  #crop {
+    flex: 1;
+    order: 0;
+  }
+  #crop button,
+  #angles button {
+    flex: 1;
+  }
+  #angles {
+    width: 100%;
+    order: 2;
+  }
+  #reset {
+    order: 1;
+  }
+  #labels div {
+    padding: 6px;
+  }
+  #labels span {
+    font-size: 11px;
+  }
+  #readings section {
+    font-size: 11px;
+    padding: 5px 0;
+  }
+}
+@media (max-width: 385px) {
+  .brand b {
+    display: none;
+  }
+  .pose button {
+    font-size: 12px;
+  }
+  .tools button {
+    padding-inline: 5px;
+  }
+  #readings span {
+    margin-inline: 2px;
+  }
+}

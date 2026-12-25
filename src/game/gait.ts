@@ -1,3 +1,4 @@
+import type { BodyRig } from './body-rig.ts'
 import { Group, MathUtils } from 'three'
 import { clearLine, ground, routeTo } from './walk.ts'
 import { descent, footing } from './descent.ts'
@@ -22,8 +23,12 @@ export class Gait {
   weight = 0
   stroll?: Stroll
   private root: Group
+  private legSize?: ReturnType<BodyRig['lengths']>[]
   constructor(root: Group) {
     this.root = root
+  }
+  bindRig(rig: BodyRig) {
+    this.legSize = [rig.lengths('R'), rig.lengths('L')]
   }
   get moving() {
     return this.path.length > 0 && !this.stroll?.paused
@@ -170,9 +175,10 @@ export class Gait {
     const sole = floor ? footing(z, this.root.rotation.y + 0.051, side, reach) : undefined
     const raise = Math.sin(Math.PI * swing) * (0.106 + 0.063 * Math.abs(this.slope))
     const elevation = sole ? sole.sole - y : Math.max(0, this.slope * reach) * 0.68
-    const drop = this.onStep(0.806 + this.lift - (raise + 0.002) * stride - elevation, foot?.drop)
-    const a = 0.428,
-      b = 0.378
+    const size = this.legSize?.[side > 0 ? 1 : 0]
+    const a = size?.thigh ?? 0.428, b = size?.shin ?? 0.378
+    const drop = this.onStep(a + b + this.lift - (raise + 0.002) * stride - elevation,
+      foot && foot.drop + a + b - .806)
     const knee = Math.acos(clamp((drop * drop + reach * reach - a * a - b * b) / (2 * a * b), -0.7, 1))
     const hip = -Math.atan2(reach, drop) - Math.atan2(b * Math.sin(knee), a + b * Math.cos(knee))
     const pitch =

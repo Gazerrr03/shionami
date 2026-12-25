@@ -1,3 +1,5 @@
+import { BodyRig, bindFlukes } from './body-rig.ts'
+import { emptyPose, type BodyPose } from './body-profile.ts'
 import { Group, MathUtils, MeshBasicMaterial, Object3D, Quaternion, Vector3, type SkinnedMesh } from 'three'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { bindDeepSeekFace } from './deepseek-face.ts'
@@ -92,9 +94,13 @@ export class DeepSeek extends Group {
     super()
     this.night = night
     this.rig = new AvatarRig(data, night, this.controls)
+    this.rig.bodyRig.calibrate(this.controls)
     this.add(this.controls)
     this.controls.add(data.scene)
   }
+  get bodyRig() { return this.rig.bodyRig }
+  get posture() { return this.rig.posture }
+  set posture(value: BodyPose | undefined) { this.rig.posture = value }
   get face() { return this.rig.face }
   get bones() { return this.rig.bones }
   get hair() { return this.rig.hair }
@@ -105,6 +111,9 @@ export class DeepSeek extends Group {
   // Camera, gait, IK controls, held props and the conversation keep their IDs.
   replaceAvatar(data: GLTF) {
     const next = new AvatarRig(data, this.night, this.controls)
+    // Only change the live guides after the candidate has successfully bound.
+    next.bodyRig.calibrate(this.controls)
+    next.posture = this.posture
     const old = this.rig.scene
     this.controls.remove(old)
     this.controls.add(data.scene)
@@ -116,6 +125,9 @@ export class DeepSeek extends Group {
 class AvatarRig {
   readonly controls: Group
   readonly scene: Group
+  readonly bodyRig: BodyRig
+  posture?: BodyPose
+  private readonly handLayer = emptyPose()
   readonly bones: Record<string, Object3D> = {}
   readonly face: ReturnType<typeof bindDeepSeekFace>
   readonly emotion: Vector3
@@ -135,6 +147,8 @@ class AvatarRig {
     this.emotion = bindIris(face)
     const bones = this.bones
     for (const bone of face.skeleton.bones) bones[bone.name] = bone
+    this.bodyRig = new BodyRig(bones)
+    bindFlukes(scene.getObjectByName('Tail') as SkinnedMesh)
     this.hair = bindHair(bones)
     this.skirt = walkingSkirt(bones)
     this.support = garmentSupport(scene, bones.Chest)
@@ -206,7 +220,23 @@ class AvatarRig {
     b.Head.quaternion.slerp(q, .89)
     this.limbs[0](armR, legs, seated)
     this.limbs[1](armL, legs, seated)
-    this.skirt(dt, legs, seated)
+    if (this.posture) this.bodyRig.apply(this.posture)
+    else if (armL || armR) {
+      // Screen-space controls use the opposite side from the skinned skeleton.
+      const values = this.handLayer.values
+      for (const side of ['L', 'R']) {
+        const hand = source(side === 'L' ? 'HandR' : 'HandL') as SkinnedMesh
+        const [cup, tea, play, pressure] = hand.morphTargetInfluences!
+        const grip = (side === 'L' ? armR : armL) *
+          MathUtils.clamp(Math.max(cup * .56, tea * .65, play * .27, pressure * .53), 0, 1)
+        values[side + '.grip'] = grip * 100
+        values[side + '.cup'] = grip * 61
+        values[side + '.oppose'] = grip * 55
+      }
+      if (values['L.grip'] || values['R.grip']) this.bodyRig.apply(this.handLayer)
+      else this.bodyRig.clearResults()
+    } else this.bodyRig.clearResults()
+    this.skirt(dt, legs, seated, this.posture?.targets)
     if (seated) {
       b.SkirtFront.quaternion.premultiply(q.setFromAxisAngle(x, -1.22))
       b.HemFront.rotateX(1.13)

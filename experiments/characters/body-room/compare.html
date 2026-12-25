@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>潮间 · 日常动作排练室</title>
+<style>%CSS%</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+  <svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="#335EAA"/><path d="M5 13q11-3 16 8 5-11 16-8-5 2-5.5 5.5Q30 24 22.6 24L21 30l-1.6-6Q12 24 10.5 18.5 10 15 5 13" fill="white"/><path d="M9 29q5-4 12 0t12 0" stroke="#ACE4FF" stroke-width="2" stroke-linecap="round"/></svg><b>潮间</b></div>
+  <h1>日常动作排练室</h1>
+  <div class="group" id="layout" aria-label="对照方式">
+    <button data-id="both"><i data-icon="split"></i>并排</button>
+    <button data-id="old">仅旧版</button>
+    <button data-id="new">仅新版</button>
+  </div>
+</header>
+<nav id="clips" aria-label="动作">
+  <button data-id="rest"><i data-icon="stand"></i>自然站立</button>
+  <button data-id="scan"><i data-icon="scan"></i>环顾四周</button>
+  <button data-id="doze"><i data-icon="moon"></i>打盹惊醒</button>
+  <span class="rule"></span>
+  <button data-id="cheer"><i data-icon="hand"></i>握拳特写</button>
+</nav>
+<main id="stage">
+  <canvas id="view" aria-label="拖动旋转视角，滚轮缩放，双击恢复"></canvas>
+  <div id="labels"><div><span>旧版</span></div><div><span>新版</span></div></div>
+  <div id="status" role="status">正在载入鲸鱼娘…</div>
+</main>
+<footer>
+  <section class="views">
+    <div id="camera" class="group" aria-label="机位">
+      <button data-id="full">全身</button><button data-id="arms">双臂</button><button data-id="L">左手</button><button data-id="R">右手</button>
+    </div>
+    <div class="hint">拖动旋转<span>·</span>滚轮缩放</div>
+    <div class="angles">
+      <button id="front">正面</button>
+      <button id="side">侧面</button>
+      <button id="reset" title="恢复机位" aria-label="恢复机位"><i data-icon="reset"></i></button>
+    </div>
+  </section>
+  <section class="playback">
+    <button id="toggle" aria-label="暂停"></button>
+    <div class="step"><button id="back" title="退一帧 ←" aria-label="退一帧"><i data-icon="prev"></i></button><button id="forward" title="进一帧 →" aria-label="进一帧"><i data-icon="next"></i></button></div>
+    <div class="track"><input type="range" id="time" value="0" min="0" max="8000" aria-label="同步进度"><button id="tick" aria-label="定格关键帧"></button></div>
+    <output id="clock"></output>
+    <div id="speed" class="group" aria-label="播放速度">
+      <button data-id="0.25">¼×</button><button data-id="0.5">½×</button><button data-id="1">1×</button>
+    </div>
+    <button id="cue"><i data-icon="loop"></i><span></span></button>
+  </section>
+</footer>
+<script id="glb" type="application/octet-stream">%GLB%</script>
+<script>%JS%</script>
+<template>%LICENSE%</template>
+</body>
+</html>

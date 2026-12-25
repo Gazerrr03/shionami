@@ -1,3 +1,4 @@
+import type { Goals } from './body-profile.ts'
 import { MathUtils, Quaternion, Vector3, type Object3D, type SkinnedMesh } from 'three'
 
 const x = new Vector3(1, 0, 0)
@@ -14,13 +15,16 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
     const pressure = { front: 0, back: 0 }
     function contact(p: Vector3, radius: number) {
       const inside = MathUtils.smoothstep(p.y + radius, -.665, -.552)
-      if (!inside) return
+      if (p.y + radius <= -.735) return
       const depth = .058 - p.y
       // Fit the two tangent angles to DeepSeek's flared cut. Account for the
       // smaller depth at the sides and keep room for the lining and ink.
       const allowance = radius + .016 + .36 * (Math.abs(p.x) - .09)
       pressure.front = max(pressure.front, (atan2(p.z + allowance - .099, depth) - .19) * inside)
-      pressure.back = max(pressure.back, (atan2(-p.z + allowance - .104, depth) - .19) * inside)
+      // On a long stride the heel is already below the hem while the calf
+      // still crosses the rear lining. Release the rear panel a little later.
+      const rear = MathUtils.smoothstep(p.y + radius, -.735, -.575)
+      pressure.back = max(pressure.back, (atan2(-p.z + allowance - .104, depth) - .19) * rear)
     }
     return () => {
       pressure.front = pressure.back = 0
@@ -37,7 +41,9 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
       contact(point.lerpVectors(knee, ankle, .45), .062)
       contact(point.lerpVectors(knee, ankle, .76), .054)
       contact(ankle, .052)
+      // The rear edge of the V6.1 heel sweeps behind the ankle on descent.
       rot.multiply(foot.quaternion)
+      contact(point.set(0, -.052, -.026).applyQuaternion(rot).add(ankle), .047)
       contact(point.set(0, -.007, .029).applyQuaternion(rot).add(ankle), .054)
       contact(point.copy(toe.position).applyQuaternion(rot).add(ankle), .059)
       return pressure
@@ -95,7 +101,7 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
   const leftArm = arm('L', 1), rightArm = arm('R', -1)
   const front = row('Front', -1), back = row('Back', 1)
   let active = false
-  return (dt: number, weight: number, seated: boolean) => {
+  return (dt: number, weight: number, seated: boolean, pinned?: Goals) => {
     // Preserve the recorded idle and the authored seated pose exactly.
     if (seated || weight < .0001) {
       active = false
@@ -106,8 +112,8 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
     const a = left(), b = right()
     front(a.front, b.front, dt)
     back(a.back, b.back, dt)
-    leftArm(weight)
-    rightArm(weight)
+    if (!pinned?.HandL) leftArm(weight)
+    if (!pinned?.HandR) rightArm(weight)
   }
 }
 

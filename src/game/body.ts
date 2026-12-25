@@ -116,14 +116,15 @@ export class Body {
   readonly root: Group
   constructor(root: Group) {
     this.root = root
-    this.bindAvatar()
     this.gait = new Gait(root)
+    this.bindAvatar()
     this.bones.Head.scale.set(1.133, 1.064, 1.058)
-    this.bones.Chest.scale.x = 0.905
+    if (!(root instanceof DeepSeek)) this.bones.Chest.scale.x = 0.905
   }
   bindAvatar() {
     this.touches?.reset()
     if (this.root instanceof DeepSeek) {
+      this.gait.bindRig(this.root.bodyRig)
       this.senses.reset()
       this.touches = new DeepSeekTouch(this.root, this.senses)
     }

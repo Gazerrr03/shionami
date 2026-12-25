@@ -43,20 +43,29 @@ function turn(part: Object3D, from: Vector3, to: Vector3, weight: number, limit 
 
 // Two real links with an anatomical bend direction. A distant target is
 // clamped to the arm's reach. No bone scales or camera transforms change.
-function chain(base: Object3D, hinge: Object3D, end: Object3D, goal: Vector3, hint: Vector3, weight: number) {
+export function chain(base: Object3D, hinge: Object3D, end: Object3D, goal: Vector3, hint: Vector3, weight: number, maxFlex = Math.PI) {
   toWorld(base, a)
   toWorld(hinge, b)
   toWorld(end, c)
   const upper = a.distanceTo(b),
     lower = b.distanceTo(c)
   axis.subVectors(goal, a)
-  const len = clamp(axis.length(), Math.abs(upper - lower) + 0.001, upper + lower - 0.001)
+  const shortest = Math.sqrt(Math.max(0, upper ** 2 + lower ** 2 + 2 * upper * lower * Math.cos(maxFlex)))
+  const margin = maxFlex === Math.PI ? .001 : 1e-7
+  const len = clamp(axis.length(), Math.max(shortest, Math.abs(upper - lower) + margin), upper + lower - margin)
+  if (axis.lengthSq() < 1e-12) axis.subVectors(c, a)
+  if (axis.lengthSq() < 1e-12) axis.set(0, -1, 0)
   axis.normalize()
   const along = (upper * upper - lower * lower + len * len) / (2 * len)
   elbow
     .copy(hint)
     .addScaledVector(axis, -hint.dot(axis))
-    .normalize()
+  if (elbow.lengthSq() < 1e-10) {
+    elbow.set(0, 0, 1)
+    if (Math.abs(axis.z) > .95) elbow.set(1, 0, 0)
+    elbow.addScaledVector(axis, -elbow.dot(axis))
+  }
+  elbow.normalize()
     .multiplyScalar(Math.sqrt(Math.max(0, upper * upper - along * along)))
     .addScaledVector(axis, along)
   turn(base, b.sub(a), d.copy(elbow), weight)

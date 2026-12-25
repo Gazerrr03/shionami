@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>潮间 · 全身动作排练室</title>
+  <style>%CSS%</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 42 42" fill="none" aria-hidden="true"><circle cx="21" cy="21" r="21" fill="#335EAA"/><path d="M5 13q11-3 16 8 5-11 16-8-5 2-5.5 5.5Q30 24 22.6 24L21 30l-1.6-6Q12 24 10.5 18.5 10 15 5 13" fill="white"/><path d="M9 29q5-4 12 0t12 0" stroke="#ACE4FF" stroke-width="2" stroke-linecap="round"/></svg><b>潮间</b></div>
+ <div class="divider"></div><h1>全身动作排练室</h1><span class="tag">V6.1</span>
+ <div class="grow"></div>
+ <button id="undo" class="icon" title="撤销 ⌘Z" aria-label="撤销" disabled><i data-i="undo"></i></button>
+ <button id="redo" class="icon" title="重做 ⇧⌘Z" aria-label="重做" disabled><i data-i="redo"></i></button>
+ <div class="divider narrow"></div>
+ <button id="gallery" class="light"><i data-i="gallery"></i><span>姿势夹</span><b id="count">0</b></button>
+ <button id="save" class="primary"><i data-i="plus"></i>保存姿势</button>
+</header>
+<main>
+<section id="left">
+ <div id="stage">
+  <div id="loading">正在装配 V6.1…</div>
+  <canvas id="model" aria-label="鲸鱼娘全身模型，拖动空白处旋转，滚轮缩放"></canvas>
+  <canvas id="overlay" aria-hidden="true"></canvas>
+  <div id="markers"></div>
+  <div id="display" class="glass">
+   <button id="pins" aria-pressed="false" title="可拖动的目标点"><i data-i="pins"></i>控制点</button>
+   <button id="skeleton" aria-pressed="false" title="显示主要关节与骨架"><i data-i="bones"></i>骨架</button>
+   <button id="contacts" aria-pressed="false" title="实际蒙皮上的标记"><i data-i="contact"></i>接触点</button>
+  </div>
+  <div id="viewtools">
+   <button id="clean" class="glass icon" title="纯净预览 · 快捷键 H" aria-label="纯净预览"><i data-i="clean"></i></button>
+   <button id="home" class="glass icon" title="回到正面全身 · 快捷键 F" aria-label="回到正面全身"><i data-i="home"></i></button>
+   <button id="cameraSettings" class="glass icon" title="镜头与背景" aria-label="镜头与背景"><i data-i="camera"></i></button>
+  </div>
+  <div class="glass" id="cameraPanel" hidden>
+   <div class="line"><b>镜头</b><output id="lens"></output></div>
+   <input id="fov" type="range" min="15" max="64" value="30" aria-label="视野角度">
+   <div class="switcher"><button id="front">正面</button><button id="leftCam">侧面</button><button id="back">背面</button></div>
+   <div class="switcher" id="bgs"><button data-tone="mist">晴空</button><button data-tone="sand">暖白</button><button data-tone="slate">夜色</button></div>
+   <label class="check"><input id="floor" type="checkbox" checked>地面与落脚阴影</label>
+  </div>
+  <div id="cam" class="glass">
+   <button data-focus="all" aria-pressed="true">全身</button><button data-focus="half">半身</button><button data-focus="part">局部</button>
+  </div>
+  <div id="tip">拖动空白处旋转 · 滚轮缩放</div>
+  <button id="tailView" class="glass" aria-label="看尾巴" title="切换斜后方机位 · T"><i data-i="fish"></i><span>看尾巴</span></button>
+  <div id="status" aria-live="polite" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <button id="exit" class="glass" hidden><i data-i="exit"></i>返回编辑</button>
+  <div id="sequence" class="glass" hidden><span>姿势连播</span><button id="endSeq">结束连播</button></div>
+ </div>
+ <section class="player">
+  <div class="line playerrow">
+   <button id="play" class="round" aria-label="播放或暂停" title="播放或暂停 · 空格"><i data-i="play"></i></button>
+   <select id="clip" aria-label="基础动作"></select>
+   <button id="skip" class="icon" aria-label="下一个动作" title="下一个动作 · →"><i data-i="next"></i></button>
+   <button id="rewind" class="icon" aria-label="回到开头" title="回到开头"><i data-i="first"></i></button>
+   <div class="timeline"><input id="time" aria-label="动画进度" type="range" min="0" max="30" value="0" step=".001"></div>
+   <span id="clock">00.0 / 30.0</span>
+   <select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+   <button id="loop" class="icon" aria-label="循环" title="循环" aria-pressed="true"><i data-i="repeat"></i></button>
+  </div>
+ </section>
+</section>
+<aside>
+ <div class="tabs" id="panes"><button id="browse" class="active"><i data-i="movies"></i>动作库 <b id="movieCount"></b></button><button id="edit"><i data-i="sliders"></i>姿势编辑</button></div>
+ <section id="catalog">
+   <div id="categories" aria-label="按类别筛选"></div>
+   <div class="line" id="batch"><span id="groupCount"></span><div class="grow"></div><button class="link" id="continuous" aria-pressed="false" title="按当前分类顺序循环观看"><i data-i="queue"></i>连续播放</button></div>
+   <div id="moves"></div>
+   <div id="motionFooter">
+     <div id="trail" class="line"><strong>尾巴随动</strong><div class="grow"></div><div class="switcher" id="tailStrength"><button data-weight="0">原样</button><button class="active" data-weight="1">自然</button><button data-weight="1.4">活泼</button></div></div>
+     <div class="line" id="trailInfo"><span id="nowName"></span><div class="grow"></div><button class="link" id="rest">绑定原姿</button></div>
+   </div>
+ </section>
+ <section id="workbench" hidden>
+ <div class="line panehead"><h2>部位调整</h2><div class="grow"></div>
+   <button class="link" id="reset"><i data-i="reset"></i>全部还原</button></div>
+ <div class="tabs" id="tabs"><button data-tab="body"><i data-i="body"></i>身体</button><button data-tab="hand"><i data-i="hand"></i>手指</button><button data-tab="tail"><i data-i="fish"></i>尾与鳍</button></div>
+ <div id="parts"></div>
+ <div class="line split" id="sideRow"><div id="side" class="switcher"><button data-side="L">左侧</button><button data-side="R">右侧</button></div>
+ <button id="sym" class="pill" aria-pressed="false" title="从下一次编辑开始同步两侧"><i data-i="mirror"></i>对称</button></div>
+ <div id="scroller">
+  <section id="anchor" hidden></section>
+  <div class="line sectionHead"><b id="groupTitle"></b><button id="zoom" class="link" title="镜头对准当前部位"><i data-i="focus"></i>聚焦</button>
+    <div class="grow"></div><button class="link" id="clear">还原本组</button></div>
+  <div id="sliders"></div>
+  <div id="detail"></div>
+ </div>
+ <div class="bottom">
+  <div class="line"><div id="mode" class="switcher"><button data-mode="add" title="在当前帧上继续调整">叠加</button><button data-mode="replace" title="改过的关节从原姿开始计算">局部接管</button></div>
+    <button id="compare" class="pill" title="按住查看原动画 · 快捷键 B"><i data-i="compare"></i>按住对比</button></div>
+  <div id="summary"></div>
+ </div>
+ </section>
+</aside>
+</main>
+<dialog id="library"><div class="line"><h2>我的姿势夹</h2><div class="grow"></div><button class="icon" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+<p id="storeHint">保存在当前浏览器。导出文件可以在别的浏览器里接着排练。</p>
+<div id="takes"></div>
+<div class="line libraryfoot"><button id="import" class="light"><i data-i="import"></i>导入</button><button id="export" class="light"><i data-i="export"></i>导出</button><div class="grow"></div><button class="primary" id="replay"><i data-i="play"></i>依次连播</button></div>
+<input id="file" type="file" accept=".json" hidden>
+</dialog>
+<dialog id="help"><div class="line"><h2>排练小贴士</h2><div class="grow"></div><button class="icon" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+<p>选择动作卡片即可播放，方向键 ← → 切换同组动作。「连续播放」会依次展示所选类别，原姿不计入动作。可随时进「姿势编辑」修改当前动作，调整会保留到「全部还原」。</p>
+<p>按 T 切换斜后方机位。尾巴随动的「原样」保留基础动作自带的尾巴变化，「自然」和「活泼」会根据重心、转向和落地时机添加延迟摆动。手动定位与关节编辑优先。按住 B 临时关闭人工调整和新增的随动。</p>
+<p>左右按角色自己来算。拖动腕、踝和尾端的圆点，目标会固定在空间里。拉远或拉近目标可用面板的「前后位置」滑杆，也可先转到侧面再拖。橙色虚线表示关节和目标仍有距离。</p>
+<p>编辑单个关节时，对应肢体会解除定位。按住 B 可暂时关闭全部编辑。双击滑杆可还原这一项。借助镜头菜单可调整视角和背景，右键拖动可平移镜头。</p>
+<p>叠加模式保留当前动作。局部接管只将编辑过的关节从绑定原姿开始计算。关节范围是试验值。接触点用来检查角色表面，没有开启物理碰撞。</p>
+<p>保存两份以上姿势就可以连播。保存会记录当前帧、调整、控制目标和镜头。导出后可留存或导入同版排练室。</p>
+<details><summary>模型及第三方许可</summary><p>whale-01 · V6.1 · %HASH%<br>The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.</p><pre>%LICENSE%</pre></details></dialog>
+<script id="glb" type="application/octet-stream">%GLB%</script>
+<script>%JS%</script>
+</body></html>
