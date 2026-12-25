@@ -162,7 +162,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 角色、住户、音色和策略使用稳定的 ID。以小写英文字母开头，只使用小写字母、数字和连字符，最长 63 个字符。角色和场景的目录名与清单内的 `id` 保持一致。
 
 1. **先分清身份。** 以原伙伴为例，`resident-01` 是玩家与她的关系，`whale-01` 是角色，`avatar.glb` 是外观。改名、换装或升级模型保留住户 ID。新增独立伙伴分配新的住户 ID，新角色使用独立的角色目录。音色跟角色走，称呼、收藏和当前故事进度按住户保存。
-2. **分开母版、成品和引用。** 例如住宅母版在 `studio/quest3/home/`，导出成品在 `public/models/quest3/kagurazaka.glb`，场景清单引用 `/models/quest3/kagurazaka.glb`。移动、替换或删除文件时同步检查清单、代码、许可、打包规则、测试和文档中的旧引用。
+2. **分开母版、成品和引用。** 例如住宅母版在 `studio/quest3/home/`，导出成品在 `public/models/quest3/kagurazaka.glb`，场景清单引用 `/models/quest3/kagurazaka.glb`。文件命名使用角色 ID；制作文件把版本号放在末尾，例如 `whale-01-fitting-15-v6-1.blend`，正式外观保持稳定的 `avatar.glb`。`mate` 表示通用伙伴角色，`deepseek` 只表示骨架适配器。移动、替换或删除文件时同步检查清单、代码、许可、打包规则、测试和文档中的旧引用。
 3. **区分定稿和试听。** 只有可公开分发、经作者选定且运行所需的音色进入 `assets/mates/<角色 ID>/voices/<声音 ID>/`，在角色清单中明确标记 `bundled`。原始录音、候选、试听和个人覆盖留在本机或受控目录。用 `npm run voice:status` 核对来源，`npm run voice:verify -- zh` 或 `npm run voice:verify -- ja` 验证合成，换机后再试听。详见[角色、场景、声音与旧档恢复](docs/architecture/content.md)。
 
 ### 在制角色怎样交接
@@ -181,7 +181,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 - 桌宠、手机原型与动作控制台重新打开后使用新定稿。只托管静态 `dist/` 时，更新后需重新构建并部署。
 - 换住户、改清单路径或改变骨架协议仍需要重新加载配置或调整驱动。让模型自动声明新表情能力和互斥规则仍属后续计划。
 
-复现鲸鱼娘试衣 15 时，用包含制作清单、离线试衣页和原始骨架的完整源码工作区。以下两步生成候选文件 `.work/whale-runtime-15/avatar.glb`，便于在发布前单独检查。
+复现鲸鱼娘试衣 15 时，用包含制作清单、离线试衣页和来源提交历史的完整 Git 工作区。以下两步生成候选文件 `.work/whale-runtime-15/avatar.glb`，便于在发布前单独检查。
 
 ```sh
 node studio/quest3/deepseek/assembly/capture-fitting.mjs
@@ -241,7 +241,7 @@ npm start
 
 改程序可用 `npm run dev`，改完刷新页面。局域网设备读取 `dist/`，需要先跑 `npm run build`。常用检查是 `npm test`、`npm run playtest`、`npm run test:quality` 和 `npm run test:usb`。完整的检查方法与判读见 [设备与验收](docs/设备与验收.md)。开发机需要 Chrome，浏览器自动化使用独立的测试存档、合成的输入语音和本地模型。
 
-内置角色是原创成年蓝鲸主题伙伴，当前使用 V6.1 试衣 15 导出的 `avatar.glb`，保留 Face V5.1。公开发行前，还需要结合目标平台检查模型权重、语音、第三方依赖和自备素材的使用条件。
+内置角色是原创成年蓝鲸主题伙伴，当前使用试衣 15（V6.1）导出的 `avatar.glb`，保留 Face V5.1。公开发行前，还需要结合目标平台检查模型权重、语音、第三方依赖和自备素材的使用条件。
 
 ## 桌宠
 

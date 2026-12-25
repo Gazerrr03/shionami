@@ -101,7 +101,7 @@ export function assessContextLocally(input) {
       { stance: active ? 'hold' : 'none', effort: agreement ? 0.7 : 0 },
     )
   }
-  if (speaker === 'mio' && active && (/…|\.{3}$/.test(text) || agreement)) {
+  if (speaker === 'mate' && active && (/…|\.{3}$/.test(text) || agreement)) {
     return make(
       { kind: 'neutral', level: 0, cause: '自身字幕延续倾听中的反应', novelty: 0 },
       { stance: 'hold', effort: agreement ? 0.7 : 0 },
@@ -176,7 +176,7 @@ export function assessContextLocally(input) {
 
   // Layer 2: Expressive intent incorporates active agreement and #62 observed evidence.
   if (agreement && ['amused', 'shared-joy', 'surprise'].includes(feeling.kind) && feeling.level >= 2) {
-    if (speaker === 'mio' && observed === 'corners-raised' && /好吧|算你赢|忍不住|破功/.test(text)) {
+    if (speaker === 'mate' && observed === 'corners-raised' && /好吧|算你赢|忍不住|破功/.test(text)) {
       return make(feeling, { stance: 'release', effort: 0.1 })
     }
     return make(feeling, { stance: 'restrain', effort: 0.82 })

@@ -136,7 +136,7 @@ export function expressionStudio(path) {
     // Work from repertoire data only. No player quote or generated reply is saved.
     observe(input,reply,mood) {
       if (invalid || input.held || input.reference || input.invite || !reply) return
-      const context={speaker:'mio',history:[{speaker:'user',text:input.text}],text:reply,mood,place:input.place}
+      const context={speaker:'mate',history:[{speaker:'user',text:input.text}],text:reply,mood,place:input.place}
       const found=pool.filter(s=>routePerformance(context,[s]).confidence===1)
       if (found.length!==2 || drafts.filter(s=>s.id.startsWith('mix-')).length>=12) return
       const [a,b]=found.sort((p,q)=>input.text.indexOf(p.user.find(w=>input.text.includes(w))) -

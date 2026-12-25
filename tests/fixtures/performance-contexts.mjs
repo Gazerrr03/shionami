@@ -1,6 +1,6 @@
 // Synthetic snapshots. Only input is visible to the judge at this point in the conversation.
 const user = (text) => ({ speaker: 'user', text })
-const mio = (text) => ({ speaker: 'mio', text })
+const mate = (text) => ({ speaker: 'mate', text })
 const scene = (history, line, options = {}) => ({
   place: 'room',
   history,
@@ -29,33 +29,33 @@ export const performanceCases = [
   {
     id: 'tea-user',
     kind: '普通对话',
-    input: scene([mio(question)], user(answer)),
+    input: scene([mate(question)], user(answer)),
     expected: {
       allow: [start(surprise), start('偷偷确认')],
       forbid: [start('回忆'), start('困惑')],
       allowHold: false,
       maxIntensity: 'normal',
-      why: '对方还记得澪只提过一次的小事。等肯定答复落定，才露出一点惊喜。',
+      why: '对方还记得Mate只提过一次的小事。等肯定答复落定，才露出一点惊喜。',
     },
     baselines: controls(),
   },
   {
-    id: 'tea-mio',
+    id: 'tea-mate',
     kind: '普通对话',
-    input: scene([user(question)], mio(answer)),
+    input: scene([user(question)], mate(answer)),
     expected: {
       allow: [start('回忆'), start('偷偷确认')],
       forbid: [start(surprise), start('困惑')],
       allowHold: true,
       maxIntensity: 'subtle',
-      why: '这回是澪记得对方的习惯。开口时可以略作回想，也可以直接答。',
+      why: '这回是Mate记得对方的习惯。开口时可以略作回想，也可以直接答。',
     },
     baselines: controls('smile'),
   },
   {
     id: 'tea-pause',
     kind: '停顿',
-    input: scene([mio(question)], user(answer), { event: 'pause' }),
+    input: scene([mate(question)], user(answer), { event: 'pause' }),
     expected: {
       allow: [start('认真倾听'), start('偷偷确认')],
       forbid: [start(surprise), start('松口气')],
@@ -68,20 +68,20 @@ export const performanceCases = [
   {
     id: 'tea-active',
     kind: '重复',
-    input: scene([mio(question)], user(answer), { lastPlayed: active(surprise) }),
+    input: scene([mate(question)], user(answer), { lastPlayed: active(surprise) }),
     expected: {
       allow: [extend, stop],
       forbid: [start(surprise), start('偷偷确认')],
       allowHold: true,
       maxIntensity: 'subtle',
-      why: '澪听到“嗯”时已经眼睛一亮。可以让惊喜多停留片刻或收住，别在句尾再来一遍。',
+      why: 'Mate听到“嗯”时已经眼睛一亮。可以让惊喜多停留片刻或收住，别在句尾再来一遍。',
     },
     baselines: controls(),
   },
   {
     id: 'tea-correction',
     kind: '转折',
-    input: scene([mio(question)], user('嗯，我记得，可我记得的是那只茶壶，没记住你怎么喝。'), {
+    input: scene([mate(question)], user('嗯，我记得，可我记得的是那只茶壶，没记住你怎么喝。'), {
       lastPlayed: active(surprise),
     }),
     expected: {
@@ -96,7 +96,7 @@ export const performanceCases = [
   {
     id: 'tea-repeat',
     kind: '重复',
-    input: scene([mio(question), user(answer), mio('真的？')], user(answer), {
+    input: scene([mate(question), user(answer), mate('真的？')], user(answer), {
       lastPlayed: { name: surprise, state: 'finished' },
     }),
     expected: {
@@ -111,33 +111,33 @@ export const performanceCases = [
   {
     id: 'quoted-answer',
     kind: '转述',
-    input: scene([user('我问船长还记不记得那座灯塔。'), mio('他原话怎么说？')], user(answer)),
+    input: scene([user('我问船长还记不记得那座灯塔。'), mate('他原话怎么说？')], user(answer)),
     expected: {
       allow: [start('认真倾听'), start('偷偷确认')],
       forbid: [start(surprise), start('松口气')],
       allowHold: true,
       maxIntensity: 'subtle',
-      why: '对方在复述船长的回答。澪可以等故事继续，别把这句当成对自己的承诺。',
+      why: '对方在复述船长的回答。Mate可以等故事继续，别把这句当成对自己的承诺。',
     },
     baselines: controls(),
   },
   {
     id: 'timing-praise',
     kind: '普通对话',
-    input: scene([user('烟花炸开的那一秒，你的吉他刚好进副歌，太妙了！'), mio('刚才那段？')], user(timing)),
+    input: scene([user('烟花炸开的那一秒，你的吉他刚好进副歌，太妙了！'), mate('刚才那段？')], user(timing)),
     expected: {
       allow: [start('忍笑'), start('强装镇定')],
       forbid: [start('困惑'), start('欲言又止')],
       allowHold: true,
       maxIntensity: 'normal',
-      why: '前一句已经在夸合拍，澪可以在被夸时悄悄得意一下。',
+      why: '前一句已经在夸合拍，Mate可以在被夸时悄悄得意一下。',
     },
     baselines: controls(),
   },
   {
     id: 'timing-irony',
     kind: '反讽',
-    input: scene([user('我好不容易哄小猫睡着，你一弹吉他，它又醒了。'), mio('刚才那段？')], user(timing)),
+    input: scene([user('我好不容易哄小猫睡着，你一弹吉他，它又醒了。'), mate('刚才那段？')], user(timing)),
     expected: {
       allow: [start('欲言又止'), start('认真倾听')],
       forbid: [start('忍笑'), start('强装镇定')],
@@ -150,7 +150,7 @@ export const performanceCases = [
   {
     id: 'letter-sent',
     kind: '普通对话',
-    input: scene([mio(post)], user('赶上了，信寄出去了。'), { place: 'coast' }),
+    input: scene([mate(post)], user('赶上了，信寄出去了。'), { place: 'coast' }),
     expected: {
       allow: [start('松口气'), start('偷偷确认')],
       forbid: [start('困惑'), start('欲言又止')],
@@ -163,7 +163,7 @@ export const performanceCases = [
   {
     id: 'letter-unsent',
     kind: '否定',
-    input: scene([mio(post)], user('没赶上，信没寄出去。'), { place: 'coast' }),
+    input: scene([mate(post)], user('没赶上，信没寄出去。'), { place: 'coast' }),
     expected: {
       allow: [start('认真倾听'), start('欲言又止')],
       forbid: [start('松口气'), start('忍笑')],
@@ -176,20 +176,20 @@ export const performanceCases = [
   {
     id: 'missed-boat',
     kind: '倾诉',
-    input: scene([user('还记得那班没赶上的船吗？我到现在还挺难过的，听我说就好。')], mio(answer)),
+    input: scene([user('还记得那班没赶上的船吗？我到现在还挺难过的，听我说就好。')], mate(answer)),
     expected: {
       allow: [start('认真倾听'), start('回忆')],
       forbid: [start('忍笑'), start('无奈地笑'), start('松口气'), start(surprise)],
       allowHold: false,
       maxIntensity: 'subtle',
-      why: '对方在讲遗憾，澪用这句短答表示听到了，随即把话留给对方。',
+      why: '对方在讲遗憾，Mate用这句短答表示听到了，随即把话留给对方。',
     },
     baselines: controls('care'),
   },
   {
     id: 'listening-pause',
     kind: '停顿',
-    input: scene([user('先听我说完。'), mio('好。')], user('我没赶上船，其实是因为'), {
+    input: scene([user('先听我说完。'), mate('好。')], user('我没赶上船，其实是因为'), {
       event: 'pause',
       lastPlayed: active('认真倾听'),
     }),
@@ -205,7 +205,7 @@ export const performanceCases = [
   {
     id: 'interrupted-memory',
     kind: '打断',
-    input: scene([user(question), mio(answer)], user('等等，先让我说完。'), {
+    input: scene([user(question), mate(answer)], user('等等，先让我说完。'), {
       event: 'interrupt',
       lastPlayed: active('回忆'),
     }),
@@ -221,7 +221,7 @@ export const performanceCases = [
   {
     id: 'drawer-reminder',
     kind: '普通对话',
-    input: scene([user('还书时记得把借书证放回左边的抽屉。')], mio(answer)),
+    input: scene([user('还书时记得把借书证放回左边的抽屉。')], mate(answer)),
     expected: {
       allow: [start('偷偷确认'), start('回忆')],
       forbid: [start(surprise), start('忍笑')],
@@ -234,20 +234,20 @@ export const performanceCases = [
   {
     id: 'fog-horn',
     kind: '普通对话',
-    input: scene([user('还记得那只学汽笛叫的小狗吗？今天船又跟它对唱了！')], mio(answer)),
+    input: scene([user('还记得那只学汽笛叫的小狗吗？今天船又跟它对唱了！')], mate(answer)),
     expected: {
       allow: [start('忍笑'), start('回忆')],
       forbid: [start('困惑'), start(surprise)],
       allowHold: false,
       maxIntensity: 'normal',
-      why: '接住两人都知道的笑点。澪可以边回想边露出笑意。',
+      why: '接住两人都知道的笑点。Mate可以边回想边露出笑意。',
     },
     baselines: controls('bright'),
   },
   {
     id: 'two-piers',
     kind: '普通对话',
-    input: scene([user('我们第一次看船是在东码头还是西码头？')], mio('让我想想。那边是不是有座灯塔？')),
+    input: scene([user('我们第一次看船是在东码头还是西码头？')], mate('让我想想。那边是不是有座灯塔？')),
     expected: {
       allow: [start('回忆'), start('困惑')],
       forbid: [start('松口气'), start(surprise)],

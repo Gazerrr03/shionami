@@ -1,6 +1,6 @@
 # 首批 12 项表情库发布审核记录 · #10
 
-所有 12 项表情在 Face V5.1（[deepseek-v5-1.glb](../../assets/mates/whale-01/models/deepseek-v5-1.glb)）下完成 `art`（低/中/高三档强度梯度、说话协同、全眨眼优先、打断平滑复位、正/左/右三视角预览计划）与 `context`（正例命中、全量反例排除、同义去重、全量回归）复核，并已写入 [expressions.json](../../src/game/expressions.json) 的 `history` 正式发布。
+所有 12 项表情在 Face V5.1（当前保留于 [avatar.glb](../../assets/mates/whale-01/models/avatar.glb)）下完成 `art`（低/中/高三档强度梯度、说话协同、全眨眼优先、打断平滑复位、正/左/右三视角预览计划）与 `context`（正例命中、全量反例排除、同义去重、全量回归）复核，并已写入 [expressions.json](../../src/game/expressions.json) 的 `history` 正式发布。
 
 ## 发布清单
 

@@ -734,8 +734,8 @@ function openPetMenu(x, y) {
       {
         items: [
           {
-            label: '关于澪',
-            action: () => say('澪 · 和小屋共用同一个角色模型的桌宠。', 4200),
+            label: '关于Mate',
+            action: () => say('Mate · 和小屋共用同一个角色模型的桌宠。', 4200),
           },
           {
             label: '退出桌宠',

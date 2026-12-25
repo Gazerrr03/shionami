@@ -85,7 +85,7 @@ test('late, malformed and failed decisions leave dialogue intact and replay cont
   const before = structuredClone(performanceCases)
   let late, cancelled
   const rows = await replay((input, signal) => {
-    if (input.event === 'interrupt' || input.speaker === 'mio') throw Error('unavailable')
+    if (input.event === 'interrupt' || input.speaker === 'mate') throw Error('unavailable')
     if (!late) {
       cancelled = signal
       return new Promise((resolve) => { late = resolve })
@@ -100,7 +100,7 @@ test('late, malformed and failed decisions leave dialogue intact and replay cont
   assert.deepEqual(rows[0].decision, hold)
   const row = (id) => rows.find((r) => r.id === id)
   assert.ok(row('tea-pause').failure)
-  assert.ok(row('tea-mio').failure)
+  assert.ok(row('tea-mate').failure)
   assert.deepEqual(row('interrupted-memory').decision, { action: 'stop' })
   assert.ok(!row('letter-sent').failure)
   const summary = summarize(rows)
@@ -112,7 +112,7 @@ test('late, malformed and failed decisions leave dialogue intact and replay cont
 test('align by case and count only measured audio with nearest-rank quantiles', () => {
   const rows = performanceCases.map(({ id }, i) => ({ id, decision: hold, decisionMs: 17 - i }))
   const row = (id) => rows.find((r) => r.id === id)
-  row('tea-mio').firstAudioMs = 50
+  row('tea-mate').firstAudioMs = 50
   row('drawer-reminder').firstAudioMs = 10
   const { summary, cases } = compare({ local: rows.reverse() })
   assert.deepEqual(summary.local.firstAudioMs, { n: 2, min: 10, p50: 10, p95: 50, max: 50 })
@@ -120,10 +120,10 @@ test('align by case and count only measured audio with nearest-rank quantiles', 
   assert.equal(cases[0].results.local.decisionMs, 17)
   assert.throws(() => summarize(rows.slice(1)), /exactly one/)
   assert.throws(() => summarize([...rows.slice(1), rows[1]]), /exactly one/)
-  row('tea-mio').firstAudioMs = -1
+  row('tea-mate').firstAudioMs = -1
   assert.throws(() => summarize(rows), /invalid latency/)
   row('tea-user').firstAudioMs = 0
-  assert.throws(() => summarize(rows), /spoken Mio/)
+  assert.throws(() => summarize(rows), /spoken Mate/)
 })
 
 test('the published decisions reproduce the report and the ballot hides the scoring key', () => {

@@ -46,7 +46,7 @@
 } }
 
 // 第一句正在展示。即使已经选中收藏，也没有下一句台词。
-{ speaker: 'mio', text: '嗯，我记得。', facts: {
+{ speaker: 'mate', text: '嗯，我记得。', facts: {
   phase: 'presented', presentedClauses: 1, heard: 'unknown',
   active: { terms: { activity: '比谁先笑', rule: '嘴角动就算' },
     by: 'player', turn: 1, acceptedBy: 'mate', acceptedTurn: 1 },

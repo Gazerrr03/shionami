@@ -151,7 +151,7 @@ async function replay(enabled, renderer, scene, camera, rig) {
     // Inspect this cut without chat.cancel(), which would mask a broken
     // relocate(). A request from the old room must also expire.
     current.clearedOnMove = !body.performance.busy && body.performance.token !== oldToken
-    chat.acting.present({ speaker:'mio', text:'你居然还记得呀。',
+    chat.acting.present({ speaker:'mate', text:'你居然还记得呀。',
       history:[{ speaker:'user', text:line }] },'audio',oldToken)
     await wait(400)
     current.residual = body.performance.busy

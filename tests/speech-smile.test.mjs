@@ -11,7 +11,7 @@ import { repertoire } from '../src/game/expression-library.mjs'
 import { draft, replay } from './fixtures/speech-smile.mjs'
 
 const face = ({ pose, speech }) => composeDeepSeekFace(pose, speech)
-const line = expressionStudio().rehearse({ text: '试演忍笑表情' }, '澪')
+const line = expressionStudio().rehearse({ text: '试演忍笑表情' }, 'Mate')
 
 test('only an explicit rehearsal can play the smile draft', () => {
   assert.equal(line.rehearsal, draft)
@@ -19,7 +19,7 @@ test('only an explicit rehearsal can play the smile draft', () => {
   assert.deepEqual(occupied(draft), ['brows', 'cheeks', 'corners', 'lids'])
   assert.ok(!repertoire().some(s => s.id === draft.id))
   for (const text of ['我才没笑。', '不要试演忍笑表情']) {
-    assert.equal(expressionStudio().rehearse({ text }, '澪'), undefined)
+    assert.equal(expressionStudio().rehearse({ text }, 'Mate'), undefined)
   }
   const actor = new DeepSeekPerformance()
   assert.equal(actor.play({ skill: draft }, actor.token), 'unpublished')
@@ -111,7 +111,7 @@ test('speech still owns opening and rounding with no fins or with acting disable
     globalThis.location = { search: enabled ? '' : '?acting=off' }
     const actor = new DeepSeekPerformance()
     const body = { performance: actor }
-    const chat = new Conversation({ mate: { name: '澪' } }, body, { status() {}, caption() {} })
+    const chat = new Conversation({ mate: { name: 'Mate' } }, body, { status() {}, caption() {} })
     const delivered = []
     chat.audio.play = async (_, __, onset) => {
       onset()

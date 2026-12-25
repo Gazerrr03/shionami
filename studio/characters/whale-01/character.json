@@ -1,7 +1,7 @@
 {
   "version": 1,
   "id": "whale-01",
-  "name": "鲸鱼娘 · V6.1 前襟试衣 15",
+  "name": "鲸鱼娘 · 前襟试衣 15 · V6.1",
   "author": "本地角色工坊 · Codex",
   "stage": "in-production",
   "sourceRevision": "0e1a05f6c02a17577f571ce171cc1a71ff5ad1a9",
@@ -11,16 +11,16 @@
   },
   "restShape": "14 C",
   "master": {
-    "path": "studies/v6-1-support-15/Mio-Support-15.blend",
+    "path": "studies/fitting-15-v6-1/whale-01-fitting-15-v6-1.blend",
     "sha256": "19688191950cc84036da876cd4aeef66ed915458ae122ef97ef82bef25b1b150"
   },
   "study": {
-    "path": "studies/v6-1-support-15/Mio-Support-15.html",
+    "path": "studies/fitting-15-v6-1/whale-01-fitting-15-v6-1.html",
     "sha256": "451734d3fec50176811b518d3f00d1faed5edec8afdd74fc8726ed02ef7dcd02"
   },
   "studioFiles": [
     "README.md",
-    "studies/v6-1-support-15/Mio-Support-15.blend",
-    "studies/v6-1-support-15/Mio-Support-15.html"
+    "studies/fitting-15-v6-1/whale-01-fitting-15-v6-1.blend",
+    "studies/fitting-15-v6-1/whale-01-fitting-15-v6-1.html"
   ]
 }

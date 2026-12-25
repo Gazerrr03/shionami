@@ -16,7 +16,7 @@ function shuffle(items) {
 const moods = { soft: '平静', smile: '微笑', bright: '高兴', think: '思考', care: '关心' }
 const actions = { hold: '不干预', stop: '收住原反应', continue: '延续原反应' }
 const events = { line: '说完', pause: '话还没说完', interrupt: '打断' }
-const line = ({ speaker, text }) => (speaker === 'mio' ? '澪' : '对方') + '说「' + text + '」'
+const line = ({ speaker, text }) => (speaker === 'mate' ? 'Mate' : '对方') + '说「' + text + '」'
 
 export function describe({ action, name, intensity, mood }) {
   if (action === 'mood') return moods[mood]
@@ -30,7 +30,7 @@ export function ballot(cases) {
     throw Error('need exactly one result per case')
   const key = []
   const sheet = [
-    '# 澪此刻怎么反应最自然？',
+    '# Mate此刻怎么反应最自然？',
     '',
     '各题互相独立。请勾选所有自然的反应，可多选，也可写「都不合适」或「说不准」。',
     '',

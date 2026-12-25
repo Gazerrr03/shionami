@@ -91,7 +91,7 @@ test('#79 preserves ambiguity when multiple moments fall in the same time window
   const acting = new Acting(actor, () => [live], undefined, () => time)
 
   acting.present({
-    speaker: 'mio',
+    speaker: 'mate',
     history: [{ speaker: 'user', text: '绝密私人对话内容' }],
     text: '绝密回复',
   }, 'audio', actor.token)
@@ -99,7 +99,7 @@ test('#79 preserves ambiguity when multiple moments fall in the same time window
 
   time = 600
   acting.present({
-    speaker: 'mio',
+    speaker: 'mate',
     history: [{ speaker: 'user', text: '我还记得你喜欢蓝色' }],
     text: '原来你记得',
   }, 'audio', actor.token)

@@ -44,7 +44,7 @@ export function routePerformance(input, approved = repertoire()) {
   if (event === 'pause') return skip('hold', 'pause')
   if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs > 240) return skip('none', 'expired')
   const listening = speaker === 'user'
-  if ((!listening && speaker !== 'mio') || !text || !text.trim()) return skip('none', 'missing-context')
+  if ((!listening && speaker !== 'mate') || !text || !text.trim()) return skip('none', 'missing-context')
   const previous = history.at(-1)
   const user = listening ? text : previous?.speaker === 'user' ? previous.text : ''
   const reply = listening ? '' : text

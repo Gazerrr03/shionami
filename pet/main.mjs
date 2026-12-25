@@ -161,7 +161,7 @@ function buildTray() {
   const image = nativeImage.createFromPath(iconPath)
   const icon = image.isEmpty() ? nativeImage.createEmpty() : image.resize({ width: 18, height: 18 })
   tray = new Tray(icon)
-  tray.setToolTip('澪 · 桌宠')
+  tray.setToolTip('Mate · 桌宠')
   refreshTray()
 }
 
@@ -397,7 +397,7 @@ async function boot() {
     skipTaskbar: true,
     alwaysOnTop: config.alwaysOnTop,
     acceptFirstMouse: true,
-    title: '澪 · 桌宠',
+    title: 'Mate · 桌宠',
     webPreferences: {
       preload: join(here, 'preload.mjs'),
       contextIsolation: true,

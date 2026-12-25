@@ -26,7 +26,7 @@ test('synthetic cases have distinct inputs, multiple choices and explicit exclus
     assert.ok(why.trim(), id)
     assert.ok(['line', 'pause', 'interrupt'].includes(input.event), id)
     for (const line of [...input.history, input]) {
-      assert.ok(['user', 'mio'].includes(line.speaker), id)
+      assert.ok(['user', 'mate'].includes(line.speaker), id)
       assert.match(line.text, /\p{Script=Han}/u, id)
     }
     const seen = new Set()
@@ -45,22 +45,22 @@ test('synthetic cases have distinct inputs, multiple choices and explicit exclus
 
 test('the same words can require opposite reactions when the speaker or context changes', () => {
   const heard = cases['tea-user'].input
-  const said = cases['tea-mio'].input
+  const said = cases['tea-mate'].input
   assert.equal(heard.speaker, 'user')
-  assert.equal(heard.history[0].speaker, 'mio')
+  assert.equal(heard.history[0].speaker, 'mate')
   assert.deepEqual(said, {
     ...heard,
-    speaker: 'mio',
+    speaker: 'mate',
     history: [{ speaker: 'user', text: heard.history[0].text }],
   })
   for (const id of [
-    'tea-user', 'tea-mio', 'tea-pause', 'tea-active', 'tea-repeat', 'quoted-answer',
+    'tea-user', 'tea-mate', 'tea-pause', 'tea-active', 'tea-repeat', 'quoted-answer',
     'missed-boat', 'drawer-reminder', 'fog-horn',
   ]) assert.equal(cases[id].input.text, '嗯，我记得', id)
   assert.equal(cases['timing-praise'].input.text, cases['timing-irony'].input.text)
   for (const [positive, negative, name] of [
-    ['tea-user', 'tea-mio', '被记住的小惊喜'],
-    ['tea-mio', 'tea-user', '回忆'],
+    ['tea-user', 'tea-mate', '被记住的小惊喜'],
+    ['tea-mate', 'tea-user', '回忆'],
     ['tea-user', 'quoted-answer', '被记住的小惊喜'],
     ['fog-horn', 'missed-boat', '忍笑'],
     ['timing-praise', 'timing-irony', '忍笑'],

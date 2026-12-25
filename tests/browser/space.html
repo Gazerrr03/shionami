@@ -25,7 +25,7 @@ function pair(marks){
  if(!marks)return
  for(const [index,m] of marks.entries())cone(m,index?0x448999:0xe79a5b,index?.32:.22,index?1.64:1.77)
 }
-window.space=({eye,focus,fov=58,night=0,mio=false,mate=mio,look=true,turn,grey=false,marks,light=false,second=1,expression})=>{
+window.space=({eye,focus,fov=58,night=0,mate=false,look=true,turn,grey=false,marks,light=false,second=1,expression})=>{
  if(world.screen.light!==light)world.screen.toggle()
  world.night.value=night
  actor.visible=!!mate

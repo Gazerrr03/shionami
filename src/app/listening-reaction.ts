@@ -12,7 +12,7 @@ type Cue = { id: string, version: number, status: string }
 export type SemanticJudge = (
   input: {
     text: string
-    speaker: 'user' | 'mio'
+    speaker: 'user' | 'mate'
     agreement?: unknown
     observed?: string
     phase: Phase

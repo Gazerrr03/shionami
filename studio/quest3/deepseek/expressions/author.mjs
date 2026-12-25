@@ -106,7 +106,7 @@ export function composeDraft(direction, base, scores = catalog) {
   const intent = turn.id === 'cool' ? '明明' + first + '却' + next : '先' + first + '再' + next
   const skill = checkSkill({
     id, version: 1 + Math.max(0, ...editions.filter(s => s.id === id).map(s => s.version)), status: 'draft', speaker: 'mate',
-    intent, source: 'Mio · ' + first + ' → ' + next,
+    intent, source: 'Mate · ' + first + ' → ' + next,
     user: [start.user], reply: [turn.reply], avoid: [start.avoid, turn.avoid],
     example: [start.question, turn.answer],
     strength: [.46, .95], duration: [1.35, 1.9], release: .18,
@@ -121,7 +121,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     allowPositionals: true, options: { library: { type:'string' }, base: { type: 'string' }, model: { type: 'string' }, out: { type: 'string' } },
   })
   if (positionals.length !== 1 || !out)
-    throw Error('author.mjs "明明开心却装作不在意" --out NEW_DIR [--base SCORE.json] [--model Head.blend|Mio.glb]')
+    throw Error('author.mjs "明明开心却装作不在意" --out NEW_DIR [--base SCORE.json] [--model MODEL.blend|MODEL.glb]')
   const prior = base === undefined ? undefined : JSON.parse(readFileSync(base, 'utf8'))
   const { skill, ...decision } = composeDraft(positionals[0], prior,
     library ? JSON.parse(readFileSync(library,'utf8')) : catalog)

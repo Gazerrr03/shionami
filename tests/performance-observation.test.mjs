@@ -14,7 +14,7 @@ const score = { ...draft, status: 'live', strength: [1, 1], duration: [1, 1],
   beats: [[.2, { brow: .6 }], [.45, { smile: .8 }]], release: .14 }
 const listening = { ...score, speaker: 'listener' }
 const [user, text] = score.example
-const input = { speaker: 'mio', text, history: [{ speaker: 'user', text: user }] }
+const input = { speaker: 'mate', text, history: [{ speaker: 'user', text: user }] }
 const event = { kind: 'tentative', utteranceId: 1, revision: 1, audioMs: 2000, text: user }
 const empty = { smile: 'unknown', attempts: [] }
 const flush = () => new Promise(resolve => setImmediate(resolve))
