@@ -3,7 +3,7 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { bindDeepSeekFace } from './deepseek-face.ts'
 import { bindIris } from './deepseek-iris.ts'
 import { bindHair, detailBone, type HairCue } from './deepseek-hair.ts'
-import { walkingSkirt } from './deepseek-skirt.ts'
+import { garmentSupport, walkingSkirt } from './deepseek-skirt.ts'
 
 // The game authors gestures in chest space with +X on the viewer's right.
 // Keep these control points for IK, props and VRM outfits. No old mesh is loaded.
@@ -86,6 +86,36 @@ function limb(parts: Object3D[], controls: Object3D[], axes: Quaternion[]) {
 
 export class DeepSeek extends Group {
   readonly controls = gestureControls()
+  private rig: AvatarRig
+  private night: { value: number }
+  constructor(data: GLTF, night: { value: number }) {
+    super()
+    this.night = night
+    this.rig = new AvatarRig(data, night, this.controls)
+    this.add(this.controls)
+    this.controls.add(data.scene)
+  }
+  get face() { return this.rig.face }
+  get bones() { return this.rig.bones }
+  get hair() { return this.rig.hair }
+  get emotion() { return this.rig.emotion }
+  animate(...args: Parameters<AvatarRig['animate']>) { this.rig.animate(...args) }
+
+  // Construct and pose the candidate off-stage before detaching anything.
+  // Camera, gait, IK controls, held props and the conversation keep their IDs.
+  replaceAvatar(data: GLTF) {
+    const next = new AvatarRig(data, this.night, this.controls)
+    const old = this.rig.scene
+    this.controls.remove(old)
+    this.controls.add(data.scene)
+    this.rig = next
+    return old
+  }
+}
+
+class AvatarRig {
+  readonly controls: Group
+  readonly scene: Group
   readonly bones: Record<string, Object3D> = {}
   readonly face: ReturnType<typeof bindDeepSeekFace>
   readonly emotion: Vector3
@@ -93,10 +123,12 @@ export class DeepSeek extends Group {
   private sample: ((t: number) => void)[] = []
   private limbs: ((arms: number, legs: number, seated: boolean) => void)[] = []
   private skirt: ReturnType<typeof walkingSkirt>
+  private support: ReturnType<typeof garmentSupport>
   private elapsed = 0
   private duration: number
-  constructor({ scene, animations }: GLTF, night: { value: number }) {
-    super()
+  constructor({ scene, animations }: GLTF, night: { value: number }, controls: Group) {
+    this.controls = controls
+    this.scene = scene
     const face = scene.getObjectByName('Face') as SkinnedMesh
     const headLine = (scene.getObjectByName('Head | Line') ?? scene.getObjectByName('Head_|_Line')) as SkinnedMesh | undefined
     this.face = bindDeepSeekFace(face, headLine)
@@ -105,6 +137,7 @@ export class DeepSeek extends Group {
     for (const bone of face.skeleton.bones) bones[bone.name] = bone
     this.hair = bindHair(bones)
     this.skirt = walkingSkirt(bones)
+    this.support = garmentSupport(scene, bones.Chest)
     const clip = animations.find(a => a.name === 'DeepSeek | Listening')!
     this.duration = clip.duration
     // Sample before every overlay, even when animation time is frozen.
@@ -155,8 +188,6 @@ export class DeepSeek extends Group {
       })
     }
     scene.name = 'Whale maid'
-    this.add(this.controls)
-    this.controls.add(scene)
     this.animate(0, 0, 0, 0, false, 0)
   }
   animate(dt: number, armL: number, armR: number, legs: number, seated: boolean, pat: number, cue: HairCue = {}, wind = false) {
@@ -182,6 +213,7 @@ export class DeepSeek extends Group {
       b.Tail1.quaternion.premultiply(q.setFromAxisAngle(y, 1.2))
     }
     this.hair.update(dt, cue, pat, seated, wind)
+    this.support(dt)
   }
 }
 const tiltPosition = new Vector3()

@@ -54,6 +54,8 @@ const sharedModules = new Set(['rig.js', 'expressions.js', 'motions.js'])
 const gameModules = new Set([
   'deepseek-face',
   'deepseek-performance',
+  'fin-observation',
+  'part-arbitration',
   'deepseek-eyes',
   'deepseek-mouth',
   'deepseek-weight',

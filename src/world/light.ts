@@ -52,15 +52,17 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
     moving.scene.add(mesh)
     pairs.set(source, mesh)
   }
-  actor.traverse((source) => {
-    if (
-      source instanceof T.Mesh &&
-      /^(Hairstyle|Body|Tail|Face)$/.test(source.name)
-    )
-      cast(source)
-  })
   const guitar = house.getObjectByName(homeScene.nodes.guitar)
-  if (guitar instanceof T.Mesh) cast(guitar)
+  function bindAvatar() {
+    for (const shadow of pairs.values()) moving.scene.remove(shadow)
+    pairs.clear()
+    actor.traverse((source) => {
+      if (source instanceof T.Mesh && /^(Hairstyle|Body|Tail|Face|Dress|Bodice|Locks)$/.test(source.name))
+        cast(source)
+    })
+    if (guitar instanceof T.Mesh) cast(guitar)
+  }
+  bindAvatar()
   const uniforms = {
     sunMatrix: { value: home.matrix },
     shadowMapStill: { value: home.map },
@@ -88,5 +90,5 @@ export function sunset(renderer: T.WebGLRenderer, house: T.Group, actor: T.Group
     center.y += 0.892
     moving.render(renderer, center)
   }
-  return { uniforms, update }
+  return { uniforms, update, bindAvatar }
 }

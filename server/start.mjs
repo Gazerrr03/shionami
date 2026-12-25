@@ -3,6 +3,8 @@ import { createServer as http } from 'node:http'
 import { devices } from './devices.mjs'
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
+import { publicSelection } from './project.mjs'
+import { publishedAvatar } from './avatar.mjs'
 import { api } from './api.mjs'
 import { gameConsole, liveBridge } from './mate-console.mjs'
 
@@ -74,6 +76,8 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
       if (path === '/api/health') return res.end('shionami')
       return route(req, res, path, !!remote)
     }
+    if (path === publicSelection.avatar.url && !(preview && process.argv.includes('--staged')))
+      return publishedAvatar.serve(req, res).catch(() => res.destroy())
     if (vite) return vite.middlewares(req, res)
     res.setHeader(
       'Content-Security-Policy',
@@ -88,7 +92,7 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
     res.setHeader('Content-Type', type)
     res.setHeader(
       'Cache-Control',
-      path.startsWith('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache',
+      path.startsWith('/assets/') && !path.endsWith('.glb') ? 'public, max-age=31536000, immutable' : 'no-cache',
     )
     res.setHeader('Content-Length', statSync(file).size)
     createReadStream(file)

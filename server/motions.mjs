@@ -57,7 +57,11 @@ export function motionMeta() {
 export function readMotions(root = process.cwd()) {
   const source = resolveAsset(root, 'public/motions.json')
   const raw = readFileSync(source, 'utf8')
-  const library = validateMotionLibrary(JSON.parse(raw))
+  // The plain JSON keeps a usable link for offline asset inspectors.
+  // Only the selected mate determines what the live player loads. Keep the
+  // strict model check on incoming edits from a stale or different console.
+  const stored = JSON.parse(raw)
+  const library = validateMotionLibrary({ ...stored, model: publicSelection.avatar.url })
   return {
     library,
     revision: hash(raw),

@@ -735,7 +735,7 @@ function openPetMenu(x, y) {
         items: [
           {
             label: '关于澪',
-            action: () => say('澪 · 用项目里的 deepseek-v5-1.glb 驱动的 Live2D 风格桌宠。', 4200),
+            action: () => say('澪 · 和小屋共用同一个角色模型的桌宠。', 4200),
           },
           {
             label: '退出桌宠',

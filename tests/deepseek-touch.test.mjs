@@ -1,3 +1,4 @@
+import { publicSelection } from '../server/project.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -7,7 +8,7 @@ import { Body } from '../src/game/body.ts'
 import { DeepSeek } from '../src/game/deepseek.ts'
 import { padOffset } from '../src/game/deepseek-surface.ts'
 
-const file = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
+const file = await readFile(new URL('..' + publicSelection.avatar.url, import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skipImages', loadMaterial: async () => new MeshBasicMaterial() }))
 const ray = (x, y) => new Raycaster(new Vector3(x, y, 1), new Vector3(0, 0, -1))
@@ -39,11 +40,13 @@ async function scene(hz = 60) {
 
 test('actual rendered surfaces distinguish hair, cheek, fin, shoulder, sleeve, apron, dress and exposed shin', async () => {
   const { t, hit } = await scene()
+  // The lowered V6 shoulder leaves the back locks visible at the old height.
   for (const [x, y, zone] of [
     [0.066, 1.44, 'cheek'],
     [0.19, 1.47, 'fin'],
     [0.019, 1.596, 'crown'],
-    [0.16, 1.28, 'shoulder'],
+    [0.16, 1.28, 'crown'],
+    [0.16, 1.254, 'shoulder'],
     [0.25, 0.87, 'sleeve'],
     [0.045, 1.03, 'apron'],
     [0.08, 0.7, 'skirt'],
@@ -62,7 +65,7 @@ test('actual rendered surfaces distinguish hair, cheek, fin, shoulder, sleeve, a
 
 test('brushing the upper torso or back keeps contact without a recoil or a grip, then the apron responds', async () => {
   const { t, tick, hit, s } = await scene()
-  const back = new Raycaster(new Vector3(0.065, 1.078, -1), new Vector3(0, 0, 1))
+  const back = new Raycaster(new Vector3(0.065, 1.03, -1), new Vector3(0, 0, 1))
   for (const [zone, pointer] of [['chest', ray(0.061, 1.177)], ['hip', back]]) {
     const h = t.surface.pick(pointer, Infinity)
     assert.equal(h?.zone, zone)
@@ -84,7 +87,7 @@ test('brushing the upper torso or back keeps contact without a recoil or a grip,
 test('a shoulder tap acknowledges an existing gaze but waits for the head before turning from behind', async () => {
   for (const sign of [1, -1]) {
     const { eyes, t, hit, tick, actor, key } = await scene()
-    const shoulder = hit(0.16, 1.28)
+    const shoulder = hit(0.16, 1.254)
     eyes.set(0, 1.54, sign * 1.26)
     tick(58)
     assert(Math.abs(actor.rotation.y) < 0.01)

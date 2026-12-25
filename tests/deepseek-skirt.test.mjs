@@ -1,3 +1,4 @@
+import { publicSelection } from '../server/project.mjs'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
@@ -40,7 +41,7 @@ function patch(mesh, match) {
 }
 
 test('DeepSeek clears the skirt on the live walk, including the stair turn and downhill heel lift', async () => {
-  const bytes = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
+  const bytes = await readFile(new URL('..' + publicSelection.avatar.url, import.meta.url))
   const loader = new GLTFLoader()
   loader.register(() => ({ name: 'no-images', loadMaterial: async () => new MeshBasicMaterial() }))
   const gltf = await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length), '')

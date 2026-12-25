@@ -1,3 +1,4 @@
+import { publicSelection } from '../server/project.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
@@ -119,7 +120,7 @@ test('a return hug needs two opposed palms, survives brief occlusion, and releas
   assert.equal(c.reciprocated, false)
 })
 
-const bytes = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
+const bytes = await readFile(new URL('..' + publicSelection.avatar.url, import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skip-materials', loadMaterial: async () => new MeshBasicMaterial() }))
 async function scene(height = 1.55) {

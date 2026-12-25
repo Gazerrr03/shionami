@@ -49,10 +49,11 @@ jobs:
           import { readMotions, readExpressions } from './server/motions.mjs'
           assert.equal(typeof createConsoleServer, 'function')
           const { library } = readMotions()
+          assert.equal(library.model, active.mate.avatar.url)
           assert.ok(library.motions.length && library.clips.length && readExpressions().skills.length)
           for (const file of ['shared/rig.js', 'shared/expressions.js', 'mate-console/motion.mjs',
                               'mate-console/motion-stage.mjs', 'src/game/performance.mjs',
-                              'src/game/deepseek-performance.ts', 'public' + library.model]) assert.ok(existsSync(file), file)
+                              'src/game/deepseek-performance.ts', library.model.slice(1)]) assert.ok(existsSync(file), file)
           for (const fn of [prepareTurn, runTurn, mateLoop]) assert.equal(typeof fn, 'function')
           for (const item of voiceStatus(active.mate)) {
             if (active.mate.voices[item.language].bundled) {

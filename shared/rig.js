@@ -13,9 +13,9 @@ const { clamp, lerp, smoothstep } = THREE.MathUtils
 // its types stripped. One implementation for both, so a fix in the room reaches
 // the pet. It is optional: a copy of the pet without src/game still runs on the
 // baked animation, just without the cloth contact.
-let walkingSkirt = null
+let walkingSkirt = null, garmentSupport = null
 try {
-  ;({ walkingSkirt } = await import('/game/deepseek-skirt.js'))
+  ;({ walkingSkirt, garmentSupport } = await import('/game/deepseek-skirt.js'))
 } catch (error) {
   console.warn('[pet] 裙摆接触解算未载入，退回烘焙动画：', error?.message ?? error)
 }
@@ -117,6 +117,7 @@ export class PetRig {
       if (child.isBone) this.bones.set(child.name, child)
     })
     this.boneMap = Object.fromEntries(this.bones)
+    this.support = garmentSupport?.(model, this.boneMap.Chest)
     this.skirtSolver = walkingSkirt ? walkingSkirt(this.boneMap) : null
     // Decorative outline meshes duplicate the primary ones; hover testing can
     // skip them without changing which body part is under the cursor.
@@ -241,6 +242,7 @@ export class PetRig {
     Object.assign(this.blink, { next: Infinity, t: -1, value: 0 })
     Object.assign(this.turn, { angle: 0, target: 0, holdUntil: 0 })
     for (const spring of Object.values(this.springs)) spring.value = spring.velocity = 0
+    this.support?.(0)
     this.skirtSolver = walkingSkirt?.(this.boneMap)
   }
 
@@ -356,6 +358,7 @@ export class PetRig {
     this.updateSecondary(step)
     this.applyOffsets()
     this.updateSkirt(step)
+    this.support?.(step)
     this.updateFace(step)
   }
 

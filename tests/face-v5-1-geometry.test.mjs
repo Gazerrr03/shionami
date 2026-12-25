@@ -1,3 +1,4 @@
+import { publicSelection } from '../server/project.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { NodeIO } from '@gltf-transform/core'
@@ -10,7 +11,7 @@ import { Box3, Ray, Vector3 } from 'three'
 import { composeDeepSeekFace, faceTargets, headV3Targets } from '../src/game/deepseek-face.ts'
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
-const root = (await io.read('assets/mates/whale-01/models/deepseek-v5-1.glb')).getRoot()
+const root = (await io.read(publicSelection.avatar.url.slice(1))).getRoot()
 const mesh = name => root.listNodes().find(n => n.getName() === name).getMesh()
 const face = mesh('Face')
 const names = face.getExtras().targetNames

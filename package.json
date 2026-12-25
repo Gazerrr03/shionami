@@ -7,6 +7,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
+    "avatar:publish": "node --experimental-strip-types server/publish-avatar.mjs",
     "dev": "node --env-file-if-exists=.env server/start.mjs --dev",
     "console": "node server/mate-console.mjs",
     "test:console": "node tests/browser/console.mjs && node tests/browser/console-vr.mjs && node tests/browser/console-motions.mjs",

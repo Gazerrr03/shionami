@@ -28,11 +28,35 @@ async function image(url: string, flip = true) {
   return tex
 }
 
-export async function stage(canvas: HTMLCanvasElement, selection?: { sceneId: string; avatar: { adapter: string; url: string } }) {
+function releaseAvatar(group: T.Group) {
+  const textures = new Set<T.Texture>()
+  const skeletons = new Set<T.Skeleton>()
+  group.traverse(node => {
+    if (!(node instanceof T.Mesh)) return
+    if (node instanceof T.SkinnedMesh) skeletons.add(node.skeleton)
+    node.geometry.dispose()
+    for (const mat of Array.isArray(node.material) ? node.material : [node.material]) {
+      if (mat.map) textures.add(mat.map)
+      mat.dispose()
+    }
+  })
+  for (const texture of textures) {
+    texture.dispose()
+    if (texture.image instanceof ImageBitmap) texture.image.close()
+  }
+  for (const skeleton of skeletons) skeleton.dispose()
+}
+
+export async function stage(
+  canvas: HTMLCanvasElement,
+  selection?: { sceneId: string; avatar: { adapter: string; url: string } },
+  revision?: string,
+) {
   // Standalone geometry previews have no server or active save.
   const avatar = selection?.avatar ?? previewMate.avatar
   if ((selection && selection.sceneId !== homeScene.id) || avatar.adapter !== 'deepseek')
     throw Error('当前构建无法加载这一场景或骨架，请先检查项目清单。')
+  const avatarUrl = (id?: string) => id ? avatar.url + '?v=' + encodeURIComponent(id) : avatar.url
   const mobile = matchMedia('(pointer: coarse)').matches || /Quest/.test(navigator.userAgent)
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -50,7 +74,7 @@ export async function stage(canvas: HTMLCanvasElement, selection?: { sceneId: st
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
   const [home, partner, albums, dusk, stars] = await Promise.all([
     loader.loadAsync(homeScene.model),
-    loader.loadAsync(avatar.url),
+    loader.loadAsync(avatarUrl(revision)),
     image(homeScene.art.covers, false),
     image(homeScene.art.day),
     image(homeScene.art.night),
@@ -93,9 +117,13 @@ export async function stage(canvas: HTMLCanvasElement, selection?: { sceneId: st
   })
   const outlines: T.Mesh[] = []
   // The skinned asset carries its own texture, vertex colours and ink shells.
-  actor.traverse(item => {
-    if (item instanceof T.Mesh && /^(Body|Tail)_\|_Line$/.test(item.name)) outlines.push(item)
-  })
+  function bindInk() {
+    outlines.length = 0
+    actor.traverse(item => {
+      if (item instanceof T.Mesh && /^(Body|Tail|Locks)_\|_Line$/.test(item.name)) outlines.push(item)
+    })
+  }
+  bindInk()
   const sky = new T.Mesh(
     new T.SphereGeometry(194, 40, 21),
     new T.ShaderMaterial({
@@ -140,14 +168,49 @@ export async function stage(canvas: HTMLCanvasElement, selection?: { sceneId: st
     renderer.setPixelRatio(screen.pixelRatio)
     renderer.setSize(w, h, false)
   }
-  const select = levels(house, actor)
+  const select = levels(house)
+  let detail = levels(actor)
   const draw = renderer.extensions.has('WEBGL_multi_draw')
     ? blockDrawing(house, shaders.home, scene)
     : undefined
   const screen = display(renderer, mobile, outlines, resize, (light) => {
     select(light)
+    detail(light)
     draw?.rebuild()
   })
+  // A slow download must never roll the room back to a superseded outfit.
+  let requested = revision, attempt = 0
+  async function syncAvatar(next: string, rebind: () => void) {
+    if (next === requested) return
+    requested = next
+    const id = ++attempt
+    if (next === revision) return
+    const data = await loader.loadAsync(avatarUrl(next)).catch(error => {
+      // The next poll can retry a dropped connection. A superseded
+      // download no longer owns either the UI or the live avatar.
+      if (id !== attempt) return
+      requested = revision
+      throw error
+    })
+    if (!data) return
+    if (id !== attempt) return releaseAvatar(data.scene)
+    let old: T.Group
+    const nextDetail = levels(data.scene)
+    try {
+      nextDetail(screen.light)
+      old = actor.replaceAvatar(data)
+    } catch (error) {
+      releaseAvatar(data.scene)
+      throw error
+    }
+    revision = next
+    rebind()
+    bindInk()
+    sunlight.bindAvatar()
+    detail = nextDetail
+    for (const layer of outlines) layer.visible = !screen.light
+    releaseAvatar(old)
+  }
   screen.apply()
   window.addEventListener('resize', resize)
   renderer.xr.addEventListener('sessionend', resize)
@@ -158,6 +221,7 @@ export async function stage(canvas: HTMLCanvasElement, selection?: { sceneId: st
     camera,
     rig,
     actor,
+    syncAvatar,
     house,
     chime,
     glass,
