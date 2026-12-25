@@ -29,6 +29,9 @@ let projectCategory = 'all'
 let commentFilter = 'all'
 let selectedCommentId = null
 let selectedLayerId = null
+let isolatedModelNode = null
+let hiddenModelNodes = new Set()
+let collapsedModelGroups = new Set()
 let selectedBlueprintNode = null
 
 let mapController = null
@@ -410,6 +413,73 @@ function renderToolbar() {
   }
 }
 
+const isOutlineMesh = name => /\|\s*line$/i.test(name)
+
+function classifyModelMesh(name) {
+  if (/^(hairstyle|hair\s*\||locks(\s*\||$))/i.test(name) || /hair|locks/i.test(name)) return 'hair'
+  if (/^(face|head\s*\||headband)/i.test(name) || /face|head|eye|brow|lash|mouth/i.test(name)) return 'head'
+  if (/^(body|bodice|dress|apron|shoulder\s+lace)/i.test(name) || /body|dress|bodice|apron|sleeve|lace|shoe|cloth|skirt/i.test(name)) return 'outfit'
+  return 'other'
+}
+
+function groupModelMeshes(meshes) {
+  const buckets = new Map()
+  for (const m of meshes) {
+    const key = classifyModelMesh(m.node)
+    if (!buckets.has(key)) buckets.set(key, [])
+    buckets.get(key).push(m)
+  }
+  const hasSemantic = ['hair', 'head', 'outfit'].some(k => buckets.has(k))
+  const defs = hasSemantic
+    ? [
+        ['hair', '头发'],
+        ['head', '面部与头饰'],
+        ['outfit', '身体与服饰'],
+        ['other', '尾部与附件'],
+      ]
+    : [['other', '网格结构']]
+
+  const orderItems = list => {
+    const out = []
+    const used = new Set()
+    const baseKey = n => n.replace(/\s*\|\s*line$/i, '').trim().toLowerCase()
+    const pairOwner = line => {
+      const target = baseKey(line.node)
+      return list.find(x => !isOutlineMesh(x.node) && x.node.toLowerCase() === target)
+        ?? (target === 'hair' ? list.find(x => x.node.toLowerCase() === 'hairstyle') : null)
+        ?? (target === 'head' ? list.find(x => x.node.toLowerCase() === 'face') : null)
+    }
+    for (const m of list) {
+      if (used.has(m.index) || isOutlineMesh(m.node)) continue
+      used.add(m.index)
+      out.push({ mesh: m, child: false, isLine: false })
+      for (const l of list) {
+        if (used.has(l.index) || !isOutlineMesh(l.node)) continue
+        if (pairOwner(l)?.index === m.index) {
+          used.add(l.index)
+          out.push({ mesh: l, child: true, isLine: true })
+        }
+      }
+    }
+    for (const m of list) {
+      if (!used.has(m.index)) out.push({ mesh: m, child: false, isLine: isOutlineMesh(m.node) })
+    }
+    return out
+  }
+
+  return defs
+    .filter(([k]) => buckets.has(k))
+    .map(([key, label]) => {
+      const items = orderItems(buckets.get(key))
+      return { key, label, items, indices: items.map(x => x.mesh.index) }
+    })
+}
+
+function applyModelVisibility(meshes) {
+  isolatedModelNode = null
+  modelController?.setVisibility?.(hiddenModelNodes)
+}
+
 // Left Hierarchy Tree
 function renderHierarchy() {
   const tree = $('#hierarchyTree')
@@ -478,27 +548,112 @@ function renderHierarchy() {
   } else if (asset.category === 'model') {
     const file = catalog.find(f => f.path === asset.id)
     const meshes = file?.value?.meshes ?? []
-    meta.textContent = `${meshes.length} 部位`
+    const lineIndices = meshes.filter(m => isOutlineMesh(m.node)).map(m => m.index)
+    const allHiddenCount = meshes.filter(m => hiddenModelNodes.has(m.index)).length
+    const linesAllHidden = lineIndices.length > 0 && lineIndices.every(idx => hiddenModelNodes.has(idx))
+    meta.textContent = allHiddenCount ? `${meshes.length - allHiddenCount}/${meshes.length}` : `${meshes.length} 部位`
+
     const sec = el(tree, 'div', null, 'treeSection')
-    el(sec, 'div', '网格结构', 'treeHeading')
-    const allRow = el(sec, 'div', null, 'treeRow' + (selectedLayerId == null ? ' active' : ''))
-    allRow.append(icon('cube', 12))
-    el(allRow, 'span', '全部网格', 'treeLabel')
-    allRow.onclick = () => {
-      selectedLayerId = null
-      modelController?.focus(null)
-      renderHierarchy()
-      renderInspector()
-    }
-    for (const m of meshes) {
-      const row = el(sec, 'div', null, 'treeRow' + (selectedLayerId === m.index ? ' active' : ''))
-      row.append(icon('layers', 12))
-      el(row, 'span', m.node, 'treeLabel')
-      row.onclick = () => {
-        selectedLayerId = m.index
-        modelController?.focus(m.index)
+    const head = el(sec, 'div', null, 'treeHeading')
+    el(head, 'span', '模型部件')
+    const actions = el(head, 'div', null, 'treeMiniActions')
+    if (lineIndices.length) {
+      const lineBtn = el(actions, 'button', linesAllHidden ? '显描边' : '隐描边', 'treeMiniBtn')
+      lineBtn.type = 'button'
+      lineBtn.onclick = () => {
+        if (linesAllHidden) for (const idx of lineIndices) hiddenModelNodes.delete(idx)
+        else for (const idx of lineIndices) hiddenModelNodes.add(idx)
+        applyModelVisibility(meshes)
         renderHierarchy()
         renderInspector()
+      }
+    }
+    if (allHiddenCount || isolatedModelNode != null) {
+      const resetBtn = el(actions, 'button', '全显', 'treeMiniBtn')
+      resetBtn.type = 'button'
+      resetBtn.onclick = () => {
+        hiddenModelNodes.clear()
+        applyModelVisibility(meshes)
+        renderHierarchy()
+        renderInspector()
+      }
+    }
+
+    const groups = groupModelMeshes(meshes)
+    for (const grp of groups) {
+      const collapsed = collapsedModelGroups.has(grp.key)
+      const visCount = grp.indices.filter(idx => !hiddenModelNodes.has(idx)).length
+      const grpAllOff = visCount === 0
+      const grpHead = el(sec, 'div', null, 'treeGroupHead')
+      const chevBtn = el(grpHead, 'button', null, 'treeChevron' + (collapsed ? ' collapsed' : ''))
+      chevBtn.type = 'button'
+      chevBtn.append(icon('chevronDown', 11))
+      chevBtn.onclick = () => {
+        if (collapsed) collapsedModelGroups.delete(grp.key)
+        else collapsedModelGroups.add(grp.key)
+        renderHierarchy()
+      }
+      const labelSpan = el(grpHead, 'span', grp.label, 'treeGroupLabel')
+      labelSpan.onclick = () => chevBtn.click()
+      el(grpHead, 'span', `${visCount}/${grp.indices.length}`, 'treeCount')
+      const grpEye = el(grpHead, 'button', null, 'eyeBtn' + (grpAllOff ? ' off' : ''))
+      grpEye.type = 'button'
+      grpEye.title = grpAllOff ? `显示${grp.label}` : `隐藏${grp.label}`
+      grpEye.append(icon(grpAllOff ? 'eyeOff' : 'eye', 12))
+      grpEye.onclick = e => {
+        e.stopPropagation()
+        if (grpAllOff) for (const idx of grp.indices) hiddenModelNodes.delete(idx)
+        else for (const idx of grp.indices) hiddenModelNodes.add(idx)
+        applyModelVisibility(meshes)
+        renderHierarchy()
+        renderInspector()
+      }
+
+      if (collapsed) continue
+      for (const { mesh: m, child, isLine } of grp.items) {
+        const isHidden = hiddenModelNodes.has(m.index)
+        const isSolo = isolatedModelNode === m.index
+        const row = el(sec, 'div', null,
+          'treeRow' +
+          (child ? ' child' : '') +
+          (selectedLayerId === m.index ? ' active' : '') +
+          (isHidden ? ' hiddenPart' : '')
+        )
+        const eye = el(row, 'button', null, 'eyeBtn' + (isHidden ? ' off' : ''))
+        eye.type = 'button'
+        eye.title = isHidden ? `显示 ${m.node}` : `隐藏 ${m.node}`
+        eye.append(icon(isHidden ? 'eyeOff' : 'eye', 12))
+        eye.onclick = e => {
+          e.stopPropagation()
+          if (hiddenModelNodes.has(m.index)) hiddenModelNodes.delete(m.index)
+          else hiddenModelNodes.add(m.index)
+          applyModelVisibility(meshes)
+          renderHierarchy()
+          renderInspector()
+        }
+        el(row, 'span', m.node, 'treeLabel')
+        if (isSolo) el(row, 'span', '独显', 'treeBadge accent')
+        else if (isLine) el(row, 'span', '描边', 'treeBadge')
+        row.title = '单击查看材质 · 双击独显并居中'
+        row.onclick = () => {
+          selectedLayerId = m.index
+          renderHierarchy()
+          renderInspector()
+        }
+        row.ondblclick = () => {
+          selectedLayerId = m.index
+          if (isolatedModelNode === m.index) {
+            isolatedModelNode = null
+            modelController?.setVisibility?.(hiddenModelNodes)
+            modelController?.frame?.()
+          } else {
+            isolatedModelNode = m.index
+            hiddenModelNodes = new Set(meshes.filter(x => x.index !== m.index).map(x => x.index))
+            modelController?.focus?.(m.index)
+          }
+          renderHierarchy()
+          renderInspector()
+        }
       }
     }
   } else {
@@ -664,6 +819,32 @@ function renderInspector() {
     if (part && file) {
       const pCard = el(body, 'div', null, 'inspCard')
       el(pCard, 'h3', `部位：${part.node}`)
+      const partActs = el(pCard, 'div', null, 'inspActions')
+      const isSolo = isolatedModelNode === part.index
+      const soloBtn = iconButton(partActs, 'focus', isSolo ? '恢复全部' : '独显此部位', isSolo ? 'primaryBtn' : 'pill-btn', 11)
+      soloBtn.onclick = () => {
+        const meshes = file.value.meshes ?? []
+        if (isSolo) {
+          isolatedModelNode = null
+          hiddenModelNodes.clear()
+          modelController?.focus?.(null)
+        } else {
+          isolatedModelNode = part.index
+          hiddenModelNodes = new Set(meshes.filter(x => x.index !== part.index).map(x => x.index))
+          modelController?.focus?.(part.index)
+        }
+        renderHierarchy()
+        renderInspector()
+      }
+      const isHidden = hiddenModelNodes.has(part.index)
+      const visBtn = iconButton(partActs, isHidden ? 'eye' : 'eyeOff', isHidden ? '显示' : '隐藏', 'pill-btn', 11)
+      visBtn.onclick = () => {
+        if (hiddenModelNodes.has(part.index)) hiddenModelNodes.delete(part.index)
+        else hiddenModelNodes.add(part.index)
+        applyModelVisibility(file.value.meshes ?? [])
+        renderHierarchy()
+        renderInspector()
+      }
       for (const matIdx of new Set(part.materials)) {
         const mat = file.value.materials[matIdx]
         el(pCard, 'div', `材质：${mat?.name ?? '默认'}` + (part.vertexColors ? ' · 含顶点色' : ''), 'inspNote')
@@ -835,6 +1016,9 @@ async function openAsset(assetId, startParam = null) {
   activeAssetStamp = nextStamp
   selectedCommentId = null
   selectedLayerId = null
+  isolatedModelNode = null
+  hiddenModelNodes = new Set()
+  collapsedModelGroups = new Set()
   selectedBlueprintNode = null
   layerVisibility = { terrain: true, contours: true, roads: true, parcels: true, buildings: true, interiors: true }
 

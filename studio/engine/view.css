@@ -469,11 +469,74 @@ body.hide-left.hide-right .workbench { grid-template-columns: minmax(0, 1fr); }
   border-radius: 4px;
   color: var(--text-secondary);
   display: inline-flex;
+  cursor: pointer;
 }
-.treeRow .eyeBtn:hover { background: var(--control-hover); color: var(--text); }
-.treeRow .eyeBtn.off { opacity: 0.3; }
+.treeRow .eyeBtn:hover, .treeGroupHead .eyeBtn:hover { background: var(--control-hover); color: var(--text); }
+.treeRow .eyeBtn.off, .treeGroupHead .eyeBtn.off { opacity: 0.3; }
 .treeRow .treeLabel { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.treeRow .treeCount { font-size: 11px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.treeRow .treeCount, .treeGroupHead .treeCount { font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.treeRow.child { padding-left: 24px; opacity: 0.9; }
+.treeRow.hiddenPart .treeLabel { opacity: 0.45; text-decoration: line-through; }
+.treeGroupHead {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px 3px 4px;
+  margin-top: 6px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  user-select: none;
+}
+.treeGroupHead:hover { background: var(--control-hover); }
+.treeGroupLabel { flex: 1; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.treeChevron {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.treeChevron.collapsed { transform: rotate(-90deg); }
+.treeGroupHead .eyeBtn {
+  border: 0;
+  background: transparent;
+  padding: 2px;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  display: inline-flex;
+  cursor: pointer;
+}
+.treeBadge {
+  font-size: 9.5px;
+  font-weight: 560;
+  padding: 1px 5px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  background: var(--control-hover);
+  letter-spacing: 0.02em;
+}
+.treeBadge.accent { color: var(--accent); background: var(--accent-soft); }
+.treeMiniActions { display: inline-flex; gap: 4px; }
+.treeMiniBtn {
+  border: 0;
+  background: var(--control-hover);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 560;
+  padding: 2px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.treeMiniBtn:hover { background: var(--accent-soft); color: var(--accent); }
 .emptyTreeNote { padding: 4px 8px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
 
 /* ==========================================================================

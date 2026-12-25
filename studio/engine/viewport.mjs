@@ -162,18 +162,30 @@ export async function modelView(host, file, signal) {
     return true
   })
 
+  const nodeOf = mesh => {
+    let owner = mesh, node
+    while (owner && node == null) {
+      node = asset.parser.associations.get(owner)?.nodes
+      owner = owner.parent
+    }
+    return node
+  }
+
   return {
     frame,
     focus(index) {
       for (const mesh of meshes) {
-        let owner = mesh, node
-        while (owner && node == null) {
-          node = asset.parser.associations.get(owner)?.nodes
-          owner = owner.parent
-        }
+        const node = nodeOf(mesh)
         mesh.visible = index == null || node === index
       }
       frame()
+    },
+    setVisibility(hiddenSet) {
+      for (const mesh of meshes) {
+        const node = nodeOf(mesh)
+        mesh.visible = !hiddenSet?.has(node)
+      }
+      render()
     },
     play(index) {
       mixer.stopAllAction()
