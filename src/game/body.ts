@@ -41,7 +41,7 @@ export class Body {
   readonly gait: Gait
   readonly palm = new Palm()
   readonly senses = new Contact()
-  readonly touches?: DeepSeekTouch
+  touches?: DeepSeekTouch
   setTouchEnabled(enabled: boolean) {
     this.senses.enabled = enabled
     this.senses.reset()
@@ -116,11 +116,19 @@ export class Body {
   readonly root: Group
   constructor(root: Group) {
     this.root = root
-    if (root instanceof DeepSeek) this.touches = new DeepSeekTouch(root, this.senses)
-    root.traverse((o) => { this.bones[o.name] ??= o })
+    this.bindAvatar()
     this.gait = new Gait(root)
     this.bones.Head.scale.set(1.133, 1.064, 1.058)
     this.bones.Chest.scale.x = 0.905
+  }
+  bindAvatar() {
+    this.touches?.reset()
+    if (this.root instanceof DeepSeek) {
+      this.senses.reset()
+      this.touches = new DeepSeekTouch(this.root, this.senses)
+    }
+    this.bones = {}
+    this.root.traverse((o) => { this.bones[o.name] ??= o })
   }
   notice(spot: Vector3, focus: 'pointed' | 'carried' | 'mentioned') {
     this.interest.copy(spot)

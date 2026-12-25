@@ -1,3 +1,4 @@
+import { publishedAvatar } from './avatar.mjs'
 import { localFiles, publicSelection } from './project.mjs'
 import { dirname } from 'node:path'
 import { clauses, createJournal, messages, roomFacts } from './agent.mjs'
@@ -112,6 +113,7 @@ export function api({
         return send(200, {
           paired,
           selection: publicSelection,
+          avatarRevision: await publishedAvatar.revision(),
           consolePath: !paired && settingsPath ? '/console' : null,
           model: selected?.name ?? null,
           externalProvider: Boolean(selected && !selected.local),
@@ -126,7 +128,8 @@ export function api({
       }
       if (req.method === 'GET' && path === '/api/changes') {
         await clock.wait(req.headers['x-mate-version'], abort.signal)
-        if (!abort.signal.aborted) send(200, clock.state())
+        const avatarRevision = await publishedAvatar.revision()
+        if (!abort.signal.aborted) send(200, { ...clock.state(), avatarRevision })
         return
       }
       if (req.method !== 'POST') return send(405, {})

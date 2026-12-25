@@ -1,4 +1,5 @@
 // Test the domain-grouped Mate Console and its Assets/Surfaces motion workbench.
+import { publicSelection } from '../../server/project.mjs'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -68,11 +69,11 @@ try {
 
   // Finish loading after leaving the workbench. No hidden rendering loop may start.
   const model = Promise.withResolvers()
-  await page.route('**/assets/mates/whale-01/models/deepseek-v5-1.glb', async route => {
+  await page.route('**' + publicSelection.avatar.url, async route => {
     await model.promise
     await route.continue()
   }, { times: 1 })
-  const request = page.waitForRequest('**/assets/mates/whale-01/models/deepseek-v5-1.glb')
+  const request = page.waitForRequest('**' + publicSelection.avatar.url)
   await tab('motions')
   await request
   await tab('persona')

@@ -1,3 +1,4 @@
+import { publicSelection } from '../server/project.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -13,7 +14,7 @@ import draft from '../studio/quest3/deepseek/expressions/remembered.json' with {
 
 const voice = { active: true, open: .8, round: .25 }
 const near = (a, b) => assert(Math.abs(a - b) < 1e-10, a + ' vs ' + b)
-const file = await readFile(new URL('../assets/mates/whale-01/models/deepseek-v5-1.glb', import.meta.url))
+const file = await readFile(new URL('..' + publicSelection.avatar.url, import.meta.url))
 const loader = new GLTFLoader()
 loader.register(() => ({ name: 'skipImages', loadMaterial: async () => new MeshBasicMaterial() }))
 const glb = await loader.parseAsync(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength), '')

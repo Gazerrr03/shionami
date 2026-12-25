@@ -34,6 +34,7 @@ export type Turn = Line & { id: string; user: string; place: Place; at: number; 
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
 export type Info = {
+  avatarRevision?: string
   selection?: { residentId: string; mateId: string; sceneId: string; avatar: { adapter: string; url: string } }
   mate: { name: string }
   version: number
@@ -971,14 +972,15 @@ export class Conversation {
   async refresh(signal?: AbortSignal) {
     this.apply(await (await request('state', undefined, signal)).json())
   }
-  async sync(lost: () => void) {
+  async sync(lost: () => void, avatar?: (revision: string) => void) {
     while (true) {
       try {
         const signal = AbortSignal.timeout(20000)
         const result = await request('changes', undefined, signal, {
           'X-Mate-Version': String(this.info.version),
         })
-        const { version } = await result.json()
+        const { version, avatarRevision } = await result.json()
+        if (typeof avatarRevision === 'string' && /^[a-f0-9]{16}$/.test(avatarRevision)) avatar?.(avatarRevision)
         if (version > this.info.version) await this.refresh(signal)
         else if (version < this.info.version) continue
       } catch {

@@ -1,4 +1,4 @@
-import { MathUtils, Quaternion, Vector3, type Object3D } from 'three'
+import { MathUtils, Quaternion, Vector3, type Object3D, type SkinnedMesh } from 'three'
 
 const x = new Vector3(1, 0, 0)
 const { max, atan2 } = Math
@@ -30,7 +30,10 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
       knee.copy(shin.position).applyQuaternion(rot).add(thigh.position)
       rot.multiply(shin.quaternion)
       ankle.copy(foot.position).applyQuaternion(rot).add(knee)
-      contact(knee, .066)
+      // The V6 lining extends to the thigh. Check its wider upper half
+      // before the knee so a shallow first step already opens the fabric.
+      contact(point.lerpVectors(thigh.position, knee, .34), .092)
+      contact(knee, .078)
       contact(point.lerpVectors(knee, ankle, .45), .062)
       contact(point.lerpVectors(knee, ankle, .76), .054)
       contact(ankle, .052)
@@ -55,7 +58,7 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
       const angle = sign * opening
       upper.quaternion.premultiply(q.setFromAxisAngle(x, angle))
       axis.copy(x).applyQuaternion(rot.copy(upper.quaternion).invert())
-      hem.quaternion.premultiply(q.setFromAxisAngle(axis, sign * (.28 * trailing - .85 * opening)))
+      hem.quaternion.premultiply(q.setFromAxisAngle(axis, sign * (.28 * trailing - .68 * opening)))
     }
   }
   function row(name: string, sign: number) {
@@ -63,9 +66,9 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
     return (a: number, b: number, dt: number) => {
       // The continuous centre panel covers either knee. Share less of the
       // lift with the far side so the whole skirt never rises as one bell.
-      middle(max(a, b), dt)
-      l(max(1.09 * a, .34 * b), dt)
-      r(max(1.09 * b, .34 * a), dt)
+      middle(1.08 * max(a, b), dt)
+      l(max(1.16 * a, .34 * b), dt)
+      r(max(1.16 * b, .34 * a), dt)
     }
   }
   // A lifted apron occupies part of the relaxed arm swing. Keep the hand
@@ -105,5 +108,54 @@ export function walkingSkirt(bones: Record<string, Object3D>) {
     back(a.back, b.back, dt)
     leftArm(weight)
     rightArm(weight)
+  }
+}
+
+// Fitting 15's vertical support mode. Both fields are authored at +15 mm.
+// The two implicit springs share the load. A single bounded relative offset
+// keeps the facing close to the lining, even on a landing or a slow frame.
+export function garmentSupport(model: Object3D, chest: Object3D) {
+  const targets: ((body: number, cloth: number) => void)[] = []
+  model.traverse(node => {
+    const mesh = node as SkinnedMesh
+    for (const name of ['SupportBody', 'SupportCloth']) {
+      const index = mesh.morphTargetDictionary?.[name]
+      const weights = mesh.morphTargetInfluences
+      if (index !== undefined && weights)
+        targets.push((body, cloth) => { weights[index] = (name === 'SupportBody' ? body : cloth) / .015 })
+    }
+  })
+  if (!targets.length) return () => {}
+  const point = new Vector3()
+  let height = NaN, speed = 0
+  let u = 0, v = 0, s = 0, w = 0
+  return (dt: number) => {
+    const y = chest.localToWorld(point.set(0, 0, .134)).y
+    if (!Number.isFinite(height) || dt <= 0 || dt > .12 || Math.abs(y - height) > .18) {
+      u = v = s = w = speed = 0
+    } else {
+      const next = (y - height) / dt
+      const a = 24 * Math.tanh((speed - next) / (dt * 24))
+      speed = next
+      const steps = Math.ceil(dt * 120), h = dt / steps
+      for (let i = 0; i < steps; i++) {
+        const band = 383 + 355 * MathUtils.smoothstep(-u, -.001, .006)
+        const coupling = h * (18.2 + h * 2270)
+        const body = 1 + h * (11.4 + h * 294) + coupling
+        const cloth = .23 + h * (8.6 + h * band) + coupling
+        const det = body * cloth - coupling * coupling
+        const load = 2270 * (u - s)
+        const left = v + h * (a - 294 * u - load)
+        const right = .23 * w + h * (.23 * a - band * s + load)
+        v = (cloth * left + coupling * right) / det
+        w = (body * right + coupling * left) / det
+        u += h * v
+        s += h * w
+      }
+    }
+    height = y
+    const body = .014 * Math.tanh(u / .014)
+    const cloth = body + .00225 * Math.tanh((s - u) / .00225)
+    for (const apply of targets) apply(body, cloth)
   }
 }

@@ -44,6 +44,7 @@ function region(mesh: SkinnedMesh, i: number) {
   let zone: Zone
   if (mesh.name === 'Tail') zone = 'tail'
   else if (mesh.name === 'Face') zone = 'cheek'
+  else if (mesh.name === 'Locks' || mesh.name === 'Headband') zone = 'crown'
   else if (mesh.name === 'Hairstyle')
     zone = name.startsWith('Fin') ? 'fin' : name.startsWith('Curl') ? 'curl' : 'crown'
   else if (/^(Hand|Index|Middle|Ring|Pinky|Thumb)/.test(name)) zone = 'hand'
@@ -80,7 +81,9 @@ export class DeepSeekSurface {
   readonly meshes: SkinnedMesh[]
   private cells: Cell[] = []
   constructor(actor: DeepSeek) {
-    this.meshes = ['Body', 'Face', 'Hairstyle', 'Tail'].map((n) => actor.getObjectByName(n) as SkinnedMesh)
+    this.meshes = ['Body', 'Face', 'Hairstyle', 'Tail', 'Dress', 'Bodice', 'Locks', 'Headband']
+      .map((name) => actor.getObjectByName(name) as SkinnedMesh | undefined)
+      .filter((mesh): mesh is SkinnedMesh => !!mesh?.isSkinnedMesh)
   }
   private index() {
     for (const mesh of this.meshes) {

@@ -1,5 +1,6 @@
 // Run via node tests/browser/reactions.mjs [--quest] [--stereo] [--long]. Serves a fixed
 // synthetic bundle and the public avatar on loopback only, never the app.
+import { publicSelection } from '../../server/project.mjs'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
@@ -24,7 +25,7 @@ const html = `<!doctype html><meta charset="utf-8"><title>澪 · 合成对话回
 <canvas></canvas><script src="/probe.js"></script>`
 const pages = new Map([
   ['/', ['text/html',html]], ['/probe.js',['text/javascript',js]],
-  ['/deepseek.glb',['model/gltf-binary',readFileSync('assets/mates/whale-01/models/deepseek-v5-1.glb')]],
+  ['/deepseek.glb',['model/gltf-binary',readFileSync(publicSelection.avatar.url.slice(1))]],
 ])
 const report = Promise.withResolvers()
 let origin, browser, detach, timeout

@@ -17,7 +17,7 @@ async function boot() {
   loadIcons()
   const ui = new Hud()
   const info = await connect()
-  const world = await stage(el<HTMLCanvasElement>('view'), info.selection)
+  const world = await stage(el<HTMLCanvasElement>('view'), info.selection, info.avatarRevision)
   const { actor, camera, renderer, scene, chime } = world
   const body = new Body(actor)
   const showContacts = contactView(scene, body, (text) => ui.debugContact(text))
@@ -289,6 +289,10 @@ async function boot() {
     el<HTMLInputElement>('message').value = ''
     el('loading').textContent = '与家里的电脑断开了，麦克风已关闭。'
     el('again').onclick = () => location.reload()
+  }, revision => {
+    void world.syncAvatar(revision, () => body.bindAvatar()).catch(() => {
+      ui.caption('', '新模型加载失败，暂时保留当前外观。', 3600)
+    })
   })
   document.addEventListener('visibilitychange', () => {
     if (!player.xr && active) chat.audio.suspend(document.hidden)
