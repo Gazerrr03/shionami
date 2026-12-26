@@ -60,6 +60,34 @@ const attribute = (type, data, normalized = false) =>
 const indices = (a) => attribute('SCALAR', a.some((n) => n > 65535) ? new Uint32Array(a) : new Uint16Array(a))
 const texture = await load('atlas.rgba'),
   size = 2048
+// Inpaint empty cutout pixels inside the Skirt atlas region (x: 0..2048, y: 0..632)
+// vertically along each pleat column so the tail-opening cloth web shares the exact
+// Skirt pleat texture and back-lit navy shading with zero seam or brightness jump.
+for (let x = 0; x < size; x++) {
+  for (let y = 0; y < 632; y++) {
+    const off = (y * size + x) * 4
+    if (texture[off + 3]) continue
+    let yTop = -1,
+      yBot = -1
+    for (let u = y - 1; u >= 0; u--) {
+      if (texture[(u * size + x) * 4 + 3]) { yTop = u; break }
+    }
+    for (let d = y + 1; d < 632; d++) {
+      if (texture[(d * size + x) * 4 + 3]) { yBot = d; break }
+    }
+    if (yTop < 0 && yBot < 0) continue
+    if (yTop >= 0 && yBot >= 0) {
+      const t = (y - yTop) / (yBot - yTop)
+      const a = (yTop * size + x) * 4,
+        b = (yBot * size + x) * 4
+      for (let c = 0; c < 3; c++) texture[off + c] = Math.round(texture[a + c] * (1 - t) + texture[b + c] * t)
+      texture[off + 3] = 255
+    } else {
+      const src = ((yTop >= 0 ? yTop : yBot) * size + x) * 4
+      texture.copy(texture, off, src, src + 4)
+    }
+  }
+}
 // Dilate the edge texels into the gutter for filtered sampling. Keep the
 // panel and button vertex colours in a white patch of the same atlas.
 for (let k = 0; k < 4; k++) {
@@ -158,7 +186,126 @@ for (const o of parts.filter((o) => o.tile)) {
   }
   o.n += copies.size
 }
+// Split `Tail · sewn facing` into its gold-piped tail collar and its outer skirt cloth web.
+// The cloth web (triangles connecting outer ring 17 to the 106 Skirt cutout rim vertices)
+// samples the exact Skirt atlas UVs so pleats and back-lit navy shading match Skirt seamlessly;
+// the collar's outermost cloth rings also match the Skirt atlas color at their mapped UVs.
+const facingIdx = parts.findIndex((o) => o.name === 'Tail · sewn facing')
+const skirtPart = parts.find((o) => o.name === 'Skirt')
+if (facingIdx >= 0 && skirtPart?.uv) {
+  const facing = parts[facingIdx]
+  const sPos = skirtPart.pos,
+    sUv = skirtPart.uv,
+    sN = skirtPart.n
+  const projectSkirtUv = (fx, fy, fz) => {
+    const best = []
+    for (let j = 0; j < sN; j++) {
+      const dx = fx - sPos[j * 3],
+        dy = fy - sPos[j * 3 + 1],
+        dz = fz - sPos[j * 3 + 2]
+      const d2 = dx * dx + dy * dy + dz * dz
+      if (d2 < 1e-7) return [sUv[j * 2], sUv[j * 2 + 1]]
+      if (best.length < 4 || d2 < best[best.length - 1][0]) {
+        best.push([d2, j])
+        best.sort((a, b) => a[0] - b[0])
+        if (best.length > 4) best.pop()
+      }
+    }
+    let u = 0,
+      v = 0,
+      wSum = 0
+    for (const [d2, j] of best) {
+      const w = 1 / Math.max(1e-8, d2)
+      u += sUv[j * 2] * w
+      v += sUv[j * 2 + 1] * w
+      wSum += w
+    }
+    return [u / wSum, v / wSum]
+  }
+  const sampleAtlasRgb = (u, v) => {
+    const px = Math.min(size - 1, Math.max(0, Math.round(u * size)))
+    const py = Math.min(size - 1, Math.max(0, Math.round(v * size)))
+    const off = (py * size + px) * 4
+    return [texture[off], texture[off + 1], texture[off + 2]]
+  }
+  const ringCount = 1728 // 18 rings * 96 segments
+  const pipingTris = [],
+    webTris = []
+  for (let k = 0; k < facing.index.length; k += 3) {
+    const a = facing.index[k],
+      b = facing.index[k + 1],
+      c = facing.index[k + 2]
+    if (Math.max(a, b, c) < ringCount) pipingTris.push(a, b, c)
+    else webTris.push(a, b, c)
+  }
+  if (webTris.length && pipingTris.length) {
+    // Recolor outer collar rings (16 & 17: indices 1536..1727) from the Skirt atlas so the
+    // transition right outside the gold piping matches the back-lit navy skirt tone.
+    for (let i = 1536; i < ringCount; i++) {
+      const [u, v] = projectSkirtUv(facing.pos[i * 3], facing.pos[i * 3 + 1], facing.pos[i * 3 + 2])
+      const [r, g, b] = sampleAtlasRgb(u, v)
+      const aOff = (facing.pixel + i) * 4
+      const blend = i >= 1632 ? 1 : 0.72
+      samples[aOff] = Math.round(samples[aOff] * (1 - blend) + r * blend)
+      samples[aOff + 1] = Math.round(samples[aOff + 1] * (1 - blend) + g * blend)
+      samples[aOff + 2] = Math.round(samples[aOff + 2] * (1 - blend) + b * blend)
+    }
+    // Build dedicated Skirt-textured cloth web part from webTris
+    const used = [...new Set(webTris)].sort((a, b) => a - b)
+    const remap = new Map(used.map((oldI, newI) => [oldI, newI]))
+    const wn = used.length
+    const wPos = new Float32Array(wn * 3),
+      wNorm = new Float32Array(wn * 3),
+      wUv = new Float32Array(wn * 2)
+    for (let i = 0; i < wn; i++) {
+      const oldI = used[i]
+      const x = facing.pos[oldI * 3],
+        y = facing.pos[oldI * 3 + 1],
+        z = facing.pos[oldI * 3 + 2]
+      wPos.set([x, y, z], i * 3)
+      wNorm.set([facing.normal[oldI * 3], facing.normal[oldI * 3 + 1], facing.normal[oldI * 3 + 2]], i * 3)
+      const [u, v] = projectSkirtUv(x, y, z)
+      wUv.set([u, v], i * 2)
+    }
+    facing.index = new Uint32Array(pipingTris)
+    parts.push({
+      ...facing,
+      name: 'Tail · skirt web',
+      n: wn,
+      pos: wPos,
+      normal: wNorm,
+      uv: wUv,
+      tile: skirtPart.tile,
+      index: new Uint32Array(webTris.map((v) => remap.get(v))),
+    })
+  }
+}
 const id = (name, value = 1) => [index[name], value]
+const boneWorldPos = Object.fromEntries(
+  bones.map((b) => [b.name, new Vector3(b.world[12], b.world[13], b.world[14])]),
+)
+function forearmTwistSplit(side, p, weight) {
+  const f = boneWorldPos['Forearm' + side],
+    h = boneWorldPos['Hand' + side]
+  if (!f || !h) return [id('Forearm' + side, weight)]
+  const axis = h.clone().sub(f)
+  const len = axis.length()
+  if (len < 1e-4) return [id('Forearm' + side, weight)]
+  const u = MathUtils.clamp(p.clone().sub(f).dot(axis) / (len * len), 0, 1)
+  if (u <= 0.12) return [id('Forearm' + side, weight)]
+  if (u < 0.36) {
+    const t = smooth(u, 0.12, 0.36)
+    return [id('Forearm' + side, weight * (1 - t)), id('Twist02' + side, weight * t)]
+  }
+  if (u < 0.68) {
+    const t = smooth(u, 0.36, 0.68)
+    return [id('Twist02' + side, weight * (1 - t)), id('Twist01' + side, weight * t)]
+  }
+  const cuff = smooth(u, 0.84, 1) * 0.15
+  return cuff > 0.005
+    ? [id('Twist01' + side, weight * (1 - cuff)), id('Hand' + side, weight * cuff)]
+    : [id('Twist01' + side, weight)]
+}
 function influences(o, i, p) {
   if (o.name === 'Whale · continuous flukes') {
     const s = Math.min(1, Math.floor(i / 96) / 100)
@@ -168,10 +315,20 @@ function influences(o, i, p) {
     return [id(lo ? 'Tail' + lo : 'Hips', 1 - w), id('Tail' + Math.min(4, lo + 1), w)]
   }
   if (o.name.includes('Shoe') && !o.skin) return [id('Foot' + o.name.at(-1))]
-  if (o.name === 'Tail · sewn facing') return [id('Hips')]
+  // Tail · sewn facing sits inside the Skirt slot and must share skirtWeights(p)
+  // so the lower border deforms seamlessly with SkirtBack* during Run instead of tearing.
   if (!o.joints || o.name.startsWith('Skirt')) return skirtWeights(p)
   const result = []
-  for (let j = i * 4; j < i * 4 + 4; j++) if (o.weights[j] > 0) result.push([o.joints[j], o.weights[j]])
+  for (let j = i * 4; j < i * 4 + 4; j++) {
+    if (o.weights[j] <= 0) continue
+    const jIdx = o.joints[j],
+      w = o.weights[j]
+    if (o.section === 'long' && (jIdx === index.ForearmL || jIdx === index.ForearmR)) {
+      result.push(...forearmTwistSplit(jIdx === index.ForearmL ? 'L' : 'R', p, w))
+    } else {
+      result.push([jIdx, w])
+    }
+  }
   if (o.part === 'back') {
     const v = 0.78 * smooth(-p.z, 0.115, 0.23) * (1 - smooth(p.y, 1.08, 1.37))
     for (const item of result) item[1] *= 1 - v

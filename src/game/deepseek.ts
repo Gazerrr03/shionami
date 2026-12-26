@@ -162,6 +162,8 @@ class AvatarRig {
     Object.assign(bones, sharedBones)
     this.bodyRig = new BodyRig(bones)
     bindFlukes(scene.getObjectByName('Tail') as SkinnedMesh)
+    const tailLine = scene.getObjectByName('Tail_|_Line') ?? scene.getObjectByName('Tail | Line')
+    if (tailLine) bindFlukes(tailLine as SkinnedMesh)
     this.hair = bindHair(bones)
     this.skirt = walkingSkirt(bones)
     this.support = garmentSupport(scene, bones.Chest)
