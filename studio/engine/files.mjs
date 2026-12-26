@@ -27,6 +27,8 @@ export const tools = {
   at: 'at "<视点链接>" · 按当前现场复核位置、海拔、坡度、朝向和试走 1 米的落点。',
   trace: 'trace [open|disabled|blocked] · 离线重跑 Agent 空间巡检蓝图链路。',
   runtime: 'runtime [summary|config|route|glass|motions|expressions|rig] · 只读读取 mate-console 管理的运行时能力（人设/记忆/技能/欲望、已脱敏路由、VR 玻璃、动作库、表情库与共享骨骼契约）。',
+  'motion-recall': 'motion-recall "<发言>" · 最小闭环实验：三级漏斗快环召回、4 槽位分配与慢环渐进披露 Schema/few-shots。',
+  'motion-craft': 'motion-craft <JSON|-> · 最小闭环实验：慢环 articulation 草稿体检、邻接耦合压限、Soft-Clamp 与草稿沉淀 (.work/engine/motions/)。',
   scope: '仓库正式资产只读。本机工作区路径 (.work/engine/) 包括 maps/、comments/、buildings/、drafts/，随手改随手删，不污染 Git。',
   paths: {
     'maps/<id>.json': '可生长的地图空间定义（地形 landforms/grading + 路网 roads + 地块 parcels + 构件 solids）',

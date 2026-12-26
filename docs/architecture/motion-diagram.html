@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>潮间 · 动作工具双环架构图</title>
+<style>
+  :root {
+    --bg: #f4f7f8;
+    --panel: rgba(255, 255, 255, 0.88);
+    --line: rgba(25, 42, 54, 0.14);
+    --ink: #182630;
+    --muted: #586975;
+    --fast: #0e7c86;
+    --fast-soft: rgba(14, 124, 134, 0.12);
+    --slow: #c46d1f;
+    --slow-soft: rgba(196, 109, 31, 0.12);
+    --blend: #4f5bd5;
+    --blend-soft: rgba(79, 91, 213, 0.12);
+    --store: #3a7d52;
+    --store-soft: rgba(58, 125, 82, 0.12);
+    --shadow: 0 12px 32px rgba(20, 35, 46, 0.08);
+  }
+  [data-theme="dark"] {
+    --bg: #0f1418;
+    --panel: rgba(23, 30, 36, 0.9);
+    --line: rgba(220, 232, 240, 0.14);
+    --ink: #edf3f7;
+    --muted: #98a9b6;
+    --fast: #38c0cc;
+    --fast-soft: rgba(56, 192, 204, 0.16);
+    --slow: #f0a152;
+    --slow-soft: rgba(240, 161, 82, 0.16);
+    --blend: #919bff;
+    --blend-soft: rgba(145, 155, 255, 0.16);
+    --store: #68c288;
+    --store-soft: rgba(104, 194, 136, 0.16);
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(12px);
+  }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: 0.2px; }
+  header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover { border-color: var(--fast); }
+  button.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+    padding: 16px 24px 32px;
+    max-width: 1460px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1024px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .canvas-wrap { padding: 12px; overflow-x: auto; }
+  svg { width: 100%; min-width: 820px; height: auto; display: block; }
+  .node { cursor: pointer; transition: opacity 0.2s ease, transform 0.2s ease; }
+  .node rect.box { transition: stroke-width 0.15s ease, filter 0.15s ease; }
+  .node:hover rect.box { stroke-width: 2.5; }
+  .node.selected rect.box { stroke-width: 3; filter: drop-shadow(0 0 8px rgba(14,124,134,0.35)); }
+  .dim { opacity: 0.22; }
+  .edge { fill: none; stroke-width: 2; transition: opacity 0.2s ease, stroke-width 0.2s ease; }
+  .edge.fast { stroke: var(--fast); }
+  .edge.slow { stroke: var(--slow); }
+  .edge.blend { stroke: var(--blend); }
+  .edge.store { stroke: var(--store); stroke-dasharray: 6 5; }
+  .edge.highlight { stroke-width: 3.2; }
+  .inspector { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+    width: fit-content;
+  }
+  .badge.fast { background: var(--fast-soft); color: var(--fast); }
+  .badge.slow { background: var(--slow-soft); color: var(--slow); }
+  .badge.blend { background: var(--blend-soft); color: var(--blend); }
+  .badge.store { background: var(--store-soft); color: var(--store); }
+  .inspector h2 { margin: 0; font-size: 16px; }
+  .inspector p { margin: 0; font-size: 13px; color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 74px 1fr; gap: 6px 10px; font-size: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-word; }
+  .subgrid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .panel-pad { padding: 16px; }
+  .panel-pad h3 { margin: 0 0 10px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .pill { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 11px; margin-right: 4px; background: var(--fast-soft); color: var(--fast); }
+  .pill.sec { background: var(--slow-soft); color: var(--slow); }
+  .pill.lock { background: rgba(180, 60, 60, 0.12); color: #c04646; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>潮间 · 动作工具双环架构图</h1>
+    <p>快环（肌肉记忆 + 4 槽位召回）× 慢环（实时编排 + 耦合随动 + 软修复）· 点击节点查看详情</p>
+  </div>
+  <div class="controls">
+    <button class="active" data-mode="all">总览</button>
+    <button data-mode="fast">场景 1：快环直达</button>
+    <button data-mode="hybrid">场景 2：跳查尔斯顿 + 甩尾</button>
+    <button data-mode="slow">场景 3：慢环现编 + 软修复</button>
+    <button id="themeBtn">深色</button>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <div class="canvas-wrap">
+      <svg viewBox="0 0 980 540" aria-label="动作双环架构图">
+        <defs>
+          <marker id="arr-fast" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fast)"/></marker>
+          <marker id="arr-slow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--slow)"/></marker>
+          <marker id="arr-blend" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--blend)"/></marker>
+          <marker id="arr-store" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--store)"/></marker>
+        </defs>
+
+        <!-- Zone backdrops -->
+        <rect x="20" y="16" width="940" height="122" rx="14" fill="var(--fast-soft)" opacity="0.5" stroke="var(--fast)" stroke-opacity="0.25" />
+        <text x="34" y="36" font-size="11" font-weight="700" fill="var(--fast)">快环 · 系统一（肌肉记忆 / 三级漏斗召回 / 槽位填空）</text>
+
+        <rect x="20" y="156" width="940" height="156" rx="14" fill="var(--slow-soft)" opacity="0.5" stroke="var(--slow)" stroke-opacity="0.25" />
+        <text x="34" y="176" font-size="11" font-weight="700" fill="var(--slow)">慢环 · 系统二（按缺失声部现编 / 与说话轨并行 / 软修复优先）</text>
+
+        <rect x="20" y="330" width="660" height="114" rx="14" fill="var(--blend-soft)" opacity="0.5" stroke="var(--blend)" stroke-opacity="0.25" />
+        <text x="34" y="350" font-size="11" font-weight="700" fill="var(--blend)">统一执行引擎 · 分层合成 / 仲裁 / 跨骨架适配</text>
+
+        <rect x="700" y="330" width="260" height="186" rx="14" fill="var(--store-soft)" opacity="0.5" stroke="var(--store)" stroke-opacity="0.25" />
+        <text x="714" y="350" font-size="11" font-weight="700" fill="var(--store)">资产沉淀闭环</text>
+
+        <!-- Edges -->
+        <path class="edge fast" data-modes="all fast hybrid slow" marker-end="url(#arr-fast)" d="M 178 88 L 214 88" />
+        <path class="edge fast" data-modes="all fast" marker-end="url(#arr-fast)" d="M 304 118 L 304 140 L 140 140 L 140 364" />
+        <path class="edge fast" data-modes="all hybrid slow" marker-end="url(#arr-fast)" d="M 394 88 L 432 88" />
+        <path class="edge fast" data-modes="all fast hybrid" marker-end="url(#arr-fast)" d="M 612 88 L 650 88" />
+        <path class="edge fast" data-modes="all fast hybrid" marker-end="url(#arr-fast)" d="M 760 118 L 760 140 L 340 140 L 340 364" />
+
+        <!-- Escalation from fast stage 2 to slow -->
+        <path class="edge slow" data-modes="all hybrid slow" marker-end="url(#arr-slow)" d="M 522 118 L 522 148 L 130 148 L 130 198" />
+
+        <!-- Slow chain -->
+        <path class="edge slow" data-modes="all hybrid slow" marker-end="url(#arr-slow)" d="M 228 242 L 266 242" />
+        <path class="edge slow" data-modes="all hybrid slow" marker-end="url(#arr-slow)" d="M 456 242 L 494 242" />
+        <path class="edge slow" data-modes="all slow" marker-end="url(#arr-slow)" d="M 588 282 C 588 304, 360 304, 360 282" />
+        <path class="edge slow" data-modes="all hybrid slow" marker-end="url(#arr-slow)" d="M 684 242 L 722 242" />
+        <path class="edge slow" data-modes="all hybrid slow" marker-end="url(#arr-slow)" d="M 810 282 L 810 318 L 450 318 L 450 364" />
+
+        <!-- Blend chain -->
+        <path class="edge blend" data-modes="all fast hybrid slow" marker-end="url(#arr-blend)" d="M 480 400 L 516 400" />
+        <path class="edge blend" data-modes="all fast hybrid slow" marker-end="url(#arr-blend)" d="M 330 436 L 330 472" />
+
+        <!-- Store feedback -->
+        <path class="edge store" data-modes="all slow hybrid" marker-end="url(#arr-store)" d="M 862 282 L 862 364" />
+        <path class="edge store" data-modes="all slow hybrid" marker-end="url(#arr-store)" d="M 830 426 L 830 450" />
+        <path class="edge store" data-modes="all fast hybrid slow" marker-end="url(#arr-store)" d="M 716 478 C 680 478, 690 202, 540 120" />
+
+        <!-- Nodes -->
+        <g class="node" data-id="input" data-modes="all fast hybrid slow">
+          <rect class="box" x="34" y="54" width="144" height="64" rx="10" fill="var(--panel)" stroke="var(--fast)" stroke-width="1.6"/>
+          <text x="106" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">输入感知</text>
+          <text x="106" y="99" text-anchor="middle" font-size="11" fill="var(--muted)">发言 / 触碰 / 状态</text>
+        </g>
+
+        <g class="node" data-id="funnel1" data-modes="all fast hybrid slow">
+          <rect class="box" x="214" y="54" width="180" height="64" rx="10" fill="var(--panel)" stroke="var(--fast)" stroke-width="1.6"/>
+          <text x="304" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">① 确定性命中 (0ms)</text>
+          <text x="304" y="99" text-anchor="middle" font-size="11" fill="var(--muted)">热区 / 口令 / 停止 / 状态</text>
+        </g>
+
+        <g class="node" data-id="funnel2" data-modes="all fast hybrid slow">
+          <rect class="box" x="432" y="54" width="180" height="64" rx="10" fill="var(--panel)" stroke="var(--fast)" stroke-width="1.6"/>
+          <text x="522" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">② 裁剪 + 标签召回</text>
+          <text x="522" y="99" text-anchor="middle" font-size="11" fill="var(--muted)">&lt;10ms · 槽位 Top 2~3</text>
+        </g>
+
+        <g class="node" data-id="slots" data-modes="all fast hybrid">
+          <rect class="box" x="650" y="54" width="220" height="64" rx="10" fill="var(--panel)" stroke="var(--fast)" stroke-width="1.6"/>
+          <text x="760" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">快环槽位填空</text>
+          <text x="760" y="99" text-anchor="middle" font-size="11" fill="var(--muted)">base + upper + head + accent</text>
+        </g>
+
+        <!-- Slow nodes -->
+        <g class="node" data-id="slowprep" data-modes="all hybrid slow">
+          <rect class="box" x="34" y="198" width="194" height="84" rx="10" fill="var(--panel)" stroke="var(--slow)" stroke-width="1.6"/>
+          <text x="131" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">② 渐进披露组装</text>
+          <text x="131" y="246" text-anchor="middle" font-size="11" fill="var(--muted)">2~3 个同类 few-shots</text>
+          <text x="131" y="264" text-anchor="middle" font-size="11" fill="var(--muted)">仅展开主声部 + 耦合随动</text>
+        </g>
+
+        <g class="node" data-id="compose" data-modes="all hybrid slow">
+          <rect class="box" x="266" y="198" width="190" height="84" rx="10" fill="var(--panel)" stroke="var(--slow)" stroke-width="1.6"/>
+          <text x="361" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">③ 一次性总谱生成</text>
+          <text x="361" y="246" text-anchor="middle" font-size="11" fill="var(--muted)">专用小 Prompt (≤200 tok)</text>
+          <text x="361" y="264" text-anchor="middle" font-size="11" fill="var(--muted)">与说话轨并行运行</text>
+        </g>
+
+        <g class="node" data-id="validator" data-modes="all hybrid slow">
+          <rect class="box" x="494" y="198" width="190" height="84" rx="10" fill="var(--panel)" stroke="var(--slow)" stroke-width="1.6"/>
+          <text x="589" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">④ 体检与软修复</text>
+          <text x="589" y="246" text-anchor="middle" font-size="11" fill="var(--muted)">Clamp 限位 / 随动 ≤30%</text>
+          <text x="589" y="264" text-anchor="middle" font-size="11" fill="var(--muted)">硬冲突才重试 ≤1 次</text>
+        </g>
+
+        <g class="node" data-id="fadein" data-modes="all hybrid slow">
+          <rect class="box" x="722" y="198" width="218" height="84" rx="10" fill="var(--panel)" stroke="var(--slow)" stroke-width="1.6"/>
+          <text x="831" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">⑤ 淡入执行 / 兜底</text>
+          <text x="831" y="246" text-anchor="middle" font-size="11" fill="var(--muted)">0.2~0.3s 混合不瞬跳</text>
+          <text x="831" y="264" text-anchor="middle" font-size="11" fill="var(--muted)">失败则退回快环保底</text>
+        </g>
+
+        <!-- Blend & Rig nodes -->
+        <g class="node" data-id="stack" data-modes="all fast hybrid slow">
+          <rect class="box" x="44" y="364" width="436" height="72" rx="10" fill="var(--panel)" stroke="var(--blend)" stroke-width="1.6"/>
+          <text x="262" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">合成与仲裁栈（PartArbitration）</text>
+          <text x="262" y="414" text-anchor="middle" font-size="11" fill="var(--muted)">L0 base → L2 articulation → L1 goal/IK → Reflex (呼吸/眨眼/弹簧/视线)</text>
+        </g>
+
+        <g class="node" data-id="rig" data-modes="all fast hybrid slow">
+          <rect class="box" x="516" y="364" width="148" height="72" rx="10" fill="var(--panel)" stroke="var(--blend)" stroke-width="1.6"/>
+          <text x="590" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">BodyProfile</text>
+          <text x="590" y="414" text-anchor="middle" font-size="11" fill="var(--muted)">骨架适配器 + 降级</text>
+        </g>
+
+        <g class="node" data-id="voice" data-modes="all fast hybrid slow">
+          <rect class="box" x="150" y="472" width="360" height="44" rx="10" fill="var(--panel)" stroke="var(--line)" stroke-width="1.5"/>
+          <text x="330" y="499" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">并行说话轨（TTS + 口型 + 字幕）与统一取消信号</text>
+        </g>
+
+        <!-- Store nodes -->
+        <g class="node" data-id="drafts" data-modes="all slow hybrid">
+          <rect class="box" x="716" y="364" width="228" height="62" rx="10" fill="var(--panel)" stroke="var(--store)" stroke-width="1.6"/>
+          <text x="830" y="390" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">候选草稿池</text>
+          <text x="830" y="409" text-anchor="middle" font-size="11" fill="var(--muted)">.work/engine/motions/</text>
+        </g>
+
+        <g class="node" data-id="library" data-modes="all fast hybrid slow">
+          <rect class="box" x="716" y="450" width="228" height="54" rx="10" fill="var(--panel)" stroke="var(--store)" stroke-width="1.6"/>
+          <text x="830" y="474" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">快环正式动作库</text>
+          <text x="830" y="492" text-anchor="middle" font-size="11" fill="var(--muted)">public/motions.json</text>
+        </g>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--fast)"></i>快环数据流</span>
+      <span><i class="dot" style="background:var(--slow)"></i>慢环现编与软修复</span>
+      <span><i class="dot" style="background:var(--blend)"></i>统一合成与跨骨架</span>
+      <span><i class="dot" style="background:var(--store)"></i>异步沉淀回流（虚线）</span>
+    </div>
+  </section>
+
+  <aside class="card inspector" id="inspector">
+    <span class="badge fast" id="insBadge">架构说明</span>
+    <h2 id="insTitle">点击任意节点查看详情</h2>
+    <p id="insDesc">左侧顶部按钮可高亮「快环直达」「跳查尔斯顿 + 甩尾（混合）」「慢环现编 + 软修复」三条典型路径。</p>
+    <dl class="kv" id="insKv">
+      <dt>设计文档</dt><dd>docs/architecture/motion.md</dd>
+      <dt>最小原型</dt><dd>studio/engine/motion-loop.mjs</dd>
+      <dt>关键原则</dt><dd>不按关节拆 tool call；软修复优先于重试</dd>
+    </dl>
+  </aside>
+
+  <section class="subgrid">
+    <div class="card panel-pad">
+      <h3>4 槽位叠加与互斥规则</h3>
+      <table>
+        <thead><tr><th>槽位</th><th>负责部位</th><th>规则</th><th>示例</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">base</span></td><td>全身底盘 / 步态</td><td>同槽互斥</td><td>idle, dance, kick, run</td></tr>
+          <tr><td><span class="pill">upper</span></td><td>双臂 / 上身互动</td><td>叠在 base 上</td><td>挥手, 画心, 击掌, 拥抱</td></tr>
+          <tr><td><span class="pill">head</span></td><td>头颈 / 表情小动作</td><td>叠在 base+upper 上</td><td>点头, 摇头, 歪头, wink</td></tr>
+          <tr><td><span class="pill">accent</span></td><td>角色特色副件</td><td>叠在任意组合上</td><td>甩尾, 耳鳍微颤, 呆毛</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card panel-pad">
+      <h3>邻接耦合表（自然随动预算）</h3>
+      <table>
+        <thead><tr><th>主声部 (100%)</th><th>允许的显式随动 (≤30%)</th><th>锁定保护</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill">tail</span></td><td><span class="pill sec">torso</span><span class="pill sec">fin</span></td><td><span class="pill lock">leg</span></td></tr>
+          <tr><td><span class="pill">head</span></td><td><span class="pill sec">torso</span><span class="pill sec">fin</span><span class="pill sec">curl</span></td><td><span class="pill lock">leg</span></td></tr>
+          <tr><td><span class="pill">upper</span></td><td><span class="pill sec">torso</span><span class="pill sec">head</span></td><td><span class="pill lock">leg</span></td></tr>
+          <tr><td><span class="pill">torso</span></td><td><span class="pill sec">head</span><span class="pill sec">tail</span><span class="pill sec">fin</span></td><td><span class="pill lock">leg</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+const info = {
+  input: {
+    tag: 'fast', label: '入口感知', title: '输入感知',
+    desc: '汇总玩家自然语言、触碰热区事件、当前身体姿势（站/坐/走）、距离、成人/触碰开关与上次动作状态。',
+    kv: [['延迟', '0 ms'], ['来源', '麦克风/字幕/触碰'], ['相关代码', 'src/game/contact.ts']],
+  },
+  funnel1: {
+    tag: 'fast', label: '快环 · 第一级', title: '确定性命中 (0ms)',
+    desc: '绕过 LLM，直接响应摸头/拍尾等热区、明确口令（停、抱抱我、击掌）与状态事件（入睡/惊醒）。',
+    kv: [['延迟', '0 ms'], ['命中后', '直接送入合成栈'], ['相关代码', 'src/game/motion.mjs']],
+  },
+  funnel2: {
+    tag: 'fast', label: '快环 · 第二级', title: '硬过滤 + 轻量标签召回',
+    desc: '先按姿势、权限、角色部件做硬裁剪，再用关键词/tags 与冷却惩罚为 4 个槽位各取 Top 2~3 候选。未命中的槽位标记 escalate 并交给慢环。',
+    kv: [['延迟', '< 10 ms'], ['原型命令', 'motion-recall "<文本>"'], ['相关代码', 'studio/engine/motion-loop.mjs']],
+  },
+  slots: {
+    tag: 'fast', label: '快环 · 输出', title: '快环槽位填空',
+    desc: '对话模型只需做不到 10 项的选择题，按 base / upper / head / accent 组合原子动作，允许全部留空（安静聊天）。',
+    kv: [['组合方式', '跨槽位叠加 / 同槽位互斥'], ['混合例', 'base=dance + accent=待慢环编尾']],
+  },
+  slowprep: {
+    tag: 'slow', label: '慢环 · 步骤 2', title: '渐进披露组装',
+    desc: '只针对缺失的声部，从动作库捞出 2~3 个同类 few-shot，并依据邻接耦合表只展开「主声部 + 允许随动声部」的解剖学通道表。',
+    kv: [['折叠内容', '默认隐藏手指骨与无关骨骼'], ['预算规则', '随动幅度 ≤ 30% + 50~150ms 延迟']],
+  },
+  compose: {
+    tag: 'slow', label: '慢环 · 步骤 3', title: '一次性总谱生成',
+    desc: '用专用小 Prompt 一次 tool call 输出完整 L2 articulation JSON，不拆成“每关节一个 tool call”，也不与说话轨互相阻塞。',
+    kv: [['目标输出', '≤ 200 tokens JSON'], ['并行策略', '与首句 TTS / 眼神并行']],
+  },
+  validator: {
+    tag: 'slow', label: '慢环 · 步骤 4', title: '本地体检与软修复',
+    desc: '优先本地 Soft-Clamp：超限角度直接夹紧、随动幅度过高自动压回 30%、未耦合声部（如晃尾巴时乱动腿）剔除并告警。只有严重结构冲突才重试 ≤ 1 次。',
+    kv: [['原型命令', 'motion-craft \'<JSON>\''], ['输出状态', 'pass / soft-repaired / retry / fallback']],
+  },
+  fadein: {
+    tag: 'slow', label: '慢环 · 步骤 5', title: '淡入执行 / 保底回退',
+    desc: '通过或软修复后的动作以 0.2~0.3s 曲线平滑淡入当前底盘；如果硬冲突重试仍失败，则无缝退回快环保底动作。',
+    kv: [['过渡', '0.2~0.3s smoothstep'], ['可打断', '随时保留淡出预算']],
+  },
+  stack: {
+    tag: 'blend', label: '执行引擎', title: '合成与仲裁栈',
+    desc: '固定叠加顺序：L0 base → L2 articulation → L1 goal/IK → Reflex（呼吸、眨眼、发束裙摆弹簧、视线锁定）。',
+    kv: [['相关代码', 'src/game/part-arbitration.ts'], ['相关代码', 'src/game/fit.ts']],
+  },
+  rig: {
+    tag: 'blend', label: '跨骨架层', title: 'BodyProfile 骨架适配器',
+    desc: '将解剖学语义通道（如 tailYaw、nod、L.swing）映射到具体角色的骨骼与轴向；missing optional 部件自动降级。',
+    kv: [['相关代码', 'src/game/body-profile.ts'], ['相关代码', 'src/game/body-rig.ts']],
+  },
+  voice: {
+    tag: 'blend', label: '并行轨', title: '说话轨与取消信号',
+    desc: 'TTS 播放、口型驱动与字幕流与动作轨并行，共享同一个中止/打断信号（如按 B 或说「停」）。',
+    kv: [['原则', '说话不等动画收尾，动画不等整段台词']],
+  },
+  drafts: {
+    tag: 'store', label: '候选池', title: '候选草稿池',
+    desc: '慢环现编且通过体检的动作异步写入 .work/engine/motions/，不污染正式库与 Git。',
+    kv: [['存储路径', '.work/engine/motions/<id>.json'], ['晋升方式', '人或验收流程确认后发布']],
+  },
+  library: {
+    tag: 'store', label: '正式库', title: '快环正式动作库',
+    desc: '同时扮演两个角色：① 快环直接点播的常用原子动作库；② 慢环编排新动作时的高质量 few-shot 样本源。',
+    kv: [['存储路径', 'public/motions.json'], ['当前规模', '4 段 clip + 27 个程序动作']],
+  },
+}
+
+const nodes = [...document.querySelectorAll('.node')]
+const edges = [...document.querySelectorAll('.edge')]
+const buttons = [...document.querySelectorAll('button[data-mode]')]
+
+function setMode(mode) {
+  buttons.forEach(b => b.classList.toggle('active', b.dataset.mode === mode))
+  nodes.forEach(n => n.classList.toggle('dim', mode !== 'all' && !n.dataset.modes.split(' ').includes(mode)))
+  edges.forEach(e => {
+    const on = mode === 'all' || e.dataset.modes.split(' ').includes(mode)
+    e.classList.toggle('dim', !on)
+    e.classList.toggle('highlight', mode !== 'all' && on)
+  })
+}
+
+buttons.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)))
+
+nodes.forEach(n => {
+  n.addEventListener('click', () => {
+    nodes.forEach(x => x.classList.remove('selected'))
+    n.classList.add('selected')
+    const d = info[n.dataset.id]
+    if (!d) return
+    const badge = document.getElementById('insBadge')
+    badge.className = 'badge ' + d.tag
+    badge.textContent = d.label
+    document.getElementById('insTitle').textContent = d.title
+    document.getElementById('insDesc').textContent = d.desc
+    const kv = document.getElementById('insKv')
+    kv.innerHTML = d.kv.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')
+  })
+})
+
+const themeBtn = document.getElementById('themeBtn')
+themeBtn.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
+  document.documentElement.dataset.theme = next
+  themeBtn.textContent = next === 'dark' ? '浅色' : '深色'
+})
+</script>
+</body>
+</html>

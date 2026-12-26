@@ -1071,6 +1071,8 @@ async function openAsset(assetId, startParam = null) {
       if (signal.aborted) return
       loading.remove()
       modelController = await modelView(vpHost, file, signal)
+      if (signal.aborted) return
+      renderInspector()
       $('#cursorReadout').textContent = `${asset.title} · ${asset.subtitle}`
     } else if (asset.category === 'texture') {
       const stage = el(vpHost, 'div', null, 'mediaStage')

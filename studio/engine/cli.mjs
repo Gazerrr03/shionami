@@ -234,6 +234,17 @@ export function run(engine, [cmd = 'tools', arg, ...rest]) {
       return checkRoute(mapData(engine), { closed: arg === 'public' })
     case 'trace': return import('./playground.mjs').then(({ simulate }) => simulate(traceTarget(engine), arg))
     case 'runtime': return engine.runtime.inspect(arg || 'summary')
+    case 'motion-recall': {
+      if (!arg) fail('请提供玩家发言文本，例如 motion-recall "一边跳查尔斯顿一边打节拍甩尾巴"')
+      const root = fileURLToPath(new URL('../../', import.meta.url))
+      return import('./motion-loop.mjs').then(({ recallMotion }) => recallMotion(root, arg))
+    }
+    case 'motion-craft': {
+      if (!arg) fail('请提供 articulation 草稿 JSON 或 "-" 从标准输入读取')
+      const root = fileURLToPath(new URL('../../', import.meta.url))
+      const raw = JSON.parse(arg === '-' ? readFileSync(0, 'utf8') : arg)
+      return import('./motion-loop.mjs').then(({ craftMotion }) => craftMotion(root, raw))
+    }
     case 'list': return engine.catalog()
       .filter(f => !arg || JSON.stringify([f.path, f.title, f.value]).toLowerCase().includes(arg.toLowerCase()))
       .map(({ value, ...meta }) => meta)
