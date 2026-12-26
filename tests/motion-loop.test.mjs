@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { craftMotion, recallMotion } from '../studio/engine/motion-loop.mjs'
+import { compareMotions, craftMotion, deleteDraftMotion, listDraftMotions, recallMotion } from '../studio/engine/motion-loop.mjs'
 
 const repoRoot = fileURLToPath(new URL('../', import.meta.url))
 
@@ -77,4 +77,50 @@ test('motion-craft asks for retry on duplicate channel conflict and falls back o
   }
   assert.equal(craftMotion(repoRoot, draft, { save: false, retryCount: 0 }).status, 'retry')
   assert.equal(craftMotion(repoRoot, draft, { save: false, retryCount: 1 }).status, 'fallback')
+})
+
+test('playground draft pool lists, deletes safely and compares A/B model outputs', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'shionami-pg-drafts-'))
+  try {
+    mkdirSync(join(tmp, 'public'), { recursive: true })
+    writeFileSync(join(tmp, 'public/motions.json'), readFileSync(join(repoRoot, 'public/motions.json')))
+
+    const saved = craftMotion(tmp, {
+      id: 'tail_compare_a',
+      name: '甩尾 A',
+      primary: 'tail',
+      seconds: 2.0,
+      tracks: [
+        { group: 'tail', role: 'primary', channel: 'tailYaw', value: 25, envelope: [0, 0.2, 0.8, 1] },
+        { group: 'torso', role: 'secondary', channel: 'sway', value: 5, delayMs: 80, envelope: [0, 0.2, 0.8, 1] },
+      ],
+    })
+    assert.equal(saved.status, 'pass')
+    assert.equal(listDraftMotions(tmp).length, 1)
+    assert.equal(listDraftMotions(tmp)[0].id, 'tail_compare_a')
+
+    const cmp = compareMotions(tmp, saved.motion, {
+      id: 'tail_compare_b',
+      name: '甩尾 B',
+      primary: 'tail',
+      seconds: 2.0,
+      tracks: [
+        { group: 'tail', role: 'primary', channel: 'tailYaw', value: 90, envelope: [0, 0.2, 0.8, 1] },
+        { group: 'fin', role: 'secondary', channel: 'fin', value: 6, delayMs: 100, envelope: [0, 0.2, 0.8, 1] },
+      ],
+    })
+    assert.equal(cmp.a.status, 'pass')
+    assert.equal(cmp.b.status, 'soft-repaired')
+    assert.equal(cmp.diff.statusChanged, true)
+    assert.deepEqual(cmp.diff.onlyA, ['torso.sway'])
+    assert.deepEqual(cmp.diff.onlyB, ['fin.fin'])
+    assert.equal(cmp.diff.valueDiffs.length, 1)
+
+    assert.throws(() => deleteDraftMotion(tmp, '../evil'), /无效的草稿 id/)
+    const del = deleteDraftMotion(tmp, 'tail_compare_a')
+    assert.equal(del.deleted, 'tail_compare_a')
+    assert.equal(listDraftMotions(tmp).length, 0)
+  } finally {
+    rmSync(tmp, { recursive: true, force: true })
+  }
 })

@@ -1,6 +1,7 @@
 import { renderPcgBlueprint, renderRuntimeBlueprint, renderTraceBlueprint } from './blueprint.mjs'
 import { icon } from './icons.mjs'
 import { createLayoutManager, LAYOUT_PRESETS } from './layout.mjs'
+import { createPlaygroundController } from './playground-view.mjs'
 
 const $ = sel => document.querySelector(sel)
 function el(parent, tag, text, cls) {
@@ -19,9 +20,14 @@ function iconButton(parent, icoName, label, cls = 'pill-btn', size = 13) {
 }
 
 // Workbench state
+const WB_MODE_KEY = 'shionami.engine.mode.v1'
+let workbenchMode = 'viewer' // 'explorer' | 'viewer' | 'playground'
 let catalog = []
 let assets = []
 let comments = []
+let explorerCategory = 'all'
+let explorerQuery = ''
+let playgroundCtrl = null
 let openTabIds = []
 let activeAssetId = null
 let activeDock = 'project'
@@ -76,6 +82,7 @@ const layout = createLayoutManager({
   },
   onThemeChange(theme) {
     modelController?.syncTheme?.(theme)
+    playgroundCtrl?.syncTheme?.(theme)
   },
 })
 
@@ -1148,7 +1155,20 @@ async function syncWorkspace(initial = false) {
       const [hashPath, startParam] = hash.split('@')
       const target = assets.find(a => a.id === hashPath) ?? assets.find(a => a.id === 'maps/blank-terrain.json') ?? assets[0]
       if (target) await openAsset(target.id, startParam)
+      let startMode = 'viewer'
+      if (hashPath === 'playground') startMode = 'playground'
+      else if (hashPath === 'explorer') startMode = 'explorer'
+      else if (!hashPath) {
+        try {
+          const saved = localStorage.getItem(WB_MODE_KEY)
+          if (['explorer', 'viewer', 'playground'].includes(saved)) startMode = saved
+        } catch { /* ignore */ }
+      }
+      await setWorkbenchMode(startMode)
     } else {
+      if (workbenchMode === 'explorer' && !document.activeElement?.closest('#explorerView input')) {
+        renderExplorer()
+      }
       const current = assets.find(a => a.id === activeAssetId)
       if (current) {
         if (activeAssetStamp && !activeAssetStamp.startsWith(`${current.id}|${current.revision ?? ''}|${current.modelRevision ?? ''}|`)) {
@@ -1168,7 +1188,150 @@ async function syncWorkspace(initial = false) {
   }
 }
 
+// Top-level 3-pillar mode switcher: 文件管理器 | 阅览器 | Playground
+function renderExplorer() {
+  const root = $('#explorerView')
+  root.replaceChildren()
+
+  const rail = el(root, 'aside', null, 'panel glass-panel explorerRail')
+  const railHead = el(rail, 'div', null, 'panelHeader')
+  el(railHead, 'span', '文件管理器', 'panelTitle')
+  el(railHead, 'small', `${assets.length} 项`)
+  const railBody = el(rail, 'div', null, 'panelBody')
+  const cats = [
+    ['all', 'layers', '全部内容', assets.length],
+    ['map', 'map', '地图空间', assets.filter(a => a.category === 'map').length],
+    ['model', 'cube', '3D 模型', assets.filter(a => a.category === 'model').length],
+    ['texture', 'image', '图形贴图', assets.filter(a => a.category === 'texture').length],
+    ['audio', 'audio', '音频', assets.filter(a => a.category === 'audio').length],
+    ['blueprint', 'nodes', '蓝图', assets.filter(a => a.category === 'blueprint').length],
+  ]
+  for (const [cid, ico, label, count] of cats) {
+    const b = el(railBody, 'button', null, 'explorerCatBtn' + (explorerCategory === cid ? ' active' : ''))
+    b.type = 'button'
+    b.append(icon(ico, 14))
+    el(b, 'span', label)
+    el(b, 'small', String(count))
+    b.onclick = () => { explorerCategory = cid; renderExplorer() }
+  }
+
+  const main = el(root, 'main', null, 'panel glass-panel explorerMain')
+  const bar = el(main, 'div', null, 'viewportHeader')
+  el(bar, 'b', cats.find(c => c[0] === explorerCategory)?.[2] || '全部内容')
+  const tools = el(bar, 'div', null, 'contextTools')
+  const searchWrap = el(tools, 'label', null, 'searchField')
+  searchWrap.append(icon('search', 12))
+  const searchInput = el(searchWrap, 'input')
+  searchInput.type = 'search'
+  searchInput.value = explorerQuery
+  searchInput.placeholder = '筛选地图、模型、贴图、音频或蓝图…'
+  searchInput.oninput = () => { explorerQuery = searchInput.value; renderExplorerGrid(grid) }
+
+  const goPgBtn = iconButton(tools, 'flask', '打开 Playground', 'pill-btn', 12)
+  goPgBtn.onclick = () => setWorkbenchMode('playground')
+
+  const grid = el(main, 'div', null, 'explorerGrid')
+  renderExplorerGrid(grid)
+}
+
+function renderExplorerGrid(grid) {
+  grid.replaceChildren()
+  const q = explorerQuery.trim().toLowerCase()
+  const assetItems = assets.filter(a =>
+    (explorerCategory === 'all' || a.category === explorerCategory) &&
+    (!q || JSON.stringify([a.title, a.subtitle, a.category, a.id]).toLowerCase().includes(q))
+  )
+
+  if (!assetItems.length) {
+    el(grid, 'div', '没有匹配的内容', 'emptyHint')
+    return
+  }
+
+  for (const item of assetItems) {
+    const card = el(grid, 'div', null, 'explorerCard' + (item.id === activeAssetId ? ' active' : ''))
+    const thumb = el(card, 'div', null, 'explorerThumb')
+    if (item.category === 'texture' && item.mediaUrl) {
+      const im = el(thumb, 'img')
+      im.src = item.mediaUrl
+      im.alt = item.title
+    } else {
+      thumb.append(icon(CAT_ICONS[item.category] || 'cube', 22))
+    }
+    const meta = el(card, 'div', null, 'explorerMeta')
+    el(meta, 'b', item.title)
+    el(meta, 'small', item.subtitle)
+    const acts = el(card, 'div', null, 'explorerActs')
+    const viewBtn = iconButton(acts, 'eye', '阅览', 'pill-btn', 11)
+    viewBtn.onclick = e => {
+      e.stopPropagation()
+      setWorkbenchMode('viewer')
+      openAsset(item.id)
+    }
+    if (item.category === 'model' && item.clips?.length) {
+      const pgBtn = iconButton(acts, 'flask', '试演', 'pill-btn', 11)
+      pgBtn.onclick = e => {
+        e.stopPropagation()
+        setWorkbenchMode('playground', { targetMode: 'preview' })
+      }
+    }
+    card.onclick = () => {
+      setWorkbenchMode('viewer')
+      openAsset(item.id)
+    }
+  }
+}
+
+async function setWorkbenchMode(mode, pgOptions = {}) {
+  const next = ['explorer', 'viewer', 'playground'].includes(mode) ? mode : 'viewer'
+  workbenchMode = next
+  document.body.dataset.wbMode = next
+  try { localStorage.setItem(WB_MODE_KEY, next) } catch { /* ignore */ }
+
+  for (const btn of document.querySelectorAll('[data-wb-mode]')) {
+    btn.classList.toggle('active', btn.dataset.wbMode === next)
+  }
+
+  const explorerEl = $('#explorerView')
+  const pgEl = $('#playgroundView')
+  explorerEl.hidden = next !== 'explorer'
+  pgEl.hidden = next !== 'playground'
+
+  if (next === 'explorer') {
+    playgroundCtrl?.destroy?.()
+    playgroundCtrl = null
+    renderExplorer()
+  } else if (next === 'playground') {
+    if (!playgroundCtrl) {
+      playgroundCtrl = createPlaygroundController(pgEl, {
+        api,
+        getCharacterModels: () => {
+          const allModels = catalog.filter(f => f.kind === 'model' && !f.error)
+          const chars = allModels.filter(f => (f.value?.bones ?? 0) > 0 || (f.value?.clips?.length ?? 0) > 0)
+          return chars.length ? chars : allModels
+        },
+      })
+    }
+    await playgroundCtrl.open(pgOptions)
+  } else {
+    playgroundCtrl?.destroy?.()
+    playgroundCtrl = null
+    renderToolbar()
+  }
+  $('#copyViewBtn').onclick = async () => {
+    const link = next === 'playground' ? '#playground'
+      : next === 'explorer' ? '#explorer'
+        : (mapController ? mapController.currentViewpointLink() : ('#' + (activeAssetId ?? '')))
+    const full = location.origin + '/' + link
+    await navigator.clipboard.writeText(full).catch(() => {})
+    $('#copyViewBtn').textContent = '已复制'
+    setTimeout(() => { $('#copyViewBtn').textContent = '复制视点' }, 1400)
+  }
+}
+
 // Dock & Toolbar bindings
+for (const btn of document.querySelectorAll('[data-wb-mode]')) {
+  btn.onclick = () => setWorkbenchMode(btn.dataset.wbMode)
+}
 for (const btn of document.querySelectorAll('[data-dock]')) {
   btn.onclick = () => { activeDock = btn.dataset.dock; renderDock() }
 }

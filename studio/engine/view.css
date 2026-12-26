@@ -1104,3 +1104,476 @@ dialog::backdrop {
 .lightboxModal { max-width: 92vw; max-height: 90dvh; padding: 12px; }
 .lightboxHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .lightboxModal img { display: block; max-width: 88vw; max-height: 78dvh; object-fit: contain; border-radius: 8px; }
+
+/* ==========================================================================
+   Top-Level 3-Pillar Architecture: 文件管理器 | 阅览器 | Playground
+   ========================================================================== */
+.primaryModes {
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+.primaryModes button {
+  padding: 0 11px;
+  gap: 5px;
+  font-weight: 560;
+}
+body[data-wb-mode="explorer"],
+body[data-wb-mode="playground"] {
+  grid-template-rows: 42px minmax(0, 1fr) !important;
+}
+body[data-wb-mode="explorer"] :is(#workbench, #splitBottom, #bottomPane, .panelToggles, .layoutMenuWrap, #assetTabs),
+body[data-wb-mode="playground"] :is(#workbench, #splitBottom, #bottomPane, .panelToggles, .layoutMenuWrap, #assetTabs) {
+  display: none !important;
+}
+body[data-wb-mode="explorer"] #resetMapBtn,
+body[data-wb-mode="playground"] #resetMapBtn { display: none !important; }
+
+/* Explorer (文件管理器) */
+.explorerView {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+  min-width: 0;
+}
+.explorerCatBtn {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 7px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: left;
+}
+.explorerCatBtn small { margin-left: auto; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.explorerCatBtn:hover { background: var(--control-hover); color: var(--text); }
+.explorerCatBtn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.explorerMain { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.explorerGrid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+  align-content: start;
+  gap: 10px;
+}
+.explorerCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 12px;
+  background: var(--glass-bg-elevated);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-specular);
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.explorerCard:hover { border-color: var(--accent); transform: translateY(-1px); }
+.explorerCard.active { border-color: var(--accent); background: var(--accent-soft); }
+.explorerCard.draft { border-style: dashed; }
+.explorerThumb {
+  height: 82px;
+  border-radius: 9px;
+  background: var(--seg-track);
+  border: 1px solid var(--glass-border);
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  overflow: hidden;
+}
+.explorerThumb img { width: 100%; height: 100%; object-fit: cover; }
+.explorerMeta b { display: block; font-size: 12.5px; font-weight: 620; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explorerMeta small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.explorerActs { display: flex; gap: 6px; margin-top: auto; }
+
+/* Playground (离线试验场：可收起左侧模块栏 + 响应式 Web 布局) */
+.playgroundView { min-height: 0; min-width: 0; display: flex; }
+.pgLayout {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 204px minmax(0, 1fr);
+  gap: var(--gap);
+  position: relative;
+}
+.pgLayout.pg-sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pgLayout.pg-sidebar-collapsed .pgModRail { display: none; }
+
+.pgModRail { display: flex; flex-direction: column; min-height: 0; }
+.pgModList { padding: 8px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.pgModBtn {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 8px 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: var(--text-secondary);
+}
+.pgModBtn:hover { background: var(--control-hover); color: var(--text); }
+.pgModBtn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pgModMeta { min-width: 0; }
+.pgModMeta b { display: block; font-size: 12px; font-weight: 620; color: inherit; }
+.pgModMeta small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 1px; line-height: 1.3; }
+
+.pgPresetBtn {
+  width: 100%;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-elevated);
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: left;
+  margin-bottom: 4px;
+  display: block;
+}
+.pgPresetBtn:hover { border-color: var(--accent); }
+.pgPresetBtn b { display: block; font-size: 11px; font-weight: 580; color: var(--text); }
+.pgPresetBtn small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 1px; white-space: normal; line-height: 1.3; }
+
+.pgMainArea { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.pgExpandSlot { position: absolute; top: 8px; left: 8px; z-index: 20; pointer-events: none; }
+.pgExpandBtn { pointer-events: auto; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.pgModuleContent { flex: 1; min-width: 0; min-height: 0; display: flex; }
+
+.pgModWrap {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.pgSubBar {
+  min-height: 40px;
+  height: auto;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  gap: 8px;
+  overflow: visible;
+}
+.pgLayout.pg-sidebar-collapsed .pgSubBar,
+.pgLayout.pg-sidebar-collapsed .bpToolbar { padding-left: 78px; }
+.pgTopRight { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.pgSubtleInline { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.pgMiniSelect { height: 26px; font-size: 11.5px; border-radius: var(--radius-pill); padding: 0 8px; }
+
+.pgModuleToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--seg-track);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 560;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pgModuleToggle input { margin: 0; accent-color: var(--accent); }
+.pgModuleToggle.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+.pgGrid { flex: 1; min-height: 0; min-width: 0; display: grid; gap: var(--gap); }
+.pgPreviewGrid { grid-template-columns: minmax(196px, 232px) minmax(0, 1fr) minmax(240px, 290px); }
+.pgRecallGrid { grid-template-columns: minmax(0, 1fr) minmax(280px, 348px); }
+.pgCraftGrid { grid-template-columns: minmax(0, 1fr) minmax(256px, 308px); }
+
+.pgPane { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.pgScrollList { padding: 8px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.pgLibItem {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  padding: 6px 8px;
+  text-align: left;
+  display: block;
+  margin-bottom: 2px;
+}
+.pgLibItem:hover { background: var(--control-hover); }
+.pgLibItem.active { background: var(--accent-soft); border-color: var(--accent); }
+.pgLibItem b { display: block; font-size: 11.5px; font-weight: 580; color: var(--text); }
+.pgLibItem small { display: block; font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+.pgStagePane { display: flex; flex-direction: column; min-height: 0; }
+.pgViewportStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  background: var(--model-bg);
+  overflow: hidden;
+}
+.pgStageHost { position: absolute; inset: 0; }
+.pgStageLoading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 12px; color: var(--text-muted); background: var(--model-bg);
+}
+
+.pgModelSelectWrap {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 8px 0 9px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hud);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--text);
+}
+.pgModelSelect {
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  font-size: 11.5px;
+  font-weight: 580;
+  color: var(--text);
+  max-width: 175px;
+}
+.pgModelSelect:focus-visible { outline: none; }
+
+.pgCamPills {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 6;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.pgViewportHud {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.pgHudBtns { display: flex; gap: 5px; pointer-events: auto; flex-shrink: 0; }
+.pgHudBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hud);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 540;
+  color: var(--text);
+}
+.pgTelemetryPill {
+  font-size: 11px;
+  font-weight: 550;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-hud);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Recall prompt composer — compact single-scroll suggestions so 3D viewport stays dominant */
+.pgPromptArea {
+  flex-shrink: 0;
+  padding: 9px 12px 11px;
+  border-top: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pgSuggestions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.pgSuggestions::-webkit-scrollbar { display: none; }
+.pgSuggestChip {
+  flex-shrink: 0;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-elevated);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+.pgSuggestChip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.pgDialogForm { display: flex; gap: 7px; align-items: center; }
+.pgTextInput {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  padding: 0 14px;
+  background: var(--glass-bg-elevated);
+  font-size: 12.5px;
+}
+
+/* Craft center layout: flexible stage + compact curves + scrollable JSON editors */
+.pgCraftCenter { display: flex; flex-direction: column; min-height: 0; }
+.pgCraftCenter .pgViewportStage { flex: 1 1 50%; min-height: 190px; }
+.pgCurveWrap {
+  flex: 0 0 auto;
+  padding: 6px 10px 4px;
+  border-top: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+  background: var(--glass-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pgCurveSvg { width: 100%; height: 68px; display: block; }
+.pgCurveZero { stroke: var(--glass-border-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.pgCurveAxis { fill: var(--text-muted); font-size: 9px; font-family: ui-monospace, monospace; }
+.pgPlayhead { stroke: var(--accent); stroke-width: 1.5; }
+.pgCurveLegend { display: flex; flex-wrap: wrap; gap: 7px; }
+.pgLegendItem { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--text-secondary); }
+.pgLegendDot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+.pgEditors {
+  flex: 1 1 42%;
+  min-height: 130px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  background: var(--glass-border);
+}
+.pgEditors.dual { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pgEditorBox { display: flex; flex-direction: column; min-height: 0; background: var(--glass-bg); }
+.pgEditorHead { padding: 4px 10px; font-size: 11px; color: var(--text-secondary); border-bottom: 1px solid var(--glass-border); background: var(--glass-bg-subtle); }
+.pgJsonInput {
+  flex: 1; min-height: 0; width: 100%; resize: none;
+  border: 0; border-radius: 0; padding: 8px 10px;
+  font: 11px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+  background: transparent; color: var(--text);
+}
+.pgJsonInput:focus-visible { outline: none; background: var(--glass-bg-elevated); }
+
+/* Right Trace & Repair cards */
+.pgTraceScroll { padding: 10px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+.pgTraceList { display: flex; flex-direction: column; gap: 7px; }
+.pgTraceCard {
+  padding: 8px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-elevated);
+}
+.pgTraceCard.status-ok { border-left: 3px solid var(--green); }
+.pgTraceCard.status-warn { border-left: 3px solid var(--amber); }
+.pgTraceCard.status-muted { opacity: 0.72; }
+.pgTraceHead { display: flex; align-items: center; gap: 6px; font-size: 11.5px; margin-bottom: 3px; }
+.pgHistList { display: flex; flex-direction: column; gap: 4px; }
+.pgHistItem {
+  text-align: left;
+  font-size: 11px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pgHistItem:hover { border-color: var(--accent); color: var(--text); }
+.pgRepairRow {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--blue-soft);
+  margin-top: 6px;
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pgRepairRow small { color: var(--text-secondary); }
+.pgDelta { font: 11px/1.3 ui-monospace, monospace; color: var(--blue); font-weight: 600; }
+.pgIssueRow {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  margin-top: 6px;
+  font-size: 11px;
+}
+.pgCodeBlock {
+  margin: 6px 0 0;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--seg-track);
+  overflow: auto;
+  max-height: 220px;
+  font: 10.5px/1.45 ui-monospace, "SF Mono", Menlo, monospace;
+}
+.pgEmptySmall { padding: 14px; font-size: 11.5px; color: var(--text-muted); text-align: center; }
+
+/* Responsive Web Layout Breakpoints */
+@media (max-width: 1180px) {
+  .pgLayout { grid-template-columns: 180px minmax(0, 1fr); }
+  .pgPreviewGrid { grid-template-columns: 184px minmax(0, 1fr) 232px; }
+  .pgRecallGrid { grid-template-columns: minmax(0, 1fr) 288px; }
+  .pgCraftGrid { grid-template-columns: minmax(0, 1fr) 256px; }
+}
+@media (max-width: 960px) {
+  .pgPreviewGrid,
+  .pgRecallGrid,
+  .pgCraftGrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    overflow-y: auto;
+  }
+  .pgGrid .pgPane { overflow: visible; }
+  .pgViewportStage { min-height: 360px; flex: none; }
+  .pgEditors.dual { grid-template-columns: minmax(0, 1fr); }
+  .pgModWrap { overflow-y: auto; }
+  .pgSubBar { height: auto; flex-wrap: wrap; padding: 7px 10px; }
+  .pgLayout.pg-sidebar-collapsed .pgSubBar,
+.pgLayout.pg-sidebar-collapsed .bpToolbar { padding-left: 78px; }
+  .topbar { overflow-x: auto; }
+  .explorerView { grid-template-columns: 176px minmax(0, 1fr); }
+}

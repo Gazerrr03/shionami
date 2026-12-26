@@ -524,3 +524,97 @@ test('only registered media are served and the audio player can request a byte r
   assert.equal((await fetch(url + '/media/' + audio.revision + '/0')).status, 404)
   assert.equal((await fetch(url + '/trace/live')).status, 404)
 })
+
+test('playground HTTP endpoints serve UI module, recall, craft, A/B compare, and isolated draft pool', async t => {
+  const tmp = mkdtempSync(join(tmpdir(), 'tide-pg-http-'))
+  t.after(() => rmSync(tmp, { recursive: true, force: true }))
+  mkdirSync(join(tmp, 'public'), { recursive: true })
+  writeFileSync(join(tmp, 'public/motions.json'), readFileSync(fileURLToPath(new URL('../public/motions.json', import.meta.url))))
+  const pgEngine = workspace(tmp)
+  const server = browse(pgEngine).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port
+
+  assert.equal((await fetch(url + '/api/playground/samples', { headers: { Origin: 'https://evil.example' } })).status, 403)
+  assert.equal((await fetch(url + '/playground-view.mjs')).status, 200)
+
+  const samplesRes = await fetch(url + '/api/playground/samples')
+  assert.equal(samplesRes.status, 200)
+  const samples = await samplesRes.json()
+  assert.ok(samples.utterances.length >= 3)
+  assert.ok(samples.drafts.length >= 3)
+
+  const recallRes = await fetch(url + '/api/playground/recall', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: '一边跳查尔斯顿一边用尾巴打节拍', useLegacy: true }),
+  })
+  const recall = await recallRes.json()
+  assert.equal(recall.mode, 'hybrid')
+  assert.equal(recall.selected.base, 'dance')
+
+  const craftRes = await fetch(url + '/api/playground/craft', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draft: samples.drafts[1].draft, save: true }),
+  })
+  const crafted = await craftRes.json()
+  assert.equal(crafted.status, 'soft-repaired')
+  assert.ok(crafted.savedPath?.startsWith('.work/engine/motions/'))
+
+  const cmpRes = await fetch(url + '/api/playground/compare', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draftA: samples.drafts[0].draft, draftB: samples.drafts[1].draft }),
+  })
+  const cmp = await cmpRes.json()
+  assert.equal(cmp.diff.statusChanged, true)
+
+  const list = await (await fetch(url + '/api/playground/motions')).json()
+  assert.equal(list.length, 1)
+  const delRes = await fetch(url + '/api/playground/motions/' + list[0].id, { method: 'DELETE' })
+  assert.equal(delRes.status, 200)
+  assert.equal((await (await fetch(url + '/api/playground/motions')).json()).length, 0)
+})
+
+test('playground library and recall serve curated core set, shelve legacy drafts, and support motion/expression toggles', async t => {
+  const server = browse(project).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  t.after(() => server.close())
+  const url = 'http://127.0.0.1:' + server.address().port
+
+  const lib = await (await fetch(url + '/api/playground/library')).json()
+  assert.ok(lib.clips.length >= 4)
+  assert.equal(lib.motions.length, 4)
+  assert.equal(lib.expressionPresets.length, 7)
+  assert.equal(lib.expressionSkills.length, 0)
+  assert.ok(lib.shelved.legacyMotions >= 20)
+  assert.ok(lib.shelved.legacySkills >= 10)
+  assert.ok(lib.suggestions.length >= 4)
+
+  const both = await (await fetch(url + '/api/playground/recall', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: '好耶太开心啦，摇摇尾巴', enableMotion: true, enableExpression: true }),
+  })).json()
+  assert.equal(both.motion.selected.accent, 'tail_wag')
+  assert.equal(both.expression.preset, 'happy')
+  assert.equal(both.trace.length, 4)
+
+  const exprOnly = await (await fetch(url + '/api/playground/recall', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: '哇，居然真的成功了！', enableMotion: false, enableExpression: true }),
+  })).json()
+  assert.equal(exprOnly.motion, null)
+  assert.equal(exprOnly.expression.preset, 'surprise')
+
+  const motionOnly = await (await fetch(url + '/api/playground/recall', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: '原地小跑两步看看', enableMotion: true, enableExpression: false }),
+  })).json()
+  assert.equal(motionOnly.expression, null)
+  assert.equal(motionOnly.motion.selected.base, 'run')
+})

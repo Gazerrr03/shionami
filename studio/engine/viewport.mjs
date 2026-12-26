@@ -2,6 +2,7 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
+import { composeDeepSeekFace } from '../../src/game/deepseek-face.ts'
 import { buildSpace, daylight, water } from './space.mjs'
 import { eye } from './walk.mjs'
 import { space, restore } from './viewpoint.mjs'
@@ -206,6 +207,648 @@ export async function modelView(host, file, signal) {
       scene.add(grid)
       render()
     },
+  }
+}
+
+// Evaluate an articulation track value at elapsed time t (seconds).
+export function evalArticulationTrack(track, t, duration) {
+  const dur = Math.max(0.1, Number(duration || 2))
+  const delay = (Number(track.delayMs) || 0) / 1000
+  const rawU = (t - delay) / dur
+  if (rawU <= 0 || rawU >= 1) return 0
+  const [e0, e1, e2, e3] = Array.isArray(track.envelope) && track.envelope.length === 4 ? track.envelope : [0, 0.2, 0.75, 1]
+  let env = 0
+  const smooth = x => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c) }
+  if (rawU <= e0 || rawU >= e3) env = 0
+  else if (rawU < e1) env = e1 > e0 ? smooth((rawU - e0) / (e1 - e0)) : 1
+  else if (rawU <= e2) env = 1
+  else env = e3 > e2 ? smooth((e3 - rawU) / (e3 - e2)) : 0
+  const base = Number(track.value) || 0
+  const wave = track.wave ? (Number(track.wave.amp) || 0) * Math.sin(rawU * Math.PI * 2 * (Number(track.wave.cycles) || 1)) : 0
+  return (base + wave) * env
+}
+
+// Sculpted Face V5.1 core expressions aligned with src/game/body.ts (happy/delight)
+// and studio/quest3/deepseek/face/v4-poses.json (A2_pout, A3_surprise, B4_big_laugh).
+// Never squash open smiles into half-closed "slit eyes":
+//   - smile (Tier 1): clear open eyes, gentle brow lift/warmth, closed pressed-lip arc
+//   - happy (Tier 2): brightened wide eyes (Lid.Wide), lifted brows, open laughing mouth + teeth
+//   - laugh (Tier 3): clean full closed happy-crescent eyes (Blink 1.0) + wide laugh
+// Each entry pairs { pose, cue, posture } so brows, eyes, mouth, cheeks, head & fins act together.
+const FACE_PRESETS = Object.freeze({
+  neutral: {
+    pose: {
+      'Lip.Smile.L': 0.08, 'Lip.Smile.R': 0.06,
+      'Brow.Warm.L': 0.06, 'Brow.Warm.R': 0.06,
+    },
+    cue: {},
+    posture: { nod: 0, tilt: 0, look: 0, fins: 0, curl: 0 },
+  },
+  smile: {
+    pose: {
+      'Lip.Smile.L': 0.62, 'Lip.Smile.R': 0.56,
+      'Brow.Lift.L': 0.14, 'Brow.Lift.R': 0.12,
+      'Brow.Warm.L': 0.34, 'Brow.Warm.R': 0.34,
+      'Cheek.Raise.L': 0.14, 'Cheek.Raise.R': 0.14,
+      'Blush': 0.14,
+    },
+    cue: { press: 0.34, roll: 0.12, show: 0.08 },
+    posture: { nod: 2, tilt: 3, look: 0, fins: 4, curl: 3 },
+  },
+  happy: {
+    pose: {
+      'Lid.Wide.L': 0.28, 'Lid.Wide.R': 0.28,
+      'Brow.Lift.L': 0.44, 'Brow.Lift.R': 0.42,
+      'Brow.Warm.L': 0.45, 'Brow.Warm.R': 0.45,
+      'Lip.Smile.L': 0.72, 'Lip.Smile.R': 0.68,
+      'Lip.Open.Laugh': 0.54, 'Jaw.Open': 0.24,
+      'Cheek.Raise.L': 0.34, 'Cheek.Raise.R': 0.32,
+      'Blush': 0.28,
+    },
+    cue: { burst: 0.65, width: 0.65, show: 0.32, tongue: 0.16 },
+    posture: { nod: -3, tilt: 4, look: 0, fins: 11, curl: 9 },
+  },
+  laugh: {
+    pose: {
+      'Blink.L': 1.0, 'Blink.R': 1.0,
+      'Brow.Warm.L': 0.88, 'Brow.Warm.R': 0.88,
+      'Brow.Lift.L': 0.12, 'Brow.Lift.R': 0.12,
+      'Lip.Open.Laugh': 0.88, 'Jaw.Open': 0.62,
+      'Cheek.Raise.L': 0.65, 'Cheek.Raise.R': 0.65,
+      'Blush': 0.58,
+    },
+    cue: { burst: 0.90, width: 0.72, show: 0.36, tongue: 0.24 },
+    posture: { nod: -5, tilt: -3, look: 0, fins: 14, curl: 12 },
+  },
+  surprise: {
+    pose: {
+      'Lid.Wide.L': 0.82, 'Lid.Wide.R': 0.82,
+      'Brow.Lift.L': 0.88, 'Brow.Lift.R': 0.86,
+      'Lip.Open.Small': 0.50, 'Lip.Round': 0.36,
+      'Blush': 0.10,
+    },
+    cue: { wonder: 0.55 },
+    posture: { nod: -4, tilt: 2, look: 0, fins: 12, curl: 14 },
+  },
+  pout: {
+    pose: {
+      'Brow.Furrow.L': 0.64, 'Brow.Furrow.R': 0.60,
+      'Lid.Firm.L': 0.52, 'Lid.Firm.R': 0.52,
+      'Lip.Pout': 0.86,
+      'Cheek.Puff.L': 0.48, 'Cheek.Puff.R': 0.42,
+      'LookSide': -0.22, 'Blush': 0.28,
+    },
+    cue: {},
+    posture: { nod: 3, tilt: -5, look: 7, fins: -8, curl: -6 },
+  },
+  shy: {
+    pose: {
+      'Blush': 0.72,
+      'Lid.Soft.L': 0.34, 'Lid.Soft.R': 0.34,
+      'Brow.Worry.L': 0.40, 'Brow.Worry.R': 0.38,
+      'Lip.Smile.L': 0.30, 'Lip.Smile.R': 0.26,
+      'LookDown': 0.28, 'LookSide': 0.16, 'Iris.Soft': 0.32,
+    },
+    cue: { press: 0.28, roll: 0.10 },
+    posture: { nod: 7, tilt: 6, look: -5, fins: -9, curl: -5 },
+  },
+})
+
+function evalEnvelopeFactor(u, envelope) {
+  if (u <= 0 || u >= 1) return 0
+  const [e0, e1, e2, e3] = Array.isArray(envelope) && envelope.length === 4 ? envelope : [0, 0.2, 0.75, 1]
+  const smooth = x => { const c = clamp(x, 0, 1); return c * c * (3 - 2 * c) }
+  if (u <= e0 || u >= e3) return 0
+  if (u < e1) return e1 > e0 ? smooth((u - e0) / (e1 - e0)) : 1
+  if (u <= e2) return 1
+  return e3 > e2 ? smooth((e3 - u) / (e3 - e2)) : 0
+}
+
+// Unified Character Playground 3D Stage.
+// Always starts on the real idle clip ("DeepSeek | Listening") so arms rest naturally down.
+// Supports baked clips, public/motions.json procedural tracks, articulation drafts,
+// 9 Face presets, and animated 12-skill micro-expressions from src/game/expressions.json.
+export async function articulationPreview(host, file, signal, { onTick } = {}) {
+  const asset = await loadGlb(file, signal)
+  asset.scene.traverse(child => {
+    if (!child.isMesh) return
+    child.frustumCulled = false
+    for (const mat of [child.material].flat()) {
+      if (mat) { mat.toneMapped = false; if (mat.map) mat.map.anisotropy = 4 }
+    }
+  })
+
+  const { canvas, scene, camera, animate, render } = createStage(host, signal, false)
+  const isDark = () => document.documentElement.dataset.theme === 'dark'
+  scene.background = new T.Color(isDark() ? 0x161b20 : 0xeef3f4)
+  let grid = new T.GridHelper(6, 12, isDark() ? 0x45505c : 0xb8c3c6, isDark() ? 0x2a3138 : 0xd3dcde)
+  scene.add(grid, asset.scene, new T.HemisphereLight(0xfffefa, 0x8d99a6, 2.05))
+  const sun = new T.DirectionalLight(0xfff9ea, 1.85)
+  sun.position.set(2.5, 4.5, 3.8)
+  scene.add(sun)
+
+  const orbit = new OrbitControls(camera, canvas)
+  orbit.enableDamping = false
+
+  // Resolve Face & outline morph target meshes (compatible with "Head | Line" and "Head_|_Line").
+  const faceMesh = asset.scene.getObjectByName('Face') ?? null
+  const lineMesh = asset.scene.getObjectByName('Head | Line') ?? asset.scene.getObjectByName('Head_|_Line') ?? null
+  const setMorph = (name, value) => {
+    const v = clamp(value, 0, 1)
+    for (const m of [faceMesh, lineMesh]) {
+      const idx = m?.morphTargetDictionary?.[name]
+      if (idx != null && m.morphTargetInfluences) m.morphTargetInfluences[idx] = v
+    }
+  }
+  const resetMorphs = () => {
+    for (const m of [faceMesh, lineMesh]) {
+      if (m?.morphTargetInfluences) m.morphTargetInfluences.fill(0)
+    }
+  }
+
+  // Collect bones with dot/non-dot lookup compatibility (GLTFLoader strips dots in node names).
+  const bones = {}
+  const rest = {}
+  const tmpWorldQ = new T.Quaternion()
+  asset.scene.updateMatrixWorld(true)
+  asset.scene.traverse(obj => {
+    if (!obj.isBone) return
+    bones[obj.name] = obj
+    bones[obj.name.replace(/\./g, '')] = obj
+    obj.getWorldQuaternion(tmpWorldQ)
+    rest[obj.name] = {
+      rotation: obj.quaternion.clone(),
+      position: obj.position.clone(),
+      inverseAxes: tmpWorldQ.clone().invert(),
+    }
+  })
+
+  const bone = name => bones[name] ?? bones[name?.replace(/\./g, '')] ?? null
+  const AXIS_X = new T.Vector3(1, 0, 0)
+  const AXIS_Y = new T.Vector3(0, 1, 0)
+  const AXIS_Z = new T.Vector3(0, 0, 1)
+  const tmpAxis = new T.Vector3()
+  const tmpQ = new T.Quaternion()
+  const tmpEuler = new T.Euler()
+
+  function resetPose() {
+    for (const [name, b] of Object.entries(bones)) {
+      const r = rest[b.name]
+      if (!r || name !== b.name) continue
+      b.quaternion.copy(r.rotation)
+      b.position.copy(r.position)
+    }
+  }
+
+  function rotBone(name, worldAxis, deg) {
+    if (!deg) return
+    const b = bone(name)
+    if (!b) return
+    const r = rest[b.name]
+    if (!r) return
+    tmpAxis.copy(worldAxis).applyQuaternion(r.inverseAxes).normalize()
+    tmpQ.setFromAxisAngle(tmpAxis, T.MathUtils.degToRad(deg))
+    b.quaternion.multiply(tmpQ).normalize()
+  }
+
+  // AnimationMixer: default ALWAYS runs idle ("DeepSeek | Listening") so arms rest naturally down!
+  // Lock horizontal XZ root translation on Hips so locomotion clips (Run/Dance) play strictly in-place.
+  const hipsBone = bone('Hips')
+  const hipsRestXZ = hipsBone && rest[hipsBone.name]
+    ? { x: rest[hipsBone.name].position.x, z: rest[hipsBone.name].position.z }
+    : null
+  const lockRootXZ = () => {
+    if (!hipsBone || !hipsRestXZ) return
+    hipsBone.position.x = hipsRestXZ.x
+    hipsBone.position.z = hipsRestXZ.z
+  }
+
+  const mixer = new T.AnimationMixer(asset.scene)
+  const clipActions = new Map(asset.animations.map(c => [c.name, mixer.clipAction(c)]))
+  const idleClip = asset.animations.find(c => /listening/i.test(c.name)) ?? asset.animations[0] ?? null
+  const idleAction = idleClip ? clipActions.get(idleClip.name) : null
+  let activeClipAction = idleAction
+  let useIdleBase = Boolean(idleAction)
+  if (idleAction) {
+    idleAction.reset().setLoop(T.LoopRepeat, Infinity).play()
+    mixer.update(0) // Sample frame 0 immediately so arms are lowered on first paint.
+    lockRootXZ()
+  }
+
+  const meshes = []
+  asset.scene.traverse(obj => { if (obj.isMesh) meshes.push(obj) })
+
+  function setCameraPreset(preset = 'full') {
+    asset.scene.updateMatrixWorld(true)
+    const box = new T.Box3()
+    for (const mesh of meshes) if (mesh.visible) box.expandByObject(mesh, true)
+    if (box.isEmpty()) return
+    grid.position.y = box.min.y
+    const c = box.getCenter(new T.Vector3())
+    const h = box.getSize(new T.Vector3()).y
+    if (preset === 'face') {
+      orbit.target.set(c.x, box.min.y + h * 0.84, c.z + h * 0.02)
+      camera.position.set(c.x + h * 0.06, box.min.y + h * 0.86, c.z + h * 0.48)
+    } else if (preset === 'tail') {
+      orbit.target.set(c.x, box.min.y + h * 0.34, c.z - h * 0.14)
+      camera.position.set(c.x + h * 0.82, box.min.y + h * 0.56, c.z - h * 0.92)
+    } else if (preset === 'back') {
+      orbit.target.set(c.x, box.min.y + h * 0.48, c.z)
+      camera.position.set(c.x + h * 0.16, box.min.y + h * 0.62, c.z - h * 1.48)
+    } else if (preset === 'upper') {
+      orbit.target.set(c.x, box.min.y + h * 0.72, c.z)
+      camera.position.set(c.x + h * 0.22, box.min.y + h * 0.80, c.z + h * 0.90)
+    } else {
+      orbit.target.set(c.x, box.min.y + h * 0.50, c.z)
+      camera.position.set(c.x + h * 0.32, box.min.y + h * 0.60, c.z + h * 1.52)
+    }
+    orbit.minDistance = Math.max(0.18, h * 0.16)
+    orbit.maxDistance = h * 5
+    orbit.update()
+    render()
+  }
+
+  // Active playback state
+  let motion = null          // procedural motion / articulation motion
+  let motionTime = 0
+  let motionPlaying = false
+  let loop = true
+  let speed = 1
+
+  let exprPreset = 'neutral'
+  let exprSkill = null       // optional micro-expression object
+  let exprTime = 0
+  let exprDuration = 1.6
+  let liveClock = 0
+  let blinkNext = 2.4
+  let blinkT = -1
+  const smoothFace = {}      // damped morph pose for organic expression transitions
+  const smoothCue = {}       // damped MouthCue (press/roll/burst/width/show/tongue)
+  const smoothPosture = { nod: 0, tilt: 0, look: 0, fins: 0, curl: 0 }
+
+  function switchToClip(clipName, { loopOnce = false, timeScale = 1 } = {}) {
+    const next = clipName ? clipActions.get(clipName) : idleAction
+    if (!next) return
+    if (next !== activeClipAction) {
+      activeClipAction?.fadeOut(0.22)
+      next.reset()
+      next.setEffectiveTimeScale(timeScale)
+      next.setLoop(loopOnce ? T.LoopOnce : T.LoopRepeat, loopOnce ? 1 : Infinity)
+      next.clampWhenFinished = false
+      next.fadeIn(0.22).play()
+      activeClipAction = next
+    } else if (loopOnce) {
+      next.reset().setEffectiveTimeScale(timeScale).setLoop(T.LoopOnce, 1).play()
+    }
+  }
+
+  mixer.addEventListener('finished', e => {
+    if (e.action !== idleAction && idleAction) {
+      e.action.fadeOut(0.28)
+      idleAction.reset().setLoop(T.LoopRepeat, Infinity).fadeIn(0.28).play()
+      activeClipAction = idleAction
+    }
+  })
+
+  function sampleExpressionPose(dt) {
+    liveClock += dt
+    resetMorphs()
+    const presetEntry = FACE_PRESETS[exprPreset] ?? FACE_PRESETS.neutral
+    const target = { ...(presetEntry.pose ?? {}) }
+    const targetCue = { ...(presetEntry.cue ?? {}) }
+    const targetPosture = presetEntry.posture ?? { nod: 0, tilt: 0, look: 0, fins: 0, curl: 0 }
+
+    // Subtle organic gaze micro-drift so open eyes stay alive
+    if (!('LookSide' in target)) target.LookSide = Math.sin(liveClock * 0.45) * 0.045
+    if (!('LookDown' in target)) target.LookDown = Math.max(0, Math.sin(liveClock * 0.31 + 1.2) * 0.025)
+
+    // Smooth exponential damping across morph pose, mouth cue, and head/fin posture
+    const alpha = 1 - Math.exp(-dt * 9.5)
+    const keys = new Set([...Object.keys(smoothFace), ...Object.keys(target)])
+    const base = {}
+    for (const k of keys) {
+      const next = (smoothFace[k] ?? 0) + ((target[k] ?? 0) - (smoothFace[k] ?? 0)) * alpha
+      smoothFace[k] = Math.abs(next) < 0.001 && !(k in target) ? 0 : next
+      if (smoothFace[k] !== 0) base[k] = smoothFace[k]
+    }
+    const cueKeys = new Set([...Object.keys(smoothCue), ...Object.keys(targetCue)])
+    const cue = {}
+    for (const k of cueKeys) {
+      const next = (smoothCue[k] ?? 0) + ((targetCue[k] ?? 0) - (smoothCue[k] ?? 0)) * alpha
+      smoothCue[k] = Math.abs(next) < 0.001 && !(k in targetCue) ? 0 : next
+      if (smoothCue[k] !== 0) cue[k] = smoothCue[k]
+    }
+    const pAlpha = 1 - Math.exp(-dt * 6.5)
+    for (const k of ['nod', 'tilt', 'look', 'fins', 'curl']) {
+      smoothPosture[k] += ((targetPosture[k] ?? 0) - smoothPosture[k]) * pAlpha
+    }
+    let boneOverlay = { ...smoothPosture }
+
+    if (exprSkill?.beats?.length) {
+      exprTime += dt * speed
+      const dur = exprDuration
+      const t = exprTime % dur
+      const u = clamp(t / dur, 0, 1)
+      const beats = exprSkill.beats
+      const interp = key => {
+        if (u <= beats[0][0]) {
+          const w = beats[0][0] > 0 ? clamp(u / beats[0][0], 0, 1) : 1
+          return (beats[0][1][key] ?? 0) * w
+        }
+        const last = beats[beats.length - 1]
+        if (u >= last[0]) {
+          const rel = Math.max(0.08, exprSkill.release ?? 0.14)
+          const w = clamp(1 - (u - last[0]) / rel, 0, 1)
+          return (last[1][key] ?? 0) * w
+        }
+        for (let i = 0; i < beats.length - 1; i++) {
+          const [t0, p0] = beats[i], [t1, p1] = beats[i + 1]
+          if (u >= t0 && u <= t1) {
+            const k = t1 > t0 ? (u - t0) / (t1 - t0) : 1
+            const s = k * k * (3 - 2 * k)
+            return T.MathUtils.lerp(p0[key] ?? 0, p1[key] ?? 0, s)
+          }
+        }
+        return 0
+      }
+
+      const eyes = interp('eyes')
+      const warm = interp('warm')
+      const smile = interp('smile')
+      const blush = interp('blush')
+      const down = interp('down')
+      const brow = interp('brow')
+      const avert = interp('avert')
+      if (eyes < 0) {
+        base['Lid.Soft.L'] = Math.max(base['Lid.Soft.L'] ?? 0, -eyes)
+        base['Lid.Soft.R'] = Math.max(base['Lid.Soft.R'] ?? 0, -eyes)
+      } else if (eyes > 0) {
+        base['Lid.Wide.L'] = Math.max(base['Lid.Wide.L'] ?? 0, eyes)
+        base['Lid.Wide.R'] = Math.max(base['Lid.Wide.R'] ?? 0, eyes)
+      }
+      if (warm > 0) {
+        base['Brow.Warm.L'] = Math.max(base['Brow.Warm.L'] ?? 0, warm)
+        base['Brow.Warm.R'] = Math.max(base['Brow.Warm.R'] ?? 0, warm)
+      }
+      if (brow > 0) {
+        base['Brow.Lift.L'] = Math.max(base['Brow.Lift.L'] ?? 0, brow)
+        base['Brow.Lift.R'] = Math.max(base['Brow.Lift.R'] ?? 0, brow)
+      } else if (brow < 0) {
+        base['Brow.Inner.L'] = Math.max(base['Brow.Inner.L'] ?? 0, -brow)
+        base['Brow.Inner.R'] = Math.max(base['Brow.Inner.R'] ?? 0, -brow)
+      }
+      if (smile > 0) {
+        base['Lip.Smile.L'] = Math.max(base['Lip.Smile.L'] ?? 0, smile)
+        base['Lip.Smile.R'] = Math.max(base['Lip.Smile.R'] ?? 0, smile)
+      } else if (smile < 0) {
+        base['Lip.Tense'] = Math.max(base['Lip.Tense'] ?? 0, -smile)
+      }
+      if (blush > 0) base['Blush'] = Math.max(base['Blush'] ?? 0, blush)
+      if (down > 0) base['LookDown'] = Math.max(base['LookDown'] ?? 0, down)
+      if (avert) base['LookSide'] = clamp((base['LookSide'] ?? 0) + avert, -1, 1)
+
+      boneOverlay = {
+        tilt: interp('tilt') * 12,
+        curl: interp('curl') * 16,
+        fins: interp('fins') * 14,
+      }
+    }
+
+    // Subtle natural blink overlay
+    blinkNext -= dt
+    if (blinkNext <= 0 && blinkT < 0) {
+      blinkT = 0
+      blinkNext = 2.8 + Math.random() * 2.4
+    }
+    let blinkVal = 0
+    if (blinkT >= 0) {
+      blinkT += dt
+      const dur = 0.16
+      if (blinkT >= dur) blinkT = -1
+      else blinkVal = Math.sin((blinkT / dur) * Math.PI)
+    }
+    if (blinkVal > 0.01) {
+      base['Blink.L'] = Math.max(base['Blink.L'] ?? 0, blinkVal)
+      base['Blink.R'] = Math.max(base['Blink.R'] ?? 0, blinkVal)
+    }
+
+    // Compose through the game's canonical Face V5.1 solver with MouthCue so
+    // Teeth.Drop, Tongue.RestLow, lip press/roll, blink budget & brow normalization stay coupled.
+    const composed = composeDeepSeekFace(base, undefined, cue)
+    for (const [k, v] of Object.entries(composed)) setMorph(k, v)
+    return boneOverlay
+  }
+
+  function applyProceduralMotion(t, baseFrame, exprBones) {
+    if (!useIdleBase) resetPose()
+    else if (baseFrame) {
+      for (const [name, q] of Object.entries(baseFrame)) {
+        const b = bone(name)
+        if (b) b.quaternion.copy(q)
+      }
+    }
+    const values = {}
+
+    if (motion && Array.isArray(motion.tracks)) {
+      const dur = Math.max(0.1, Number(motion.seconds) || 2)
+      const isArticulation = motion.kind === 'articulation' || motion.tracks.some(tr => 'channel' in tr)
+
+      for (const tr of motion.tracks) {
+        if (isArticulation) {
+          const v = evalArticulationTrack(tr, t, dur)
+          values[`${tr.group}.${tr.channel}`] = Math.round(v * 100) / 100
+          if (!v) continue
+          switch (tr.channel) {
+            case 'tailYaw': {
+              // Phase-delayed travelling S-wave along Tail1..Tail4 so tail wag flows organically
+              const weights = [0.18, 0.24, 0.28, 0.30]
+              const delay = (Number(tr.delayMs) || 0) / 1000
+              const rawU = clamp((t - delay) / dur, 0, 1)
+              const env = evalEnvelopeFactor(rawU, tr.envelope)
+              for (let i = 1; i <= 4; i++) {
+                let segVal = v * weights[i - 1]
+                if (tr.wave) {
+                  const phase = rawU * Math.PI * 2 * (Number(tr.wave.cycles) || 1) - (i - 1) * 0.55
+                  const waveVal = (Number(tr.wave.amp) || 0) * Math.sin(phase)
+                  segVal = ((Number(tr.value) || 0) + waveVal) * env * weights[i - 1]
+                }
+                rotBone('Tail' + i, AXIS_Y, -segVal)
+              }
+              break
+            }
+            case 'tailLift': for (let i = 1; i <= 4; i++) rotBone('Tail' + i, AXIS_X, v * [0.22, 0.25, 0.27, 0.26][i - 1]); break
+            case 'tailRoll': for (let i = 1; i <= 4; i++) rotBone('Tail' + i, AXIS_Z, v / 4); break
+            case 'segment1': rotBone('Tail1', AXIS_X, v); break
+            case 'segment2': rotBone('Tail2', AXIS_X, v); break
+            case 'segment3': rotBone('Tail3', AXIS_X, v); break
+            case 'segment4': rotBone('Tail4', AXIS_X, v); break
+            case 'lean': rotBone('Spine', AXIS_X, v * 0.42); rotBone('Chest', AXIS_X, v * 0.58); break
+            case 'turn': rotBone('Spine', AXIS_Y, v * 0.42); rotBone('Chest', AXIS_Y, v * 0.58); break
+            case 'sway': rotBone('Spine', AXIS_Z, -v * 0.42); rotBone('Chest', AXIS_Z, -v * 0.58); break
+            case 'chest': rotBone('Chest', AXIS_X, -v); break
+            case 'look': rotBone('Neck', AXIS_Y, v * 0.4); rotBone('Head', AXIS_Y, v * 0.6); break
+            case 'nod': rotBone('Neck', AXIS_X, v * 0.4); rotBone('Head', AXIS_X, v * 0.6); break
+            case 'tilt': rotBone('Neck', AXIS_Z, -v * 0.4); rotBone('Head', AXIS_Z, -v * 0.6); break
+            case 'fin': rotBone('Fin.L', AXIS_Z, v); rotBone('Fin.R', AXIS_Z, -v); break
+            case 'tip': rotBone('FinTip.L', AXIS_Z, v); rotBone('FinTip.R', AXIS_Z, -v); break
+            case 'sweep': rotBone('Fin.L', AXIS_Y, v); rotBone('Fin.R', AXIS_Y, -v); break
+            case 'curlBounce': rotBone('Curl', AXIS_X, -v); break
+            case 'open': rotBone('UpperArm.L', AXIS_Z, v); rotBone('UpperArm.R', AXIS_Z, -v); break
+            case 'swing': rotBone('UpperArm.L', AXIS_X, -v); rotBone('UpperArm.R', AXIS_X, -v); break
+            case 'lift': rotBone('Shoulder.L', AXIS_Z, v); rotBone('Shoulder.R', AXIS_Z, -v); break
+            case 'bend': rotBone('Forearm.L', AXIS_X, -v * 0.6); rotBone('Forearm.R', AXIS_X, -v * 0.6); break
+          }
+        } else {
+          // Legacy public/motions.json track format: { bone, rx, ry, rz, envelope, wave } in radians!
+          const u = clamp(t / dur, 0, 1)
+          const env = evalEnvelopeFactor(u, tr.envelope)
+          if (!env) continue
+          let rx = (Number(tr.rx) || 0) * env
+          let ry = (Number(tr.ry) || 0) * env
+          let rz = (Number(tr.rz) || 0) * env
+          if (tr.wave && tr.wave.axis) {
+            const wEnv = evalEnvelopeFactor(u, tr.wave.window ?? [0, 0.2, 0.8, 1])
+            const wVal = (Number(tr.wave.amp) || 0) * Math.sin(u * Math.PI * 2 * (Number(tr.wave.cycles) || 1)) * wEnv
+            if (tr.wave.axis === 'rx') rx += wVal
+            else if (tr.wave.axis === 'ry') ry += wVal
+            else if (tr.wave.axis === 'rz') rz += wVal
+          }
+          const b = bone(tr.bone)
+          if (b) {
+            tmpEuler.set(rx, ry, rz)
+            tmpQ.setFromEuler(tmpEuler)
+            b.quaternion.multiply(tmpQ).normalize()
+          }
+        }
+      }
+    }
+
+    if (exprBones) {
+      if (exprBones.nod) { rotBone('Neck', AXIS_X, exprBones.nod * 0.4); rotBone('Head', AXIS_X, exprBones.nod * 0.6) }
+      if (exprBones.look) { rotBone('Neck', AXIS_Y, exprBones.look * 0.4); rotBone('Head', AXIS_Y, exprBones.look * 0.6) }
+      if (exprBones.tilt) { rotBone('Neck', AXIS_Z, -exprBones.tilt * 0.4); rotBone('Head', AXIS_Z, -exprBones.tilt * 0.6) }
+      if (exprBones.curl) rotBone('Curl', AXIS_X, -exprBones.curl)
+      if (exprBones.fins) { rotBone('Fin.L', AXIS_Z, exprBones.fins); rotBone('Fin.R', AXIS_Z, -exprBones.fins) }
+    }
+
+    asset.scene.updateMatrixWorld(true)
+    onTick?.({ time: motionTime, duration: Math.max(0.1, Number(motion?.seconds) || 2), playing: motionPlaying, values })
+  }
+
+  let baseFrame = null
+  const captureBaseFrame = () => {
+    const snap = {}
+    for (const [name, b] of Object.entries(bones)) {
+      if (name === b.name) snap[name] = b.quaternion.clone()
+    }
+    return snap
+  }
+  baseFrame = captureBaseFrame()
+
+  setCameraPreset('full')
+  orbit.addEventListener('change', render)
+  signal.addEventListener('abort', () => {
+    orbit.dispose()
+    mixer.stopAllAction()
+    mixer.uncacheRoot(asset.scene)
+  }, { once: true })
+
+  animate(dt => {
+    if (useIdleBase) {
+      mixer.update(dt * speed)
+      lockRootXZ()
+      baseFrame = captureBaseFrame()
+    }
+    if (motionPlaying && motion) {
+      const dur = Math.max(0.1, Number(motion.seconds) || 2)
+      motionTime += dt * speed
+      if (motionTime >= dur) {
+        if (loop) motionTime %= dur
+        else { motionTime = dur; motionPlaying = false }
+      }
+    }
+    const exprBones = sampleExpressionPose(dt)
+    applyProceduralMotion(motionTime, useIdleBase ? baseFrame : null, exprBones)
+    return true
+  })
+
+  return {
+    setMotion(next, { autoPlay = true } = {}) {
+      motion = next ?? null
+      motionTime = 0
+      motionPlaying = Boolean(motion && autoPlay)
+      if (next?.kind === 'clip' && next.clip) {
+        switchToClip(next.clip, { loopOnce: !next.loop, timeScale: next.timeScale || 1 })
+        motion = null
+        motionPlaying = false
+      } else if (next === null && idleAction && activeClipAction !== idleAction) {
+        switchToClip(idleClip.name, { loopOnce: false })
+      }
+      render()
+    },
+    playClip(clipName, opts = {}) {
+      motion = null
+      motionPlaying = false
+      useIdleBase = true
+      switchToClip(clipName, opts)
+      render()
+    },
+    setExpression({ preset = 'neutral', skill = null } = {}) {
+      exprPreset = preset || 'neutral'
+      exprSkill = skill ?? null
+      exprTime = 0
+      if (skill?.duration) {
+        exprDuration = Array.isArray(skill.duration)
+          ? (skill.duration[0] + skill.duration[1]) / 2
+          : Number(skill.duration) || 1.6
+      } else {
+        exprDuration = 1.6
+      }
+      render()
+    },
+    play() { if (motion) { if (motionTime >= (motion.seconds || 2)) motionTime = 0; motionPlaying = true } },
+    pause() { motionPlaying = false },
+    togglePlay() {
+      if (motionPlaying) motionPlaying = false
+      else if (motion) { if (motionTime >= (motion.seconds || 2)) motionTime = 0; motionPlaying = true }
+      return motionPlaying
+    },
+    seek(nextT) {
+      const dur = Math.max(0.1, Number(motion?.seconds) || 2)
+      motionTime = clamp(Number(nextT) || 0, 0, dur)
+    },
+    reset() {
+      motion = null
+      motionTime = 0
+      motionPlaying = false
+      exprPreset = 'neutral'
+      exprSkill = null
+      useIdleBase = Boolean(idleAction)
+      if (idleAction) switchToClip(idleClip.name, { loopOnce: false })
+      else resetPose()
+      render()
+    },
+    setLoop(v) { loop = Boolean(v) },
+    setSpeed(v) { speed = clamp(Number(v) || 1, 0.25, 2.5) },
+    setIdleBase(v) {
+      useIdleBase = Boolean(v)
+      if (!useIdleBase) resetPose()
+      render()
+    },
+    setCameraPreset,
+    syncTheme(theme) {
+      const dark = theme === 'dark'
+      scene.background = new T.Color(dark ? 0x161b20 : 0xeef3f4)
+      const y = grid.position.y
+      scene.remove(grid)
+      grid.geometry.dispose()
+      grid.material.dispose()
+      grid = new T.GridHelper(6, 12, dark ? 0x45505c : 0xb8c3c6, dark ? 0x2a3138 : 0xd3dcde)
+      grid.position.y = y
+      scene.add(grid)
+      render()
+    },
+    get state() { return { time: motionTime, playing: motionPlaying, loop, speed, useIdleBase, exprPreset, exprSkill: exprSkill?.id ?? null } },
   }
 }
 

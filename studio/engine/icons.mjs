@@ -41,6 +41,10 @@ const PATHS = {
   top: '<rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12 16V8m0 0-3 3m3-3 3 3"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.8 12h16.4M12 3.5c2.3 2.4 3.6 5.4 3.6 8.5s-1.3 6.1-3.6 8.5c-2.3-2.4-3.6-5.4-3.6-8.5s1.3-6.1 3.6-8.5Z"/>',
   slice: '<path d="M3 12h18" stroke-dasharray="2.5 2"/><path d="M5 7h14M5 17h14"/>',
+  flask: '<path d="M9 3h6M10 3v5.5L4.8 18a2 2 0 0 0 1.75 3h10.9a2 2 0 0 0 1.75-3L14 8.5V3"/><path d="M7.5 14.5h9"/>',
+  split: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M12 4.5v15"/>',
+  save: '<path d="M5 4h11l3 3v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+  sparkles: '<path d="M12 3l1.7 4.8L18.5 9.5l-4.8 1.7L12 16l-1.7-4.8L5.5 9.5l4.8-1.7L12 3Z"/><path d="M19 15l.7 2L21.5 18l-1.8.7-.7 2-.7-2-1.8-.7 1.8-1 .7-2Z"/>',
 }
 
 export function icon(name, size = 14) {

@@ -1,6 +1,15 @@
 # 潮间 Engine · 空间与资产工作台
 
-面向 AI-Native 协作的轻量游戏引擎工作台：采用熟悉的 **Unity / Godot 四分区布局**（`Hierarchy`、`Scene / Game Viewport`、`Inspector`、`Project / Comments / Blueprints`），隐藏底层碎配置文件，只呈现实际玩法中可直观体验的内容（**地图空间、3D 模型、图形贴图、音频、Blueprint 节点流**）。
+面向 AI-Native 协作的轻量游戏引擎工作台，顶栏并列三个一级工作模式：
+
+- **文件管理器（Explorer）**：只管理常规资产文件（地图空间、3D 模型、贴图、音频、蓝图），不混入非文件化的动作与表情。
+- **阅览器（Viewer）**：熟悉的 **Unity / Godot 四分区布局**（`Hierarchy`、`Scene / Game Viewport`、`Inspector`、`Project / Comments / Blueprints`），支持空间勘测、模型部件检验与 HITL 空间批注钉。
+- **Playground（离线试验场）**：与文件管理器、阅览器并列，左侧提供可收起的模块切换栏（状态本机记忆，并适配桌面/窄屏 Web 布局）：
+  - **角色与召回**：自带独立大视窗（默认载入 `idle` 待机站姿，手臂自然放下）与角色模型选择下拉框，内含两个宏观模式：
+    - **动作与表情预览模式**：直接在选定角色模型上预览烘焙片段（`idle / dance / kick / run`）、程序动作、本地草稿、9 个表情预设与 12 个微表情技能。
+    - **Agent 召回测试模式**：独立/同时开关 **启用动作** / **启用表情**；大视窗下方配有横向滚动 Prompt 建议词与对话框，右侧边栏实时展示完整召回 `Trace`。
+  - **总谱与对比**：编辑或载入 `articulation` 模型输出 JSON，支持 A/B 对照、Soft-Clamp 体检、曲线预览与实时 3D 试演。
+  - **Agent Trace**：离线运行 `open / disabled / blocked` 空间巡检蓝图链路。
 
 人只负责**体验空间与留下空间上下文批注（HITL Comment Pins）**；本机 Agent 通过 CLI 读取批注中的精确三维坐标、相机 FOV、地表画线/框选高程坡度数据与圈画截图，修改地图或生成规则，再由人在同一机位做 `Before / After` 验收。
 

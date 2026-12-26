@@ -15,6 +15,12 @@
       <span id="activeTitle" class="crumb">载入中…</span>
     </div>
 
+    <div id="primaryModes" class="segmented primaryModes" role="tablist" aria-label="工作台模式">
+      <button type="button" data-wb-mode="explorer"><span class="btnIco" data-ico="folder"></span><span>文件管理器</span></button>
+      <button type="button" data-wb-mode="viewer" class="active"><span class="btnIco" data-ico="eye"></span><span>阅览器</span></button>
+      <button type="button" data-wb-mode="playground"><span class="btnIco" data-ico="flask"></span><span>Playground</span></button>
+    </div>
+
     <div id="assetTabs" class="assetTabs" role="tablist" aria-label="已打开窗口"></div>
 
     <div class="topRight">
@@ -103,6 +109,12 @@
     </div>
     <div id="dockBody" class="dockBody"></div>
   </section>
+
+  <!-- Primary Pillar: Asset Explorer (文件管理器) -->
+  <section id="explorerView" class="explorerView" aria-label="文件管理器" hidden></section>
+
+  <!-- Primary Pillar: Offline Playground (试验场) -->
+  <section id="playgroundView" class="playgroundView" aria-label="Playground" hidden></section>
 
   <!-- Freeze-Frame 2D Sketch & Spatial Comment Composer -->
   <dialog id="commentModal" class="commentModal glass-sheet">

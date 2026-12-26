@@ -1,7 +1,7 @@
 // Minimal closed-loop prototype for dual-loop motion recall & articulation crafting.
 // Strictly confined to studio/engine/ for architecture verification; writes drafts
 // only to .work/engine/motions/ and never mutates public/motions.json.
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 export const SLOTS = ['base', 'upper', 'head', 'accent']
@@ -422,5 +422,180 @@ export function craftMotion(root, draft, options = {}) {
     issues: [],
     fewShotsUsed,
     savedPath,
+  }
+}
+
+export const PLAYGROUND_SAMPLES = Object.freeze({
+  utterances: [
+    { label: '抱抱我（快环命中）', text: '抱抱我吧', note: 'Stage 1 确定性命中' },
+    { label: '查尔斯顿 + 打节拍甩尾（混合双环）', text: '一边跳查尔斯顿一边用尾巴打节拍', note: 'base 快环 + tail 慢环' },
+    { label: '歪头轻轻眨眼（慢环 head）', text: '轻轻地歪头眨眼看我', note: 'head 主声部 + 耦合随动' },
+    { label: '耳朵轻晃（accent）', text: '耳鳍轻轻晃一下', note: 'fin 声部召回' },
+    { label: '停下（紧急停止）', text: '停下', note: 'Stage 1 安全终止' },
+  ],
+  drafts: [
+    {
+      id: 'sample_tail_happy_beat',
+      label: '开心打节拍甩尾（干净通过）',
+      note: '主声部 tail + 合法耦合 torso/fin 随动',
+      draft: {
+        id: 'tail_happy_beat',
+        name: '打节拍甩尾',
+        primary: 'tail',
+        slot: 'accent',
+        seconds: 2.4,
+        expression: 'happy',
+        agent: {
+          tags: ['tail', 'happy', 'beat', 'dance'],
+          intent: '尾巴跟着节拍轻快左右摆动并略微上扬，耳鳍和上身微微随动',
+        },
+        tracks: [
+          { group: 'tail', role: 'primary', channel: 'tailLift', value: 18, envelope: [0, 0.15, 0.8, 1] },
+          { group: 'tail', role: 'primary', channel: 'tailYaw', value: 0, envelope: [0, 0.15, 0.85, 1], wave: { amp: 36, cycles: 3 } },
+          { group: 'torso', role: 'secondary', channel: 'sway', value: 6, delayMs: 90, envelope: [0, 0.2, 0.75, 1] },
+          { group: 'fin', role: 'secondary', channel: 'fin', value: 7, delayMs: 120, envelope: [0, 0.25, 0.75, 1] },
+        ],
+      },
+    },
+    {
+      id: 'sample_tail_soft_repair',
+      label: '超限 + 越权动腿（软修复测试）',
+      note: '模拟幻觉模型：tail 超限、torso 超 30%、强行写 leg',
+      draft: {
+        id: 'tail_overdrive_test',
+        name: '过载甩尾测试',
+        primary: 'tail',
+        seconds: 2.2,
+        expression: 'happy',
+        agent: { tags: ['tail', 'test'], intent: '验证 Soft-Clamp、30% 随动压限与 leg 锁定' },
+        tracks: [
+          { group: 'tail', role: 'primary', channel: 'tailLift', value: 88, envelope: [0, 0.2, 0.8, 1] },
+          { group: 'tail', role: 'primary', channel: 'tailYaw', value: 0, wave: { amp: 90, cycles: 3 }, envelope: [0, 0.1, 0.9, 1] },
+          { group: 'torso', role: 'secondary', channel: 'sway', value: 25, envelope: [0, 0.2, 0.8, 1] },
+          { group: 'leg', role: 'secondary', channel: 'stride', value: 40, envelope: [0, 0.2, 0.8, 1] },
+        ],
+      },
+    },
+    {
+      id: 'sample_head_gentle_tilt',
+      label: '温柔歪头倾听（head + 随动）',
+      note: '主声部 head + torso/fin/curl 微带随动',
+      draft: {
+        id: 'head_gentle_tilt',
+        name: '温柔歪头',
+        primary: 'head',
+        slot: 'head',
+        seconds: 2.6,
+        expression: 'soft',
+        agent: { tags: ['head', 'tilt', 'listen'], intent: '歪头听你说话，呆毛与耳鳍轻颤' },
+        tracks: [
+          { group: 'head', role: 'primary', channel: 'tilt', value: 18, envelope: [0, 0.22, 0.78, 1] },
+          { group: 'head', role: 'primary', channel: 'nod', value: 8, envelope: [0, 0.25, 0.75, 1] },
+          { group: 'torso', role: 'secondary', channel: 'sway', value: 4, delayMs: 80, envelope: [0, 0.25, 0.78, 1] },
+          { group: 'fin', role: 'secondary', channel: 'fin', value: 6, delayMs: 110, envelope: [0, 0.28, 0.75, 1] },
+        ],
+      },
+    },
+    {
+      id: 'sample_conflict_retry',
+      label: '重复通道冲突（retry/fallback 测试）',
+      note: '同一通道出现两条轨道，触发硬冲突反馈',
+      draft: {
+        id: 'dup_tail_conflict',
+        name: '重复轨道测试',
+        primary: 'tail',
+        seconds: 1.5,
+        tracks: [
+          { group: 'tail', role: 'primary', channel: 'tailYaw', value: 20, envelope: [0, 0.2, 0.8, 1] },
+          { group: 'tail', role: 'primary', channel: 'tailYaw', value: -20, envelope: [0, 0.2, 0.8, 1] },
+        ],
+      },
+    },
+  ],
+})
+
+function draftDir(root) {
+  return join(root, '.work/engine/motions')
+}
+
+function assertSafeDraftPath(filePath) {
+  const st = lstatSync(filePath, { throwIfNoEntry: false })
+  if (!st) return false
+  if (st.isSymbolicLink() || !st.isFile() || st.nlink !== 1) {
+    throw Object.assign(new Error('不读取或操作链接/特殊文件'), { code: 'UNSAFE_PATH' })
+  }
+  return true
+}
+
+export function listDraftMotions(root) {
+  const dir = draftDir(root)
+  if (!existsSync(dir)) return []
+  const st = lstatSync(dir, { throwIfNoEntry: false })
+  if (!st || st.isSymbolicLink() || !st.isDirectory()) return []
+  const items = []
+  for (const name of readdirSync(dir).sort()) {
+    if (!name.endsWith('.json')) continue
+    const id = name.slice(0, -5)
+    if (!ID_RE.test(id)) continue
+    const filePath = join(dir, name)
+    try {
+      if (!assertSafeDraftPath(filePath)) continue
+      const motion = JSON.parse(readFileSync(filePath, 'utf8'))
+      const stat = lstatSync(filePath)
+      items.push({
+        id,
+        path: `.work/engine/motions/${name}`,
+        updatedAt: stat.mtime.toISOString(),
+        bytes: stat.size,
+        motion,
+      })
+    } catch { /* skip unreadable draft entries */ }
+  }
+  items.sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)))
+  return items
+}
+
+export function deleteDraftMotion(root, id) {
+  const safeId = String(id ?? '').trim()
+  if (!ID_RE.test(safeId)) throw Object.assign(new Error('无效的草稿 id'), { code: 'INVALID_INPUT' })
+  const filePath = join(draftDir(root), `${safeId}.json`)
+  if (!assertSafeDraftPath(filePath)) throw Object.assign(new Error('找不到该动作草稿'), { code: 'NOT_FOUND' })
+  unlinkSync(filePath)
+  return { deleted: safeId, path: `.work/engine/motions/${safeId}.json` }
+}
+
+export function compareMotions(root, draftA, draftB, options = {}) {
+  const retryCount = Number(options.retryCount ?? 0)
+  const a = craftMotion(root, draftA, { save: false, retryCount })
+  const b = craftMotion(root, draftB, { save: false, retryCount })
+  const keysOf = res => new Set((res.motion?.tracks ?? []).map(t => `${t.group}.${t.channel}`))
+  const ka = keysOf(a), kb = keysOf(b)
+  const shared = [...ka].filter(k => kb.has(k))
+  const onlyA = [...ka].filter(k => !kb.has(k))
+  const onlyB = [...kb].filter(k => !ka.has(k))
+  const valueDiffs = []
+  for (const k of shared) {
+    const ta = a.motion.tracks.find(t => `${t.group}.${t.channel}` === k)
+    const tb = b.motion.tracks.find(t => `${t.group}.${t.channel}` === k)
+    if (ta.value !== tb.value || ta.delayMs !== tb.delayMs || JSON.stringify(ta.wave ?? null) !== JSON.stringify(tb.wave ?? null)) {
+      valueDiffs.push({
+        key: k,
+        a: { value: ta.value, delayMs: ta.delayMs ?? 0, wave: ta.wave ?? null },
+        b: { value: tb.value, delayMs: tb.delayMs ?? 0, wave: tb.wave ?? null },
+      })
+    }
+  }
+  return {
+    a,
+    b,
+    diff: {
+      statusChanged: a.status !== b.status,
+      repairDelta: (b.repairs?.length ?? 0) - (a.repairs?.length ?? 0),
+      issueDelta: (b.issues?.length ?? 0) - (a.issues?.length ?? 0),
+      shared,
+      onlyA,
+      onlyB,
+      valueDiffs,
+    },
   }
 }

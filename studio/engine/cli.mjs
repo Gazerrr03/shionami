@@ -63,8 +63,10 @@ function readJsonBody(req, maxBytes = 12 * 1024 * 1024) {
   })
 }
 
-const viewportSources = ['viewport.mjs', 'space.mjs', 'walk.mjs', 'viewpoint.mjs', 'atlas.mjs', 'terrain.mjs']
-  .map(name => fileURLToPath(new URL(name, import.meta.url)))
+const viewportSources = [
+  'viewport.mjs', 'space.mjs', 'walk.mjs', 'viewpoint.mjs', 'atlas.mjs', 'terrain.mjs',
+  '../../src/game/deepseek-face.ts', '../../src/game/deepseek-mouth.ts', '../../src/game/deepseek-eyes.ts',
+].map(name => fileURLToPath(new URL(name, import.meta.url)))
 const viewportStamp = () => viewportSources.map(p => {
   try { return statSync(p).mtimeMs } catch { return 0 }
 }).join(':')
@@ -74,6 +76,7 @@ export function browse(engine) {
   const pages = new Map([
     ['/', ['index.html', 'text/html']],
     ['/view.mjs', ['view.mjs', 'text/javascript']],
+    ['/playground-view.mjs', ['playground-view.mjs', 'text/javascript']],
     ['/view.css', ['view.css', 'text/css']],
     ['/icons.mjs', ['icons.mjs', 'text/javascript']],
     ['/layout.mjs', ['layout.mjs', 'text/javascript']],
@@ -134,6 +137,123 @@ export function browse(engine) {
       if (pathname === '/api/runtime') {
         if (req.method !== 'GET') return send(405, {})
         return send(200, await engine.runtime.status())
+      }
+
+      // Offline Playground APIs (curated core library, recall with motion/expression toggles, craft, compare, drafts)
+      if (pathname === '/api/playground/library') {
+        if (req.method !== 'GET') return send(405, {})
+        const { readFileSync: rf, existsSync: ex } = await import('node:fs')
+        const { join: jn } = await import('node:path')
+        const { listDraftMotions } = await import('./motion-loop.mjs')
+        const { CORE_PROCEDURAL_MOTIONS, loadExpressionLibrary, PLAYGROUND_PROMPTS } = await import('./expression-loop.mjs')
+        const motionPath = jn(engine.root, 'public/motions.json')
+        const motionLib = ex(motionPath) ? JSON.parse(rf(motionPath, 'utf8')) : { clips: [] }
+        const { presets, skills, shelved } = loadExpressionLibrary(engine.root)
+        return send(200, {
+          clips: (motionLib.clips ?? []).map(c => ({ ...c, loop: true })),
+          motions: CORE_PROCEDURAL_MOTIONS,
+          drafts: listDraftMotions(engine.root),
+          expressionPresets: presets,
+          expressionSkills: skills,
+          shelved,
+          suggestions: PLAYGROUND_PROMPTS,
+        })
+      }
+      if (pathname === '/api/playground/samples') {
+        if (req.method !== 'GET') return send(405, {})
+        const { CHANNELS, COUPLING, PLAYGROUND_SAMPLES, SLOTS } = await import('./motion-loop.mjs')
+        return send(200, { ...PLAYGROUND_SAMPLES, slots: SLOTS, coupling: COUPLING, channels: CHANNELS })
+      }
+      if (pathname === '/api/playground/recall') {
+        if (req.method !== 'POST') return send(405, {})
+        const body = await readJsonBody(req)
+        const text = body.text ?? ''
+        const enableMotion = body.enableMotion !== false
+        const enableExpression = body.enableExpression !== false
+        const { recallMotion } = await import('./motion-loop.mjs')
+        const { recallCoreMotion, recallExpression } = await import('./expression-loop.mjs')
+        const legacy = body.useLegacy === true
+        const motion = enableMotion
+          ? (legacy ? recallMotion(engine.root, text, body.context ?? {}) : recallCoreMotion(text))
+          : null
+        const expression = enableExpression ? recallExpression(engine.root, text) : null
+        const trace = [
+          {
+            step: 'input',
+            title: '接收 Prompt',
+            status: 'ok',
+            detail: { text, enableMotion, enableExpression },
+          },
+        ]
+        if (motion) {
+          trace.push({
+            step: 'motion-recall',
+            title: `动作召回 · ${motion.mode || motion.action}`,
+            status: Object.keys(motion.selected ?? {}).length ? 'ok' : 'muted',
+            detail: {
+              selected: motion.selected,
+              candidates: motion.candidates ?? motion.slots,
+            },
+          })
+        } else {
+          trace.push({ step: 'motion-recall', title: '动作召回（已关闭）', status: 'muted', detail: { skipped: true } })
+        }
+        if (expression) {
+          trace.push({
+            step: 'expression-recall',
+            title: `表情召回 · ${expression.presetLabel} (${expression.preset})`,
+            status: expression.preset === 'neutral' ? 'muted' : 'ok',
+            detail: expression,
+          })
+        } else {
+          trace.push({ step: 'expression-recall', title: '表情召回（已关闭）', status: 'muted', detail: { skipped: true } })
+        }
+        trace.push({
+          step: 'compose',
+          title: '合成表演指令',
+          status: 'ok',
+          detail: {
+            motion: motion ? (Object.keys(motion.selected ?? {}).length ? motion.selected : 'idle') : 'disabled',
+            expression: expression ? `preset:${expression.preset}` : 'disabled',
+          },
+        })
+        return send(200, {
+          ...(motion ?? {}),
+          query: text,
+          enableMotion,
+          enableExpression,
+          motion,
+          expression,
+          trace,
+        })
+      }
+      if (pathname === '/api/playground/craft') {
+        if (req.method !== 'POST') return send(405, {})
+        const body = await readJsonBody(req)
+        const { craftMotion } = await import('./motion-loop.mjs')
+        return send(200, craftMotion(engine.root, body.draft, {
+          save: body.save === true,
+          retryCount: Number(body.retryCount ?? 0),
+        }))
+      }
+      if (pathname === '/api/playground/compare') {
+        if (req.method !== 'POST') return send(405, {})
+        const body = await readJsonBody(req)
+        const { compareMotions } = await import('./motion-loop.mjs')
+        return send(200, compareMotions(engine.root, body.draftA, body.draftB, {
+          retryCount: Number(body.retryCount ?? 0),
+        }))
+      }
+      if (pathname === '/api/playground/motions') {
+        if (req.method !== 'GET') return send(405, {})
+        const { listDraftMotions } = await import('./motion-loop.mjs')
+        return send(200, listDraftMotions(engine.root))
+      }
+      const draftMotionRoute = pathname.match(/^\/api\/playground\/motions\/([a-z][a-z0-9_-]{0,62})$/)
+      if (draftMotionRoute) {
+        if (req.method !== 'DELETE') return send(405, {})
+        const { deleteDraftMotion } = await import('./motion-loop.mjs')
+        return send(200, deleteDraftMotion(engine.root, draftMotionRoute[1]))
       }
 
       // All repository & catalog endpoints remain strictly GET-only

@@ -415,6 +415,7 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
   }
 
   return {
+    root,
     catalog,
     assets: experientialAssets,
     ensureBlankMap,
