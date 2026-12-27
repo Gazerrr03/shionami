@@ -64,8 +64,11 @@ async function ready(ms = 2000) {
 }
 
 function open(target) {
-  // start 是 cmd 内建命令，第一个空参数是窗口标题占位。
-  spawn('cmd.exe', ['/c', 'start', '', target], {
+  // /s strips the outer quotes. Keep the empty title and the complete
+  // loopback URL quoted so cmd cannot split the PC VR query at '&'.
+  spawn('cmd.exe', ['/d', '/s', '/c', `"start "" "${target}""`], {
+    windowsVerbatimArguments: true,
+    windowsHide: true,
     detached: true,
     stdio: 'ignore',
   }).unref()
