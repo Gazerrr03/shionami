@@ -5,7 +5,10 @@ import { liquidGlass, syncWristGlass } from '../ui/liquidGlass'
 import { watchMenu, type Commands } from './panel'
 import * as T from 'three'
 import { teleport } from './teleport'
+import { HandDrive } from './hand-drive'
+import { HighFive } from './high-five'
 import { stickYaw } from './turn'
+import { reclined } from './xr-posture.mjs'
 import { configureEyes } from './xr-resolution.mjs'
 import { shade, Sticks } from './locomotion'
 import { hands } from './hands'
@@ -27,6 +30,8 @@ const back = new T.Quaternion()
 export function headset(world: Stage, player: Player, chat: Conversation, cmd: Commands) {
   const { renderer, rig, camera } = world
   const xr = renderer.xr
+  const drive = new HandDrive(rig)
+  const five = new HighFive()
   const sticks = new Sticks(matchMedia('(prefers-reduced-motion: reduce)').matches)
   const vignette = shade(camera)
   const glass = liquidGlass(world)
@@ -70,7 +75,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
   let revision = -1
   let lastButton = new WeakMap<XRInputSource, boolean[]>()
   let greetings = new WeakMap<XRInputSource, Wave>()
-  let active = false
+  let align = true, active = false
   const enabled = () => active && xr.getSession()?.visibilityState === 'visible'
   let contact = false,
     cooldown = 0
@@ -191,6 +196,9 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     watch.clear()
     bubbles.clear()
     glass.reset()
+    drive.reset()
+    five.reset()
+    player.body.cancelHandOffer()
     sticks.suspend()
     jump.cancel()
     pending = undefined
@@ -218,16 +226,6 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     const d = vertex.distanceToSquared(head)
     if (!focused && (surface ? d < .205 ** 2 && hit?.zone === 'crown' : d < .151 ** 2))
       return 'pat'
-    if (
-      ((!palm.offered || palm.side !== 'R') &&
-        vertex.distanceToSquared(right) < 0.121 ** 2 &&
-        player.body.motion.acceptsTap('R')) ||
-      ((!palm.offered || palm.side !== 'L') &&
-        vertex.distanceToSquared(left) < 0.121 ** 2 &&
-        player.body.motion.acceptsTap('L'))
-    )
-      if (!surface || palm.offered || player.body.motion.active || hit?.zone === 'hand')
-        return 'hand'
   }
   function frame(dt: number, frame: XRFrame, reduced: boolean) {
     const ref = xr.getReferenceSpace()
@@ -235,6 +233,16 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     if (!ref || !view) {
       if (active || chat.live) pause()
       return
+    }
+    if (align && !view.emulatedPosition) {
+      align = false
+      if (reclined(view)) {
+        // Rotate the eyes and both input sources together, then restore
+        // the house's normal eye height. Preserve physical motion thereafter.
+        const upright = ref.getOffsetReferenceSpace(view.transform)
+        xr.setReferenceSpace(upright.getOffsetReferenceSpace(new XRRigidTransform({ y: -1.536 })))
+        return
+      }
     }
     if (!active) {
       for (const input of frame.session.inputSources) if (!neutral(input)) return
@@ -295,10 +303,20 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     let touching: EventName | 'hold' | undefined
     const rotate = !ui && sticks.turn(frame.session.inputSources)
     const aiming = jump.visible || curtain.visible || ui
-    const allow = !aiming && !view.emulatedPosition && senses.enabled
+    drive.update(frame, ref, view, aiming || !rotate || !!offer || player.body.palm.connected)
+    if (drive.engaged) greetings = new WeakMap()
+    const allow = !aiming && !drive.engaged && !view.emulatedPosition && senses.enabled
+    if (allow) {
+      const tap = five.update(player.body, frame, ref, rig, player.eyes)
+      if (tap) {
+        cmd.fire('hand')
+        pulse(tap, .42, 55)
+        cooldown = 1.33
+      }
+    } else five.reset()
     if (!allow) player.body.touches?.reset()
-    let side = 0,
-      forward = 0
+    let side = drive.left.x,
+      forward = drive.left.y
     let wave = false,
       turning = false,
       rightPad = false
@@ -354,14 +372,21 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
           }
         }
       }
-      if (hand && !aiming && !chat.busy && !player.body.listening && !offer) {
+      if (hand && !aiming && !drive.engaged && !chat.busy && !player.body.listening && !offer) {
         let greet = greetings.get(input)
         if (!greet) greetings.set(input, (greet = new Wave()))
         if (greet.sample(frame.predictedDisplayTime, hand, view.transform.position)) wave = true
       }
       if (touching && !wasTouching && !contact) pulse(input, 0.22, 62)
     }
-    if (!rightPad) jump.cancel()
+    if (!rightPad) {
+      jump.cancel()
+      const angle = stickYaw(drive.right.x, dt)
+      if (angle) {
+        player.rotateAtEyes(angle)
+        turning = true
+      }
+    }
     const gain = sticks.gain(side, forward, aiming || jump.visible || curtain.visible)
     const moved = gain ? player.navigate(side * gain, forward * gain, dt) : 0
     rig.updateMatrixWorld(true)
@@ -417,10 +442,11 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     }
     chat.audio.enable()
     try {
+      align = true
       prior = player.phone
       const session = await navigator.xr.requestSession('immersive-vr', {
         requiredFeatures: ['local-floor'],
-        optionalFeatures: ['hand-tracking', 'bounded-floor', 'body-tracking'],
+        optionalFeatures: ['hand-tracking', 'tracked-sources', 'bounded-floor', 'body-tracking'],
       })
       session.addEventListener('visibilitychange', () => {
         if (session.visibilityState !== 'visible') pause()

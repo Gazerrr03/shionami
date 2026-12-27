@@ -20,4 +20,6 @@ if errorlevel 1 (
 )
 
 "%NODE%" "windows\start.mjs" %*
-if errorlevel 1 pause
+set "RESULT=%ERRORLEVEL%"
+if not "%RESULT%"=="0" pause
+exit /b %RESULT%

@@ -88,7 +88,22 @@ export function clearance() {
     }
     return false
   }
-  function hidden(it) {
+  // Test the support radius along each plane normal in local coordinates.
+  // The shader displaces tag 21 by at most .049 m on local X. An extra
+  // millimetre accounts for rounded bounds, plus .015 m in world space.
+  function outsideBox(f,x,y,z,m,k,dx,dy,dz) {
+    for (const plane of f.planes) {
+      const n = plane.normal
+      const d = n.x*x + n.y*y + n.z*z + plane.constant
+      if (d >= -.015) continue
+      const r = dx*Math.abs(n.x*m[k] + n.y*m[k+4] + n.z*m[k+8]) +
+        dy*Math.abs(n.x*m[k+1] + n.y*m[k+5] + n.z*m[k+9]) +
+        dz*Math.abs(n.x*m[k+2] + n.y*m[k+6] + n.z*m[k+10])
+      if (d+r < -.015) return true
+    }
+    return false
+  }
+  function hidden(it, foliage = false) {
     const a = it.geo.b,
       m = it.pool,
       k = it.at
@@ -98,6 +113,14 @@ export function clearance() {
     const x = m[k] * u + m[k + 1] * v + m[k + 2] * w + m[k + 3]
     const y = m[k + 4] * u + m[k + 5] * v + m[k + 6] * w + m[k + 7]
     const z = m[k + 8] * u + m[k + 9] * v + m[k + 10] * w + m[k + 11]
+    if (foliage) {
+      const dx = (a[3]-a[0])*.5+.050, dy = (a[4]-a[1])*.5+.001, dz = (a[5]-a[2])*.5+.001
+      if (outsideBox(left,x,y,z,m,k,dx,dy,dz) && outsideBox(right,x,y,z,m,k,dx,dy,dz)) {
+        skipped++
+        return true
+      }
+      return false // Never apply wall occlusion to vegetation.
+    }
     const radius = it.r + 0.015
     if (outside(left, x, y, z, radius) && outside(right, x, y, z, radius)) {
       skipped++

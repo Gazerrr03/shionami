@@ -925,8 +925,9 @@ export class Conversation {
     }
   }
   async interact(name: EventName) {
+    // A rejected contact must leave audio, dialogue and memory untouched.
+    if (this.body.react(name) === false) return
     this.audio.enable()
-    this.body.react(name)
     if (this.last?.name === name && performance.now() - this.last.time < 4200) return
     if (this.last?.name === 'five' && name === 'hand' && this.active) this.cancel()
     this.audio.effect(name)

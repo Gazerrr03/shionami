@@ -24,7 +24,7 @@ try {
   await p.route('**/api/say', async (route) => {
     if (!route.request().postDataJSON().text.includes('一直走到海边')) return route.continue()
     const start = Date.now()
-    const response = await route.fetch()
+    const response = await route.fetch({ timeout: 60000 })
     report.voiceMs = Date.now() - start
     assert.equal(response.status(), 200)
     await delay(report.holdMs)
@@ -37,7 +37,9 @@ try {
   await p.fill('#message', '你能陪我散散步吗？')
   await p.press('#message', 'Enter')
   await proposal.waitFor()
-  await p.waitForFunction(() => document.querySelector('#words').textContent.includes('一直走到海边'))
+  // Cold voice synthesis and our intentional delay consume separate budgets.
+  await p.waitForFunction(() => document.querySelector('#words').textContent.includes('一直走到海边'),
+    null, { timeout: 60000 + report.holdMs })
   await p.waitForSelector('#stop', { state: 'hidden' })
   assert.equal(report.beforeSound, true)
   assert.equal(await proposal.innerText(), '从客厅走到海边')

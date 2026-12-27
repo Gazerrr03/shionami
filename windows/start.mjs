@@ -4,6 +4,7 @@
 //
 // 这个文件属于"可热插拔"的 Windows 层：删掉 windows/ 目录、
 // 再把 server/model.mjs 里那几行 win32 分支改回去，项目就完全恢复原样。
+import { pcvrURL, requireMap } from './pcvr.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, readdirSync, statSync } from 'node:fs'
 import { networkInterfaces } from 'node:os'
@@ -50,17 +51,23 @@ function npm(args) {
 }
 
 async function ready(ms = 2000) {
+  let hasMap
   try {
     const response = await fetch(url + 'api/health', {
       headers: { 'X-Mate': '1' },
       redirect: 'error',
       signal: AbortSignal.timeout(ms),
     })
-    if (!has('--home') && response.headers.get('X-Shionami-Map') === 'kazemachi') playerURL = url + (has('--pcvr') ? '?town=1&vista=1&quality=pc' : '?town=1')
-    return (await response.text()) === 'shionami'
+    if (!response.ok || (await response.text()) !== 'shionami') return false
+    hasMap = response.headers.get('X-Shionami-Map') === 'kazemachi'
   } catch {
     return false
   }
+  if (has('--pcvr')) {
+    try { playerURL = await pcvrURL(url, hasMap) }
+    catch (error) { console.error(error.message); process.exit(1) }
+  } else if (!has('--home') && hasMap) playerURL = url + '?town=1'
+  return true
 }
 
 function open(target) {
@@ -160,9 +167,24 @@ function environment() {
 
 const env = environment()
 const canOpen = !has('--no-open')
+function dependencies() {
+  if (!existsSync('node_modules/.bin/tsc')) {
+    console.log('首次运行，正在安装项目依赖…')
+    npm(['ci', '--no-fund', '--no-audit'])
+  }
+}
 if (has('--pcvr') && !has('--open-later')) {
-  console.log('PC VR 使用电脑绘制原精度伙伴和远景。先用 Link 或 Air Link 连接头显，再在电脑浏览器中点 VR。')
-  if (!existsSync('.work/kaze/town/map.json')) console.log('未安装完整的風待町地图，本次将进入小屋。')
+  try {
+    if (has('--home') || has('--quest')) throw Error('PC VR 与小屋或头显独立运行入口不能同时选择。')
+    requireMap()
+    dependencies()
+    run(process.execPath, ['server/vista/prepare.mjs', '--verify'])
+    if (stale()) npm(['run', 'build'])
+    console.log('请用 Link 连接头显，在电脑 Chrome 点 VR。可在腕表「设置 → 画面检测」核对 PC 原精度、Vista 和双眼输出。')
+  } catch (err) {
+    console.error(err.message)
+    process.exit(1)
+  }
 }
 
 // 由主进程 fork 出来的小助手：等服务起来再打开浏览器，这样服务本身可以前台占用终端。
@@ -188,10 +210,7 @@ if (await ready()) {
 }
 
 try {
-  if (!existsSync('node_modules/.bin/tsc')) {
-    console.log('首次运行，正在安装项目依赖…')
-    npm(['ci', '--no-fund', '--no-audit'])
-  }
+  dependencies()
   if (modelsMissing()) {
     if (has('--skip-models')) {
       console.log('缺少本机语音模型，本次先不下载（--skip-models）。')
@@ -205,7 +224,7 @@ try {
     console.log('正在准备潮间…')
     npm(['run', 'build'])
   }
-  if (!has('--home') && existsSync('.work/kaze/town/map.json')) {
+  if (!has('--home') && !has('--pcvr') && existsSync('.work/kaze/town/map.json')) {
     run(process.execPath, ['server/vista/prepare.mjs', '--optional'])
   }
   if (has('--quest')) {
@@ -223,7 +242,7 @@ try {
 } catch (error) {
   // 装依赖、下模型、构建任一步失败都停在这里，别带着半套文件去起服务。
   console.error('启动没有走完：' + (error?.message || error))
-  console.error('处理完再双击 windows\\启动潮间.cmd；已经下载的部分会接着用。')
+  console.error('处理完再双击 ' + (has('--pcvr') ? '启动PCVR.cmd' : '启动潮间.cmd') + '，已经下载的部分会接着用。')
   process.exit(1)
 }
 
@@ -236,7 +255,7 @@ const server = spawn(
 if (canOpen) {
   spawn(process.execPath, [fileURLToPath(import.meta.url), '--open-later', ...argv.filter(a => a === '--home' || a === '--pcvr')], {
     detached: true,
-    stdio: 'ignore',
+    stdio: has('--pcvr') ? ['ignore', 'inherit', 'inherit'] : 'ignore',
   }).unref()
 }
 // Ctrl+C 会同时送到这个终端里的服务进程；这里只等它自己收尾，不抢先杀掉。

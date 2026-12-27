@@ -48,6 +48,7 @@ export class Body {
     this.touches?.reset()
     if (!enabled) {
       this.motion.stop()
+      this.cancelHandOffer()
       this.palm.stop()
       this.patted = false
     }
@@ -167,8 +168,25 @@ export class Body {
   acknowledge() {
     if (this.clock - this.heardAt > 2.1 && !this.speaking && !this.patted) this.heardAt = this.clock
   }
+  cancelHandOffer() {
+    if (this.signal === 'five') this.signal = undefined
+    if (this.motion.invitingHand) this.motion.stop()
+  }
+  acceptsHighFive(side: 'L' | 'R') {
+    if (!this.senses.enabled || this.senses.player.source === 'lost' || this.guitar || this.holding ||
+        this.palm.offered || this.gait.moving || this.gait.weight > .08 || this.senses.embracing) return false
+    if (this.motion.active) return this.motion.acceptsTap(side)
+    // The authored invitation lifts only her right arm (rig L). A wave,
+    // a hand offered for holding, and the fading pose are not invitations.
+    const age = this.clock - this.signalAt
+    return side === 'L' && this.signal === 'five' && age >= .38 && age < 4.5 && this.greeting > .8
+  }
   react(signal: EventName) {
-    if (signal === 'hand') this.motion.tapHand()
+    if ((signal === 'five' || signal === 'palm') && !this.senses.enabled) return false
+    if (signal === 'hand') {
+      if (!this.acceptsHighFive('L') && !this.acceptsHighFive('R')) return false
+      this.motion.tapHand()
+    }
     this.stopLooking()
     this.gesture.release()
     if (signal === 'palm') this.palm.invite()
@@ -177,6 +195,7 @@ export class Body {
     this.atWater = 0
     this.signalAt = this.clock
     this.lookBackUntil = this.clock + 3.24
+    return true
   }
   position(name: string, out: Vector3) {
     const live = this.root instanceof DeepSeek ? this.root.bones[
@@ -242,6 +261,8 @@ export class Body {
     if (attention) this.lookBackUntil = t + 2.38
     const seated = this.seated,
       drop = seated ? sofa.drop : 0
+    if (this.signal === 'five' && (gait.moving || this.motion.active || senses.player.source === 'lost'))
+      this.signal = undefined
     if (this.palm.offered && (dist > 2.2 || gait.moving)) this.palm.stop()
     this.palm.update(dt, b.Chest, this.compact, eyes.y - this.root.position.y + drop)
     if (this.palm.met) this.metAt = t

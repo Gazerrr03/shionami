@@ -8,6 +8,9 @@ import { liquidGlass, syncWristGlass } from '../ui/liquidGlass.ts'
 import { watchNote } from '../ui/watchNote.ts'
 import { lensCaption } from '../ui/caption.ts'
 import { miniature } from './miniature.mjs'
+import { HandDrive } from '../world/hand-drive.ts'
+import { frameStats } from './frame-stats.mjs'
+import { HighFive, trackedPalm } from '../world/high-five.ts'
 import { stickYaw } from '../world/turn.ts'
 import { configureEyes } from '../world/xr-resolution.mjs'
 import { walkingFloor, townOrigin, streetHeading } from './standing.mjs'
@@ -24,13 +27,14 @@ function wristMenu(p, glass) {
   function refresh() {
     if (!panel.visible) return
     const next = model.read()
-    const stamp = JSON.stringify([next.title, next.page, next.detail, next.choices.map(o => o.label)])
-    if (key === stamp) return
+    // A clock tick cannot invalidate a press on the same home button.
+    const stamp = JSON.stringify([next.page && next.title, next.page, next.detail, next.choices.map(o => o.label)])
+    if (key === stamp) { state = next; return }
+    if (!key || next.page !== '画面检测' || next.page !== state?.page) revision++
     key = stamp
-    revision++
     state = next
     const record = state.page === '收藏'
-    const preview = note(state.detail, record)
+    const preview = note(state.detail, record, undefined, state.page === '画面检测')
     face.layout(!state.page, state.choices.map(o => o.label), preview)
   }
   function close() {
@@ -92,6 +96,14 @@ export function townHeadset(p) {
   eyes.add(caption.mesh)
   scene.add(rig)
   const updateInput = trackedInput(xr,rig)
+  const drive = new HandDrive(rig), five = new HighFive()
+  const touchPoint = new T.Vector3(), offeredPalm = new T.Vector3()
+  function clearInput() {
+    drive.reset()
+    five.reset()
+    p.district.partner?.body?.cancelHandOffer()
+    p.district.partner?.body?.palm.stop()
+  }
   const point = townPointer(p,rig,changeSeat), base = walkingFloor()
   // Match the desktop seat's forward direction under a short blink. Only
   // the rig yaw changes. Keep the user's real pitch, roll and hand poses.
@@ -121,10 +133,11 @@ export function townHeadset(p) {
   let greetings = new WeakMap()
   // Measure callbacks actually rendered by this player. No timer runs while
   // the system menu covers the app. Never conflate refresh rate with FPS.
-  let since = 0, frames = 0
+  const stats = frameStats()
   function clearRate() {
+    clearInput()
     greetings = new WeakMap()
-    since = frames = 0
+    stats.reset()
     delete canvas.dataset.xrFps
   }
   let feedback = '', feedbackUntil = 0
@@ -137,6 +150,7 @@ export function townHeadset(p) {
   let view, first, hover = '', selected = '', takePhoto = false
   let floor, origin, heading, facing, manual = false
   function recenter() {
+    clearInput()
     manual = true
     first = true
   }
@@ -145,8 +159,10 @@ export function townHeadset(p) {
     p.talk?.audio.enable()
     const fieldOfView = camera.fov
     const session = await navigator.xr.requestSession('immersive-vr', {
-      requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'bounded-floor'],
+      requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'tracked-sources', 'bounded-floor'],
     })
+    delete canvas.dataset.xrReport
+    p.st.xrReport = undefined
     first = true
     floor = origin = undefined
     manual = false
@@ -211,7 +227,7 @@ export function townHeadset(p) {
       }
     }
     const pose = frame.getViewerPose(ref)
-    if (!pose) return false
+    if (!pose) { clearInput(); return false }
     view = pose.transform
     head.copy(view.position)
     eyes.position.copy(head)
@@ -264,7 +280,16 @@ export function townHeadset(p) {
       prev[5] = down(5)
       pressed.set(input, prev)
     }
+    const wasOccupied = watch.occupied
     watch.update(dt,frame,ref,view,x && !veil.visible)
+    const body = p.district.partner?.body
+    const blocked = wasOccupied || watch.occupied || veil.visible || (auto?.cabin && !p.district.ui.seated)
+    drive.update(frame,ref,pose,blocked || body?.palm.connected)
+    if (drive.left.pinched) {
+      right = drive.left.x
+      ahead = drive.left.y
+    }
+    if (drive.right.pinched) turn = drive.right.x
     if (p.talk) p.talk.inMenu = menu.open
     if (!veil.visible && !watch.occupied && (!auto?.cabin || p.district.ui.seated)) {
       rig.rotation.y += stickYaw(turn,dt)
@@ -289,9 +314,28 @@ export function townHeadset(p) {
     eyes.getWorldQuaternion(camera.quaternion)
     const viewer = p.district.partner?.viewer
     if (viewer) readViewer(viewer, camera.position, pose, frame, ref, rig, dt)
+    const canTouch = !blocked && !drive.engaged && !pose.emulatedPosition && p.talk &&
+      body?.senses.enabled && !body.gait.moving && body.root.position.distanceTo(camera.position) < 2.9 &&
+      (body.palm.ready || body.acceptsHighFive('L') || body.acceptsHighFive('R')) &&
+      body.gait.clearLine(body.root.position.toArray(),p.feet)
+    if (canTouch && body.palm.ready) {
+      body.handCenter(body.palm.side,offeredPalm)
+      for (const input of frame.session.inputSources) {
+        const pose = trackedPalm(input,frame,ref)
+        if (pose && !pose.emulatedPosition)
+          body.palm.touch(touchPoint.copy(pose.transform.position).applyMatrix4(rig.matrixWorld),offeredPalm)
+      }
+    }
+    if (canTouch && !body.palm.offered) {
+      const tap = five.update(body,frame,ref,rig,camera.position)
+      if (tap) {
+        void p.talk.interact('hand')
+        tap.gamepad?.hapticActuators?.[0]?.pulse?.(.42,55)?.catch(() => {})
+      }
+    } else five.reset()
     // Reuse the house's three-sweep gesture in head-relative metres.
     // Do not mistake aiming at the watch or a controller recenter for a wave.
-    if (viewer && viewer.source !== 'lost' && !watch.occupied && !p.talk?.busy && !trigger) {
+    if (viewer && viewer.source !== 'lost' && !blocked && !drive.engaged && !canTouch && !p.talk?.busy && !trigger) {
       for (const input of frame.session.inputSources) {
         const space = input.hand?.get('wrist') ?? input.gripSpace
         const handPose = space && frame.getPose(space,ref)
@@ -328,7 +372,7 @@ export function townHeadset(p) {
       if (poseRay && !trigger && selected && selected === hover) menu.confirm(selected)
       selected = ''
     }
-    point.update(frame,ref,veil.visible || watch.occupied || wasOpen || (auto?.cabin && !p.district.ui.seated))
+    point.update(frame,ref,drive.engaged || veil.visible || watch.occupied || wasOpen || (auto?.cabin && !p.district.ui.seated))
     // Anchor the relief in tracking space once. Turning your head changes
     // the compass heading without dragging the whole board along with you.
     if (menu.open && p.atlas.active) {
@@ -363,14 +407,15 @@ export function townHeadset(p) {
       snapshot(renderer,scene,rig,camera,'風待町')
     }
     renderer.render(scene,eyes)
-    if (!since) since = ms
-    else {
-      frames++
-      if (ms - since >= 1000) {
-        canvas.dataset.xrFps = String(Math.round(frames * 1000 / (ms - since)))
-        frames = 0
-        since = ms
-      }
+    const report = stats.tick(ms, xr.getSession()?.frameRate)
+    if (report) {
+      const cameras = xr.getCamera().cameras
+      const viewport = cameras[0]?.viewport
+      report.mode = p.st.vista ? canvas.dataset.vistaMode : cameras.length === 2 ? 'stereo' : 'mono'
+      report.size = viewport ? viewport.z + '×' + viewport.w : '未知'
+      p.st.xrReport = report
+      canvas.dataset.xrFps = String(report.fps)
+      canvas.dataset.xrReport = JSON.stringify(report)
     }
   }
   return { start, update, draw, recenter, stand, capture() { takePhoto = true } }

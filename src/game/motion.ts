@@ -129,7 +129,7 @@ export class Motion {
     this.age = this.elapsed = this.heldFor = 0
     this.closest = Infinity
     this.met = false
-    this.tap = tap && plan.some((s) => arm(s.part) && s.to === 'high')
+    this.tap = tap && plan.some((s) => arm(s.part) && s.to === 'high' && (!s.path || s.path === 'still'))
     this.personal = close
     this.body.stopLooking()
     this.body.gesture.release()
@@ -233,13 +233,15 @@ export class Motion {
     this.status = status
     this.tracks = []
   }
+  get invitingHand() {
+    return this.active && (this.tap || !!this.holding)
+  }
   acceptsTap(bone: 'L' | 'R') {
-    if (!this.active || !this.tap) return true
-    if (this.status !== 'waiting') return false
+    if (!this.active || !this.tap || this.status !== 'waiting') return false
     // This rig's positive X arm is named R, the character's own left.
     const part = bone === 'R' ? 'left' : 'right'
     return this.tracks.some(
-      (s) => s.to === 'high' && (s.part === 'both' || s.part === part) && this.weight(s) > 0.5,
+      (s) => s.to === 'high' && (!s.path || s.path === 'still') && (s.part === 'both' || s.part === part) && this.weight(s) > 0.5,
     )
   }
   tapHand() {
@@ -354,7 +356,7 @@ export class Motion {
       if (s.part === 'feet') continue
       last = Math.max(last, at + this.duration(s))
       if (this.age < at) continue
-      if (this.tap && s.to === 'high') {
+      if (this.tap && s.to === 'high' && (!s.path || s.path === 'still')) {
         if (this.met && this.age > this.tapTime + 0.34) return this.end('completed')
         if (!this.met && this.age - at > 0.33) this.status = 'waiting'
       } else if (s === this.holding) {

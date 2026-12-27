@@ -79,7 +79,7 @@ export function wrist(p, xr) {
           .clone()
           .set(
             point.x / canvas.width - 0.5,
-            0.5 - (point.y - (items[0].value === '潮间' ? 36 : 0)) / canvas.height,
+            0.5 - (point.y - (items[0].value === '潮间' || /^\d\d:\d\d/.test(items[0].value) ? 41 : 2)) / canvas.height,
             0,
           )
         target.multiply(panel.scale).applyQuaternion(panel.quaternion).add(panel.position)

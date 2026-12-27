@@ -496,7 +496,7 @@ export class Player {
       const hit = precise.surface.pick(pointer, nearest)
       if (hit && hit.point.distanceTo(ray.origin) < best) {
         if (hit.zone === 'crown') return 'pat'
-        if (hit.zone === 'hand') return 'hand'
+        if (hit.zone === 'hand') return null
         precise.trigger(hit, 'touch')
         return null
       }
@@ -508,7 +508,7 @@ export class Player {
       check(this.world.guitar.localToWorld(target.set(0, 0.21, 0.047)), 0.161, 'music', 2.34)
     else if (this.body.senses.enabled && !precise) {
       for (const side of ['L', 'R'] as const)
-        if (this.body.motion.acceptsTap(side)) check(this.body.handCenter(side, target), 0.119, 'hand', 2.34)
+        if (!this.xr && this.body.acceptsHighFive(side)) check(this.body.handCenter(side, target), 0.119, 'hand', 2.34)
     }
     const chest = this.body.position('Chest', target)
     if (this.body.senses.enabled && (!this.body.touches || this.body.costume || ray.origin.distanceTo(chest) > 2.65))

@@ -15,9 +15,15 @@ import { entries, format, installed, location } from './manifest.mjs'
 const town = resolve('.work/kaze/town')
 
 async function prepare() {
-  if (!existsSync(join(town, 'map.json')) || installed(town)) return
+  const verify = process.argv.includes('--verify')
+  if (!existsSync(join(town, 'map.json'))) {
+    if (verify) throw Error('缺少風待町 map.json')
+    return
+  }
+  const ready = installed(town)
+  if (ready && !verify) return
   const { revision, dir } = location(town)
-  console.log('首次准备風待町 VR 本地缓存', revision.slice(0, 12))
+  console.log(ready ? '校验風待町地图' : '首次准备風待町 VR 本地缓存', revision.slice(0, 12))
   const hash = createHash('sha256')
   for (const name of readdirSync(town).sort()) {
     if (name === 'map.json' || !/\.(kz|json|png)$/.test(name)) continue
@@ -25,6 +31,7 @@ async function prepare() {
     for await (const chunk of createReadStream(join(town, name))) hash.update(chunk)
   }
   if (hash.digest('hex') !== revision) throw Error('地图与版本记录不匹配，请重新安装完整地图')
+  if (ready) return
   mkdirSync(dirname(dir), { recursive: true })
   const pending = mkdtempSync(join(dirname(dir), 'building-'))
   const { cook } = await import('./cook.mjs')
@@ -46,6 +53,7 @@ async function prepare() {
 }
 
 prepare().catch(err => {
-  console.error('風待町 VR 缓存未启用，保留常规渲染。', err)
-  if (!process.argv.includes('--optional')) process.exitCode = 1
+  const optional = process.argv.includes('--optional')
+  console.error(optional ? '風待町 VR 缓存未启用，保留常规渲染。' : '風待町 VR 缓存准备失败。', err)
+  if (!optional) process.exitCode = 1
 })

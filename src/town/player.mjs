@@ -54,7 +54,10 @@ export async function play() {
   const mode = new URLSearchParams(location.search).get('vista')
   const headsetBrowser = /OculusBrowser|Quest|PicoBrowser|Android.+Mobile VR/i.test(navigator.userAgent)
   const compact = mode === '1' || (mode !== '0' && headsetBrowser)
+  const quality = townQuality(new URLSearchParams(location.search),headsetBrowser)
+  const pcvr = mode === '1' && quality.name === 'pc'
   const revision = compact && (await fetch(assets + 'now.json', {signal}).then(r=>r.json())).vista
+  if (pcvr && !revision) throw Error('缺少当前版本的 VR 缓存。请关闭旧服务，运行 windows/启动PCVR.cmd 重建。')
   let city
   if (revision) {
     try {
@@ -62,6 +65,7 @@ export async function play() {
       city = await loadCity(frameWrap, signal, assets, get=>navigation(get,revision))
     } catch (error) {
       signal.throwIfAborted()
+      if (pcvr) throw Error('VR 导航缓存载入失败，请检查地图版本和网络连接。', {cause:error})
       console.warn('VR 碰撞缓存不可用，读取原导航',error)
     }
   }
@@ -85,7 +89,6 @@ export async function play() {
   renderer.shadowMap.needsUpdate = true
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(69, 1, .06, 6000)
   let draw = () => renderer.render(scene, camera)
-  const quality = townQuality(new URLSearchParams(location.search),headsetBrowser)
   canvas.dataset.quality = quality.name
   const st = { player: true, quality, scene, renderer, camera, canvas, overlayLayer, frameWrap, size, setDraw(fn) { draw = fn } }
   if (packed) {
@@ -98,6 +101,7 @@ export async function play() {
       st.vista = await createVista(st,city,signal,revision)
     } catch (error) {
       signal.throwIfAborted()
+      if (pcvr) throw Error('PC VR 场景未能创建，请检查显卡加速、可用内存和地图缓存。', {cause:error})
       console.warn('VR 缓存载入失败，改用常规渲染',error)
       city = await loadCity(frameWrap,signal,assets)
     } finally { progress.remove() }

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { Conversation, request } from '../../src/app/conversation.ts'
+import { intention } from '../../src/game/intent.ts'
 import { locations } from '../../src/game/home.ts'
 
 // The same utterance gate, voice queue, dialogue receipts, expression history
@@ -204,6 +205,24 @@ export function cityChat(st, body, revision, environment) {
       body: { ...state, townWalk: true, free: state.free && !walking() },
     }
   }
+  // These are local, explicit requests from the player. A model reply,
+  // pointing at a resting hand, or asking about a gesture cannot start one.
+  function offerHand(kind) {
+    if (kind === 'release') {
+      body.cancelHandOffer()
+      body.palm.stop()
+      return
+    }
+    const five = kind === 'five'
+    const plan = [{part:'right', to:five ? 'high' : 'palm', seconds:five ? 4.8 : 6}]
+    if (!chat || !here || !actor.visible || !body.senses.enabled || walking() ||
+        !body.motion.start(plan, five ? '来击个掌' : '牵手', camera.position, here[1], camera.getWorldDirection(new T.Vector3())))
+      return toast('请在同一层的空旷处站稳，等她空出手来。')
+    const physical = st.renderer.xr.isPresenting
+    micNote = five ? (physical ? '等她举掌，再用手掌或手柄轻碰' : '等她举掌，再点她举起的手')
+      : (physical ? '等她伸手，轻轻握住，移开就松手' : '按住她伸出的手，松开就放手')
+    micUntil = performance.now() + 3300
+  }
   const hooks = {
     context,
     idle: () => ({ visible: !document.hidden, ready: false, reduced: false, night: false,
@@ -216,7 +235,10 @@ export function cityChat(st, body, revision, environment) {
         return body.motion.start(steps, text, camera.position, here[1], facing)
       }
     },
-    action() {}, glance() {}, nearChime: () => false, ring() {}, collect: () => false,
+    action(text, voice) {
+      const kind = intention(text, false, voice, chat?.mateName)
+      if (kind === 'five' || kind === 'palm' || kind === 'release') return () => offerHand(kind)
+    }, glance() {}, nearChime: () => false, ring() {}, collect: () => false,
     replyFinished() {}, caption, toast, change: history,
     suggestSave(id) { suggested = id; save.hidden = false },
     cleared() { select(); suggested = undefined; caption('', ''); log.hidden = true },
@@ -260,14 +282,23 @@ export function cityChat(st, body, revision, environment) {
   void connect()
 
   function cancelTouch() {
+    if (drag?.hold) body.palm.release()
     drag = undefined
     body.touches?.release(false)
   }
   canvas.addEventListener('pointerdown', event => {
-    if (!chat || panel.hidden || event.button || !actor.visible || !body.touchable || !body.touches) return
+    if (!chat || panel.hidden || event.button || !actor.visible || !body.touches || st.renderer.xr.isPresenting) return
     const { touch } = aim(event)
-    if (!touch) return
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    if (!touch || !body.senses.enabled) return
+    const candidate = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    if (touch.zone === 'hand') {
+      const side = touch.side < 0 ? 'L' : 'R'
+      if (body.acceptsHighFive(side)) drag = { ...candidate, five:side }
+      else if (side === body.palm.side && body.palm.press()) drag = { ...candidate, hold:true }
+      return
+    }
+    if (!body.touchable) return
+    drag = candidate
     body.touches.press(touch, ray.ray)
   }, { signal })
   canvas.addEventListener('pointermove', event => {
@@ -276,15 +307,24 @@ export function cityChat(st, body, revision, environment) {
   canvas.addEventListener('pointercancel', cancelTouch, { signal })
   canvas.addEventListener('pointerup', event => {
     if (drag?.id !== event.pointerId) return
+    if (!actor.visible || panel.hidden || drag.hold) return cancelTouch()
+    const { five } = drag
     drag = undefined
-    if (!body.touchable || !actor.visible || panel.hidden) return cancelTouch()
     const { touch } = aim(event)
+    if (five) {
+      if (touch?.zone === 'hand' && (touch.side < 0 ? 'L' : 'R') === five && body.acceptsHighFive(five))
+        void chat.interact('hand')
+      return
+    }
+    if (!body.touchable) return cancelTouch()
     if (body.touches.release(!!touch) || !touch) return
-    if (touch.zone === 'crown' || touch.zone === 'hand') void chat.interact(touch.zone === 'crown' ? 'pat' : 'hand')
+    if (touch.zone === 'crown') void chat.interact('pat')
     else body.touches.trigger(touch, 'touch')
   }, { signal })
   function reset() {
     cancelTouch()
+    body.cancelHandOffer()
+    body.palm.stop()
     chat?.interrupt()
     chat?.closeMic()
     select()
@@ -308,11 +348,12 @@ export function cityChat(st, body, revision, environment) {
     },
     get subtitle() { return !notice.hidden ? { text: notice.textContent, who: '', name: '' } :
       { text: subtitle.hidden ? '' : words.textContent, who: speaker.textContent === '我' ? 'player' : 'mate', name: name() } },
-    focus, listen, star,
+    focus, listen, star, offerHand,
     toggleAudio() { if (!audio.disabled) audio.click() },
     log() { log.hidden = false; history() },
     wave() { if (chat) void chat.interact('wave'); else body.react('wave') },
     frame(feet, moving) {
+      if (body.palm.met && chat) void request('event', { name:'hold' }).catch(() => {})
       if (moving) lastStep = performance.now()
       here = feet.slice()
       if (!chat) return

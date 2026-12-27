@@ -31,6 +31,8 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
     uniforms.soles.value.forEach(p => p.y = -1000)
     trip = undefined
     if (body) {
+      body.cancelHandOffer()
+      body.palm.stop()
       body.senses.player.reset()
       body.gait.stop('relocate')
       body.gait.navigation = undefined
@@ -155,5 +157,6 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
   return { mount, wave, update, invite, call, wait, returnWave,
     get waiting() { return !!trip?.waiting },
     get viewer() { return body?.senses.player },
+    get body() { return enabled && position && actor?.visible ? body : undefined },
     get chat() { return chat }, get enabled() { return enabled }, get walking() { return enabled && !!position } }
 }

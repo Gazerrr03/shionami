@@ -18,12 +18,22 @@ export function playerConsole(p, headset) {
     try { await headset.start() }
     catch { xr.title = '未能进入 VR，请确认浏览器具有空间追踪权限后重试'; xr.lastChild.textContent = '重试 VR' }
   }, Glasses)
-  xr.append('VR')
+  const pc = p.st.vista && p.st.quality.name === 'pc'
+  xr.append(pc ? 'VR · PC 原精度' : 'VR')
   xr.hidden = true
   navigator.xr?.isSessionSupported('immersive-vr').then(ok => {
     p.st.supportsVR = ok
     xr.hidden = !ok
-  }).catch(() => {})
+  }).catch(() => {}).finally(showSupport)
+  if (!navigator.xr) showSupport()
+  function showSupport() {
+    if (pc && !p.st.supportsVR) {
+      xr.hidden = false
+      xr.disabled = true
+      xr.lastChild.textContent = 'PC · 未检测到 VR'
+      xr.title = '连接 Link，检查 OpenXR 运行时后刷新电脑上的 Chrome'
+    }
+  }
   const shortcuts = button(strip, '城镇操作', () => { tools.hidden = !tools.hidden }, ChevronRight)
   shortcuts.title = '视点、交通与城镇操作'
   shortcuts.setAttribute('aria-expanded', 'false')

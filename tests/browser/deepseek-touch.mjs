@@ -30,9 +30,11 @@ try {
       {
         name: 'game',
         configurePreviewServer(s) {
-          s.middlewares.use((req, res, next) =>
-            req.url.startsWith('/api/') ? route(req, res, req.url) : next(),
-          )
+          s.middlewares.use((req, res, next) => {
+            // server/start.mjs serves the launcher probe before the game API.
+            if (req.url === '/api/health' && req.headers['x-mate'] === '1') return res.end('shionami')
+            return req.url.startsWith('/api/') ? route(req, res, req.url) : next()
+          })
         },
       },
     ],
@@ -292,21 +294,26 @@ async function testTrackedInput(page, shot) {
         device.hands.right.setPin({ anchor: 'index-tip', target, wristRotation: [0.441, -0.064, 0.131, 0.885] })
       }
     }
-    const mesh = part('DeepSeek').getObjectByName('Body')
-    // GLB positions may share a buffer with other attributes until the
-    // first grab. Compare positions, never raw interleaved storage.
-    const data = () => mesh.geometry.attributes.position
-    const rest = new Float32Array(data().count * 3)
-    const vert = centre.clone()
-    for (let i = 0; i < data().count; i++) vert.fromBufferAttribute(data(), i).toArray(rest, 3 * i)
+    // Current avatars split the apron and lace across skirt primitives.
+    // Measure every cloth position, including a legacy single Body mesh.
+    const cloth = []
+    part('DeepSeek').traverse(mesh => {
+      if (!mesh.isSkinnedMesh || ![mesh.name,mesh.parent?.name].some(n=>n==='Body'||n==='Skirt')) return
+      const p = mesh.geometry.attributes.position
+      const rest = new Float32Array(p.count * 3)
+      const vert = centre.clone()
+      for (let i=0;i<p.count;i++) vert.fromBufferAttribute(p,i).toArray(rest,3*i)
+      cloth.push({mesh,rest})
+    })
+    if (!cloth.length) throw Error('Missing clothes')
     window.fold = () => {
       let max = 0
-      const p = data()
-      for (let i = 0; i < p.count; i++) {
-        const dx = p.getX(i) - rest[i * 3],
-          dy = p.getY(i) - rest[i * 3 + 1],
-          dz = p.getZ(i) - rest[i * 3 + 2]
-        max = Math.max(max, dx * dx + dy * dy + dz * dz)
+      for (const {mesh,rest} of cloth) {
+        const p = mesh.geometry.attributes.position
+        for (let i=0;i<p.count;i++) {
+          const dx=p.getX(i)-rest[i*3], dy=p.getY(i)-rest[i*3+1], dz=p.getZ(i)-rest[i*3+2]
+          max = Math.max(max,dx*dx+dy*dy+dz*dz)
+        }
       }
       return Math.sqrt(max)
     }

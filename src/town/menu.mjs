@@ -1,3 +1,4 @@
+import { displayReport } from './frame-stats.mjs'
 import { modes } from './atlas.mjs'
 
 // The desk and wrist share actions, route selection and the current conversation.
@@ -72,7 +73,14 @@ export function watchModel(p, vr, change, close) {
         add('招手', done(partner.wave))
         add('过来', done(partner.call))
         add(partner.waiting ? '继续同行' : '在这等我', done(partner.wait))
-        if (talk) add('牵手互动', done(() => talk.interact('hand')))
+        if (talk && chat && partner.body?.senses.enabled) {
+          if (partner.body.motion.invitingHand || partner.body.palm.offered)
+            add('收回手', done(() => chat.offerHand('release')))
+          else {
+            add('来击个掌', done(() => chat.offerHand('five')))
+            add('伸出手', done(() => chat.offerHand('palm')))
+          }
+        }
       }
       invite()
     } else if (page === '拍照') {
@@ -103,6 +111,10 @@ export function watchModel(p, vr, change, close) {
         }))
         add('回小屋', done(() => location.assign('/')))
       }
+      add('画面检测', () => go('画面检测'))
+    } else if (page === '画面检测') {
+      detail = displayReport(p.st,vr)
+      add('返回设置', () => go('设置'))
     } else if (!talk) {
       detail = partner?.enabled ? '等待同行伙伴连接' : '先邀请她同行'
       invite()

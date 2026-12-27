@@ -1,3 +1,4 @@
+import { selectionStream } from './selection.mjs'
 import { crowns } from './scene.mjs'
 import { programs } from './shaders.mjs'
 
@@ -106,14 +107,7 @@ async function blocks(url, bytes, write, signal) {
 async function geometry(gl, index, create, assets, signal) {
   const v = index.vertices * 20,
     n = index.indices
-  const positions = new Float32Array(index.vertices * 3),
-    ranges = []
-  for (const g of Object.values(index.geo)) {
-    const [off, count] = g.level[0]
-    g.triangles = new Uint32Array(count)
-    ranges.push([off, off + 4 * count, g.triangles])
-  }
-  let next = 0
+  const cpu = selectionStream(index)
   const [cv, ci] = crowns(index)
   for (const [target, size, pad] of [
     [gl.ARRAY_BUFFER, v, cv],
@@ -130,33 +124,16 @@ async function geometry(gl, index, create, assets, signal) {
       const first = Math.max(0, Math.min(data.byteLength, v - off))
       if (first) {
         gl.bufferSubData(gl.ARRAY_BUFFER, off, data.subarray(0, first))
-        const xyz = new Float32Array(data.buffer, data.byteOffset, first / 4)
-        for (let i = 0, j = (off / 20) * 3; i < xyz.length; i += 5, j += 3) {
-          positions[j] = xyz[i]
-          positions[j + 1] = xyz[i + 1]
-          positions[j + 2] = xyz[i + 2]
-        }
+        cpu.vertices(off / 20, new Uint32Array(data.buffer, data.byteOffset, first / 4))
       }
       if (first === data.byteLength) return
-      const start = off + first - v,
-        end = off + data.byteLength - v
+      const start = off + first - v
       gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, start, data.subarray(first))
-      while (next < ranges.length && ranges[next][0] < end) {
-        const [lo, hi, indices] = ranges[next],
-          a = Math.max(lo, start),
-          b = Math.min(hi, end)
-        if (a < b)
-          indices.set(
-            new Uint32Array(data.buffer, data.byteOffset + first + a - start, (b - a) / 4),
-            (a - lo) / 4,
-          )
-        if (hi > end) break
-        next++
-      }
+      cpu.indices(start, new Uint32Array(data.buffer, data.byteOffset + first, (data.byteLength - first)/4))
     },
     signal,
   )
-  return positions
+  cpu.finish()
 }
 
 export async function gpu(gl, index, mv, create, city, signal) {
@@ -166,7 +143,7 @@ export async function gpu(gl, index, mv, create, city, signal) {
   const shader = programs(program, !!ext, mv, index.atlas)
   const vao = create('VertexArray')
   gl.bindVertexArray(vao)
-  const positions = await geometry(gl, index, create, assets, signal)
+  await geometry(gl, index, create, assets, signal)
   for (const [i, n, type, offset] of [
     [0, 3, gl.FLOAT, 0],
     [1, 2, gl.HALF_FLOAT, 12],
@@ -261,7 +238,7 @@ export async function gpu(gl, index, mv, create, city, signal) {
     stream.bind()
     gl.bindVertexArray(vao)
   }
-  return { shader, vao, fb, bind, positions, upload: stream.upload, issue: stream.issue, totals: stream.totals }
+  return { shader, vao, fb, bind, upload: stream.upload, issue: stream.issue, totals: stream.totals }
 }
 export function instanceStream(gl, ext, create) {
   let transformData = new Float32Array(1024 * 256 * 4),
@@ -288,8 +265,13 @@ export function instanceStream(gl, ext, create) {
   // The first matrix slot and reserved extent stay fixed through the
   // refresh interval. Changing visibility only changes the active count.
   const liveIDs = new Int32Array(16384)
+  const previous = []
+  const trees = new Set(['trees','medium','treeFar','woods','garden'])
   let liveCount = 0
-  function compact(fine) {
+  function compact(fine,force=false) {
+    // Item handles are pooled across full rebuilds, including shadow passes.
+    if (force) previous.length = 0
+    let dirty = 0
     let skip = 0,
       hidden = 0
     for (let j = 0; j < liveCount; j++) {
@@ -299,9 +281,13 @@ export function instanceStream(gl, ext, create) {
       let n = 0
       for (let i = 0; i < g.active; i++) {
         const it = g.items[i]
-        if (g.testBounds && it.dist >= 15 && fine.hidden(it)) continue
-        it.copyTo(transformData, (at + n) * 12)
-        n++
+        if (g.foliage ? fine.hidden(it,true) : g.testBounds && it.dist >= 15 && fine.hidden(it)) continue
+        const dst = at + n++
+        if (force || it.anim || previous[dst] !== it) {
+          it.copyTo(transformData, dst * 12)
+          previous[dst] = it
+          dirty = Math.max(dirty,dst+1)
+        }
       }
       instances[index] = n
       const d = g.active - n
@@ -310,12 +296,13 @@ export function instanceStream(gl, ext, create) {
     }
     cached.rejected = skip
     cached.hidden = hidden
+    return dirty
   }
   function upload(groups, reuse = false, fine = null) {
     if (reuse && cached) {
-      if (fine) compact(fine)
-      else for (let i = 0; i < animated.length; i++) animated[i].copyTo(transformData, 12 * i)
-      const lines = Math.ceil((animated.length * 3) / 1024)
+      const dirty = fine ? compact(fine) : animated.length
+      if (!fine) for (let i = 0; i < animated.length; i++) animated[i].copyTo(transformData, 12 * i)
+      const lines = Math.ceil((dirty * 3) / 1024)
       if (lines) {
         gl.activeTexture(gl.TEXTURE3)
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, lines, gl.RGBA, gl.FLOAT, transformData)
@@ -328,7 +315,8 @@ export function instanceStream(gl, ext, create) {
     let n = 0,
       draws = 0,
       tris = 0,
-      live = 0
+      live = 0,
+      movingCount = 0
     for (let j = 0; j < groups.length; j++) {
       const draw = groups[j]
       if (!draw.active || !draw.count) continue
@@ -348,12 +336,15 @@ export function instanceStream(gl, ext, create) {
           first.l === 'people' ||
           first.id.startsWith('person/') ||
           (draw.kind === 0 && draw.count >= 360 && first.r < 80))
-      if (draw.testBounds) moving = true
-      if (moving) {
+      draw.foliage = !!fine && !moving && draw.kind === 1 && draw.count >= 360 &&
+        first.geo?.tight === true && trees.has(first.l) && !first.geo.canopy
+      draw.moving = moving
+      if (moving) movingCount += num
+      draw.live = moving || draw.testBounds || draw.foliage
+      if (draw.live) {
         live += num
         liveIDs[liveCount++] = draws
       }
-      draw.live = moving
       ordered.push(draw)
       instances[draws] = num
       offset[draws] = draw.offset
@@ -382,14 +373,17 @@ export function instanceStream(gl, ext, create) {
     }
     boundary[4] = draws
     for (let i = boundary[2]; i < nearEnd[2]; i++) preTris += (counts[i] * instances[i]) / 3
-    let stable = live
+    // Animated, occasionally compacted, then static. Draw IDs never change.
+    let dynamic = 0, bounded = movingCount, stable = live
     for (let j = 0; j < draws; j++) {
       const g = ordered[j]
-      starts[j] = g.live ? animated.length : stable
+      starts[j] = g.moving ? dynamic : g.live ? bounded : stable
+      if (g.moving) dynamic += g.active
+      else if (g.live) bounded += g.active
+      else stable += g.active
       for (let i = 0; i < g.active; i++) {
         const item = g.items[i]
-        if (g.live) animated.push(item)
-        else stable++
+        if (g.live) animated[starts[j]+i] = item
         if (!fine || !g.live) item.copyTo(transformData, (starts[j] + i) * 12)
       }
     }
@@ -414,7 +408,7 @@ export function instanceStream(gl, ext, create) {
       bytes: rows * 16384 + (ext ? tableRows * 4096 : 0),
       fullBytes: rows * 16384 + (ext ? tableRows * 4096 : 0),
     }
-    if (fine) compact(fine)
+    if (fine) compact(fine,true)
     gl.activeTexture(gl.TEXTURE3)
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1024, rows, gl.RGBA, gl.FLOAT, transformData)
     if (table) {

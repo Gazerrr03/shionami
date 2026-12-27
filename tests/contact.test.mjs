@@ -2,13 +2,14 @@ import { publicSelection } from '../server/project.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFile } from 'node:fs/promises'
-import { Vector3, Quaternion, MeshBasicMaterial, Group } from 'three'
+import { Vector3, Quaternion, MeshBasicMaterial, Group, Raycaster } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Body } from '../src/game/body.ts'
 import { Contact, PlayerFrame } from '../src/game/contact.ts'
 import { DeepSeek } from '../src/game/deepseek.ts'
 import { locations } from '../src/game/home.ts'
 import { walk } from '../src/game/walk.ts'
+import { HighFive } from '../src/world/high-five.ts'
 import { readViewer } from '../src/world/tracking.ts'
 import { contactLabel } from '../src/world/contact-view.ts'
 import { prepareTurn } from '../server/mate-context.mjs'
@@ -524,4 +525,117 @@ test('a mutual hug survives brief occlusion but releases on sustained hand loss'
   assert.equal(s.wrapped, false)
   assert.equal(m.status, 'released')
   assert.equal(m.fit.touching, false)
+})
+
+test('the actual rig only accepts the offered palm, after it rises and once per invitation', async () => {
+  const {body,actor,frame} = await scene()
+  const advance = frames => { for (let i=0;i<frames;i++) frame() }
+  for (const signal of [undefined,'wave','palm','pat']) {
+    if (signal) body.react(signal)
+    advance(42)
+    assert.equal(body.react('hand'),false)
+  }
+  body.react('five')
+  advance(9)
+  assert.equal(body.react('hand'),false)
+  advance(36)
+  assert.ok(body.acceptsHighFive('L'))
+  assert.ok(!body.acceptsHighFive('R'))
+  const offered = body.handCenter('L',point()).y-actor.position.y
+  assert.ok(offered>1.1, 'palm height '+offered)
+  assert.ok(body.react('hand'))
+  assert.equal(body.react('hand'),false)
+  body.react('five')
+  advance(350)
+  assert.equal(body.react('hand'),false)
+  body.react('five')
+  advance(40)
+  body.setTouchEnabled(false)
+  body.setTouchEnabled(true)
+  assert.equal(body.react('hand'),false)
+})
+
+test('VR needs a fresh approach, not tracking recovery, the other palm, or the actor moving into a still grip', async () => {
+  const {body,frame,eye} = await scene()
+  const rig = new Group()
+  rig.position.set(2.3,1.5,-.91)
+  rig.rotation.y=.84
+  rig.updateMatrixWorld()
+  const tap = new HighFive()
+  const input = {handedness:'left',gripSpace:{}}
+  let tip
+  const xr = {session:{inputSources:[input]},predictedDisplayTime:0,
+    getPose:()=>tip && {transform:{position:rig.worldToLocal(tip.clone())}}}
+  const sample = p => {
+    tip=p
+    xr.predictedDisplayTime+=16
+    return tap.update(body,xr,{},rig,eye)
+  }
+  body.react('five')
+  for (let i=0;i<52;i++) frame()
+  const goal=body.handCenter('L',point()), far=goal.clone().add(point(.18,0,0))
+  assert.equal(sample(goal),undefined)
+  assert.equal(sample(far),undefined)
+  assert.equal(sample(body.handCenter('R',point())),undefined)
+  sample(far)
+  sample(null)
+  assert.equal(sample(goal),undefined)
+  sample(far)
+  body.root.position.x+=.18
+  body.root.updateMatrixWorld(true)
+  assert.equal(sample(far),undefined)
+  body.root.position.x-=.18
+  body.root.updateMatrixWorld(true)
+  sample(far)
+  assert.equal(sample(goal),input)
+  assert.equal(sample(goal),undefined)
+  input.hand=new Map([['middle-finger-phalanx-proximal',{}]])
+  xr.getJointPose=xr.getPose
+  sample(far)
+  assert.equal(sample(goal),undefined)
+  input.hand.set('wrist',{})
+  sample(far)
+  assert.equal(sample(goal),input)
+  assert.ok(body.react('hand'))
+  sample(far)
+  assert.equal(sample(goal),undefined)
+})
+
+test('a raised hand is pickable after an idle pick and still respects the nearest wall', async () => {
+  const {body,frame,m,eye,dir}=await scene()
+  const surface=body.touches.surface
+  const ray=new Raycaster()
+  const palmRay=()=>{
+    const palm=body.handCenter('L',point())
+    ray.set(eye,palm.clone().sub(eye).normalize())
+    return palm.distanceTo(eye)
+  }
+  palmRay()
+  surface.pick(ray,Infinity)
+  assert.ok(m.start([{part:'right',to:'high',seconds:4.8}],'来击个掌',eye,locations.room.feet[1],dir))
+  for (let i=0;i<420 && !body.acceptsHighFive('L');i++) frame()
+  const distance=palmRay()
+  assert.ok(body.acceptsHighFive('L'))
+  const hit=surface.pick(ray,Infinity)
+  assert.equal(hit?.zone,'hand')
+  assert.equal(hit.side,-1)
+  assert.equal(surface.pick(ray,distance-.15),undefined)
+})
+
+test('a planned wave is silent, a requested right high five waits for the right bone and expires on contact', async () => {
+  const {body,frame,m,eye,dir}=await scene()
+  const floor=locations.room.feet[1]
+  assert.ok(m.start([{part:'right',to:'high',path:'across'}],'请挥挥手',eye,floor,dir))
+  for (let i=0;i<60;i++) frame()
+  assert.equal(body.react('hand'),false)
+  m.stop(true)
+  assert.ok(m.start([{part:'right',to:'high',seconds:4.8}],'来击个掌',eye,floor,dir))
+  assert.equal(body.react('hand'),false)
+  for (let i=0;i<420 && !body.acceptsHighFive('L');i++) frame()
+  assert.equal(m.status,'waiting')
+  assert.equal(body.acceptsHighFive('R'),false)
+  assert.equal(body.acceptsHighFive('L'),true)
+  assert.equal(body.react('hand'),true)
+  assert.equal(m.status,'contact')
+  assert.equal(body.react('hand'),false)
 })

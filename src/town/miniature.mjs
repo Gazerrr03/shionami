@@ -28,7 +28,7 @@ function relief({ world, buffers, streets, packed }) {
     if (layer === 'water' && key === 'bay/water') continue
     const [pack,offset,count,triangles] = world.meshes[key]
     const data = buffers.get(pack)
-    const pos = packed?.positions ?? new Float32Array(data,offset,count*6)
+    const pos = packed ? packed.geo[key].positions : new Float32Array(data,offset,count*6)
     const index = packed ? packed.geo[key].triangles : new Uint32Array(data,offset+count*24,triangles*3)
     const stride = packed ? 3 : 6
     transform.makeRotationZ(yaw).scale(scale.set(sx,sy,sz)).setPosition(x,y,z).premultiply(base)

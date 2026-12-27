@@ -288,6 +288,12 @@ try {
   await watch.select('设置')
   if (vista) {
     await page.waitForFunction(()=>watch().items.some(i=>i.value.includes('FPS')))
+    const report = JSON.parse(await screen.getAttribute('data-xr-report'))
+    assert.match(report.mode,/^(stereo|multiview)$/)
+    assert.match(report.size,/^[1-9]\d*×[1-9]\d*$/)
+    assert.ok(report.p95 > 0 && report.p99 >= report.p95)
+    await watch.select('画面检测')
+    await watch.select('返回设置')
   }
   await watch.select('切换时段')
   await watch.select('校准视高')

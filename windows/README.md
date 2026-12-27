@@ -21,14 +21,22 @@ Qwen3-TTS 和 GPT-SoVITS 是开发版实验权重，未接入默认服务端；�
 
 ## 在电脑显卡上运行風待町
 
-地图单独安装。把原机器 `.work/kaze/town` 整个目录复制到项目同一位置，检查 `.work/kaze/town/map.json` 和 `.work/kaze/town/world.json` 都存在。移动地图无需复制个人配置、密钥、存档或平台依赖。首次启动会生成约 784 MiB 的本机缓存。更换地图后关闭旧窗口里的服务再重新启动。
+Git 只同步程序，换机要单独带上地图。若使用 Kazemachi 地图 ZIP，将它解压到包含 `package.json` 的仓库根目录，压缩包里已含 `.work/kaze/town/` 层级。也可以把原机器 `.work/kaze/town` 整个目录复制到项目同一位置，检查 `.work/kaze/town/map.json` 和 `.work/kaze/town/world.json` 都存在。移动地图无需复制个人配置、密钥、存档或平台依赖。首次启动会生成约 784 MiB 的本机缓存。更换地图后关闭旧窗口里的服务再重新启动。
 
 - 双击 [启动潮间.cmd](启动潮间.cmd) 在电脑上用键鼠游玩。加 `--home` 可直接进小屋。
 - 要让电脑绘制 VR，先按 [Meta Horizon Link 或 Air Link 设置指南](https://www.meta.com/help/quest/509273027107091/) 连上头显。双击 [启动PCVR.cmd](启动PCVR.cmd)，在**电脑浏览器**的 [風待町页面](http://127.0.0.1:5173/?town=1&vista=1&quality=pc) 点 VR。需要电脑浏览器能通过当前 XR 运行时提供沉浸式 WebXR。没有 VR 按钮时先检查头显连接和浏览器的 `navigator.xr?.isSessionSupported('immersive-vr')` 结果。可在 Windows 任务管理器的 GPU 引擎列核对浏览器用的是哪块显卡。
-- 初次建议用 USB 3 数据线和 Link 建立基线。PCVR 档保留鲸鱼娘完整网格，立体街树延伸到 166 米，使用头显运行时推荐的眼睛分辨率。若走动时不连贯，可回到电脑浏览器试 [均衡档](http://127.0.0.1:5173/?town=1&vista=1) 或 [低负载档](http://127.0.0.1:5173/?town=1&vista=1&quality=fast)，再点 VR。
+- 首次建议用 USB 3 数据线。在 Meta Horizon Link 里将 Meta 设为当前 OpenXR 运行时，启动头显里的 Link，再在电脑 Chrome 打开上述页面。PCVR 档保留鲸鱼娘完整网格，立体街树延伸到 166 米，使用运行时推荐的每眼分辨率。若显示「PC · 未检测到 VR」，检查 Link、OpenXR 和浏览器权限后刷新。
+- 「启动PCVR」每次校验地图内容，并为当前地图准备独立缓存。若窗口提示版本不匹配，请先用 Control + C 关闭旧游戏服务，确认复制的是同一份完整地图，再重开此入口。不要把两版地图叠在一个目录中。
 - 无线使用 Air Link 时，先用网线让电脑直连路由器，头显在同一房间连接 5 GHz 或 6 GHz 无线网。尽量避开中继和大流量下载，先用动态码率。先在同一路线比较有线、无线和电脑镜像，区分电脑绘制压力与无线传输抖动。
 - 双击 [连接Quest.cmd](连接Quest.cmd) 会让 Quest 浏览器向电脑请求资源和对话，渲染仍在头显上。即使有 USB 线和独显，打开头显里的 `localhost:5174` 也属于这种模式。
-- 只想先检查画面可运行 `windows\启动PCVR.cmd --skip-models`。本机语音与对话模型需单独安装或配置。请保留已配好的本机环境。
+- 只想先检查画面可运行 `windows\启动PCVR.cmd --skip-models`。它只跳过缺失模型的下载。语音与对话仍需本机安装或配置。
+
+### 复测画面与操作
+
+1. 进入 VR 后在腕表「设置 → 画面检测」核对「PC 原精度 · Vista」、双眼模式和每眼像素。退出 VR 后，桌面腕表保留上次采样。出现「均衡」时检查在哪台设备上打开了页面。
+2. 保持画质不变。若运行时支持，先测 90 Hz，再以 72 Hz 作对照。每轮同地点转头、侧移、点腕表、近看眼睛、伸手接触、同时开麦说话，分别记录卡顿、远景跳变、操作延迟。请同时查看运行时性能面板里应用原生帧率和补帧状态。
+3. 腕表显示最近约一秒内应用回调的 FPS 和帧间隔 P95、P99。估算漏帧按当前刷新率与每两个回调的间隔推算，显示这一采样段的数量。系统菜单、会话中断和切换刷新率会重置计数。浏览器未提供刷新率时留作未知。该数据无法测量编码、传输、解码、合成或动作到显示的总延迟。[有线 Link 也有编解码环节](https://developers.meta.com/vr/blog/how-does-oculus-link-work-the-architecture-pipeline-and-aadt-explained/)。
+4. 另外可以对照 [ALVR 的 USB 模式](https://github.com/alvr-org/ALVR/wiki/ALVR-wired-setup-%28ALVR-over-USB%29) 与 SteamVR。更换运行时后要单独核对麦克风、手柄和手部追踪是否同时提供给浏览器。
 
 ## 支持情况
 

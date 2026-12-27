@@ -50,6 +50,11 @@ try {
   browser = await chromium.launch({ channel:'chrome', args })
   const page = await browser.newPage({viewport:{width:820,height:530}})
   page.setDefaultTimeout(90000)
+  // A failed PC cache check must be visible even if the raw town exists.
+  await page.route('**/api/town/now.json', r=>r.fulfill({json:{}}), {times:1})
+  await page.goto(home.local+'/?town=1&vista=1&quality=pc')
+  await page.getByText('缺少当前版本的 VR 缓存',{exact:false}).waitFor()
+  assert.equal(await page.locator('canvas.streetView').count(),0)
   const errors = []
   page.on('pageerror',e=>{ console.error(e.message); errors.push(e.message) })
   page.on('console',m=>{ if (m.type()==='error') errors.push(m.text().slice(0,150)) })
@@ -64,6 +69,7 @@ try {
   assert.equal(await screen.getAttribute('data-quality'),'pc')
   assert.equal(await screen.getAttribute('data-renderer'),'vista')
   assert.equal(await screen.getAttribute('data-avatar-faces'),null)
+  assert.match(await page.getByRole('button',{name:'进入 VR'}).innerText(),/PC 原精度/)
   const standing = await screen.getAttribute('data-feet')
   console.log('PCVR desktop, full companion, bench',bench.record[9],standing)
   await page.evaluate(()=>{
@@ -144,6 +150,11 @@ try {
   }
   await page.waitForFunction(start=>document.querySelector('.streetView').dataset.feet===start,standing)
   assert.equal(await screen.getAttribute('data-feet'),standing)
+  const stats = JSON.parse(await screen.getAttribute('data-xr-report'))
+  assert.match(stats.mode,/^(stereo|multiview)$/)
+  assert.match(stats.size,/^\d+×\d+$/)
+  if (stats.hz) assert.ok(stats.missed <= Math.ceil(stats.hz*stats.elapsed/1000))
+  console.log('Simulated WebXR',stats)
   assert.deepEqual(errors,[])
   console.log('Off-target cancel, sit at selected bench and return to approach OK')
 } finally {

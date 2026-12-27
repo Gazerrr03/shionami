@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { emulate } from './xr.mjs'
+import { replayHands } from './hand-trajectory.mjs'
 
 // Exercise the real XR reference space and Three eye cameras, including the
 // transition back from a side-lying offset. No map or personal save is needed.
@@ -24,11 +25,14 @@ export async function testTownPosture(browser, base) {
       renderer.setSize(460,320)
       const player = {
         feet:[100,23,150], yaw:1.3, clear(){},
+        move(a,b,length) { this.translate(b*length,-a*length) },
         translate(x,z){this.feet[0]+=x; this.feet[2]+=z},
         st:{renderer,scene,camera,canvas,size(){},quality:{resolution:{scale:1}}}, atlas:{active:false},
-        district:{ui:{sky:'晴昼',canPoint:()=>false}},
+        district:{ui:{sky:'晴昼',canPoint:()=>false,takeOver(){}}},
       }
       const app = townHeadset(player)
+      window.part=name=>scene.getObjectByName(name)
+      window.renderer=renderer
       window.models = () => {
         const counts = { grips:0, hands:0 }
         scene.traverseVisible(o => {
@@ -95,6 +99,11 @@ export async function testTownPosture(browser, base) {
     await xr.frames(6)
     await page.waitForFunction(()=>models().grips === 2,null,{timeout:6000})
     assert.equal(await page.evaluate(()=>models().hands),0)
+    const gesture = await page.evaluate(replayHands)
+    console.log('Tracked gesture replay',gesture)
+    assert.ok(gesture.steps>=5 && gesture.radians<-.08 && gesture.largest<.07)
+    assert.ok(gesture.stick>.025 && gesture.hand>.025)
+    assert.ok(gesture.recovered<.001 && gesture.stationary<.001 && gesture.released<.001)
     assert.deepEqual(errors,[])
     console.log('Tracked Touch pair, continuous yaw, articulated hands, hot swap OK')
     await page.evaluate(()=>session.end())

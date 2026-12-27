@@ -3,7 +3,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
-import { Vector3, Matrix4, Euler } from 'three'
+import { verifySelection } from './vista-selection.mjs'
+import { Vector3, Vector4, Matrix4, Euler } from 'three'
 import { arrange, crowns, visibility, depthSlice, cut } from '../../src/town/vista/scene.mjs'
 import { instanceStream } from '../../src/town/vista/stream.mjs'
 import { clearance } from '../../src/town/vista/clearance.mjs'
@@ -81,8 +82,12 @@ function route() {
   return { frame, names }
 }
 const trip = route()
+const quality = process.argv.includes('--pc') ? 'pc' : 'balanced'
+const stress = process.argv.includes('--asymmetric')
+const hz = stress ? 90 : 30
+verifySelection(index,P)
 crowns(index)
-const db = arrange(world, index, motion, read('spans.json'))
+const db = arrange(world, index, motion, read('spans.json'), quality)
 const select = visibility(world, db, walk, { hidden: () => false })
 let words = 0,
   pageOffset = 0,
@@ -155,8 +160,8 @@ const eyes = [-0.032, 0.032].map(x => ({
   vpMat: new Matrix4(),
   local: new Matrix4().makeTranslation(x, 0, 0),
   projection: new Matrix4().makePerspective(
-    -0.128,
-    0.128,
+    -0.128 + (stress ? x*.32 : 0),
+    0.128 + (stress ? x*.32 : 0),
     (0.128 * 1760) / 1680,
     (-0.128 * 1760) / 1680,
     0.128,
@@ -185,9 +190,28 @@ const head = new Matrix4(),
 let end = false,
   prepared = false,
   staged = 0
+// Independent homogeneous clip-space test. An entire box must lie beyond
+// a common plane in EACH eye. Opposite eyes may reject on different planes.
+function clippedBox(it,eye) {
+  const b=it.geo.b, m=it.m
+  let shared=63
+  const v=new Vector4()
+  for(let j=0;j<8;j++) {
+    const x=j&1?b[3]+.05:b[0]-.05
+    const y=j&2?b[4]+.001:b[1]-.001
+    const z=j&4?b[5]+.001:b[2]-.001
+    v.set(m[0]*x+m[1]*y+m[2]*z+m[3],m[4]*x+m[5]*y+m[6]*z+m[7],
+      m[8]*x+m[9]*y+m[10]*z+m[11],1).applyMatrix4(eye.vpMat)
+    shared &= (v.x < -v.w ? 1 : v.x > v.w ? 2 : 0) |
+      (v.y < -v.w ? 4 : v.y > v.w ? 8 : 0) | (v.z < -v.w ? 16 : v.z > v.w ? 32 : 0)
+  }
+  return !!shared
+}
+const color=[], before=[]
+let plants=0
 const maxFrames = 1 + 180 * trip.names.length
 for (let t = 0; t < maxFrames; t++) {
-  const now = t * (1000 / 30),
+  const now = t * (1000 / hz),
     state = trip.frame(t)
   if (state.end) {
     end = true
@@ -202,7 +226,8 @@ for (let t = 0; t < maxFrames; t++) {
     maxReach: 0,
   })
   head
-    .makeRotationFromEuler(yaw.set(state.pitch, state.yaw + 0.025 * Math.sin(0.03 * t), 0, 'YXZ'))
+    .makeRotationFromEuler(yaw.set(state.pitch, state.yaw + (stress && ['engawa','ginza','windroad'].includes(state.name) ?
+      .42*Math.sin(.05*t) : .025*Math.sin(.03*t)), 0, 'YXZ'))
     .setPosition(state.feet[0], state.feet[1] + 1.61, state.feet[2])
   for (const e of eyes) {
     e.cam.multiplyMatrices(head, e.local)
@@ -210,7 +235,7 @@ for (let t = 0; t < maxFrames; t++) {
     e.vpMat.multiplyMatrices(e.projection, tmp.copy(e.cam).invert())
   }
   motion.update(now * 0.001)
-  const info = select(now, now * 0.001, 1 / 30, eyes, state.feet, state.changed)
+  const info = select(now, now * 0.001, 1 / hz, eyes, state.feet, state.changed)
   if (prepared) {
     info.refresh = true
     prepared = false
@@ -224,6 +249,7 @@ for (let t = 0; t < maxFrames; t++) {
   lastDraw = 0
   stream.issue(meta, {})
   assert.equal(lastDraw, meta.draws)
+  let triangles=0, saved=0
   let draw = 0,
     n = 0
   for (const g of groups) {
@@ -235,7 +261,15 @@ for (let t = 0; t < maxFrames; t++) {
     let drawn = 0
     for (let i = 0; i < g.active; i++) {
       const it = g.items[i]
+      const cost = g.count/3 * (g.span===3 ? 2 : 1)
+      if (g.foliage && fine.hidden(it,true)) {
+        assert.ok(eyes.every(e=>clippedBox(it,e)),it.id)
+        plants++
+        saved+=cost
+        continue
+      }
       if (g.testBounds && it.dist >= 15 && fine.hidden(it)) continue
+      triangles+=cost
       const base = (starts[draw] + drawn++) * 12
       assert.ok(base >= 0 && base + 11 < meta.n * 12)
       const matrix = it.m
@@ -250,6 +284,8 @@ for (let t = 0; t < maxFrames; t++) {
     assert.equal(drawn, meta.instances[draw])
     draw++
   }
+  color.push(triangles)
+  before.push(triangles+saved)
   assert.equal(draw, meta.draws)
   assert.equal(n + meta.hidden, meta.n)
   rec.maxReach = Math.max(info.edge, rec.maxReach)
@@ -284,4 +320,6 @@ for (const [key, g] of Object.entries(checks)) {
 }
 assert.ok(sent < total)
 assert.ok(staged > 10)
-console.log({ frames, total, sent, count, staged })
+const p95 = values=>values.sort((a,b)=>a-b)[Math.ceil(values.length*.95)-1]
+assert.ok(plants>0)
+console.log({quality,hz,frames,total,sent,count,staged,plants,previousP95:p95(before),p95:p95(color)})

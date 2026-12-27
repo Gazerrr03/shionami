@@ -6,11 +6,10 @@ import { backdrop, target } from './target.mjs'
 
 // Use original faces for conversations and selection. The motion matrix and
 // authored record must be the ones used in this frame, including sliding doors.
-function picker(buffers, pass, material) {
+function picker(pass, material) {
   const probe = new T.Mesh(undefined, material),
     ball = new T.Sphere(),
     hit = new T.Vector3()
-  const position = new T.BufferAttribute(buffers.positions, 3)
   return (ray, ground, limit) => {
     const info = pass.info
     if (!info) return
@@ -44,7 +43,7 @@ function picker(buffers, pass, material) {
       const g = it.geo
       if (!g.shape) {
         const geometry = (g.shape = new T.BufferGeometry())
-        geometry.setAttribute('position', position)
+        geometry.setAttribute('position', new T.BufferAttribute(g.positions, 3))
         geometry.setIndex(new T.BufferAttribute(g.triangles, 1))
         geometry.boundingBox = new T.Box3(new T.Vector3().fromArray(g.b), new T.Vector3().fromArray(g.b, 3))
         geometry.boundingSphere = geometry.boundingBox.getBoundingSphere(new T.Sphere())
@@ -94,7 +93,7 @@ export async function createVista(st, city, signal, revision) {
   }))
   let present
   const pixels = new T.Vector2()
-  city.packed = { positions: buffers.positions, geo: index.geo }
+  city.packed = { geo: index.geo }
   canvas.dataset.renderer = 'vista'
   signal.addEventListener(
     'abort',
@@ -118,7 +117,7 @@ export async function createVista(st, city, signal, revision) {
       game = settings
       present = backdrop(scene, views, signal, game.uniforms)
       pass = pipeline(gl, buffers, index, tiles, city, game, signal, st.quality?.name)
-      this.pick = picker(buffers, pass, game.material)
+      this.pick = picker(pass, game.material)
     },
     draw(now, camera, feet, dt, stereo = false) {
       let cameras

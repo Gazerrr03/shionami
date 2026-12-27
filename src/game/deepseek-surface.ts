@@ -153,6 +153,14 @@ export class DeepSeekSurface {
   // A screen click or a controller ray is infrequent. Resolve the foremost
   // real triangle, never a sphere through hair, a sleeve, or the wall.
   pick(ray: Raycaster, wall: number): Hit | undefined {
+    // Three keeps the sphere from the first raycast. In this rig Body
+    // includes the hands: the next pose can put a palm outside that sphere.
+    // Refresh at pick time only. Keep the exact triangle and wall tests.
+    for (const mesh of this.meshes) {
+      if (mesh.name !== 'Body' && mesh.parent?.name !== 'Body') continue
+      mesh.computeBoundingSphere()
+      if (mesh.boundingBox) mesh.computeBoundingBox()
+    }
     const hit = ray.intersectObjects(this.meshes, false)[0]
     if (!hit?.face || hit.distance > Math.min(2.45, wall + 0.006)) return
     const mesh = hit.object as SkinnedMesh

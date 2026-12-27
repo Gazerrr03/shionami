@@ -2,6 +2,7 @@ import { chromium } from 'playwright-core'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { preview } from './server.mjs'
+import { observe } from './watch.mjs'
 import { emulate } from './xr.mjs'
 
 const server = await preview({ secure: false, graphics: true })
@@ -25,6 +26,7 @@ try {
     if (r.url().endsWith('/api/event')) events.push(r.postDataJSON().name)
   })
   const xr = await emulate(p)
+  await observe(p)
   const snap = async (name) => p.screenshot({ path: 'output/playwright/xr-' + name + '.png' })
   // Count attempts, never open even a fake microphone. The graphics-only
   // server would otherwise report speech unavailable and mask a stuck button.
@@ -128,13 +130,45 @@ try {
   )
   await p.evaluate(() => {
     device.hands.right.poseId = 'default'
-    device.hands.left.setPin({ anchor: 'wrist', target: [-0.21, 0.91, -0.246] })
+    const hand = device.hands.left
+    hand.poseId = 'open'
+    window.wristPin = {anchor:'wrist',target:[-.2,device.position.y-.24,-.39],wristRotation:[0,0,0,1]}
+    hand.setPin(wristPin)
   })
-  await xr.aim(2, 7, true)
-  await xr.pinch()
-  await xr.aim(6, 7, true)
+  await xr.frames(4)
+  await p.evaluate(() => {
+    const dial = part('TideWatch')
+    const normal = dial.position.clone().set(0,0,1).applyQuaternion(dial.quaternion)
+    const q = dial.quaternion.clone().setFromUnitVectors(normal,normal.clone().set(.32,.45,.84).normalize())
+    device.hands.left.setPin({...wristPin,wristRotation:q.toArray()})
+    window.fingerAt = target => device.hands.right.setPin({anchor:'index-tip',target})
+  })
+  await p.evaluate(()=>fingerAt([.24,1.38,-.33]))
+  await p.waitForTimeout(400)
+  await xr.frames(5)
+  if (!(await p.evaluate(()=>watch().open))) {
+    await p.evaluate(()=>fingerAt(watch().wrist))
+    await xr.frames(5)
+  }
+  assert.ok(await p.evaluate(()=>watch().open))
+  // Approach and withdraw across the actual panel plane with a fingertip.
+  const poke = async label => {
+    for (const z of [.05,.004,.04]) {
+      await p.evaluate(([label,z])=>{
+        const panel = part('WristProjection'), surface = panel.material.map.image
+        const {items,open} = watch()
+        const entry = items.find(o=>o.value===label)
+        if (!open || !entry) throw Error(label+' unavailable: '+items.map(o=>o.value))
+        const u = entry.x/surface.width-.5, v = .5-(entry.y-(items[0].value==='潮间'?41:2))/surface.height
+        const tip = panel.position.clone().set(u*panel.scale.x,v*panel.scale.y,z)
+        fingerAt(tip.applyQuaternion(panel.quaternion).add(panel.position).toArray())
+      },[label,z])
+      await xr.frames(4)
+    }
+  }
+  await poke('一起做')
   await snap('hands-menu')
-  await xr.pinch()
+  await poke('牵牵手')
   await p.waitForFunction(() => document.querySelector('#words').textContent.includes('手给你'))
   result.handOnlyRequest = true
   await p.waitForTimeout(1050)
@@ -145,9 +179,12 @@ try {
     device.hands.right.setPin({ anchor: 'wrist', target: [0.29, 0.86, -0.15] })
     const h = device.hands.left
     h.poseId = 'default'
+    const bone = part('Face').skeleton.bones.find(b=>b.name==='HandR')
+    const rig = part('WristProjection').parent
+    const palm = rig.worldToLocal(bone.localToWorld(bone.position.clone().set(0,.054,0)))
     h.setPin({
       anchor: 'index-tip',
-      target: [-0.17, 1.41, -0.704],
+      target: palm.toArray(),
       wristRotation: [0.28, -0.04, 0.14, 0.949],
     })
   })
@@ -155,6 +192,7 @@ try {
   await snap('hands-contact')
   console.log('contact', events)
   assert.equal(holds(), 1)
+  assert.equal(events.includes('hand'),false,'holding hands cannot trigger a high five')
   // Probe the live conversation context through the real form. Ending
   // the XR session itself releases a hand and would conceal a tracking bug.
   const verifyGrip = async (holding) => {
