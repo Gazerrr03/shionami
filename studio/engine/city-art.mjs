@@ -84,6 +84,37 @@ const clouds = /* glsl */ `
   }
 `
 
+// Use each eye’s current asymmetric projection, including for wrist crops.
+// The street compositor and the full scene share exactly the same rays and paint.
+export const skyRay = /* glsl */ `
+  vec3 worldRay(vec2 xy) {
+    vec2 axis = vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+    vec2 ray = (xy + projectionMatrix[2].xy)/axis;
+    return vec3(ray,-1.) * mat3(viewMatrix);
+  }`
+export const skyColor = /* glsl */ `${clouds}
+  uniform sampler2D cloudMap;
+  vec3 paintSky(vec3 eye) {
+    vec3 dir = normalize(eye);
+    vec3 color = sky(dir);
+    // Flatten the distant horizon, never the head pose. The upper
+    // layer catches the sun through gaps in the lower layer.
+    vec2 ray = dir.xz / max(.115, dir.y);
+    vec2 origin = cameraPosition.xz;
+    vec2 low = origin + ray * max(70.,590.-cameraPosition.y);
+    vec2 high = origin + ray * max(70.,970.-cameraPosition.y);
+    vec3 a = texture2D(cloudMap,low*vec2(.00042,.00074)-seaWind.xy).rgb;
+    float b = texture2D(cloudMap,high*vec2(.00097,.00134)-2.*seaWind.xy).r;
+    float density = a.r + .31*(b-.5);
+    float veil = smoothstep(.543,.69,density) * smoothstep(.135,.50,dir.y);
+    float rim = clamp(.5 + dot(a.gb-.5,sunDir.xz)*1.7,0.,1.);
+    float light = smoothstep(.50,.92,dot(dir,sunDir));
+    vec3 silver = mix(vec3(.43,.656,.91),vec3(1.,.955,.879),.54*rim+.46*light);
+    vec3 twilight = mix(vec3(.096,.123,.32),vec3(.67,.247,.23),rim*light);
+    vec3 haze = mix(silver,twilight,evening)*exposureSky;
+    return mix(color,haze,veil*(.47+.14*rim));
+  }`
+
 const vertexShader = /* glsl */ `
   #include <common>
   #include <shadowmap_pars_vertex>
@@ -554,43 +585,23 @@ export function cityArt(st, world, textures, signal, walk, motion) {
     side: T.DoubleSide, forceSinglePass: true })
   const sky = new T.Mesh(dome, new T.ShaderMaterial({
     uniforms, depthWrite: false, depthTest: true,
-    // Use this eye's asymmetric projection directly, including when the
-    // head turns between street visibility updates. No previous sky frame.
-    vertexShader: `varying vec3 eye;
+    vertexShader: `${skyRay}
+      varying vec3 eye;
       void main() {
-        vec2 axis = vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
-        vec2 ray = (position.xy + projectionMatrix[2].xy)/axis;
-        eye = vec3(ray,-1.) * mat3(viewMatrix);
+        eye = worldRay(position.xy);
         gl_Position = vec4(position.xy,1.,1.);
       }`,
-    fragmentShader: `${clouds}
+    fragmentShader: `${skyColor}
       varying vec3 eye;
-      uniform sampler2D cloudMap;
       void main() {
-        vec3 dir = normalize(eye);
-        vec3 color = sky(dir);
-        // Flatten the distant horizon, never the head pose. The upper
-        // layer catches the sun through gaps in the lower layer.
-        vec2 ray = dir.xz / max(.115, dir.y);
-        vec2 origin = cameraPosition.xz;
-        vec2 low = origin + ray * max(70.,590.-cameraPosition.y);
-        vec2 high = origin + ray * max(70.,970.-cameraPosition.y);
-        vec3 a = texture2D(cloudMap,low*vec2(.00042,.00074)-seaWind.xy).rgb;
-        float b = texture2D(cloudMap,high*vec2(.00097,.00134)-2.*seaWind.xy).r;
-        float density = a.r + .31*(b-.5);
-        float veil = smoothstep(.543,.69,density) * smoothstep(.135,.50,dir.y);
-        float rim = clamp(.5 + dot(a.gb-.5,sunDir.xz)*1.7,0.,1.);
-        float light = smoothstep(.50,.92,dot(dir,sunDir));
-        vec3 silver = mix(vec3(.43,.656,.91),vec3(1.,.955,.879),.54*rim+.46*light);
-        vec3 twilight = mix(vec3(.096,.123,.32),vec3(.67,.247,.23),rim*light);
-        vec3 haze = mix(silver,twilight,evening)*exposureSky;
-        gl_FragColor = vec4(mix(color,haze,veil*(.47+.14*rim)), 1.);
+        gl_FragColor = vec4(paintSky(eye), 1.);
         #include <colorspace_fragment>
       }`,
   }))
   sky.frustumCulled = false
   sky.renderOrder = 999
-  scene.add(sky)
+  // Vista writes sky and streets together. Mirror views still use this mesh.
+  if (!st.vista) scene.add(sky)
   const windowDepth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
   windowDepth.onBeforeCompile = shader => {
     shader.vertexShader = 'attribute vec4 pigment;\nvarying float pane;\n' +
@@ -600,6 +611,8 @@ export function cityArt(st, world, textures, signal, walk, motion) {
   }
   signal.addEventListener('abort', () => {
     windowDepth.dispose()
+    sky.material.dispose()
+    dome.dispose()
     tank.dispose()
     resident.dispose()
     surface.dispose()

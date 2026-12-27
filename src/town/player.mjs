@@ -74,7 +74,9 @@ export async function play() {
   overlayLayer.className = 'playerLayer'
   frameWrap.append(canvas, overlayLayer)
 
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  // The Quest projection layer supplies a new external texture each frame.
+  // Keep it out of the multisample-to-texture path during XR layer rebinds.
+  const renderer = new T.WebGLRenderer({ canvas, antialias: !(packed && headsetBrowser), powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(devicePixelRatio, revision ? 1 : 1.25))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -158,6 +160,7 @@ export async function play() {
   const player = {
     st, city, district, signal, clear, move, translate,
     get feet() { return feet },
+    recenter() { headset.recenter() },
     get yaw() { return yaw },
     get area() { return district.riding || walk.locate(feet) },
     get chat() { return district.partner?.chat },

@@ -204,7 +204,6 @@ export function pipeline(gl, buffers, index, tiles, city, game, signal) {
         const start = split && band ? stats.farStart[k] : stats.boundary[k]
         const end = split && !band ? stats.nearEnd[k] : stats.boundary[k + 1]
         if (start === end) continue
-        if (k === 3) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE)
         const { p, u } = passes[k]
         gl.useProgram(p)
         if (u.clock) gl.uniform1f(u.clock, instant)
@@ -238,7 +237,6 @@ export function pipeline(gl, buffers, index, tiles, city, game, signal) {
           if (pair) break
         }
       }
-      gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE)
     }
     if (split) gl.depthRange(0, 1)
 

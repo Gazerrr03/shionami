@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { createServer } from 'vite'
+import { testTownPosture } from './town-posture.mjs'
 
 const out = 'output/playwright/kazemachi-sky'
 mkdirSync(out, { recursive: true })
@@ -112,10 +113,18 @@ try {
     writeFileSync(out + '/' + id + '.jpg', Buffer.from(img.split(',')[1], 'base64'))
   delete report.pics
   console.log(report)
+  const composite = await page.evaluate(async () => (await import('/tests/browser/vista-sky.mjs')).testVistaSky())
+  console.log('Moving wall, sky and frozen depth', composite)
+  assert.ok(composite.some(row => row.stale))
+  for (const row of composite) {
+    assert.ok(row.tested > 0)
+    assert.equal(row.lostSky + row.leakedSky + row.wrongEye + row.error, 0)
+  }
   assert.deepEqual(errors, [])
   assert.ok(report.elapsed.fraction > 0.03 && report.nightWind.fraction > 0.01)
   assert.ok(report.turned.mean > 5 && report.night.mean > 20)
   assert.ok(report.returned.mean < 0.005 && report.eyes.mean < 0.15)
+  await testTownPosture(browser,server.resolvedUrls.local[0])
 } finally {
   await browser?.close()
   await server.close()

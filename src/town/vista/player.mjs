@@ -73,7 +73,7 @@ export async function createVista(st, city, signal, revision) {
     return data
   }
   const [index, tiles] = await Promise.all([read('index.json'), read('spans.json')])
-  const mv = gl.getExtension('OCULUS_multiview')
+  const mv = gl.getExtension('OVR_multiview2')
   let buffers, output, game, pass
   renderer.resetState()
   try {
@@ -92,7 +92,7 @@ export async function createVista(st, city, signal, revision) {
     position: new T.Vector3(),
     vp: { x: 0, y: 0, width: 0, height: 0 },
   }))
-  const present = backdrop(scene, views, signal)
+  let present
   const pixels = new T.Vector2()
   city.packed = { positions: buffers.positions, geo: index.geo }
   canvas.dataset.renderer = 'vista'
@@ -115,6 +115,7 @@ export async function createVista(st, city, signal, revision) {
     },
     bind(settings) {
       game = settings
+      present = backdrop(scene, views, signal, game.uniforms)
       pass = pipeline(gl, buffers, index, tiles, city, game, signal)
       this.pick = picker(buffers, pass, game.material)
     },

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "town:prepare": "node server/vista/prepare.mjs",
-    "test:town-vr": "npm run town:prepare && node tests/browser/vista-city.mjs && node tests/browser/vista-stream.mjs && npm run build && node tests/browser/town-player.mjs --vista",
+    "test:town-vr": "npm run town:prepare && node tests/browser/vista-city.mjs && node tests/browser/vista-stream.mjs && node tests/browser/town-sky.mjs && npm run build && node tests/browser/town-player.mjs --vista",
     "avatar:publish": "node --experimental-strip-types server/publish-avatar.mjs",
     "dev": "node --env-file-if-exists=.env server/start.mjs --dev",
     "console": "node server/mate-console.mjs",

@@ -8,6 +8,7 @@ import { liquidGlass, syncWristGlass } from '../ui/liquidGlass.ts'
 import { watchNote } from '../ui/watchNote.ts'
 import { lensCaption } from '../ui/caption.ts'
 import { miniature } from './miniature.mjs'
+import { townOrigin, streetHeading } from './standing.mjs'
 import { watchModel, preference } from './menu.mjs'
 
 function wristMenu(p, glass) {
@@ -99,7 +100,11 @@ export function townHeadset(p) {
     delete canvas.dataset.xrFps
   }
   let view, first, snapped, hover = '', selected = '', takePhoto = false
-  const angle = v => Math.atan2(-v.z, v.x)
+  let floor, origin, heading, facing, manual = false
+  function recenter() {
+    manual = true
+    first = true
+  }
   async function start() {
     p.clear()
     p.talk?.audio.enable()
@@ -108,6 +113,10 @@ export function townHeadset(p) {
       requiredFeatures: ['local-floor'], optionalFeatures: ['hand-tracking', 'bounded-floor'],
     })
     first = true
+    floor = origin = undefined
+    manual = false
+    heading = Math.PI/2
+    facing = p.yaw
     snapped = false
     rig.visible = true
     xr.enabled = true
@@ -115,6 +124,7 @@ export function townHeadset(p) {
     xr.setFramebufferScaleFactor(.82)
     session.addEventListener('end', () => {
       clearRate()
+      floor?.removeEventListener('reset',recenter)
       if (p.table?.board.parent === rig) rig.remove(p.table.board)
       rig.visible = xr.enabled = false
       glass.reset()
@@ -136,22 +146,44 @@ export function townHeadset(p) {
     })
     try {
       await xr.setSession(session)
-      xr.setFoveation(.65)
+      // Retain more detail above the centre of the lens when reading eaves.
+      xr.setFoveation(.35)
       p.talk?.audio.headset(true)
     } catch (e) { await session.end(); throw e }
   }
   function update(frame, dt, auto) {
     const ref = xr.getReferenceSpace()
-    const pose = ref && frame.getViewerPose(ref)
-    if (!pose || frame.session.visibilityState !== 'visible') return false
+    if (!ref || frame.session.visibilityState !== 'visible') return false
+    if (!floor) {
+      floor = ref
+      floor.addEventListener('reset',recenter)
+    }
+    if (!origin || manual) {
+      const raw = frame.getViewerPose(floor)
+      if (!raw) return false
+      origin = townOrigin(floor,raw,manual)
+      manual = false
+      first = true
+      if (origin.space !== ref) {
+        // Three already acquired this frame's eye matrices with the old
+        // reference space. Switch all tracked poses together next frame.
+        xr.setReferenceSpace(origin.space)
+        watch.clear()
+        glass.reset()
+        return false
+      }
+    }
+    const pose = frame.getViewerPose(ref)
+    if (!pose) return false
     view = pose.transform
     head.copy(view.position)
     eyes.position.copy(head)
     eyes.quaternion.copy(view.orientation)
     forward.set(0,0,-1).applyQuaternion(eyes.quaternion)
+    heading = streetHeading(forward,heading)
     if (first) {
       last.copy(head)
-      rig.rotation.y = p.yaw - angle(forward)
+      rig.rotation.y = facing - heading
       first = false
     }
     let x = false, right = 0, ahead = 0, turn = 0, incline = 0, pointer, trigger = false
@@ -188,9 +220,10 @@ export function townHeadset(p) {
       } else if (Math.abs(turn) < .35) snapped = false
       if (Math.hypot(ahead,right) > .22) {
         p.district.ui.takeOver()
-        p.move(ahead,right,dt*1.68,angle(forward) + rig.rotation.y)
+        p.move(ahead,right,dt*1.68,heading + rig.rotation.y)
       }
     }
+    facing = heading + rig.rotation.y
     // All physical and stick displacement passes through the town walk solver.
     delta.subVectors(head,last).applyQuaternion(rig.quaternion)
     if (!auto?.cabin && delta.lengthSq() < 1) p.translate(delta.x, delta.z)
@@ -198,7 +231,7 @@ export function townHeadset(p) {
     rig.position.set(head.x,0,head.z).applyQuaternion(rig.quaternion).negate()
     rig.position.x += p.feet[0]
     rig.position.z += p.feet[2]
-    rig.position.y = p.feet[1]
+    rig.position.y = p.feet[1] + origin.lift
     rig.updateMatrixWorld(true)
     // Shared culling, interaction and audio need the head pose in world metres.
     eyes.getWorldPosition(camera.position)
@@ -285,5 +318,5 @@ export function townHeadset(p) {
       }
     }
   }
-  return { start, update, draw, capture() { takePhoto = true } }
+  return { start, update, draw, recenter, capture() { takePhoto = true } }
 }

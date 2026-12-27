@@ -194,6 +194,8 @@ try {
   console.log('Walk, watch, chat, photo and weather OK')
   await page.keyboard.press('t')
   await page.keyboard.press('t')
+  // A low chair must not put the camera below the height of the windows.
+  await page.evaluate(()=>{ device.position.y = 1.09 })
   await page.locator('.townDock button[aria-label="进入 VR"]').click()
   await page.waitForFunction(() => window.session && watch().eyes === 2)
   if (vista) {
@@ -203,6 +205,22 @@ try {
     console.log('Stereo submissions',stage.vistaMode,stage.draws,stage.triangles)
   }
   await xr.frames(6)
+  const checkHeight = async expected => {
+    const eyes = await page.evaluate(() => {
+      const floor = Number(document.querySelector('.streetView').dataset.feet.split(',')[1])
+      return renderer.xr.getCamera().cameras.map(cam => cam.matrixWorld.elements[13] - floor)
+    })
+    assert.equal(eyes.length,2)
+    for (const y of eyes) assert.ok(Math.abs(y-expected) < .003, JSON.stringify({eyes,expected}))
+  }
+  await checkHeight(1.61)
+  await page.evaluate(()=>{ device.position.y -= .18 })
+  await xr.frames(3)
+  await checkHeight(1.43)
+  await page.evaluate(()=>{ device.position.y += .18 })
+  await xr.frames(3)
+  await checkHeight(1.61)
+  console.log('Seated eye height and deliberate vertical lean OK')
   const companionAtRest = await screen.getAttribute('data-partner')
   const beforeLean = await screen.getAttribute('data-feet')
   await page.evaluate(()=>{ device.position.x += .23; device.quaternion.set(0,.21,0,Math.sqrt(1-.21**2)) })
@@ -267,6 +285,11 @@ try {
     await page.waitForFunction(()=>watch().items.some(i=>i.value.includes('FPS')))
   }
   await watch.select('切换时段')
+  await watch.select('校准视高')
+  await xr.frames(3)
+  await checkHeight(1.61)
+  await watch.tap('x')
+  await watch.select('设置')
   // Releasing this button ends the session, so there will be no next XR frame.
   await watch.aim('退出 VR')
   await watch.button('trigger',1)

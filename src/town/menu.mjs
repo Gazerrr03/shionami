@@ -88,6 +88,7 @@ export function watchModel(p, vr, change, close) {
         add(preference('right') ? '戴到左手' : '戴到右手', done(() => flip('right')))
         add(preference('pinned') ? '跟随腕表' : '固定面板', done(() => flip('pinned')))
         add(preference('captions',true) ? '关闭字幕' : '开启字幕', () => { flip('captions'); change() })
+        add('校准视高', done(() => p.recenter()))
         add('退出 VR', done(() => p.st.renderer.xr.getSession()?.end()))
       } else {
         add('更多操作', done(() => {

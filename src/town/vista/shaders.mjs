@@ -112,22 +112,13 @@ export function programs(program, multi, mv, atlas = {}) {
   vec2 a=dFdx(tex),b=dFdy(tex);
   #if PASS==3
   {
-   // Use alpha-to-coverage on multisampled XR targets. Premultiplication avoids black mip fringes.
+   // The colour attachment owns coverage. Empty canopy texels leave both
+   // the colour and the actual depth of whatever lies behind them intact.
    vec4 leaves=mix(textureGrad(forest,tex,a,b),textureGrad(forest,tex+vec2(baseLit.y,0.),a,b),baseLit.x);
-   // The resolved multisample coverage is zero below the cutoff.
-   // Use discard only on a target with no sample mask.
-   #ifndef MS_TARGET
-   if(leaves.a<.11)discard;
-   #endif
+   if(leaves.a<.33)discard;
    vec3 colour=leaves.rgb/max(.11,leaves.a);
    vec3 air=mix(haze,colour*mix(vec3(1.),vec3(.28,.36,.56),evening),exp2(-mist*d));
-   float coverage=smoothstep(.11,.70,leaves.a);
-   #ifdef MS_TARGET
-   // A four-sample target has five stable coverage levels. Choose one
-   // from alpha directly, independent of the screen-space dither phase.
-   coverage=floor(coverage*4.+.5)*.25;
-   #endif
-   pixel=vec4(air,coverage);return;
+   pixel=vec4(air,.25+.75*smoothstep(.33,.78,leaves.a));return;
   }
   #else
   vec3 col=ink.rgb;
@@ -208,21 +199,17 @@ export function programs(program, multi, mv, atlas = {}) {
   lit*=sqrt(houseLevel);
   float air=exp2(-mist*d);
   float keep=1.;
-  #ifdef MS_TARGET
   if(tag!=16.&&tag!=20.&&tag!=39.)keep=1.-maskOut*smoothstep(11.,52.,d);
-  #endif
-  pixel=vec4(mix(haze,lit,air),keep);
+  // Preserve the distance filter in [0.25,1]. Only a clear pixel has alpha zero.
+  pixel=vec4(mix(haze,lit,air),.25+.75*keep);
   #endif
  }`
   // Separate solid, mixed opaque, window cutouts and foliage. Only the
-  // last two can discard a fragment. Only foliage needs sample coverage.
+  // last two can discard a fragment.
   const passes = (header, v) =>
     [0, 1, 2, 3].map(k => {
       const macro = '#define PASS ' + k + '\n'
-      return program(
-        header + macro + v,
-        (header.includes('GL_OVR_multiview2') ? '#define MS_TARGET 1\n' : '') + macro + frag,
-      )
+      return program(header + macro + v, macro + frag)
     })
   // Depth prefill for the closest window and wall batches. The same
   // geometry, deformation and pane rules as the colour shader are required.
