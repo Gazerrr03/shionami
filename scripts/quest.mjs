@@ -67,13 +67,21 @@ export function forward(run = adb, log = console.log, purpose = 'play') {
     )
     return
   }
+  const matches = () => target('reverse', '--list').split('\n')
+    .some(row => row.trim().split(/\s+/).slice(-2).join(' ') === socket + ' ' + socket)
+  let reuse = false
   try {
     target('reverse', '--no-rebind', socket, socket)
   } catch {
-    log('没有新建转发。请检查头显的 ' + port + ' 是否已被占用，已有设置会保留。')
-    return
+    // A second launch can safely reopen the same game without owning the
+    // other launcher's route. Never rebind an unknown or different mapping.
+    try { reuse = matches() } catch {}
+    if (!reuse) {
+      log('没有新建转发。请检查头显的 ' + port + ' 是否已被占用，已有设置会保留。')
+      return
+    }
   }
-  log('已将头显的 ' + port + ' 连接到这台 Mac。')
+  log(reuse ? '沿用头显已有的 ' + port + ' 连接。' : '已将头显的 ' + port + ' 连接到这台 Mac。')
   try {
     const result = target('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', page)
     if (/^Error:/m.test(result)) throw Error()
@@ -81,14 +89,9 @@ export function forward(run = adb, log = console.log, purpose = 'play') {
     log('请在头显浏览器手动打开 ' + page)
   }
   return () => {
+    if (reuse) return
     try {
-      const list = target('reverse', '--list')
-      if (
-        list
-          .split('\n')
-          .some((row) => row.trim().split(/\s+/).slice(-2).join(' ') === socket + ' ' + socket)
-      )
-        target('reverse', '--remove', socket)
+      if (matches()) target('reverse', '--remove', socket)
     } catch {
       log('无法核对转发状态。请在设备重新接入后检查 adb -d reverse --list。')
     }

@@ -1,0 +1,14 @@
+{
+  "generic-trigger": {
+    "path": "generic-trigger/profile.json"
+  },
+  "meta-quest-touch-plus": {
+    "path": "meta-quest-touch-plus/profile.json"
+  },
+  "meta-quest-touch-plus-v2": {
+    "path": "meta-quest-touch-plus/profile.json"
+  },
+  "oculus-touch-v3": {
+    "path": "meta-quest-touch-plus/profile.json"
+  }
+}

@@ -245,7 +245,7 @@ function display(st, city, signal, callbacks) {
   let paused = false, force = true, time = 0, elapsed = 0, movingDoor = false
   const partner = callbacks.companion && cityCompanion(st, city.walk, callbacks.companion, signal,
     callbacks.face, art.material.uniforms, () => { force = true }, {
-      snapshot: cityAwareness(city), sky: () => skies[weather][0],
+      snapshot: cityAwareness(city), sky: () => skies[weather][0], seated: () => !!seats.current,
       hit: ray => pick(ray, false, Infinity),
     })
   const ui = cityUI(st, city, signal, {
@@ -272,8 +272,12 @@ function display(st, city, signal, callbacks) {
     const riding = room ? 'cinema' : boat?.active ? 'ferry' : train?.active ? 'rail' : lift?.active ? 'lift' : bus?.active ? 'bus'
       : seats.current || locals.current?.seated ? 'seat' : ''
     audio.update(game, feet, weather, riding, paused, train?.time, time)
-    const companionFeet = partner?.update(paused ? 0 : dt, feet,
-      game && !riding && !locals.current && !motion.cars.active)
+    // A seat lowers the player's virtual eye and occupies solid geometry.
+    // Keep the partner at the last walkable approach without ending the mic,
+    // replacing the chat session or trying to pathfind through the seat.
+    const pauseHere = riding === 'seat' && seats.approach
+    const companionFeet = partner?.update(paused ? 0 : dt, pauseHere || feet,
+      game && (!riding || !!pauseHere) && !locals.current && !motion.cars.active)
     if (stereo) {
       stereo.companion = companionFeet
       stereo.changed = force || stereo.resident !== locals.current

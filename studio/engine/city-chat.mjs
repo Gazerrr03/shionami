@@ -12,7 +12,7 @@ export function cityChat(st, body, revision, environment) {
   const ray = new T.Raycaster(), cursor = new T.Vector2()
   const voice = new T.Vector3(), rotation = new T.Quaternion(), silent = new T.Vector3()
   let chat, here, lastStep = -Infinity, reference, suggested, drag, retrying
-  let captionTimer, noticeTimer
+  let captionTimer, noticeTimer, micNote, micUntil = 0
   const name = () => chat?.mateName === 'mate' && chat.info.selection?.mateId === 'whale-01'
     ? '鲸鱼娘' : chat?.mateName
   function element(parent, tag, cls, text = '') {
@@ -133,10 +133,19 @@ export function cityChat(st, body, revision, environment) {
     log.hidden = true
     input.focus({ preventScroll: true })
   }
-  function listen() {
-    if (!chat || panel.hidden) return
+  async function listen() {
+    if (!chat || panel.hidden) return toast(status.textContent || '等待同行伙伴连接')
     canvas.focus()
-    void chat.mic()
+    const call = chat, was = call.live
+    if (st.renderer.xr.isPresenting) {
+      call.audio.enable()
+      call.audio.headset(true)
+    }
+    await call.mic()
+    if (chat !== call || was === call.live) return
+    micNote = !call.live ? '麦克风已关' : call.info.model ? '正在听 · 再按 A 关麦'
+      : location.port === '5175' ? '仅场景问答 · 完整对话请打开 localhost:5174' : '麦克风已开 · 仅场景问答'
+    micUntil = performance.now() + 1900
   }
   bar.onsubmit = event => {
     event.preventDefault()
@@ -191,7 +200,7 @@ export function cityChat(st, body, revision, environment) {
     const state = body.motion.snapshot(camera.position)
     return {
       place: 'kazemachi', companion: 'kazemachi', town, reference: card,
-      night: sky === '暮色' || sky === '夜航', seated: false,
+      night: sky === '暮色' || sky === '夜航', seated: !!environment.seated?.(),
       body: { ...state, townWalk: true, free: state.free && !walking() },
     }
   }
@@ -231,7 +240,7 @@ export function cityChat(st, body, revision, environment) {
       chat = new Conversation(info, body, hooks)
       input.placeholder = '和' + name() + '说话　↵'
       hint.textContent += info.externalProvider ? ' 当前对话模型在外部，文字和地图摘要会随对话发出。' : ''
-      status.textContent = info.model ? name() : '仅场景问答'
+      status.textContent = info.model ? name() : location.port === '5175' ? '画面测试 · 对话请用 5174' : '仅场景问答'
       audio.disabled = !info.chineseVoice
       audio.textContent = info.chineseVoice ? '朗读' : '字幕'
       audio.setAttribute('aria-pressed', String(!!info.chineseVoice))
@@ -291,6 +300,12 @@ export function cityChat(st, body, revision, environment) {
   window.addEventListener('pagehide', reset, { signal })
   return {
     get conversation() { return chat },
+    get microphone() {
+      if (!notice.hidden) return notice.textContent
+      if (performance.now() < micUntil) return micNote
+      if (chat?.live && subtitle.hidden && !chat.busy) return status.textContent
+      return ''
+    },
     get subtitle() { return !notice.hidden ? { text: notice.textContent, who: '', name: '' } :
       { text: subtitle.hidden ? '' : words.textContent, who: speaker.textContent === '我' ? 'player' : 'mate', name: name() } },
     focus, listen, star,

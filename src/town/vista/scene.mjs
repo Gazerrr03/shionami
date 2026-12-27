@@ -1,5 +1,6 @@
 // Static cells, animated handles and conservative stereo visibility. World
 // records stay owned by the game. Reuse its actors, doors and walk solver.
+import { vegetation } from '../quality.mjs'
 import { certify } from './clearance.mjs'
 import { Frustum, Matrix4, Vector3, Euler } from 'three'
 const v3 = () => new Vector3(),
@@ -21,7 +22,7 @@ function depthSlice(out, src, near, far) {
   m[14] -= (2 * far * near) / (far - near)
   return out
 }
-const ranges = {
+const distances = {
   shell: [0, 122, 24, 60, 98],
   covers: [0, 122],
   trim: [0, 104, 19, 32, 62],
@@ -31,15 +32,6 @@ const ranges = {
   sign: [0, 205],
   furniture: [0, 29, 25, 28, 29],
   props: [0, 61, 15, 25, 39],
-  trees: [0, 5.5],
-  medium: [5.5, 16],
-  treeFar: [16, 46],
-  outline: [46, 46],
-  canopy: [46],
-  woods: [0, 22],
-  thicket: [22, 34],
-  grove: [34],
-  garden: [0, 49, 6, 13, 23],
   petals: [0, 17, 5, 8, 13],
   people: [0, 92, 8, 17, 39],
   walkers: [0, 135, 9, 19, 42],
@@ -245,7 +237,8 @@ function splitRanges(active, g, it, eye, front, frusta, nearRadius) {
 // selected list. Delay their closure and matrix view until first use.
 // Each leaf keeps its own state even after the handle pool has moved on.
 const delayed = Symbol('local motion')
-function arrange(world, index, motion, tiles = null) {
+function arrange(world, index, motion, tiles = null, quality) {
+  const ranges = { ...distances, ...vegetation(quality) }
   if (tiles && (tiles.revision !== index.revision || tiles.vertices !== index.vertices))
     throw Error('Stale kit ranges')
 
@@ -399,9 +392,9 @@ function arrange(world, index, motion, tiles = null) {
     if (id.startsWith('person/') && ['transit', 'tram'].includes(l)) max = 69
     if (l === 'groundcover' || index.forests[id + '/outline-lite']?.low) {
       const pot = id.startsWith('pot/'),
-        edge = pot ? 9 : 10.5
+        edge = quality === 'pc' ? (pot ? 21 : 32) : (pot ? 9 : 10.5)
       if (l === 'groundcover') {
-        min = rec[0].startsWith('pot/') ? 9 : 10.5
+        min = edge
         max = rec[0].startsWith('pot/') ? 53 : 116
       } else {
         max = edge

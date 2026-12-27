@@ -88,9 +88,12 @@ export function watchModel(p, vr, change, close) {
         add(preference('right') ? '戴到左手' : '戴到右手', done(() => flip('right')))
         add(preference('pinned') ? '跟随腕表' : '固定面板', done(() => flip('pinned')))
         add(preference('captions',true) ? '关闭字幕' : '开启字幕', () => { flip('captions'); change() })
+        if (ui.seated) add('起身', done(p.stand))
         add('校准视高', done(() => p.recenter()))
         add('退出 VR', done(() => p.st.renderer.xr.getSession()?.end()))
       } else {
+        if (p.info?.consolePath === '/console' && !p.info.paired)
+          add('Mate 控制台', () => window.open('/console','_blank','noopener,noreferrer'))
         add('更多操作', done(() => {
           const tools = p.st.overlayLayer.querySelector('.townTools')
           tools.hidden = !tools.hidden
@@ -101,7 +104,10 @@ export function watchModel(p, vr, change, close) {
       detail = partner?.enabled ? '等待同行伙伴连接' : '先邀请她同行'
       invite()
     } else if (page === '对话') {
-      detail = [talk.live ? '麦克风已开' : '麦克风已关', talk.info.chineseVoice && !talk.muted ? '朗读' : '字幕'].join('  ·  ')
+      const mic = talk.info.speech ? (talk.live ? '麦克风已开' : '麦克风已关') : '语音输入未就绪'
+      const mode = talk.info.model ? (talk.info.externalProvider ? '外部对话模型' : '本机对话模型')
+        : location.port === '5175' ? '画面测试 · 对话请用 5174' : '仅场景问答'
+      detail = [mode, mic, talk.info.chineseVoice && !talk.muted ? '朗读' : '字幕'].join(' · ')
       if (!vr) add('打字聊天', done(chat.focus))
       if (talk.info.speech) add(talk.live ? '关闭麦克风' : '打开麦克风', done(chat.listen))
       if (talk.busy) add('打断', done(() => talk.interrupt()))

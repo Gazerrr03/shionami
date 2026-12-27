@@ -5,7 +5,8 @@ import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { installed } from '../../server/vista/manifest.mjs'
 import { cells } from '../../src/town/vista/cells.mjs'
-import { collisionBins, walkWithBins } from '../../studio/engine/city-walk.mjs'
+import { walkingFloor } from '../../src/town/standing.mjs'
+import { collisionBins, entrance, walkWithBins } from '../../studio/engine/city-walk.mjs'
 import { cityMotion } from '../../studio/engine/city-motion.mjs'
 
 const town = resolve('.work/kaze/town')
@@ -86,3 +87,36 @@ function compareMotion() {
   console.log({ parts: parts.length, samples })
 }
 compareMotion()
+
+// Replay the real treads, both ways, with the same capsule and stick speed as XR.
+// Only the rig's floor may be filtered. Compare physical and visual displacement.
+function stairs() {
+  const dt = 1/72
+  let routes = 0, raw = 0, filtered = 0
+  for (const h of world.houses) {
+    const [side, way] = h.flight ?? [1,1]
+    for (let level = 0; level + 1 < h.levels; level++) {
+      const low = entrance(h,3.35*side,-3.39*way,level)
+      const high = entrance(h,3.35*side,3.018*way,level+1)
+      for (const [from,to] of [[low,high],[high,low]]) {
+        const floor = walkingFloor(), dx = to[0]-from[0], dz = to[2]-from[2]
+        const n = Math.ceil(Math.hypot(dx,dz)/(1.68*dt))
+        let feet = from, height = floor(from[1],dt)
+        for (let i=0;i<n+54;i++) {
+          const next = i<n ? b.move(feet,dx/n,dz/n) : feet
+          const y = floor(next[1],dt)
+          raw = Math.max(raw,Math.abs(next[1]-feet[1]))
+          filtered = Math.max(filtered,Math.abs(y-height))
+          feet = next
+          height = y
+        }
+        assert.ok(Math.hypot(...feet.map((x,k)=>x-to[k])) < .03,h.id + ' / ' + level)
+        assert.ok(Math.abs(height-feet[1]) < .001)
+        routes++
+      }
+    }
+  }
+  assert.ok(routes && raw > .14 && filtered < .035)
+  console.log('XR stairs at 72 Hz', {routes,raw,filtered})
+}
+stairs()

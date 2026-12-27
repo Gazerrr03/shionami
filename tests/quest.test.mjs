@@ -34,6 +34,12 @@ function headset({
   return { commands: commands.join('\n'), notes: notes.join('\n') }
 }
 
+test('relaunch reuses an identical forward, opens the town and leaves its owner connected', () => {
+  const { commands } = headset({ occupied:true, town:true })
+  assert.match(commands, /android.intent.action.VIEW -d http:\/\/localhost:5174\/\?town=1/)
+  assert.doesNotMatch(commands, /--remove/)
+})
+
 test('the paired USB player can go directly into the installed town', () => {
   assert.match(headset({ town: true }).commands, /android.intent.action.VIEW -d http:\/\/localhost:5174\/\?town=1\n/)
 })
@@ -55,11 +61,11 @@ test('a graphics check keeps the household connection intact, including on clean
   assert.match(commands, /reverse --remove tcp:5175$/)
   assert.doesNotMatch(commands, /5173|5174|--remove-all|kill-server/)
   assert.doesNotMatch(headset({ check: true, different: true }).commands, /--remove/)
-  assert.doesNotMatch(headset({ check: true, occupied: true }).commands, /--remove|am start/)
+  assert.doesNotMatch(headset({ check: true, occupied: true, different: true }).commands, /--remove|am start/)
 })
 
 test('do not replace another mapping, target a phone, or remove a changed route', () => {
-  assert.doesNotMatch(headset({ occupied: true }).commands, /--remove|am start/)
+  assert.doesNotMatch(headset({ occupied: true, different: true }).commands, /--remove|am start/)
   assert.doesNotMatch(headset({ model: 'Pixel' }).commands, /reverse|am start/)
   assert.doesNotMatch(headset({ different: true }).commands, /--remove/)
   assert.doesNotMatch(headset({ serial: 'unknown' }).commands, /shell|reverse/)

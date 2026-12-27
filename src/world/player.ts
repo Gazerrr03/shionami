@@ -459,9 +459,8 @@ export class Player {
       this.arrived(place)
     }
   }
-  snap(dir: number) {
+  rotateAtEyes(angle: number) {
     const rig = this.world.rig
-    const angle = (-dir * Math.PI) / 6
     temp.copy(rig.position).sub(this.eyes).applyAxisAngle(axis, angle)
     rig.position.copy(this.eyes).add(temp)
     this.yaw += angle

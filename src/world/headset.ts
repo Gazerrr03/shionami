@@ -5,6 +5,7 @@ import { liquidGlass, syncWristGlass } from '../ui/liquidGlass'
 import { watchMenu, type Commands } from './panel'
 import * as T from 'three'
 import { teleport } from './teleport'
+import { stickYaw } from './turn'
 import { shade, Sticks } from './locomotion'
 import { hands } from './hands'
 import { readViewer } from './tracking'
@@ -70,8 +71,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
   let greetings = new WeakMap<XRInputSource, Wave>()
   let active = false
   const enabled = () => active && xr.getSession()?.visibilityState === 'visible'
-  let pressed = false,
-    contact = false,
+  let contact = false,
     cooldown = 0
   function pulse(input: XRInputSource, power = 0.16, duration = 22) {
     const motor = input.gamepad?.hapticActuators?.[0]
@@ -184,7 +184,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     player.body.touches?.reset()
     senses.reset()
     senses.player.reset()
-    active = pressed = contact = player.body.patted = false
+    active = contact = player.body.patted = false
     lastButton = new WeakMap()
     greetings = new WeakMap()
     watch.clear()
@@ -281,7 +281,6 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     if (changed) {
       revision = menu.revision
       jump.cancel()
-      pressed = false
       greetings = new WeakMap()
       for (const w of wands) w.cancel()
     }
@@ -300,6 +299,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     let side = 0,
       forward = 0
     let wave = false,
+      turning = false,
       rightPad = false
     for (const input of frame.session.inputSources) {
       const wasTouching = !!touching
@@ -346,11 +346,11 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
           const pose =
             rightPad && (jump.visible || y < -0.67) ? frame.getPose(input.targetRaySpace, ref) : null
           const pointing = rightPad && jump.aim(x, y, pose ?? null, frame.predictedDisplayTime)
-          if (!pressed && rightPad && !pointing && Math.abs(x) > 0.7) {
-            player.snap(Math.sign(x))
-            pressed = true
+          const angle = rightPad && !pointing ? stickYaw(x, dt) : 0
+          if (angle) {
+            player.rotateAtEyes(angle)
+            turning = true
           }
-          if (Math.abs(x) < 0.3) pressed = false
         }
       }
       if (hand && !aiming && !chat.busy && !player.body.listening && !offer) {
@@ -365,7 +365,7 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
     const moved = gain ? player.navigate(side * gain, forward * gain, dt) : 0
     rig.updateMatrixWorld(true)
     readViewer(senses.player, player.eyes, view, frame, ref, rig, dt)
-    if (aiming || jump.visible || pressed) senses.reset()
+    if (aiming || jump.visible || turning) senses.reset()
     vignette(sticks.mode === 'shade' && dt ? moved / dt : 0, dt)
     let hover = watch.hover
     for (const w of wands) hover = w.project() || hover

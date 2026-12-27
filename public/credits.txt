@@ -13,6 +13,13 @@ The data used in this project was obtained from mocap.cs.cmu.edu.
 The database was created with funding from NSF EIA-0196217.
 
 
+WebXR Input Profiles · @webxr-input-profiles/assets 1.0.20
+===========================================================
+https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets
+MIT license distributed in models/xr/LICENSE.txt. The device shapes are used
+to depict tracked inputs. Device trademarks belong to their respective owners.
+
+
 three 0.187.0
 =============
 

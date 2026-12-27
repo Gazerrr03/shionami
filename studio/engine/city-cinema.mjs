@@ -38,9 +38,10 @@ export function seating(world) {
     }
   }
   let current, restore
-  function near(p) {
+  function near(p, record) {
     let best = Infinity, choice
     for (const q of seats) {
+      if (record && record !== q.record) continue
       const x = p[0]-q.x, y = -p[2]-q.y
       const r = x*x + y*y
       if (r > 5.76 || r >= best || Math.abs(q.floor-p[1]) > .48) continue
@@ -77,7 +78,8 @@ export function seating(world) {
     current = null
     return restore
   }
-  return { seats, house, premiere, take, leave, near, get current() { return current } }
+  return { seats, house, premiere, take, leave, near, get current() { return current },
+    get approach() { return current && restore?.position } }
 }
 
 // A large, sharp title on the actual screen before the reel starts. The

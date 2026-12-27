@@ -106,6 +106,7 @@ export async function createVista(st, city, signal, revision) {
   )
   return {
     async avatar(actor) {
+      if (st.quality?.original) return
       try {
         await dress(actor, signal, canvas)
       } catch (error) {
@@ -116,7 +117,7 @@ export async function createVista(st, city, signal, revision) {
     bind(settings) {
       game = settings
       present = backdrop(scene, views, signal, game.uniforms)
-      pass = pipeline(gl, buffers, index, tiles, city, game, signal)
+      pass = pipeline(gl, buffers, index, tiles, city, game, signal, st.quality?.name)
       this.pick = picker(buffers, pass, game.material)
     },
     draw(now, camera, feet, dt, stereo = false) {

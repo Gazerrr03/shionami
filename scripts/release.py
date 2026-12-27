@@ -22,6 +22,17 @@ public/motions.json shared/motions.js shared/expressions.js shared/rig.js shared
 public/mark-192.png public/mark-512.png public/pcm.js
 public/audio/guitar.mp3 public/audio/record.mp3
 public/models/quest3/ReActIdle-LICENSE.txt
+public/models/xr/LICENSE.txt
+public/models/xr/generic-hand/left.glb
+public/models/xr/generic-hand/right.glb
+public/models/xr/generic-trigger/left.glb
+public/models/xr/generic-trigger/none.glb
+public/models/xr/generic-trigger/profile.json
+public/models/xr/generic-trigger/right.glb
+public/models/xr/meta-quest-touch-plus/left.glb
+public/models/xr/meta-quest-touch-plus/profile.json
+public/models/xr/meta-quest-touch-plus/right.glb
+public/models/xr/profilesList.json
 scripts/check-voice.mjs scripts/check-content.mjs scripts/release.py scripts/setup-models.sh scripts/quest.mjs scripts/prepare-lines.mjs scripts/film.mjs
 src/main.ts agent/index.mjs server/start.mjs server/api.mjs server/voices.mjs server/tts-worker.py server/japanese.py
 mate-console/index.html mate-console/app.mjs mate-console/style.css studio/ui/build.mjs studio/ui/index.html

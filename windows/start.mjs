@@ -56,7 +56,7 @@ async function ready(ms = 2000) {
       redirect: 'error',
       signal: AbortSignal.timeout(ms),
     })
-    if (!has('--home') && response.headers.get('X-Shionami-Map') === 'kazemachi') playerURL = url + (has('--pcvr') ? '?town=1&vista=1' : '?town=1')
+    if (!has('--home') && response.headers.get('X-Shionami-Map') === 'kazemachi') playerURL = url + (has('--pcvr') ? '?town=1&vista=1&quality=pc' : '?town=1')
     return (await response.text()) === 'shionami'
   } catch {
     return false
@@ -161,7 +161,7 @@ function environment() {
 const env = environment()
 const canOpen = !has('--no-open')
 if (has('--pcvr') && !has('--open-later')) {
-  console.log('PC VR 使用电脑浏览器。先连接头显，再在电脑页面点 VR。')
+  console.log('PC VR 使用电脑绘制原精度伙伴和远景。先用 Link 或 Air Link 连接头显，再在电脑浏览器中点 VR。')
   if (!existsSync('.work/kaze/town/map.json')) console.log('未安装完整的風待町地图，本次将进入小屋。')
 }
 

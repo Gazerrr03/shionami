@@ -8,6 +8,7 @@ import { loadCity } from '../../studio/engine/city.mjs'
 import { eye } from '../../studio/engine/walk.mjs'
 import { playerConsole } from './console.mjs'
 import { atlas } from './atlas.mjs'
+import { townQuality } from './quality.mjs'
 import { townHeadset } from './headset.mjs'
 import '../../studio/engine/city.css'
 import './player.css'
@@ -84,7 +85,9 @@ export async function play() {
   renderer.shadowMap.needsUpdate = true
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(69, 1, .06, 6000)
   let draw = () => renderer.render(scene, camera)
-  const st = { player: true, scene, renderer, camera, canvas, overlayLayer, frameWrap, size, setDraw(fn) { draw = fn } }
+  const quality = townQuality(new URLSearchParams(location.search),headsetBrowser)
+  canvas.dataset.quality = quality.name
+  const st = { player: true, quality, scene, renderer, camera, canvas, overlayLayer, frameWrap, size, setDraw(fn) { draw = fn } }
   if (packed) {
     const progress = document.createElement('div')
     progress.className = 'cityLoading'
@@ -158,9 +161,10 @@ export async function play() {
   }
   function clear() { keys.clear(); pointer = undefined }
   const player = {
-    st, city, district, signal, clear, move, translate,
+    st, city, district, signal, info, clear, move, translate,
     get feet() { return feet },
     recenter() { headset.recenter() },
+    stand() { headset.stand() },
     get yaw() { return yaw },
     get area() { return district.riding || walk.locate(feet) },
     get chat() { return district.partner?.chat },

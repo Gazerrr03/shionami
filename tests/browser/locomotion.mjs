@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { preview } from './server.mjs'
+import { observe, wrist } from './watch.mjs'
 import { emulate } from './xr.mjs'
 const server = await preview({ secure: false, graphics: true })
 let browser
@@ -13,6 +14,8 @@ try {
   })
   const p = await browser.newPage({ viewport: { width: 1440, height: 720 } })
   const xr = await emulate(p)
+  await observe(p)
+  const watch = wrist(p,xr)
   const errors = []
   p.on('pageerror', (e) => errors.push(e.message))
   p.on('console', (m) => {
@@ -53,14 +56,14 @@ try {
     }))
   const snap = async (key) => p.screenshot({ path: 'output/playwright/xr-move-' + key + '.png' })
   const choose = async (i, held = false) => {
-    await xr.aim(1)
-    await xr.trigger()
-    await xr.aim(8, 9)
-    await xr.trigger()
-    await xr.aim(i, 5)
+    await watch.tap('x')
+    await watch.select('设置')
+    await watch.select('移动方式')
+    await watch.aim(['','定点聊天','只用瞬移','步行带暗角','自由步行'][i])
     if (i === 1) await snap('menu')
     if (held) await axis('left', 1)
-    await xr.trigger()
+    await watch.tap('trigger')
+    if ((await watch.state()).open) await watch.tap('x')
     const state = await note()
     const expected = [null, 'still', 'blink', 'shade', 'free'][i]
     console.log('chosen', state.mode)
@@ -130,11 +133,21 @@ try {
   assert.ok(rest.amount < 0.03)
   await choose(4)
   await axis('right', 0.92)
+  await xr.frames(6)
+  const midway = await note()
   await xr.frames(7)
+  const turned = await note()
+  assert.ok(diff(rest.view,midway.view) > .025)
+  assert.ok(diff(midway.view,turned.view) > .025, 'turn stopped while stick was held')
   await axis('right')
   await xr.frames(4)
-  assert.ok(diff(rest.view, (await note()).view) > 0.45, 'snap turn missing')
-  await xr.press('squeeze')
+  const stopped = await note()
+  await xr.frames(4)
+  assert.ok(diff(stopped.view,(await note()).view) < .0001, 'turn drift')
+  // The grip is reserved for hand contact. Use the current places UI.
+  await watch.tap('x')
+  await watch.select('地点')
+  await watch.select('阳台')
   await p.waitForFunction(() => document.querySelector('#place').textContent === '阳台')
   await p.evaluate(() => session.end())
   assert.deepEqual(errors, [])
@@ -147,8 +160,8 @@ try {
     heldOnSwitch: true,
     peakObserved: moved.amount,
     afterStop: rest.amount,
-    snap: true,
-    grip: true,
+    continuousTurn: true,
+    placeFromWatch: true,
   }
   writeFileSync('output/qa/xr-move.json', JSON.stringify(result, null, 2) + '\n')
   console.log(result)

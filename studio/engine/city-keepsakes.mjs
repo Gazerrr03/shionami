@@ -110,5 +110,22 @@ export function keepsakes({ host, city, around, recall, leave, jump, follow, el,
     const item = current && items[current.id]
     read.hidden = !canReadShelf(current,feet,look,walk,item)
   }
-  return { update, toggle, open, close, get active() { return !leaf.hidden } }
+  // A pointed memory can be read in place, without jumping to the desktop
+  // bookmark or opening an HTML dialog outside the headset.
+  function inReach(feet) {
+    const h = walk.address(feet[0],feet[2])
+    if (!h || !items[h.id] || Math.abs(feet[1]-h.origin[2])>.51) return false
+    const { target } = shelfView(h)
+    return Math.hypot(target[0]-feet[0],target[2]-feet[2]) <= 2.15
+  }
+  function pointed(feet, hit) {
+    const h = walk.address(feet[0],feet[2]), item = h && items[h.id]
+    if (!item || hit.part?.[9] !== h.id) return
+    const { target } = shelfView(h)
+    if (Math.hypot(hit.point.x-target[0], hit.point.y-target[1], hit.point.z-target[2]) > .65) return
+    const dx = target[0]-feet[0], dz = target[2]-feet[2]
+    const d = Math.hypot(dx,dz) || 1
+    if (canReadShelf(h,feet,{x:dx/d,z:dz/d},walk,item)) return item
+  }
+  return { update, toggle, open, close, inReach, pointed, get active() { return !leaf.hidden } }
 }

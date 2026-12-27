@@ -19,10 +19,10 @@ function lightView(eye, direction) {
 
 // One game clock, one set of active door/ride closures and one walk state.
 // A background query may prepare visibility only. Never tick actors there.
-export function pipeline(gl, buffers, index, tiles, city, game, signal) {
+export function pipeline(gl, buffers, index, tiles, city, game, signal, quality) {
   const { shader, fb, bind, upload, issue } = buffers
   const { world, walk } = city
-  const db = arrange(world, index, game.motion, tiles),
+  const db = arrange(world, index, game.motion, tiles, quality),
     select = visibility(world, db, walk, game)
   const light = mat(),
     fine = clearance()

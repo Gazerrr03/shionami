@@ -21,3 +21,22 @@ export function streetHeading(forward, previous) {
   if (forward.x ** 2 + forward.z ** 2 < .015) return previous
   return Math.atan2(-forward.z, forward.x)
 }
+
+// Critically damp the floor, never the measured head pose. Closed form for a
+// constant target over a frame. Keep the collision solver on the real treads.
+export function walkingFloor() {
+  let y, speed = 0, last
+  return (height, dt, reset = false) => {
+    if (reset || last == null || Math.abs(height - last) > .48) {
+      y = height
+      speed = 0
+    } else {
+      const k = 17, e = Math.exp(-k * dt), d = y - height
+      const b = speed + k*d
+      y = height + (d + b*dt)*e
+      speed = (speed - k*b*dt)*e
+    }
+    last = height
+    return y
+  }
+}

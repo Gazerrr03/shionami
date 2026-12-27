@@ -8,7 +8,10 @@ import { liquidGlass, syncWristGlass } from '../ui/liquidGlass.ts'
 import { watchNote } from '../ui/watchNote.ts'
 import { lensCaption } from '../ui/caption.ts'
 import { miniature } from './miniature.mjs'
-import { townOrigin, streetHeading } from './standing.mjs'
+import { stickYaw } from '../world/turn.ts'
+import { walkingFloor, townOrigin, streetHeading } from './standing.mjs'
+import { trackedInput } from './tracked-input.mjs'
+import { townPointer } from './point.mjs'
 import { watchModel, preference } from './menu.mjs'
 
 function wristMenu(p, glass) {
@@ -87,6 +90,30 @@ export function townHeadset(p) {
   rig.add(eyes, marker, menu.panel, menu.dial)
   eyes.add(caption.mesh)
   scene.add(rig)
+  const updateInput = trackedInput(xr,rig)
+  const point = townPointer(p,rig,changeSeat), base = walkingFloor()
+  // Match the desktop seat's forward direction under a short blink. Only
+  // the rig yaw changes. Keep the user's real pitch, roll and hand poses.
+  const veil = new T.Mesh(new T.PlaneGeometry(2,2),
+    new T.MeshBasicMaterial({ color:0x101923, transparent:true, opacity:0, depthTest:false, depthWrite:false }))
+  veil.position.z = -.15
+  veil.renderOrder = 1000
+  veil.visible = false
+  eyes.add(veil)
+  let pending
+  function changeSeat(run) {
+    if (veil.visible) return
+    pending = run
+    veil.visible = true
+  }
+  function stand() {
+    if (p.district.ui.seated) changeSeat(p.district.ui.endTrip)
+  }
+  function cancelBlink() {
+    pending = undefined
+    veil.visible = false
+    veil.material.opacity = 0
+  }
   const ray = new T.Raycaster(), head = new T.Vector3(), forward = new T.Vector3()
   const last = new T.Vector3(), delta = new T.Vector3(), hand = new T.Quaternion()
   const pressed = new WeakMap()
@@ -99,7 +126,14 @@ export function townHeadset(p) {
     since = frames = 0
     delete canvas.dataset.xrFps
   }
-  let view, first, snapped, hover = '', selected = '', takePhoto = false
+  let feedback = '', feedbackUntil = 0
+  function speak() {
+    if (p.atlas.active) return p.atlas.dictate()
+    if (p.chat) return p.chat.listen()
+    feedback = p.district.partner?.enabled ? '正在连接同行伙伴，请稍后再按 A' : '请先打开腕表，在同行中邀请伙伴'
+    feedbackUntil = performance.now() + 3000
+  }
+  let view, first, hover = '', selected = '', takePhoto = false
   let floor, origin, heading, facing, manual = false
   function recenter() {
     manual = true
@@ -117,13 +151,15 @@ export function townHeadset(p) {
     manual = false
     heading = Math.PI/2
     facing = p.yaw
-    snapped = false
+    point.clear()
     rig.visible = true
     xr.enabled = true
     xr.setReferenceSpaceType('local-floor')
-    xr.setFramebufferScaleFactor(.82)
+    xr.setFramebufferScaleFactor(p.st.quality.scale)
     session.addEventListener('end', () => {
       clearRate()
+      cancelBlink()
+      point.clear()
       floor?.removeEventListener('reset',recenter)
       if (p.table?.board.parent === rig) rig.remove(p.table.board)
       rig.visible = xr.enabled = false
@@ -139,6 +175,8 @@ export function townHeadset(p) {
     session.addEventListener('visibilitychange', () => {
       if (session.visibilityState !== 'visible') {
         clearRate()
+        cancelBlink()
+        point.clear()
         watch.clear()
         p.talk?.closeMic()
         first = true
@@ -147,7 +185,7 @@ export function townHeadset(p) {
     try {
       await xr.setSession(session)
       // Retain more detail above the centre of the lens when reading eaves.
-      xr.setFoveation(.35)
+      xr.setFoveation(p.st.quality.foveation)
       p.talk?.audio.headset(true)
     } catch (e) { await session.end(); throw e }
   }
@@ -181,6 +219,19 @@ export function townHeadset(p) {
     eyes.quaternion.copy(view.orientation)
     forward.set(0,0,-1).applyQuaternion(eyes.quaternion)
     heading = streetHeading(forward,heading)
+    if (veil.visible) {
+      const m = veil.material
+      m.opacity = T.MathUtils.clamp(m.opacity + dt*(pending ? 9 : -6),0,1)
+      if (pending && m.opacity === 1) {
+        const run = pending
+        pending = undefined
+        run()
+        facing = p.yaw
+        first = true
+      }
+      veil.visible = m.opacity > 0
+    }
+    const resetFloor = first
     if (first) {
       last.copy(head)
       rig.rotation.y = facing - heading
@@ -198,8 +249,11 @@ export function townHeadset(p) {
         ahead = -(pad.axes[3] ?? 0)
         right = pad.axes[2] ?? 0
       } else if (input.handedness === 'right') {
-        if (tap(4)) p.atlas.active ? p.atlas.dictate() : p.chat?.listen()
-        if (tap(5)) menu.back()
+        if (tap(4)) speak()
+        if (tap(5)) {
+          if (!menu.open && p.district.ui.seated) stand()
+          else menu.back()
+        }
         turn = pad.axes[2] ?? 0
         incline = pad.axes[3] ?? 0
       }
@@ -211,14 +265,11 @@ export function townHeadset(p) {
       prev[5] = down(5)
       pressed.set(input, prev)
     }
-    watch.update(dt,frame,ref,view,x)
+    watch.update(dt,frame,ref,view,x && !veil.visible)
     if (p.talk) p.talk.inMenu = menu.open
-    if (!watch.occupied && !auto?.cabin) {
-      if (!snapped && Math.abs(turn) > .7) {
-        rig.rotation.y -= Math.sign(turn) * Math.PI/6
-        snapped = true
-      } else if (Math.abs(turn) < .35) snapped = false
-      if (Math.hypot(ahead,right) > .22) {
+    if (!veil.visible && !watch.occupied && (!auto?.cabin || p.district.ui.seated)) {
+      rig.rotation.y += stickYaw(turn,dt)
+      if (!auto?.cabin && Math.hypot(ahead,right) > .22) {
         p.district.ui.takeOver()
         p.move(ahead,right,dt*1.68,heading + rig.rotation.y)
       }
@@ -226,12 +277,13 @@ export function townHeadset(p) {
     facing = heading + rig.rotation.y
     // All physical and stick displacement passes through the town walk solver.
     delta.subVectors(head,last).applyQuaternion(rig.quaternion)
-    if (!auto?.cabin && delta.lengthSq() < 1) p.translate(delta.x, delta.z)
+    if (!veil.visible && !auto?.cabin && delta.lengthSq() < 1) p.translate(delta.x, delta.z)
     last.copy(head)
     rig.position.set(head.x,0,head.z).applyQuaternion(rig.quaternion).negate()
     rig.position.x += p.feet[0]
     rig.position.z += p.feet[2]
-    rig.position.y = p.feet[1] + origin.lift
+    rig.position.y = base(p.feet[1],dt,resetFloor || (auto?.cabin && !auto.stationary)) + origin.lift
+    updateInput()
     rig.updateMatrixWorld(true)
     // Shared culling, interaction and audio need the head pose in world metres.
     eyes.getWorldPosition(camera.position)
@@ -256,6 +308,7 @@ export function townHeadset(p) {
     camera.aspect = 1.3
     camera.updateProjectionMatrix()
     marker.visible = false
+    const wasOpen = menu.open
     hover = watch.hover
     const poseRay = menu.open && pointer && frame.getPose(pointer.targetRaySpace, ref)
     if (poseRay) {
@@ -276,6 +329,7 @@ export function townHeadset(p) {
       if (poseRay && !trigger && selected && selected === hover) menu.confirm(selected)
       selected = ''
     }
+    point.update(frame,ref,veil.visible || watch.occupied || wasOpen || (auto?.cabin && !p.district.ui.seated))
     // Anchor the relief in tracking space once. Turning your head changes
     // the compass heading without dragging the whole board along with you.
     if (menu.open && p.atlas.active) {
@@ -297,7 +351,9 @@ export function townHeadset(p) {
     night.value = ['暮色','夜航'].includes(p.district.ui.sky) ? 1 : 0
     menu.draw(hover, !!night.value, watch.visible)
     const line = p.chat?.subtitle
-    caption.draw(preference('captions',true) ? line?.text ?? '' : '', line?.who ?? '', line?.name ?? '')
+    const message = point.reading || (performance.now() < feedbackUntil && feedback) || p.chat?.microphone
+    if (message) caption.draw(message,'','')
+    else caption.draw(preference('captions',true) ? line?.text ?? '' : '', line?.who ?? '', line?.name ?? '')
     return true
   }
   function draw(ms,dt) {
@@ -318,5 +374,5 @@ export function townHeadset(p) {
       }
     }
   }
-  return { start, update, draw, recenter, capture() { takePhoto = true } }
+  return { start, update, draw, recenter, stand, capture() { takePhoto = true } }
 }

@@ -24,7 +24,9 @@ Qwen3-TTS 和 GPT-SoVITS 是开发版实验权重，未接入默认服务端；�
 地图单独安装。把原机器 `.work/kaze/town` 整个目录复制到项目同一位置，检查 `.work/kaze/town/map.json` 和 `.work/kaze/town/world.json` 都存在。移动地图无需复制个人配置、密钥、存档或平台依赖。首次启动会生成约 784 MiB 的本机缓存。更换地图后关闭旧窗口里的服务再重新启动。
 
 - 双击 [启动潮间.cmd](启动潮间.cmd) 在电脑上用键鼠游玩。加 `--home` 可直接进小屋。
-- 要让电脑绘制 VR，先按 [Meta Horizon Link 或 Air Link 设置指南](https://www.meta.com/help/quest/509273027107091/) 连上头显。双击 [启动PCVR.cmd](启动PCVR.cmd)，在**电脑浏览器**的 [風待町页面](http://127.0.0.1:5173/?town=1&vista=1) 点 VR。需要电脑浏览器能通过当前 XR 运行时提供沉浸式 WebXR。没有 VR 按钮时先检查头显连接和浏览器的 `navigator.xr?.isSessionSupported('immersive-vr')` 结果。可在 Windows 任务管理器的 GPU 引擎列核对浏览器用的是哪块显卡。
+- 要让电脑绘制 VR，先按 [Meta Horizon Link 或 Air Link 设置指南](https://www.meta.com/help/quest/509273027107091/) 连上头显。双击 [启动PCVR.cmd](启动PCVR.cmd)，在**电脑浏览器**的 [風待町页面](http://127.0.0.1:5173/?town=1&vista=1&quality=pc) 点 VR。需要电脑浏览器能通过当前 XR 运行时提供沉浸式 WebXR。没有 VR 按钮时先检查头显连接和浏览器的 `navigator.xr?.isSessionSupported('immersive-vr')` 结果。可在 Windows 任务管理器的 GPU 引擎列核对浏览器用的是哪块显卡。
+- 初次建议用 USB 3 数据线和 Link 建立基线。PCVR 档保留鲸鱼娘完整网格，立体街树延伸到 166 米，使用头显运行时推荐的眼睛分辨率。若走动时不连贯，可回到电脑浏览器试 [均衡档](http://127.0.0.1:5173/?town=1&vista=1) 或 [低负载档](http://127.0.0.1:5173/?town=1&vista=1&quality=fast)，再点 VR。
+- 无线使用 Air Link 时，先用网线让电脑直连路由器，头显在同一房间连接 5 GHz 或 6 GHz 无线网。尽量避开中继和大流量下载，先用动态码率。先在同一路线比较有线、无线和电脑镜像，区分电脑绘制压力与无线传输抖动。
 - 双击 [连接Quest.cmd](连接Quest.cmd) 会让 Quest 浏览器向电脑请求资源和对话，渲染仍在头显上。即使有 USB 线和独显，打开头显里的 `localhost:5174` 也属于这种模式。
 - 只想先检查画面可运行 `windows\启动PCVR.cmd --skip-models`。本机语音与对话模型需单独安装或配置。请保留已配好的本机环境。
 

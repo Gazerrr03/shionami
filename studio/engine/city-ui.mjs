@@ -860,6 +860,17 @@ export function cityUI(st, city, signal, ctl) {
       ctl.invalidate()
     },
     changeSky, show, hide, takeOver, transport, endTrip,
+    get seated() { return seats.current },
+    canPoint(feet) {
+      return !!seats.near(feet) || !!shelf?.inReach(feet)
+    },
+    pointed(feet, hit) {
+      if (!hit?.part || !onStreet || seats.current || aboard() || locals.current) return
+      const seat = seats.near(feet, hit.part)
+      if (seat) return { key: seat, label: '坐下', changeSeat: true, run: () => sit(seat) }
+      const memory = shelf?.pointed(feet, hit)
+      if (memory) return { key: memory, label: '查看', run: () => memory.label + '　' + memory.note }
+    },
     update(game, feet, focus) {
       onStreet = game
       position = game ? feet : focus.toArray()

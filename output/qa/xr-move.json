@@ -5,8 +5,8 @@
   "trackedMm": 180,
   "persisted": true,
   "heldOnSwitch": true,
-  "peakObserved": 0.8175044619925985,
-  "afterStop": 0.012244249042983832,
-  "snap": true,
-  "grip": true
+  "peakObserved": 0.8043306850159042,
+  "afterStop": 0.013813004235870271,
+  "continuousTurn": true,
+  "placeFromWatch": true
 }
