@@ -22,7 +22,7 @@
 
 **Quest 和 Windows 电脑**　装有完整地图时，启动器首次运行会从 `.work/kaze/town/` 生成按地图版本区分的 VR 缓存。Quest 浏览器进入城镇自动选用它。常规桌面保留原始模型。换机需要单独复制 `.work/kaze/town/`，包括 `map.json`。在 Windows 上，`windows/启动潮间.cmd` 打开桌面游戏，`windows/启动PCVR.cmd` 打开电脑浏览器的 PCVR 画质档，保留原精度伙伴和更远的立体树冠。头显浏览器通过 `连接Quest` 访问时，画面仍由头显绘制。详见 [Windows 启动与连接](windows/README.md)。
 
-如需手动重建，请在服务关闭时运行 `npm run town:prepare`。已安装同版缓存时会跳过。没有地图时仍可进小屋。访问 `/?town=1&vista=0` 可对照原画面。VR 缓存不可用时保留常规路径。用 `npm run test:town-vr` 复核完整地图和游玩流程。随后可用 `node tests/browser/vista-profile.mjs` 比较缘侧、车站和鱼市的双眼绘制量。浏览器模拟数据不能用来推断头显帧率。
+需要手动生成时运行 `npm run town:prepare`。同版地图首次生成缓存后刷新游戏即可载入。更换地图版本需要重启服务。已安装同版缓存时会跳过。没有地图时仍可进小屋。访问 `/?town=1&vista=0` 可对照原画面。VR 缓存不可用时保留常规路径。用 `npm run test:town-vr` 复核完整地图和游玩流程。随后可用 `node tests/browser/vista-profile.mjs` 比较缘侧、车站和鱼市的双眼绘制量。浏览器模拟数据不能用来推断头显帧率。
 
 同一台 Mac 上，两个场景共用角色、对话、语音和收藏。城镇从橘の屋敷的缘侧开始，点腕表下方的「回小屋」切换场景。小屋右上角有「風待町」。切换时会停止当前语音，开麦需要自己操作。
 

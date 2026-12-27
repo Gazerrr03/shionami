@@ -1,6 +1,6 @@
 // Player-only, read-only surface. No editor endpoints, project browsing or arbitrary paths.
 import { createReadStream, readFileSync, realpathSync, statSync } from 'node:fs'
-import { installed, entries } from './vista/manifest.mjs'
+import { installed, entries, location } from './vista/manifest.mjs'
 import { resolve, extname } from 'node:path'
 
 const types = {
@@ -32,9 +32,18 @@ export function townAssets(root = process.cwd()) {
       files.set(name, entry)
     }
   } catch { return null }
-  const vista = installed(dir)
-  if (vista) {
-    for (const name of entries) files.set('vr/' + name, file(resolve(vista.dir, name)))
+  // A running chat service can predate the optional VR build. Pin the town
+  // that was opened above and retry only until its entire cache is ready.
+  let revision, vista
+  try { revision = location(dir).revision } catch { /* Older towns have no revision. */ }
+  function refreshVista() {
+    if (vista || !revision) return
+    const candidate = installed(dir)
+    if (candidate?.revision !== revision) return
+    const batch = entries.map(name => ['vr/' + name, file(resolve(candidate.dir, name))])
+    if (batch.some(([, entry]) => !entry)) return
+    for (const [name, entry] of batch) files.set(name, entry)
+    vista = candidate
   }
   for (const name of ['umioto.json', 'umioto.wav']) {
     files.set(name, file(resolve(root, 'studio/kazemachi/art', name)))
@@ -45,6 +54,7 @@ export function townAssets(root = process.cwd()) {
     if (!['GET', 'HEAD'].includes(req.method)) return fail(405)
     res.setHeader('Cache-Control', 'private, no-cache')
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
+    if (name === 'now.json' || name.startsWith('vr/')) refreshVista()
     if (name === 'now.json') {
       res.setHeader('Content-Type', types['.json'])
       return res.end(JSON.stringify({ showing: !!files.get('Kazemachi.mp4'), vista: vista?.revision }))
