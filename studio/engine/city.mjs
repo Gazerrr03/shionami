@@ -4,7 +4,7 @@ import * as T from 'three'
 import { seating } from './city-cinema.mjs'
 import { publicPaths } from './city-path.mjs'
 import { buses } from './city-bus.mjs'
-import { cityWalk } from './city-walk.mjs'
+import { cityWalk, walkWithBins } from './city-walk.mjs'
 import { ropeway, railway, withPlatforms, ferry } from './city-ride.mjs'
 import { cityMotion } from './city-motion.mjs'
 import { expressions } from './city-greetings.mjs'
@@ -213,7 +213,7 @@ function display(st, city, signal, callbacks) {
   const groups = Object.fromEntries(Object.keys(columns).map(k => [k, new T.Group()]))
   groups.contours.visible = false
   scene.add(...Object.values(groups))
-  const motion = cityMotion(world)
+  const motion = cityMotion(world, !!st.vista)
   const lift = ropeway(world), train = railway(world), bus = buses(world, city.streets)
   const seats = seating(world), boat = ferry(world)
   if (bus) for (const line of bus.lines) for (const stop of line.stops) {
@@ -225,13 +225,19 @@ function display(st, city, signal, callbacks) {
   const audio = soundscape(world, city.walk, motion, camera, signal, city.assets)
   let weather = 'azur'
   const art = cityArt(st, world, textures, signal, city.walk, motion)
-  lensPass(st,signal,art.material.uniforms,() => !!seats.current?.cinema)
+  if (!st.vista) lensPass(st,signal,art.material.uniforms,() => !!seats.current?.cinema)
   const festival = world.meshes['matsuri/boardwalk'] && hanabi(st, groups.detail, art.material.uniforms, audio, signal)
   const steam = springs(world, groups.detail, art.material.uniforms, signal)
   const brook = riverLife(st, world.seseragi, groups.detail, art.material.uniforms, signal)
   const sweep = beacon(world,groups.shell,art.material.uniforms,signal)
   const wake = sternWake(boat,world,groups.detail,art,signal)
-  const batches = prepare(world, buffers, art, motion, groups, wake)
+  const batches = st.vista ? [] : prepare(world, buffers, art, motion, groups, wake)
+  const stereo = st.vista && {
+    motion: { bind:motion.bind, hasWake:!!wake }, material:art.material, uniforms:art.material.uniforms,
+    hidden:rec => !!locals.current && locals.owners.get(rec) === locals.current,
+    get time() { return time }, get weather() { return weather }, get paused() { return paused },
+  }
+  if (stereo) st.vista.bind(stereo)
   const reflections = trafficGlass(renderer,art,batches,signal)
   const pool = millPool(renderer,art,batches,signal,world.seseragi)
   const frustum = new T.Frustum(), view = new T.Matrix4()
@@ -268,6 +274,11 @@ function display(st, city, signal, callbacks) {
     audio.update(game, feet, weather, riding, paused, train?.time, time)
     const companionFeet = partner?.update(paused ? 0 : dt, feet,
       game && !riding && !locals.current && !motion.cars.active)
+    if (stereo) {
+      stereo.companion = companionFeet
+      stereo.changed = force || stereo.resident !== locals.current
+      stereo.resident = locals.current
+    }
     // The auditorium is enclosed. On a still view only the film needs refresh.
     if (room && !reset) {
       if (!paused) time += elapsed
@@ -290,6 +301,10 @@ function display(st, city, signal, callbacks) {
     brook?.(camera)
     sweep?.()
     wake?.(camera)
+    if (stereo) {
+      force = false
+      return true
+    }
     const eye = camera.position
     const close = !groups.covers.visible && groups.shell.visible
     for (const group of batches) {
@@ -364,6 +379,7 @@ function display(st, city, signal, callbacks) {
   const probe = new T.Mesh(undefined, art.material)
   const target = new T.Vector3()
   function pick(raycaster, groundOnly, limit) {
+    if (st.vista) return st.vista.pick(raycaster, groundOnly, limit)
     const targets = []
     for (const { visible, mesh, layer } of batches) {
       if (!mesh.visible || layer === 'water' || layer === 'backdrop') continue
@@ -416,8 +432,14 @@ function display(st, city, signal, callbacks) {
   function afterRender() {
     const info = renderer.info.render
     // Keep inspection data out of the game view while exposing it in the DOM.
-    if (calls !== info.calls) canvas.dataset.draws = String(calls = info.calls)
-    if (triangles !== info.triangles) canvas.dataset.triangles = String(triangles = info.triangles)
+    const raw = st.vista?.stats
+    const submissions = info.calls + (raw?.draws || 0), faces = info.triangles + (raw?.triangles || 0)
+    if (calls !== submissions) canvas.dataset.draws = String(calls = submissions)
+    if (triangles !== faces) canvas.dataset.triangles = String(triangles = faces)
+    if (raw) {
+      canvas.dataset.streetTriangles = String(raw.triangles)
+      canvas.dataset.streetShadow = String(raw.shadowTris)
+    }
   }
   return { ui, partner, groups, update, pick, afterRender, follow: ui.follow, disembark: ui.disembark,
     get together() { return partner?.walking },
@@ -425,7 +447,7 @@ function display(st, city, signal, callbacks) {
       ?? (seats.current?.cinema ? '星の座' : seats.current?.piano ? '街角钢琴' : seats.current ? '休息中' : null) } }
 }
 
-export async function loadCity(host, signal, assets = '/kazemachi/') {
+export async function loadCity(host, signal, assets = '/kazemachi/', compact = false) {
   const progress = document.createElement('div')
   progress.className = 'cityLoading'
   progress.textContent = '風待町　·　正在读取街区和地形'
@@ -436,11 +458,14 @@ export async function loadCity(host, signal, assets = '/kazemachi/') {
       if (!r.ok) throw Error('无法读取城市组件 ' + name)
       return r
     }
-    const [world, streets, navigation] = await Promise.all(
-      ['world', 'streets', 'navigation'].map(id => get(id + '.json').then(r => r.json())))
+    const json = key => get(key + '.json').then(r => r.json())
+    const [world, streets, navigation] = await Promise.all([
+      json('world'), json('streets'), compact ? compact(get) : json('navigation'),
+    ])
     signal.throwIfAborted()
     const buffers = new Map(), textures = {}
-    const queue = [...new Set(Object.values(world.meshes).map(m => m[0] + '.kz')),
+    const kits = new Set(Object.values(world.meshes).map(m => m[0] + '.kz'))
+    const queue = [...(compact ? [] : kits),
       'sora.png', 'yoizora.png', 'surfaces.png', 'lettering.png', 'ripples.png']
     const total = queue.length
     let done = 0
@@ -465,7 +490,7 @@ export async function loadCity(host, signal, assets = '/kazemachi/') {
     await Promise.all([worker(), worker(), worker()])
     signal.throwIfAborted()
     progress.textContent = '風待町　·　正在连接巷道、楼梯和住户'
-    const walk = cityWalk(world, navigation)
+    const walk = compact ? walkWithBins(world, navigation) : cityWalk(world, navigation)
     return { world, assets, streets: publicPaths(world, withPlatforms(world, streets)), buffers, textures, walk,
       attach(st, callbacks) { return display(st, this, signal, callbacks) } }
   } finally {

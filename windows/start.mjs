@@ -19,7 +19,8 @@ const has = (flag) => argv.includes(flag)
 const port = Number(process.env.PORT || 5173)
 const url = 'http://127.0.0.1:' + port + '/'
 // 只截下 Windows 专用的开关，其余参数原样交给 server/start.mjs（例如 --lan）。
-const own = new Set(['--quest', '--no-open', '--skip-models', '--open-later'])
+let playerURL = url
+const own = new Set(['--home', '--pcvr', '--quest', '--no-open', '--skip-models', '--open-later'])
 const passthrough = argv.filter((arg) => !own.has(arg))
 
 if (process.platform !== 'win32') {
@@ -28,8 +29,8 @@ if (process.platform !== 'win32') {
 }
 
 const [major, minor] = process.versions.node.split('.').map(Number)
-if (major < 22 || (major === 22 && minor < 16)) {
-  console.error('请先安装 Node.js 24 LTS（至少 22.16），然后重新打开潮间。')
+if (major < 22 || (major === 22 && minor < 19)) {
+  console.error('请先安装 Node.js 24 LTS（至少 22.19），然后重新打开潮间。')
   process.exit(1)
 }
 
@@ -55,6 +56,7 @@ async function ready(ms = 2000) {
       redirect: 'error',
       signal: AbortSignal.timeout(ms),
     })
+    if (!has('--home') && response.headers.get('X-Shionami-Map') === 'kazemachi') playerURL = url + (has('--pcvr') ? '?town=1&vista=1' : '?town=1')
     return (await response.text()) === 'shionami'
   } catch {
     return false
@@ -83,7 +85,7 @@ function newest(dir) {
 function stale() {
   if (!existsSync('dist/index.html')) return true
   const stamp = statSync('dist/index.html').mtimeMs
-  if (['src', 'public', 'assets/scenes', 'assets/mates'].some((dir) => newest(dir) > stamp)) return true
+  if (['src', 'shared', 'studio/engine', 'public', 'assets/scenes', 'assets/mates'].some((dir) => newest(dir) > stamp)) return true
   return ['index.html', 'vite.config.mjs', 'package-lock.json'].some(
     (file) => statSync(file).mtimeMs > stamp,
   )
@@ -155,12 +157,16 @@ function environment() {
 
 const env = environment()
 const canOpen = !has('--no-open')
+if (has('--pcvr') && !has('--open-later')) {
+  console.log('PC VR 使用电脑浏览器。先连接头显，再在电脑页面点 VR。')
+  if (!existsSync('.work/kaze/town/map.json')) console.log('未安装完整的風待町地图，本次将进入小屋。')
+}
 
 // 由主进程 fork 出来的小助手：等服务起来再打开浏览器，这样服务本身可以前台占用终端。
 if (has('--open-later')) {
   for (let i = 0; i < 60; i++) {
     if (await ready()) {
-      open(url)
+      open(playerURL)
       process.exit(0)
     }
     await delay(250)
@@ -173,8 +179,8 @@ if (await ready()) {
     console.log('潮间已经打开，直接把 Quest 连过来。')
     process.exit(run(process.execPath, ['scripts/quest.mjs'], { env }).status ?? 0)
   }
-  console.log('潮间已经打开  ' + url)
-  if (canOpen) open(url)
+  console.log('潮间已经打开  ' + playerURL)
+  if (canOpen) open(playerURL)
   process.exit(0)
 }
 
@@ -193,8 +199,11 @@ try {
     }
   }
   if (stale()) {
-    console.log('正在准备小屋…')
+    console.log('正在准备潮间…')
     npm(['run', 'build'])
+  }
+  if (!has('--home') && existsSync('.work/kaze/town/map.json')) {
+    run(process.execPath, ['server/vista/prepare.mjs', '--optional'])
   }
   if (has('--quest')) {
     if (!hasAdb(env)) {
@@ -222,7 +231,7 @@ const server = spawn(
   { stdio: 'inherit', env },
 )
 if (canOpen) {
-  spawn(process.execPath, [fileURLToPath(import.meta.url), '--open-later'], {
+  spawn(process.execPath, [fileURLToPath(import.meta.url), '--open-later', ...argv.filter(a => a === '--home' || a === '--pcvr')], {
     detached: true,
     stdio: 'ignore',
   }).unref()

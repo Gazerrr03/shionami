@@ -8,9 +8,10 @@ import { preview } from './server.mjs'
 import { emulate } from './xr.mjs'
 import { observe, wrist } from './watch.mjs'
 
+const vista = process.argv.includes('--vista')
 const voice = process.argv.includes('--voice')
 const home = await preview({ secure: false, graphics: true })
-const out = 'output/playwright/kazemachi'
+const out = 'output/playwright/kazemachi' + (vista ? '-vista' : '')
 mkdirSync(out, { recursive: true })
 let browser
 try {
@@ -19,6 +20,7 @@ try {
     assert.equal((await home.call('town/' + path)).status,404)
   assert.equal((await home.call('town/world.json', {})).status,405)
   const args = [...home.args,'--mute-audio']
+  if (vista && process.platform === 'darwin') args.push('--use-angle=swiftshader','--enable-unsafe-swiftshader')
   if (voice) {
     const { synthesize, wav, hasRecognizer } = await import('../../server/speech.mjs')
     assert.ok(hasRecognizer)
@@ -32,8 +34,9 @@ try {
       '--use-file-for-fake-audio-capture=' + file + '%noloop')
   } else args.push('--deny-permission-prompts')
   browser = await chromium.launch({ channel: 'chrome', args })
-  const page = await browser.newPage({ viewport: { width: 1280, height: 780 } })
-  page.setDefaultTimeout(30000)
+  const page = await browser.newPage({ viewport: { width: 1280, height: 780 },
+    ...(vista ? {userAgent:'Mozilla/5.0 (Android; Quest 3) AppleWebKit/537.36 OculusBrowser/36'} : {}) })
+  page.setDefaultTimeout(vista ? 120000 : 30000)
   const errors = []
   page.on('console', m => {
     if (m.type() === 'error' || /INVALID_OPERATION|INVALID_VALUE/.test(m.text())) {
@@ -42,7 +45,7 @@ try {
     }
   })
   page.on('pageerror', e => { errors.push(e.message); console.error(e.stack?.slice(0,500)) })
-  const xr = await emulate(page)
+  const xr = await emulate(page,true)
   await observe(page)
   const watch = wrist(page,xr)
   const shot = name => page.screenshot({ path: out + '/player-' + name + '.jpg', quality: 91 })
@@ -50,6 +53,8 @@ try {
     const state = await (await home.call('state')).json()
     await route.fulfill({ json: { ...state, chineseVoice: false, speech: voice } })
   })
+  const downloads = []
+  page.on('request',r=>{if(r.url().includes('/api/town/')) downloads.push(new URL(r.url()).pathname)})
   await page.goto(home.local + '/?town=1&view=fish')
   const screen = page.locator('canvas.streetView')
   await page.locator('.streetView[data-partner]').waitFor()
@@ -57,6 +62,17 @@ try {
   await page.waitForTimeout(1100)
   assert.equal(await page.locator('.townTools:visible').count(),0)
   assert.ok(Number(await screen.getAttribute('data-triangles')) > 400)
+  if (vista) {
+    assert.equal(await screen.getAttribute('data-renderer'),'vista')
+    assert.ok(downloads.includes('/api/town/vr/walk-faces.bin') && !downloads.includes('/api/town/navigation.json'))
+    assert.ok(downloads.includes('/api/town/vr/cache.bin') && !downloads.some(url=>url.endsWith('.kz')))
+    const [original,reduced]=(await screen.getAttribute('data-avatar-faces')).split(',').map(Number)
+    assert.ok(reduced>0 && reduced<original*.5)
+    console.log('Optimized town with companion',original,reduced)
+  } else {
+    assert.equal(await screen.getAttribute('data-renderer'),null)
+    assert.ok(downloads.some(url=>url.endsWith('.kz')) && !downloads.includes('/api/town/vr/cache.bin'))
+  }
   console.log('Player loaded',await screen.getAttribute('data-avatar'))
   const lightState = () => page.evaluate(() => {
     const face = part('Face')
@@ -172,7 +188,7 @@ try {
   await screen.focus()
   const here = await screen.getAttribute('data-feet')
   await page.keyboard.down('s')
-  await page.waitForTimeout(440)
+  await page.waitForFunction(start=>document.querySelector('.streetView').dataset.feet!==start,here)
   await page.keyboard.up('s')
   assert.notEqual(await screen.getAttribute('data-feet'),here)
   console.log('Walk, watch, chat, photo and weather OK')
@@ -180,6 +196,12 @@ try {
   await page.keyboard.press('t')
   await page.locator('.townDock button[aria-label="进入 VR"]').click()
   await page.waitForFunction(() => window.session && watch().eyes === 2)
+  if (vista) {
+    await page.waitForFunction(()=>['stereo','multiview'].includes(document.querySelector('.streetView').dataset.vistaMode))
+    const stage=await screen.evaluate(el=>({...el.dataset}))
+    assert.ok(+stage.streetTriangles>10000 && +stage.triangles>+stage.streetTriangles)
+    console.log('Stereo submissions',stage.vistaMode,stage.draws,stage.triangles)
+  }
   await xr.frames(6)
   await watch.tap('x')
   const menu = await watch.state()
@@ -224,6 +246,9 @@ try {
   assert.match((await photograph).suggestedFilename(), /\.jpg$/)
   await watch.tap('x')
   await watch.select('设置')
+  if (vista) {
+    await page.waitForFunction(()=>watch().items.some(i=>i.value.includes('FPS')))
+  }
   await watch.select('切换时段')
   // Releasing this button ends the session, so there will be no next XR frame.
   await watch.aim('退出 VR')
@@ -232,6 +257,8 @@ try {
   await page.waitForFunction(() => !renderer.xr.isPresenting)
   await page.waitForTimeout(350)
   await shot('returned')
+  assert.equal(await screen.getAttribute('data-xr-fps'),null)
+  if (vista) assert.equal(await screen.getAttribute('data-vista-mode'),'mono')
   await page.getByRole('button', { name: '打开腕表', exact: true }).click()
   await page.locator('.watchFoot a').click()
   await page.locator('#town:visible').waitFor()

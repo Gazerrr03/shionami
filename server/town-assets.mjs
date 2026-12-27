@@ -1,9 +1,10 @@
 // Player-only, read-only surface. No editor endpoints, project browsing or arbitrary paths.
 import { createReadStream, readFileSync, realpathSync, statSync } from 'node:fs'
+import { installed, entries } from './vista/manifest.mjs'
 import { resolve, extname } from 'node:path'
 
 const types = {
-  '.kz': 'application/octet-stream', '.json': 'application/json',
+  '.bin': 'application/octet-stream', '.kz': 'application/octet-stream', '.json': 'application/json',
   '.png': 'image/png', '.wav': 'audio/wav', '.mp4': 'video/mp4',
 }
 
@@ -31,6 +32,10 @@ export function townAssets(root = process.cwd()) {
       files.set(name, entry)
     }
   } catch { return null }
+  const vista = installed(dir)
+  if (vista) {
+    for (const name of entries) files.set('vr/' + name, file(resolve(vista.dir, name)))
+  }
   for (const name of ['umioto.json', 'umioto.wav']) {
     files.set(name, file(resolve(root, 'studio/kazemachi/art', name)))
   }
@@ -42,7 +47,7 @@ export function townAssets(root = process.cwd()) {
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
     if (name === 'now.json') {
       res.setHeader('Content-Type', types['.json'])
-      return res.end(JSON.stringify({ showing: !!files.get('Kazemachi.mp4') }))
+      return res.end(JSON.stringify({ showing: !!files.get('Kazemachi.mp4'), vista: vista?.revision }))
     }
     const entry = files.get(name)
     if (!entry || file(entry.path)?.size !== entry.size) return fail(404)

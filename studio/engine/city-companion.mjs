@@ -47,6 +47,8 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
         signal.throwIfAborted()
         const model = new DeepSeek(gltf, { value: 0 })
         lightAvatar(model, uniforms)
+        if (st.vista) await st.vista.avatar(model)
+        signal.throwIfAborted()
         body = new Body(model)
         actor = model
         actor.visible = false

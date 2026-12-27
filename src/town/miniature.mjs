@@ -3,7 +3,7 @@ import * as T from 'three'
 // Build a single, untextured relief from the same KZ buffers as the street
 // renderer. Coordinates in the files are east, north, elevation. No second
 // download, no furniture, no animated parts and no edits to the street scene.
-function relief({ world, buffers, streets }) {
+function relief({ world, buffers, streets, packed }) {
   const positions = [], colors = []
   function vertex(x,h,z,rgb) {
     positions.push(x,h,z)
@@ -28,17 +28,18 @@ function relief({ world, buffers, streets }) {
     if (layer === 'water' && key === 'bay/water') continue
     const [pack,offset,count,triangles] = world.meshes[key]
     const data = buffers.get(pack)
-    const pos = new Float32Array(data,offset,count*6)
-    const index = new Uint32Array(data,offset+count*24,triangles*3)
+    const pos = packed?.positions ?? new Float32Array(data,offset,count*6)
+    const index = packed ? packed.geo[key].triangles : new Uint32Array(data,offset+count*24,triangles*3)
+    const stride = packed ? 3 : 6
     transform.makeRotationZ(yaw).scale(scale.set(sx,sy,sz)).setPosition(x,y,z).premultiply(base)
     const building = layer === 'far' || layer === 'landmark'
     const road = layer === 'roads'
     const roof = layer === 'landmark' ? 0xbb7654 : homes.has(id) ? 0x6686a3 : 0x408888
     const threshold = layer === 'far' ? .02 : building ? .48 : road ? 1.4 : .3
     for (let i=0; i<index.length; i+=3) {
-      a.fromArray(pos,index[i]*6).applyMatrix4(transform)
-      b.fromArray(pos,index[i+1]*6).applyMatrix4(transform)
-      c.fromArray(pos,index[i+2]*6).applyMatrix4(transform)
+      a.fromArray(pos,index[i]*stride).applyMatrix4(transform)
+      b.fromArray(pos,index[i+1]*stride).applyMatrix4(transform)
+      c.fromArray(pos,index[i+2]*stride).applyMatrix4(transform)
       u.subVectors(b,a).cross(v.subVectors(c,a))
       if (u.lengthSq() < threshold*threshold) continue
       u.normalize()

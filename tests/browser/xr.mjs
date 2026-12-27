@@ -1,8 +1,11 @@
-export async function emulate(p) {
+export async function emulate(p, keepBrowser = false) {
   await p.addInitScript({ path: 'node_modules/iwer/build/iwer.min.js' })
-  await p.addInitScript(() => {
+  await p.addInitScript(keepBrowser => {
     window.addEventListener('DOMContentLoaded', () => {
-      const device = (window.device = new IWER.XRDevice(IWER.metaQuest3, { stereoEnabled: true }))
+      // A PC browser can drive a Quest through its own XR runtime. Keep
+      // those tests separate from the standalone Oculus Browser profile.
+      const profile = keepBrowser ? { ...IWER.metaQuest3, userAgent:navigator.userAgent } : IWER.metaQuest3
+      const device = (window.device = new IWER.XRDevice(profile, { stereoEnabled: true }))
       device.installRuntime({ forceInstall: true })
       const request = navigator.xr.requestSession.bind(navigator.xr)
       navigator.xr.requestSession = async (...args) => {
@@ -16,7 +19,7 @@ export async function emulate(p) {
         return session
       }
     })
-  })
+  }, keepBrowser)
   async function press(id) {
     for (const v of [1, 0]) {
       await p.evaluate(([id, v]) => device.controllers.right.updateButtonValue(id, v), [id, v])

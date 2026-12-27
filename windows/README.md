@@ -5,9 +5,9 @@
 
 ## 快速开始
 
-1. 装 [Node.js 24 LTS](https://nodejs.org/)（最低 22.16）。安装时保持「Add to PATH」勾选。
+1. 装 [Node.js 24 LTS](https://nodejs.org/)（最低 22.19）。安装时保持「Add to PATH」勾选。
 2. 双击 `windows\启动潮间.cmd`，保持窗口开着。
-3. 浏览器会自动打开 http://127.0.0.1:5173/ 。关掉网页不会关掉服务，停止请在窗口里按 `Control + C`。
+3. 浏览器在本机打开。装好地图会进入風待町，未安装时进入小屋。关掉网页不会关掉服务，停止请在窗口里按 `Control + C`。
 
 首次运行会自动：装依赖（`npm ci`）→ 下载本机语音/识别模型（约 2.8 GB，默认不含 Qwen 对话权重）→ 构建前端 → 起服务。
 第二次开始只做增量检查，几秒就进屋子。
@@ -18,6 +18,15 @@ Qwen3-TTS 和 GPT-SoVITS 是开发版实验权重，未接入默认服务端；�
 
 与 macOS 版的差别只在「跑起来」这一层：启动入口、平台相关的 llama.cpp 二进制、浏览器打开方式。
 屋子里的画面、对话、语音、故事存档逻辑完全共用同一份代码，`.local/` 里的存档也能在两端互相带。
+
+## 在电脑显卡上运行風待町
+
+地图单独安装。把原机器 `.work/kaze/town` 整个目录复制到项目同一位置，检查 `.work/kaze/town/map.json` 和 `.work/kaze/town/world.json` 都存在。移动地图无需复制个人配置、密钥、存档或平台依赖。首次启动会生成约 784 MiB 的本机缓存。更换地图后关闭旧窗口里的服务再重新启动。
+
+- 双击 [启动潮间.cmd](启动潮间.cmd) 在电脑上用键鼠游玩。加 `--home` 可直接进小屋。
+- 要让电脑绘制 VR，先按 [Meta Horizon Link 或 Air Link 设置指南](https://www.meta.com/help/quest/509273027107091/) 连上头显。双击 [启动PCVR.cmd](启动PCVR.cmd)，在**电脑浏览器**的 [風待町页面](http://127.0.0.1:5173/?town=1&vista=1) 点 VR。需要电脑浏览器能通过当前 XR 运行时提供沉浸式 WebXR。没有 VR 按钮时先检查头显连接和浏览器的 `navigator.xr?.isSessionSupported('immersive-vr')` 结果。可在 Windows 任务管理器的 GPU 引擎列核对浏览器用的是哪块显卡。
+- 双击 [连接Quest.cmd](连接Quest.cmd) 会让 Quest 浏览器向电脑请求资源和对话，渲染仍在头显上。即使有 USB 线和独显，打开头显里的 `localhost:5174` 也属于这种模式。
+- 只想先检查画面可运行 `windows\启动PCVR.cmd --skip-models`。本机语音与对话模型需单独安装或配置。请保留已配好的本机环境。
 
 ## 支持情况
 

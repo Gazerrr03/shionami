@@ -49,7 +49,23 @@ export async function play() {
   const frameWrap = document.createElement('main')
   frameWrap.className = 'townPlayer'
   document.body.replaceChildren(frameWrap)
-  const city = await loadCity(frameWrap, signal, '/api/town/')
+  const assets = '/api/town/'
+  const mode = new URLSearchParams(location.search).get('vista')
+  const headsetBrowser = /OculusBrowser|Quest|PicoBrowser|Android.+Mobile VR/i.test(navigator.userAgent)
+  const compact = mode === '1' || (mode !== '0' && headsetBrowser)
+  const revision = compact && (await fetch(assets + 'now.json', {signal}).then(r=>r.json())).vista
+  let city
+  if (revision) {
+    try {
+      const {navigation} = await import('./vista/cells.mjs')
+      city = await loadCity(frameWrap, signal, assets, get=>navigation(get,revision))
+    } catch (error) {
+      signal.throwIfAborted()
+      console.warn('VR 碰撞缓存不可用，读取原导航',error)
+    }
+  }
+  const packed = !!city
+  city ??= await loadCity(frameWrap, signal, assets)
   const canvas = document.createElement('canvas')
   canvas.tabIndex = 0
   canvas.className = 'streetView'
@@ -59,13 +75,28 @@ export async function play() {
   frameWrap.append(canvas, overlayLayer)
 
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, revision ? 1 : 1.25))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(69, 1, .06, 6000)
   let draw = () => renderer.render(scene, camera)
+  const st = { player: true, scene, renderer, camera, canvas, overlayLayer, frameWrap, size, setDraw(fn) { draw = fn } }
+  if (packed) {
+    const progress = document.createElement('div')
+    progress.className = 'cityLoading'
+    progress.textContent = '風待町　·　正在装配立体街景和树冠'
+    frameWrap.append(progress)
+    try {
+      const { createVista } = await import('./vista/player.mjs')
+      st.vista = await createVista(st,city,signal,revision)
+    } catch (error) {
+      signal.throwIfAborted()
+      console.warn('VR 缓存载入失败，改用常规渲染',error)
+      city = await loadCity(frameWrap,signal,assets)
+    } finally { progress.remove() }
+  }
   const walk = city.walk, keys = new Set()
   let feet, yaw, pitch, camY, dirty = true, pointer
   const { xr } = renderer
@@ -97,7 +128,6 @@ export async function play() {
   }
   const entry = new URLSearchParams(location.search).get('view') || city.world.playerHome?.entry
   jump(walk.views.find(v => v.id === entry) ?? walk.views[0])
-  const st = { player: true, scene, renderer, camera, canvas, overlayLayer, frameWrap, size, setDraw(fn) { draw = fn } }
   const district = city.attach(st, {
     companion: companion(info, signal), jump,
     face(point, offset = 0) {
@@ -171,6 +201,9 @@ export async function play() {
   const axis = (a,b) => Number(keys.has(a)) - Number(keys.has(b))
   let last
   renderer.setAnimationLoop((ms, frame) => {
+    // A Quest can keep multiple browser windows visible while another app
+    // owns XR. Do not run an unobserved 3D preview at headset refresh rate.
+    if (headsetBrowser && !frame && !dirty && !keys.size && ms-last < (document.hasFocus() ? 33 : 100)) return
     const dt = last == null ? 0 : T.MathUtils.clamp((ms - last)/1000, 0, .085)
     last = ms
     if (document.hidden && !frame) return
@@ -205,10 +238,13 @@ export async function play() {
     dirty = false
     const redraw = district.update(dt, changed, true, feet, focus)
     if (changed) player.atlas.follow()
-    if (frame) headset.draw(ms)
+    if (frame) headset.draw(ms, dt)
     else {
       hud.update(ms)
-      if (changed || redraw) draw()
+      if (changed || redraw) {
+        st.vista?.draw(ms,camera,feet,dt)
+        draw()
+      }
     }
     district.afterRender()
   })

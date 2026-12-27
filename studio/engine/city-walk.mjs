@@ -71,12 +71,11 @@ export function entrance(house, x, y, level = 0) {
   return [ox + dx * c - dy * s, oz + .12 + 3.04 * level, -oy - dx * s - dy * c]
 }
 
-export function cityWalk(world, navigation, radius = playerRadius) {
-  // The optional clearance envelope is only for wider loads and audit walks.
+// Build once on the host for VR, or directly in the studio. Keep polygon
+// insertion order, double precision and the shared walker's clearance.
+export function collisionBins(world, navigation, radius = playerRadius) {
   if (!Number.isFinite(radius) || radius < playerRadius) throw Error('Invalid clearance radius')
-  const bins = new Map(), addresses = new Map()
-  const empty = []
-  const around = (map, x, z) => map.get(key(bucket(x), bucket(z))) ?? empty
+  const bins = new Map()
   for (const [id, tx, ty, tz, a, sx, sy, sz, layer, zone] of world.instances) {
     const shapes = navigation[id]
     if (!shapes || layer === 'medium' || layer === 'treeFar') continue
@@ -101,6 +100,19 @@ export function cityWalk(world, navigation, radius = playerRadius) {
       bin(bins, q, q.x0, q.x1, q.z0, q.z1)
     }
   }
+  return bins
+}
+
+export function cityWalk(world, navigation, radius = playerRadius) {
+  // The optional clearance envelope is only for wider loads and audit walks.
+  return walkWithBins(world, collisionBins(world, navigation, radius), radius)
+}
+
+export function walkWithBins(world, bins, radius = playerRadius) {
+  if (!Number.isFinite(radius) || radius < playerRadius) throw Error('Invalid clearance radius')
+  const addresses = new Map()
+  const empty = []
+  const around = (map, x, z) => map.get(key(bucket(x), bucket(z))) ?? empty
   for (const h of world.houses) {
     const r = Math.hypot(...h.dims) * .5 + .7
     const [x, y] = h.origin

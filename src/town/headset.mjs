@@ -60,7 +60,10 @@ function wristMenu(p, glass) {
     },
     draw(hover, night, visible) {
       const live = p.atlas.active ? p.atlas.listening : !!p.talk?.live
-      if (panel.visible) face.draw(state.title, Number(hover.split('/')[1] ?? -1), night, live, false)
+      const fps = p.st.canvas.dataset.xrFps
+      const title = panel.visible && state.page === '设置' && fps
+        ? state.title + ' · ' + fps + ' FPS' : state?.title
+      if (panel.visible) face.draw(title, Number(hover.split('/')[1] ?? -1), night, live, false)
       face.time(visible, live, false, night, p.district.ui.sky + (p.district.together ? ' · 同行' : ''))
     },
   }
@@ -84,6 +87,13 @@ export function townHeadset(p) {
   const ray = new T.Raycaster(), head = new T.Vector3(), forward = new T.Vector3()
   const last = new T.Vector3(), delta = new T.Vector3(), hand = new T.Quaternion()
   const pressed = new WeakMap()
+  // Measure callbacks actually rendered by this player. No timer runs while
+  // the system menu covers the app. Never conflate refresh rate with FPS.
+  let since = 0, frames = 0
+  function clearRate() {
+    since = frames = 0
+    delete canvas.dataset.xrFps
+  }
   let view, first, snapped, hover = '', selected = '', takePhoto = false
   const angle = v => Math.atan2(-v.z, v.x)
   async function start() {
@@ -100,6 +110,7 @@ export function townHeadset(p) {
     xr.setReferenceSpaceType('local-floor')
     xr.setFramebufferScaleFactor(.82)
     session.addEventListener('end', () => {
+      clearRate()
       if (p.table?.board.parent === rig) rig.remove(p.table.board)
       rig.visible = xr.enabled = false
       glass.reset()
@@ -113,6 +124,7 @@ export function townHeadset(p) {
     }, { once: true })
     session.addEventListener('visibilitychange', () => {
       if (session.visibilityState !== 'visible') {
+        clearRate()
         watch.clear()
         p.talk?.closeMic()
         first = true
@@ -235,13 +247,23 @@ export function townHeadset(p) {
     caption.draw(preference('captions',true) ? line?.text ?? '' : '', line?.who ?? '', line?.name ?? '')
     return true
   }
-  function draw(ms) {
+  function draw(ms,dt) {
+    p.st.vista?.draw(ms,eyes,p.feet,dt,true)
     glass.update(camera.position, view.orientation, ms/1000)
     if (takePhoto) {
       takePhoto = false
       snapshot(renderer,scene,rig,camera,'風待町')
     }
     renderer.render(scene,eyes)
+    if (!since) since = ms
+    else {
+      frames++
+      if (ms - since >= 1000) {
+        canvas.dataset.xrFps = String(Math.round(frames * 1000 / (ms - since)))
+        frames = 0
+        since = ms
+      }
+    }
   }
   return { start, update, draw, capture() { takePhoto = true } }
 }

@@ -47,6 +47,9 @@ if [[ ! -r dist/index.html || -n "$(find src shared studio/engine public assets/
   echo '正在准备潮间…'
   npm run build
 fi
+if [[ -s .work/kaze/town/map.json && "$1" != --home ]]; then
+  node server/vista/prepare.mjs --optional
+fi
 if [[ "$1" == --quest ]]; then
   exec node scripts/quest.mjs --start
 fi

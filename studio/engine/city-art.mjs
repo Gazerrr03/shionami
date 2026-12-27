@@ -468,7 +468,7 @@ export function cityArt(st, world, textures, signal, walk, motion) {
   const { scene, renderer, camera } = st
   const sun = new T.DirectionalLight()
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.setScalar(st.vista ? 768 : 2048)
   sun.shadow.radius = 1.09
   scene.add(sun, sun.target)
   const dome = new T.SphereGeometry(1, 32, 24)
@@ -605,7 +605,7 @@ export function cityArt(st, world, textures, signal, walk, motion) {
       sun.shadow.bias = -.000122 * width / 37 * 245 / range
       renderer.shadowMap.needsUpdate = true
     }
-    if ((t - last > .073 && game) || t - last > .4 || forced) {
+    if ((t - last > (st.vista ? .24 : .073) && game) || t - last > .4 || forced) {
       last = t
       renderer.shadowMap.needsUpdate = true
     }

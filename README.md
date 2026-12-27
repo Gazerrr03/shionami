@@ -20,10 +20,14 @@
 
 ### 在風待町游玩
 
+**Quest 和 Windows 电脑**　装有完整地图时，启动器首次运行会从 `.work/kaze/town/` 生成按地图版本区分的 VR 缓存。Quest 浏览器进入城镇自动选用它。常规桌面保留原始模型。换机需要单独复制 `.work/kaze/town/`，包括 `map.json`。在 Windows 上，`windows/启动潮间.cmd` 打开桌面游戏，`windows/启动PCVR.cmd` 打开电脑浏览器的优化版。头显浏览器通过 `连接Quest` 访问时，画面仍由头显绘制。详见 [Windows 启动与连接](windows/README.md)。
+
+如需手动重建，请在服务关闭时运行 `npm run town:prepare`。已安装同版缓存时会跳过。没有地图时仍可进小屋。访问 `/?town=1&vista=0` 可对照原画面。VR 缓存不可用时保留常规路径。用 `npm run test:town-vr` 复核完整地图和游玩流程。随后可用 `node tests/browser/vista-profile.mjs` 比较缘侧、车站和鱼市的双眼绘制量。浏览器模拟数据不能用来推断头显帧率。
+
 同一台 Mac 上，两个场景共用角色、对话、语音和收藏。城镇从橘の屋敷的缘侧开始，点腕表下方的「回小屋」切换场景。小屋右上角有「風待町」。切换时会停止当前语音，开麦需要自己操作。
 
 - 在桌面按 WASD 走动，拖动环顾，按 Enter 输入、B 开关麦克风、Q 和她打招呼、T 切时段。按 Tab 或点左上角腕表打开控制台。地点旁的箭头展开交通和视点等操作。按 M 打开地图，Shift + M 打开原有的生活圈手帖，按 P 隐藏或恢复界面。
-- 在 Quest 先完成配对，点 VR。左摇杆走路，右摇杆左右转身。按 X 唤出腕表，用另一侧手柄瞄准后按扳机。手部追踪下可抬腕后用另一只手捏合唤出面板，伸指轻触选项。A 开关麦克风，B 返回或打断。
+- 在 Quest 先完成配对，点 VR。腕表「设置」标题显示游戏近一秒的实际渲染回调帧率。左摇杆走路，右摇杆左右转身。按 X 唤出腕表，用另一侧手柄瞄准后按扳机。手部追踪下可抬腕后用另一只手捏合唤出面板，伸指轻触选项。A 开关麦克风，B 返回或打断。
 - 在腕表的「地图」里输入店名、类别、街区或部分门牌，也可以点麦克风，停顿后自动搜索。试试说「帮我找附近的商店」或输入 `00N155`。结果按匹配程度和步行时间排列，选中一处再点「标记路线」，跟着街上的橘色路标走。桌面可用方向键上下选，回车确认。地图收音期间会暂停聊天麦克风，识别在本机完成，不写入对话记录。
 - 平面图北向朝上，罗盘随视线转动，沙盘显示立体建筑和街道。滚轮缩放，拖动平移。沙盘里拖动旋转和改变俯仰，按住 Shift 拖动平移。蓝色箭头是自己，橘色图钉是目的地。点「全町」看完整路网，点「回正」回到当前路线。
 - 在 VR 打开地图后，模型会出现在面前。在地图页按 A 语音搜索，用「上一处」「下一处」选地点。左摇杆上下缩放，右摇杆在沙盘中旋转、在其他视图中平移。按 B 返回腕表。离开地图后 A 恢复为聊天麦克风。
@@ -158,7 +162,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 场景 | `assets/scenes/<场景 ID>/` | [scene.json](assets/scenes/seaside-home/scene.json) 维护住宅模型和贴图引用、站位、地点描述及交互节点 |
 | 伙伴智能与 Pi 调度 | `agent/` | [Agent Harness](docs/architecture/agent.md) 通过 [统一入口](agent/index.mjs) 供宿主使用。角色事实、场景能力、模型连接与存档由宿主提供，智能模块不导入游戏和服务代码 |
 | Agent 运行策略 | `config/agent-runtime/` | [companion.json](config/agent-runtime/companion.json) 定义可用工具和记忆上限。个人设置可以缩小权限范围 |
-| 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。小屋菜单定义放在 `src/app/menu.ts`。独立城镇入口在 `src/town/`，键鼠和腕表共用 `src/town/menu.mjs`，地图由 `server/town-assets.mjs` 只读提供 |
+| 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。小屋菜单定义放在 `src/app/menu.ts`。独立城镇入口在 `src/town/`，键鼠和腕表共用 `src/town/menu.mjs`，地图由 `server/town-assets.mjs` 只读提供。头显的街景渲染在 `src/town/vista/`，本机缓存生成与校验在 `server/vista/`，缓存保存在 `.work/kaze/vista-*/`，不随 Git 和常规玩家包交付 |
 | 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
 | 其他客户端 | `pet/`、`mobile/`（仅源码工作区） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色和绑定，禁止从另一个客户端的私有目录取依赖。桌宠通过本机代理接入小屋的对话服务，共用最近对话记录 |
 | 客户端共享模块 | `shared/` | 游戏与各轻量端共用同一份正式 GLB 绑定契约，体验层各自拥有动作和交互策略。[`shared/character-rig.js`](shared/character-rig.js) 是无体验依赖的绑定核心：接收已解析 GLTF，统一解析 `Face`、描线节点（兼容 `Head | Line`/`Head_|_Line`）、111 根骨骼的唯一命名契约和 `idle/dance/kick/run` 动画片段索引，并提供 Face/描线绑定入口。[`shared/presentation-rig.js`](shared/presentation-rig.js) 的 `PresentationRig` 是手机原型、控制台动作预览和桌宠共用的轻量呈现核心：Mixer 片段播放、表情/口型、基础眨眼/视线、呼吸与次级弹簧、可选裙摆解算和预览重置。[`shared/rig.js`](shared/rig.js) 的 `PetRig` 只在其上保留桌宠专属的触摸热区与分类、拖拽拎起、落地回弹和触摸偏移；手机竖屏构图/视线意图在 `mobile/stage.js`，控制台试演/擦洗在 `mate-console/motion-stage.mjs`，游戏的坐姿/姿态 IK/行走互动/昼夜材质/热替换协调仍在 `src/game/deepseek.ts` 与 `body.ts`。不使用 `isVR`/`isPet` 端开关。控制台和服务端从 `shared/motions.js` 读取动作库规则。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；各端从这里 import，不互相引用私有目录 |
