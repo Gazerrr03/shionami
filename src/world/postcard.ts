@@ -49,7 +49,7 @@ export function postcard(scene: T.Scene, dusk: T.Texture, stars: T.Texture) {
     const d = new Date(turn.at)
     g.fillStyle = '#283e53'
     g.font = 'bold 30px serif'
-    g.fillText(locations[turn.place].label, 29, 368)
+    g.fillText(turn.place === 'kazemachi' ? '風待町' : locations[turn.place].label, 29, 368)
     g.font = '26px monospace'
     g.fillText([d.getFullYear(), d.getMonth() + 1, d.getDate()].join(' . '), 125, 367)
     g.fillStyle = '#b35138'

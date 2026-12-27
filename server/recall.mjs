@@ -112,6 +112,14 @@ export function recall(input, { saved, recent, story, mate }, moments = [], sele
   if (/记忆怎么|怎么记住|记忆能保存|记忆多久|会保存.{0,6}对话/.test(text)) {
     return answer('我能看到最近十二轮对话。点过星星的话和海玻璃的进度，会留在家里的电脑上。')
   }
+  if (/^(?:你|还记得|记不记得|我们|咱们)*(?:刚才|上次|上一站|之前)(?:聊|聊天时|咱们|我们|还|是|在|去|到|经过|走到|过|了)*(?:哪里|哪儿|哪|什么地方)(?:了|吗|来着|呢)*$/.test(text)) {
+    const last = [...saved, ...recent].filter(t => t.place === 'kazemachi' &&
+      typeof t.location === 'string' && t.location !== input.town?.here).sort((a,b) => b.at-a.at)[0]
+    if (last) {
+      source(last)
+      return answer('我记得我们在' + last.location.replaceAll(' · ', '，') + '聊过天。', 'smile')
+    }
+  }
   const missing = () => answer('这件事我记不清了。你愿意再说给我听吗？', 'think')
   if (
     /^(你|那你|所以你)?(知道|明白|猜到|看得出)我(到底|现在|刚才)?(在)?(想|担心|害怕|烦|纠结)什么(吗|嘛|么|呀)?$/.test(

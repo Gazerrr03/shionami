@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { cityChat } from './city-chat.mjs'
 import { Body } from '../../src/game/body.ts'
 import { DeepSeek } from '../../src/game/deepseek.ts'
 import { meetingSpot, walkingPartner } from './city-trail.mjs'
@@ -6,9 +7,9 @@ import { meetingSpot, walkingPartner } from './city-trail.mjs'
 // Load only on invitation. The town, its routes and the other maps are still
 // usable without a published avatar. All character resources belong to the
 // viewport and are disposed along with the stage on abort.
-export function cityCompanion(st, walk, source, signal, face, evening, invalidate) {
+export function cityCompanion(st, walk, source, signal, face, evening, invalidate, environment) {
   const { scene, camera, canvas } = st
-  let actor, body, toggle, greet, last, loading, enabled = false
+  let chatting, chat, actor, body, toggle, greet, last, loading, enabled = false
   let position, invited = false, retry
   const forward = new T.Vector3()
   function status(message) {
@@ -16,7 +17,13 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
     toggle.setAttribute('aria-pressed', String(enabled))
     greet.hidden = !enabled || !position
   }
+  function disconnect() {
+    chat?.dispose()
+    chat = undefined
+  }
+  signal.addEventListener('abort', disconnect, { once: true })
   function leave() {
+    disconnect()
     position = last = retry = undefined
     if (actor) actor.visible = false
     if (body) body.gait.travel = undefined
@@ -59,11 +66,13 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
   function wave() {
     if (!enabled || !position) return
     face(actor.position)
-    body.react('wave')
+    if (chat) chat.wave()
+    else body.react('wave')
     invalidate()
     canvas.focus()
   }
   function mount(button, tools, options) {
+    chatting = options.get('chat') === '1'
     toggle = button(tools, '同行', '邀请当前住户同行，再点一次独自散步', invite, 'townPartner')
     greet = button(tools, '招手 Q', '转向她，和她打招呼', wave, 'townWave')
     status('同行')
@@ -89,8 +98,10 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
       body.react('wave')
       if (invited) face(actor.position, .14)
       invited = false
+      if (chatting) chat = cityChat(st, body, source.revision, environment)
       status('同行中')
     }
+    chat?.frame(feet)
     last = feet.slice()
     body.update(dt, camera.position, false, undefined, feet[1])
     actor.position.toArray(position)

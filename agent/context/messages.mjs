@@ -39,7 +39,7 @@ export function buildMessages({ input, state, profile, sources, direct, tools })
   const notes = direct || input.reference || !savedLimit
     ? []
     : sources.relevant(input.text, saved).slice(0, savedLimit).map((m) => m.user.slice(0, 110))
-  const { observations, tone, japanese, toolHint } = sources.describe({ input, state, history, card, tools })
+  const { observations, tone, japanese, toolHint, current } = sources.describe({ input, state, history, card, tools })
   const background = input.reference || direct ? [] : pinned.filter((n) => n.enabled).map((n) => n.text)
   const instructions = [
     persona(name, profile.systemPrompt),
@@ -72,7 +72,9 @@ export function buildMessages({ input, state, profile, sources, direct, tools })
     prompt: [
       { role: 'system', content: instructions.join('\n') },
       ...turns,
-      { role: 'user', content: input.text + cue },
+      // A host can attach transient evidence next to the current utterance.
+      // Previous turns, memory ranking and the journal still use only the user's words.
+      { role: 'user', content: (current ? current + '\n' : '') + input.text + cue },
     ],
     toolHint,
     memory: { recentTurns: turns.length / 2, saved: notes.length, notes: background.length },

@@ -248,3 +248,62 @@
   .townDirectory.townPost footer { display: flex; gap: 3px; }
   .townPost footer button { white-space: nowrap; font-size: 11px; }
 }
+
+/* Spoken captions leave the street and navigation controls uncovered. */
+.townChat {
+  position: absolute; z-index: 3; bottom: 19px; left: 50%; transform: translateX(-50%);
+  width: min(575px, calc(100% - 32px)); display: flex; flex-direction: column;
+  align-items: center; gap: 7px; color-scheme: light; pointer-events: none;
+  color: #173e47; font: 500 13px/1.55 system-ui, 'PingFang SC', sans-serif;
+  --ink: #174452; --paper: #fffdf3; --sea: #236e69;
+}
+.townTheater .townChat { bottom: 77px; }
+.townChat [hidden], .townChat[hidden] { display: none; }
+.townChat :is(.talkBar,.talkLog,.talkReference,.talkNotice,.talkCaption) {
+  max-width: 100%; box-sizing: border-box; border: 1px solid #fff9; border-radius: 18px;
+  background: #fffdf3ed; box-shadow: 0 2px 18px #112d4040; backdrop-filter: blur(14px);
+  pointer-events: auto;
+}
+.townChat .talkBar { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 24px; width: 100%; }
+.townChat button, .townChat input {
+  font: inherit; color: inherit; background: transparent; border: 0; height: auto;
+  border-radius: 20px; padding: 6px 9px; white-space: nowrap; cursor: pointer;
+}
+.townChat button:hover { background: #d5e5dc; }
+.townChat button:disabled { opacity: .5; cursor: auto; }
+.townChat .talkStatus { padding: 0 7px 0 10px; font-size: 12px; color: var(--sea); white-space: nowrap; max-width: 26%; text-overflow: ellipsis; overflow: hidden; }
+.townChat .talkInput { min-width: 0; width: 0; flex: 1; background: #1236410e; padding-inline: 12px; font-size: 14px; cursor: text; }
+.townChat :is(.talkInput,button):focus-visible { outline: 2px solid var(--sea); outline-offset: -1px; }
+.townChat .talkSend { background: var(--ink); color: var(--paper); padding-inline: 13px; }
+.townChat .talkSend:hover { background: var(--sea); }
+.townChat .talkMic[aria-pressed=true], .townChat .talkStop { background: #ba482a; color: white; }
+.townChat .talkAudio[aria-pressed=false] { color: #85544c; }
+.townChat .talkBar:has(.talkStop:not([hidden])) .talkSend { display: none; }
+.townChat.folded .talkBar { width: auto; }
+.townChat.folded .talkBar > :is(.talkAudio,.talkMemory,.talkStatus,.talkInput,.talkSend) { display: none; }
+.townChat :is(.talkNotice,.talkCaption,.talkReference) {
+  padding: 8px 16px; white-space: normal; overflow-wrap: anywhere; text-align: left;
+}
+.townChat .talkCaption {
+  background: #102f3fe0; border-color: #d4eee454; color: #fffef6; text-shadow: 0 1px 2px #092430;
+  padding: 11px 19px; font-size: clamp(15px, 1.24vw, 20px); line-height: 1.6;
+}
+.townChat .talkCaption b { color: #a5eed1; white-space: nowrap; margin-right: .8em; font-size: .86em; }
+.townChat .talkSave { font-size: 13px; color: #ffe2a0; }
+.townChat .talkSave:hover { background: #fff2; }
+.townChat .talkLog { width: 100%; padding: 10px 17px; }
+.townChat header { font-size: 16px; font-weight: 650; display: flex; align-items: center; justify-content: space-between; }
+.townChat header button { font-size: 12px; }
+.townChat small { color: #496970; font-size: 11px; }
+.townChat .talkEntries { max-height: min(38vh, 305px); overscroll-behavior: contain; overflow: auto; overflow-wrap: anywhere; }
+.townChat article { border-top: 1px solid #12364124; margin-top: 9px; padding-top: 8px; }
+.townChat article p { margin: 3px 0; color: var(--sea); }
+.townChat .talkStar { float: right; font-size: 19px; padding: 1px 7px; color: #995112; }
+.townChat .talkQuote { display: block; text-align: left; white-space: normal; padding: 1px 0; text-decoration: underline dotted #789; }
+.townPhoto .townChat * { pointer-events: none; }
+@media (max-width: 610px) {
+  .townChat .talkStatus, .townChat .talkFold { display: none; }
+  .townChat button, .townChat .talkSend { padding: 6px; font-size: 12px; }
+  .townChat .talkInput { padding-inline: 6px; }
+  .townChat.folded .talkFold { display: block; }
+}

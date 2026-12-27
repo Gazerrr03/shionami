@@ -14,7 +14,7 @@ export function scriptedReply(input, state, moments = [], config = defaultMateCo
     const matched = { mood: 'smile', text: toolInventory(input, config), language: input.language }
     return { source: 'scene', matched }
   }
-  const scene = situation(input, state.story, state.mate.name) ?? herDay(input, state)
+  const scene = situation(input, state.story, state.mate.name) ?? (input.place !== 'kazemachi' && herDay(input, state))
   if (scene) return { source: 'scene', matched: scene }
   if (state.agreement && !input.reference && !input.held && /怎么比|什么规则|规则是什么|什么暗号|暗号是什么/.test(input.text))
     return null

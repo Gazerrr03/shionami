@@ -14,7 +14,8 @@ import { springs, riverLife } from './city-springs.mjs'
 import { hanabi } from './city-hanabi.mjs'
 import { beacon } from './city-beacon.mjs'
 import { lensPass } from './city-lens.mjs'
-import { cityArt } from './city-art.mjs'
+import { cityArt, skies } from './city-art.mjs'
+import { cityAwareness } from './city-awareness.mjs'
 import { soundscape } from './city-sound.mjs'
 import { neighbours } from './city-life.mjs'
 import { cityCompanion } from './city-companion.mjs'
@@ -237,7 +238,10 @@ function display(st, city, signal, callbacks) {
   const nullFeet = [0, 3000, 0]
   let paused = false, force = true, time = 0, elapsed = 0, movingDoor = false
   const partner = callbacks.companion && cityCompanion(st, city.walk, callbacks.companion, signal,
-    callbacks.face, art.material.uniforms.evening, () => { force = true })
+    callbacks.face, art.material.uniforms.evening, () => { force = true }, {
+      snapshot: cityAwareness(city), sky: () => skies[weather][0],
+      hit: ray => pick(ray, false, Infinity),
+    })
   const ui = cityUI(st, city, signal, {
     partner,
     ...callbacks,
@@ -367,7 +371,7 @@ function display(st, city, signal, callbacks) {
       for (const it of visible) {
         if (raycaster.ray.intersectSphere(it.s, target)) {
           const distance = Math.max(0, raycaster.ray.origin.distanceTo(it.s.center) - it.s.radius)
-          targets.push({ it, mesh, distance })
+          if (distance <= raycaster.far) targets.push({ it, mesh, distance })
         }
       }
     }

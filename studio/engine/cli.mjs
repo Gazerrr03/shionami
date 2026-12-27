@@ -67,14 +67,15 @@ const viewportSources = [
   'viewport.mjs', 'space.mjs', 'walk.mjs', 'viewpoint.mjs', 'atlas.mjs', 'terrain.mjs',
   '../../src/game/deepseek-face.ts', '../../src/game/deepseek-mouth.ts', '../../src/game/deepseek-eyes.ts',
   '../../src/game/body.ts', '../../src/game/gait.ts', '../../src/game/deepseek.ts', '../../shared/character-rig.js',
-  'city-companion.mjs', 'city-trail.mjs', 'city.mjs', 'city-walk.mjs', 'city-motion.mjs', 'city-ui.mjs', 'city-art.mjs', 'city-routes.mjs',
+  '../../src/app/conversation.ts', '../../src/app/sound.ts', '../../src/app/listen.ts',
+  'city-chat.mjs', 'city-awareness.mjs', 'city-companion.mjs', 'city-trail.mjs', 'city.mjs', 'city-walk.mjs', 'city-motion.mjs', 'city-ui.mjs', 'city-art.mjs', 'city-routes.mjs',
   'city-ride.mjs', 'city-wake.mjs', 'city-lens.mjs', 'city-beacon.mjs', 'city-mirrors.mjs', 'city-springs.mjs', 'city-hanabi.mjs', 'city-piano.mjs', 'city-visits.mjs', 'city-keepsakes.mjs', 'city-album.mjs', 'city-days.mjs', 'city-sound.mjs', 'city-lights.mjs', 'city-life.mjs', 'city-bus.mjs', 'city-elevator.mjs', 'city-cinema.mjs', 'city-path.mjs']
   .map(name => fileURLToPath(new URL(name, import.meta.url)))
 const viewportStamp = () => viewportSources.map(p => {
   try { return statSync(p).mtimeMs } catch { return 0 }
 }).join(':')
 
-export function browse(engine) {
+export function browse(engine, services = {}) {
   let bundle, bundleStamp = ''
   const pages = new Map([
     ['/', ['index.html', 'text/html']],
@@ -109,6 +110,14 @@ export function browse(engine) {
     try {
       const parsed = new URL(req.url, 'http://' + host)
       const pathname = parsed.pathname
+      if (services.room) {
+        if (parsed.origin !== 'http://' + host || !req.url.startsWith('/')) return send(400, {})
+        res.setHeader('Permissions-Policy', 'camera=(),microphone=(self)')
+        if (pathname === '/assets') res.setHeader('X-Shionami-Town', '1')
+        if (pathname === '/pcm.js' && req.method === 'GET')
+          return send(200, readFileSync(new URL('../../public/pcm.js', import.meta.url)), 'text/javascript')
+        if (services.room(req, res, pathname)) return
+      }
       // Local workspace HITL spatial comments API (writes strictly to .work/engine/comments/)
       if (pathname === '/api/comments') {
         if (req.method === 'GET') {

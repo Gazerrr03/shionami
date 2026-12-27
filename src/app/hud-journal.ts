@@ -51,7 +51,7 @@ export function renderJournalSheet(host: SheetHost) {
     row.className = 'entry' + (ids.has(turn.id) ? ' saved' : '')
     const when = document.createElement('small')
     when.textContent =
-      locations[turn.place].label +
+      (turn.place === 'kazemachi' ? turn.location || '風待町' : locations[turn.place].label) +
       ' · ' +
       new Date(turn.at).toLocaleString('zh-CN', {
         hour: '2-digit',

@@ -59,7 +59,8 @@ export function mateTools(input, name, snapshot) {
     )
   }
   const pointed = ['glass', 'chime'].includes(input.subject) && /这|那|它|我指|刚才的/.test(input.text)
-  if (!ring && (/风铃|海玻璃|鲸鱼包|蓝色玻璃/.test(input.text) || pointed)) {
+  if (!ring && (input.place !== 'kazemachi' || /家里|小屋|海玻璃|鲸鱼包|蓝色玻璃/.test(input.text)) &&
+      (/风铃|海玻璃|鲸鱼包|蓝色玻璃/.test(input.text) || pointed)) {
     tools.push(
       tool(
         'inspect_keepsake',

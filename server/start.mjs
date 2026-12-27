@@ -3,6 +3,7 @@ import { createServer as http } from 'node:http'
 import { devices } from './devices.mjs'
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { publicSelection } from './project.mjs'
 import { publishedAvatar } from './avatar.mjs'
 import { api } from './api.mjs'
@@ -26,7 +27,9 @@ const localPort = Number(process.env.PORT || 5173)
 const lan = process.argv.includes('--lan')
 const preview = process.argv.includes('--preview')
 const openConsole = preview ? null : gameConsole()
-const root = resolve(preview && process.argv.includes('--staged') ? '.work/dist-check' : 'dist')
+const withTown = process.argv.includes('--with-town')
+const root = withTown ? fileURLToPath(new URL('../dist', import.meta.url))
+  : resolve(preview && process.argv.includes('--staged') ? '.work/dist-check' : 'dist')
 if (preview) mkdirSync('.work', { recursive: true, mode: 0o700 })
 const links = devices(serve, preview)
 let route
@@ -73,7 +76,10 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
       res.setHeader('Cache-Control', 'no-store')
       if (remote && !remote(req, res, path)) return
       if (path === '/api/devices') return links.route(req, res)
-      if (path === '/api/health') return res.end('shionami')
+      if (path === '/api/health') {
+        if (!remote && !preview) res.setHeader('X-Shionami-Town', '1')
+        return res.end('shionami')
+      }
       return route(req, res, path, !!remote)
     }
     if (path === publicSelection.avatar.url && !(preview && process.argv.includes('--staged')))
@@ -107,7 +113,7 @@ const vite = process.argv.includes('--dev')
       server: { middlewareMode: true, hmr: false },
     })
   : null
-if (!vite && !existsSync(resolve(root, 'index.html'))) throw Error('请先运行 npm run build')
+if (!vite && !withTown && !existsSync(resolve(root, 'index.html'))) throw Error('请先运行 npm run build')
 const local = http(serve(['127.0.0.1:' + localPort, 'localhost:' + localPort], false, vite))
 local.once('error', (e) => {
   console.error(
@@ -121,7 +127,7 @@ local.listen(localPort, '127.0.0.1', async () => {
     config: preview && process.argv.includes('--graphics-only') ? null : undefined,
   })
   console.log('潮间  http://127.0.0.1:' + localPort)
-  if (openConsole) {
+  if (openConsole && !withTown) {
     openConsole()
       .then((url) => console.log('Mate 控制台  ' + url))
       .catch(() => console.warn('Mate 控制台启动失败，可以在设置中重试。'))

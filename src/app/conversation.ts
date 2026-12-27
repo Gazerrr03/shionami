@@ -30,7 +30,8 @@ export type Line = {
   rehearsal?: unknown
   affect?: ReturnType<typeof expressionFor>
 }
-export type Turn = Line & { id: string; user: string; place: Place; at: number; night: boolean }
+export type ConversationPlace = Place | 'kazemachi'
+export type Turn = Line & { id: string; user: string; place: ConversationPlace; location?: string; at: number; night: boolean }
 export type Story = 'beach' | 'bag' | 'chime'
 export type Speaker = 'mate' | 'player' | ''
 export type Info = {
@@ -60,15 +61,16 @@ export type Hooks = {
   context: (text: string, voice: boolean) => {
     subject?: string
     reference?: string
-    place: Place
+    place: ConversationPlace
+    town?: { here: string, sky: string, indoors: boolean, walking: boolean, facing: string, nearby: string[], partner: string, waiting: boolean }
     night: boolean
     invite?: Place | 'record' | 'tea' | 'stars' | 'recital' | 'stroll'
     seated: boolean
-    companion: Place
+    companion: ConversationPlace
     backdrop?: Place
     body?: ReturnType<Body['motion']['snapshot']>
   }
-  idle: () => { visible: boolean; ready: boolean; reduced: boolean; night:boolean; place: Place; body: ReturnType<Body['motion']['snapshot']> }
+  idle: () => { visible: boolean; ready: boolean; reduced: boolean; night:boolean; place: ConversationPlace; body: ReturnType<Body['motion']['snapshot']> }
   motion?: (text: string) => (steps: unknown, invitation?: string) => boolean
   action: (text: string, voice: boolean) => (() => void) | undefined
   glance: (item?: Item) => void
@@ -102,7 +104,7 @@ export async function transcribe(pcm: ArrayBuffer, signal: AbortSignal): Promise
   return (await (await request('hear', pcm, signal)).json()).text
 }
 type TalkEvent = { facts?: Selection; motion?: unknown; accepted?: string; proposal?: {id:string;kind:string}; quiet?:boolean; line?: Line; turn?: Turn; receipt?: string; private?: boolean; error?: string; offerSave?: boolean; scripted?: boolean }
-type Invitation = { id: string; kind: string; place: Place; until: number; presented?: Promise<unknown> }
+type Invitation = { id: string; kind: string; place: ConversationPlace; until: number; presented?: Promise<unknown> }
 export class Conversation {
   private active?: AbortController
   private voice?: AbortController
@@ -611,7 +613,7 @@ export class Conversation {
     clip: Promise<Response | undefined>,
     signal: AbortSignal,
     accent = false,
-    cue?: { user: string, place: Place, token: number, sample?: string },
+    cue?: { user: string, place: ConversationPlace, token: number, sample?: string },
     invitation?: Invitation,
     onPresented?: () => void,
   ) {
@@ -972,10 +974,11 @@ export class Conversation {
   async refresh(signal?: AbortSignal) {
     this.apply(await (await request('state', undefined, signal)).json())
   }
-  async sync(lost: () => void, avatar?: (revision: string) => void) {
-    while (true) {
+  async sync(lost: () => void, avatar?: (revision: string) => void, lifetime?: AbortSignal) {
+    while (!lifetime?.aborted) {
       try {
-        const signal = AbortSignal.timeout(20000)
+        const timeout = AbortSignal.timeout(20000)
+        const signal = lifetime ? AbortSignal.any([lifetime, timeout]) : timeout
         const result = await request('changes', undefined, signal, {
           'X-Mate-Version': String(this.info.version),
         })
@@ -984,6 +987,7 @@ export class Conversation {
         if (version > this.info.version) await this.refresh(signal)
         else if (version < this.info.version) continue
       } catch {
+        if (lifetime?.aborted) return
         this.closeMic()
         if (this.info.paired) {
           lost()

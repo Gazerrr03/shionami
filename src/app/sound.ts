@@ -86,7 +86,13 @@ export class Sound {
     const ctx = this.ctx
     if (ctx) void (away ? ctx.suspend() : ctx.resume()).catch(() => {})
   }
-  update(relative: Vector3, sea: Vector3, place: Place, active: boolean) {
+  dispose() {
+    this.close()
+    this.stop()
+    this.stopMusic()
+    if (this.ctx) void this.ctx.close().catch(() => {})
+  }
+  update(relative: Vector3, sea: Vector3, place: Place | 'kazemachi', active: boolean) {
     if (!this.ctx || !this.panner || !this.waves) return
     this.panner.positionX.value = relative.x
     this.panner.positionY.value = relative.y
@@ -96,7 +102,7 @@ export class Sound {
       this.ctx.currentTime,
       0.095,
     )
-    const gain = place === 'coast' ? 0.37 : place === 'garden' || place === 'deck' ? 0.216 : 0.064
+    const gain = place === 'kazemachi' ? 0 : place === 'coast' ? 0.37 : place === 'garden' || place === 'deck' ? 0.216 : 0.064
     const level = active ? gain * (this.speech?.parts.length || this.mic?.active ? 0.62 : 1) : 0
     if (level !== this.level) {
       this.waves.gain.setTargetAtTime(level, this.ctx.currentTime, level < this.level ? 0.102 : 0.387)

@@ -1,5 +1,4 @@
-import type { Place } from '../game/home'
-import type { Story } from './conversation'
+import type { ConversationPlace, Story } from './conversation'
 import type { PerformanceHistory } from '../game/performance-observation.ts'
 
 type Agreement = {
@@ -13,7 +12,7 @@ type Memory =
 type Dialogue = { id: string, turn: number }
 export type Selection = {
   residentId: string, dialogue: Dialogue, revoked: number, active: Agreement, story: Story, memory: Memory
-  room: { place: Place, companion: Place, night: boolean, holdingHand: boolean }
+  room: { place: ConversationPlace, companion: ConversationPlace, night: boolean, holdingHand: boolean }
 }
 
 // This is a local view, never a journal or a source of permissions. Only
@@ -93,7 +92,7 @@ export class DecisionFacts {
     if (this.matches(dialogue) && this.presented) this.presentedTurn = dialogue.turn
   }
 
-  listening(history: PerformanceHistory, story: Story, place?: Place) {
+  listening(history: PerformanceHistory, story: Story, place?: ConversationPlace) {
     if (!this.residentId || !history.active) return
     return { active: structuredClone(this.active), observed: this.observed(history), story, place }
   }

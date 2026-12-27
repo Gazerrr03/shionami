@@ -1,3 +1,4 @@
+import { townSnapshot } from './town.mjs'
 import { publishedAvatar } from './avatar.mjs'
 import { localFiles, publicSelection } from './project.mjs'
 import { dirname } from 'node:path'
@@ -301,6 +302,12 @@ export function api({
         )
       )
         return send(400, {})
+      if (data.place === 'kazemachi') {
+        data.town = townSnapshot(data.town)
+        if (!data.town || data.body?.adult) return send(400, {})
+        data.companion = data.place
+        data.night = ['暮色', '夜航'].includes(data.town.sky)
+      } else delete data.town
       const settings = readSettings()
       const privateTurn = data.body?.adult === true
       const token = data.adultSession
