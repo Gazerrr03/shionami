@@ -1,27 +1,10 @@
-import { createElement, Watch, Glasses, MapPinned, UsersRound, MessageCircle, Bookmark,
+import { Watch, Glasses, MapPinned, UsersRound, MessageCircle, Bookmark,
   Camera, SlidersHorizontal, X, ArrowLeft, ChevronRight, Mic, MicOff, Navigation } from 'lucide'
-import { watchModel, routeInset } from './menu.mjs'
+import { button, el, icon } from './controls.mjs'
+import { mapView } from './map-view.mjs'
+import { watchModel } from './menu.mjs'
 
 const icons = [MapPinned, UsersRound, MessageCircle, Bookmark, Camera, SlidersHorizontal]
-function icon(node, size = 21) {
-  return createElement(node, { width: size, height: size, 'stroke-width': 1.65, 'aria-hidden': 'true' })
-}
-function el(host, tag, cls, value = '') {
-  const node = document.createElement(tag)
-  node.className = cls
-  node.textContent = value
-  host.append(node)
-  return node
-}
-function button(host, label, fn, glyph) {
-  const b = el(host, 'button', '')
-  b.type = 'button'
-  b.setAttribute('aria-label', label)
-  if (glyph) b.append(icon(glyph))
-  b.onclick = fn
-  return b
-}
-
 export function playerConsole(p, headset) {
   const { canvas, overlayLayer: host } = p.st
   const { ui } = p.district
@@ -48,9 +31,7 @@ export function playerConsole(p, headset) {
   const heading = el(top, 'strong', '')
   const mic = button(top, '麦克风', () => p.chat?.listen(), MicOff)
   const detail = el(sheet, 'p', 'watchDetail')
-  const map = el(sheet, 'canvas', 'watchMap')
-  map.width = 882
-  map.height = 288
+  const map = mapView(p,sheet,close)
   const grid = el(sheet, 'div', 'watchGrid')
   const footer = el(sheet, 'div', 'watchFoot')
   const route = el(footer, 'span', '')
@@ -59,14 +40,15 @@ export function playerConsole(p, headset) {
   const model = watchModel(p, false, render, close)
   let revision = '', last = -Infinity
   function close() {
+    if (model.page === '地图') p.atlas.close()
     if (sheet.open) sheet.close()
     canvas.focus()
   }
   function render() {
     if (!sheet.open) return
-    const { title, choices, page, detail: text, map: path } = model.read()
+    const { title, choices, page, detail: text } = model.read()
     const live = !!p.talk?.live
-    const key = JSON.stringify([title,page,text,live,path?.id,choices.map(c => c.label),ui.destination,!!p.talk?.info.speech])
+    const key = JSON.stringify([title,page,text,live,p.atlas.version,choices.map(c => c.label),ui.destination,!!p.talk?.info.speech])
     if (key === revision) return
     revision = key
     back.replaceChildren(icon(page ? ArrowLeft : X))
@@ -74,8 +56,10 @@ export function playerConsole(p, headset) {
     heading.textContent = title
     detail.textContent = text
     detail.classList.toggle('record',page === '收藏')
-    map.hidden = !path
-    if (path) routeInset(map.getContext('2d'), p.city.streets, path)
+    const reading = page === '地图'
+    sheet.classList.toggle('mapOpen',reading)
+    mic.hidden = reading
+    if (reading) { map.refresh(); return }
     grid.replaceChildren()
     grid.classList.toggle('watchHome',!page)
     choices.forEach(({ label, run }, i) => {
@@ -100,6 +84,17 @@ export function playerConsole(p, headset) {
     revision = ''
     model.go('')
   }
+  const dismiss = button(top, '关闭地图', close, X)
+  dismiss.className = 'mapClose'
+  sheet.onpointermove = event => {
+    const rect = sheet.getBoundingClientRect()
+    sheet.style.setProperty('--glint', Math.round(event.clientX-rect.left)+'px')
+  }
+  p.st.showMap = () => {
+    if (p.st.renderer.xr.isPresenting) return
+    if (!sheet.open) toggle()
+    model.go('地图')
+  }
   sheet.oncancel = e => { e.preventDefault(); if (model.page) model.go(''); else close() }
   sheet.onclick = e => {
     if (e.target !== sheet) return
@@ -110,6 +105,7 @@ export function playerConsole(p, headset) {
   return {
     toggle, get open() { return sheet.open },
     update(ms) {
+      if (sheet.open && p.atlas.active) map.draw()
       if (ms-last < 180) return
       last = ms
       const label = p.area

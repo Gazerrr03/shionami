@@ -12,12 +12,29 @@
 .playerLayer .townTools :is(button,select) { height: 34px }
 .playerLayer .townDirectory { bottom: 20px; max-height: calc(100% - 98px) }
 .playerLayer .townChat { bottom: var(--base) }
+.playerLayer {
+  --chalk: #f8fcff; --foam: #a6f7e9; --quiet: #d3e5ec;
+  --surface: radial-gradient(ellipse 190px 64px at var(--glint,22%) -25px, #f1ffff45, transparent),
+    linear-gradient(136deg,#f2ffff20,transparent 37%,#24516505 65%,#ddfaff13),#10293c99;
+  --lens: inset 0 1px 1px #ffffff66, inset 1px 0 1px #fffffe25, inset 0 -1px 2px #d2f6ff2b,
+    0 1px 4px #02192725, 0 16px 45px #02192733;
+}
+.playerLayer :is(.townWatch,.townDock,.townTrip,.townTools), .playerLayer .townChat .talkBar {
+  background: var(--surface); color: var(--chalk);
+  box-shadow: var(--lens); border: 1px solid #f0feff66;
+  -webkit-backdrop-filter: blur(23px) saturate(165%);
+  backdrop-filter: blur(23px) saturate(165%);
+}
+.playerLayer .townChat .talkStatus { color: var(--foam) }
+.playerLayer .townChat .talkAudio[aria-pressed=false] { color: #ffd5bd }
+.playerLayer .townChat .talkBar .talkInput { background: #0421393b; color: white; border: 1px solid #ffffff1f }
+.playerLayer .townChat .talkInput::placeholder, .mapSearch input::placeholder { color: #e1f4ffb8 }
+.playerLayer .townChat .talkBar .talkSend { color: #103543; background: #b7f2ea; font-weight: 600 }
+.playerLayer :is(.townTools,.townTrip,.talkBar) button:enabled:hover { color: #0d3343; background: #d9f7f4 }
+.playerLayer .townTools { border-radius: 23px }
 .townDock, .townWatch {
-  --chalk: #f4f9fc; --foam: #97e7d9;
-  pointer-events: auto; color: var(--chalk);
-  background: linear-gradient(143deg,#183745d9,#132736e8);
-  border: 1px solid #e5fcff40; box-shadow: inset 0 1px #ffffff18,0 9px 32px #09223530;
-  backdrop-filter: blur(22px) saturate(125%); font: 500 14px/1.45 system-ui,"PingFang SC",sans-serif;
+  pointer-events: auto;
+  font: 500 14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
 }
 .townDock {
   position: absolute; top: max(18px, env(safe-area-inset-top)); left: var(--edge);
@@ -32,23 +49,30 @@
   inset: 0; margin: auto; padding: 18px 22px 19px; width: min(calc(100% - 28px),450px);
   border-radius: 32px; max-height: 90dvh; overscroll-behavior: contain;
 }
-.townWatch::backdrop { background: #02192745; backdrop-filter: blur(3px) }
+.townWatch::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: radial-gradient(ellipse 175px 90px at var(--glint,20%) 0,#fff,transparent),
+    linear-gradient(125deg,#efffffab,transparent 26%,transparent 65%,#a7e7f659 78%,#f1ffff70);
+  mask: linear-gradient(black,black) content-box, linear-gradient(black,black);
+  mask-composite: exclude; pointer-events: none;
+}
+.townWatch::backdrop { background: #02192723; backdrop-filter: blur(2px) }
 .watchHead, .watchFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .watchHead button { width: 38px; height: 38px; background: #ffffff0f; flex: none }
 .watchHead button:disabled { opacity: .38; cursor: default }
 .watchHead strong { font-size: 20px; font-weight: 580; font-variant-numeric: tabular-nums; white-space: pre }
-.watchDetail { margin: 6px 0 18px; font-size: 14px; color: #c1dddF; text-align: center; white-space: pre-line }
+.watchDetail { margin: 6px 0 18px; font-size: 14px; color: var(--quiet); text-align: center; white-space: pre-line }
 .watchDetail.record { text-align: left; line-height: 1.8; overflow-wrap: anywhere; max-height: 35vh; overflow: auto }
 .watchGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px }
-.watchGrid.watchHome, .watchMap:not([hidden]) + .watchGrid { grid-template-columns: repeat(3,minmax(0,1fr)) }
-.watchGrid button { padding: 16px 4px; background: #ecfdff0e; border-radius: 19px; border: 1px solid #fff1 }
+.watchGrid.watchHome { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.watchGrid button { padding: 16px 4px; background: linear-gradient(155deg,#f2ffff26,#ecfdff0a); border-radius: 21px; border: 1px solid #fff2; box-shadow: inset 0 1px 1px #ffffff29, 0 3px 7px #00233c0d }
 .watchHome button { flex-direction: column; gap: 10px; padding: 19px 0 15px }
 .watchHome svg { width: 27px; height: 27px; color: #aadeff }
 .watchHome button:nth-child(3n + 2) svg { color: var(--foam) }
 .watchHome button:nth-child(3n) svg { color: #ffdbad }
 .townWatch button:enabled:hover, .townWatch button:focus-visible { background: #b4eefa27 }
-.watchMap { width: 100%; border-radius: 18px; margin-bottom: 9px }
-.watchFoot { margin-top: 16px; font-size: 12px; color: #bdd1d8 }
+
+.watchFoot { margin-top: 16px; font-size: 12px; color: var(--quiet) }
 .watchFoot span { display: flex; align-items: center; gap: 8px }
 .watchFoot a { color: var(--foam); text-decoration: none; flex: none; padding: 3px }
 .watchFoot a:hover { text-decoration: underline }
@@ -56,4 +80,93 @@
   .townWatch { padding-inline: 14px }
   .watchHead strong { font-size: 16px }
   .watchFoot { font-size: 11px }
+}
+
+.townWatch:not(.mapOpen) :is(.mapView,.mapClose),
+.mapOpen :is(.watchDetail,.watchGrid,.watchFoot) { display: none }
+.townWatch.mapOpen {
+  width: min(1032px,calc(100vw - 38px)); height: min(705px,calc(100dvh - 50px)); max-height: 96dvh;
+  padding: 13px 16px 16px; overflow: hidden;
+}
+.mapOpen .watchHead { padding: 0 3px 10px }
+.mapOpen .watchHead strong { font-size: 17px }
+.mapView { display: grid; grid-template-columns: minmax(295px,32%) 1fr; gap: 14px; height: calc(100% - 48px) }
+.mapFinder,.mapViewport { display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+.mapSearch,.mapQuick,.mapTabs,.mapMore,.mapPlan,.mapZoom { display: flex; align-items: center; gap: 4px }
+.mapSearch {
+  background: #09263a54; box-shadow: inset 0 1px 4px #00132d36,0 1px 0 #ffffff2b; border: 1px solid #c5edff40;
+  padding: 4px 5px 4px 13px; border-radius: 24px;
+}
+.mapSearch:focus-within { border-color: #b9fff1b3 }
+.mapSearch input { min-width: 0; flex: 1; padding: 6px 3px }
+.mapSearch input:focus-visible { outline: 0 }
+.mapSearch input::-webkit-search-cancel-button { display: none }
+.mapSearch button,.mapPlan button,.mapZoom button { flex: none; width: 34px; height: 34px; padding: 0 }
+.mapSearch .mapVoice { background: #eafcff28; color: var(--foam) }
+.townWatch .mapVoice[aria-pressed=true] { background: #cc5538; color: white }
+.townWatch button:disabled { opacity: .47; cursor: default }
+.mapQuick { justify-content: space-between; gap: 5px; margin: 11px 0 5px }
+.mapQuick button,.mapMore button { flex: 1; font-size: 13px; height: 32px; padding: 0; background: #eafcff14 }
+.mapQuick button[aria-pressed=true] { color: var(--foam); background: #75e6d72e; box-shadow: inset 0 0 0 1px #9df1e76e }
+.mapFeedback { color: var(--quiet); font-size: 12px; padding: 8px 9px; line-height: 18px }
+.mapResults { flex: 1; overflow: auto; scrollbar-width: thin; scrollbar-color: #fff3 transparent; overscroll-behavior: contain }
+.mapResults button {
+  width: 100%; text-align: left; gap: 10px; padding: 10px 9px 10px 13px; justify-content: start; border-radius: 17px;
+  font-variant-numeric: tabular-nums; scroll-margin: 2px;
+}
+.mapResults button:focus-visible { outline-offset: -2px }
+.mapResults span,.mapPlan > div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.mapResults strong,.mapPlan strong { font-weight: 570; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mapResults small { font-size: 12px; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.mapResults button[aria-pressed=true] {
+  background: linear-gradient(142deg,#b5fff436,#7effe11f); box-shadow: inset 0 1px 0 #fff4,inset 0 0 0 1px #9affec40;
+}
+.mapResults button:not([aria-pressed]) svg:last-child { opacity: .42 }
+.mapMore { margin-top: 10px; gap: 8px }
+.mapMore button { height: 36px }
+.mapMore button svg,.mapTabs button svg { width: 17px; height: 17px }
+.mapViewport {
+  position: relative; align-items: center; overflow: hidden; border-radius: 23px; padding: 11px;
+  background: radial-gradient(ellipse at 50% 43%,#b4fff723,transparent 68%),#04213957;
+  box-shadow: inset 0 0 0 1px #fff2, inset 0 2px 9px #09203140;
+}
+.mapTabs,.mapZoom,.mapPlan {
+  border-radius: 24px; padding: 4px; background: #0f2a3d66; box-shadow: inset 0 1px 1px #fff4, 0 2px 5px #051c3226;
+}
+.mapTabs button { width: 88px; height: 33px; gap: 6px; font-size: 13px }
+.mapViewport .mapTabs button[aria-pressed=true] {
+  color: #113a4a; background: linear-gradient(155deg,#f2ffff,#cefff0); box-shadow: 0 1px 4px #031d3c26; font-weight: 630;
+}
+.mapCanvas { display: block; width: 100%; flex: 1; min-height: 0; cursor: grab; touch-action: none }
+.mapCanvas:active { cursor: grabbing }
+.mapZoom { position: absolute; bottom: 90px; right: 15px; flex-direction: column; backdrop-filter: blur(12px) }
+.mapScale,.mapHint { position: absolute; left: 19px; bottom: 112px; font-size: 12px; color: var(--quiet); text-shadow: 0 1px 3px #082233; pointer-events: none }
+.mapHint { bottom: 94px }
+.mapPlan { width: 100%; padding: 10px 11px 10px 18px; min-height: 66px; text-align: left; gap: 8px; background: #ecffff15 }
+.mapPlan strong { font-size: 16px }
+.mapPlan span { font-size: 12px; color: var(--quiet) }
+.mapPlan button.mapMark { width: auto; padding: 0 16px; height: 41px; color: #073942; font-weight: 600; background: #a9f5e6 }
+.mapPlan .mapMark:enabled:hover { background: #dafff7 }
+@media(max-width:740px) {
+  .townWatch.mapOpen { padding: 9px; width: calc(100vw - 16px); height: 96dvh; max-width: none; border-radius: 25px; overflow-y: auto }
+  .mapView { grid-template-columns: 1fr; grid-template-rows: minmax(214px,37%) minmax(312px,1fr); gap: 8px }
+  .mapQuick { margin: 7px 0 0 }
+  .mapFeedback { padding: 4px 10px }
+  .mapResults button { padding-block: 6px }
+  .mapMore,.mapHint { display: none }
+  .mapViewport { padding: 7px }
+  .mapScale { left: 10px; bottom: 80px }
+  .mapZoom { bottom: 81px; right: 8px; gap: 1px }
+  .mapTabs button { width: 76px }
+  .mapPlan { gap: 2px; padding: 7px 8px 7px 12px; min-height: 59px }
+  .mapPlan button.mapMark { padding: 0 11px; height: 37px; font-size: 13px }
+  .mapPlan .mapMark svg { width: 15px }
+  .mapPlan strong { font-size: 14px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .townWatch[open] { animation: unseal .22s cubic-bezier(.2,.8,.2,1.1) }
+  @keyframes unseal { from { opacity: 0; transform: translateY(6px) scale(.965) } }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .playerLayer { --surface: #163647 }
 }

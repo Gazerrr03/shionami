@@ -55,7 +55,7 @@ export function routeIndex(streets) {
       if (approach) path.unshift(...approach.path.slice(0,-1))
       return { id: to, kind, label, path, metres: distance[end], seconds: time[end] }
     }
-    return { route, time }
+    return { route, time, distance }
   }
 }
 

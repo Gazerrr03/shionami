@@ -7,6 +7,7 @@ import { request } from '../app/conversation.ts'
 import { loadCity } from '../../studio/engine/city.mjs'
 import { eye } from '../../studio/engine/walk.mjs'
 import { playerConsole } from './console.mjs'
+import { atlas } from './atlas.mjs'
 import { townHeadset } from './headset.mjs'
 import '../../studio/engine/city.css'
 import './player.css'
@@ -137,6 +138,8 @@ export async function play() {
       canvas.toBlob(blob => downloadPhoto(blob, '風待町'), 'image/jpeg', .96)
     },
   }
+  player.atlas = atlas(player, info.speech)
+  signal.addEventListener('abort', () => player.table?.dispose(), { once:true })
   const headset = townHeadset(player)
   const hud = playerConsole(player, headset)
   const motions = ['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']
@@ -201,6 +204,7 @@ export async function play() {
     const changed = dirty
     dirty = false
     const redraw = district.update(dt, changed, true, feet, focus)
+    if (changed) player.atlas.follow()
     if (frame) headset.draw(ms)
     else {
       hud.update(ms)

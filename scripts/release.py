@@ -51,7 +51,7 @@ TOWN_RUNTIME = {"studio/engine/" + name for name in (
     "city.mjs", "city.css", "terrain.mjs", "walk.mjs",
     *("city-" + part + ".mjs" for part in """
     album art avatar awareness beacon bus chat cinema companion days elevator greetings hanabi
-    keepsakes lens letters life lights mirrors motion path piano ride routes sound springs
+    keepsakes lens letters life lights mirrors motion path piano ride routes search sound springs
     trail ui visits wake walk
     """.split())
 )}

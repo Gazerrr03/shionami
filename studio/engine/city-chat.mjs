@@ -155,7 +155,7 @@ export function cityChat(st, body, revision, environment) {
     }
   })
   window.addEventListener('keydown', event => {
-    if (panel.hidden || !chat || event.defaultPrevented || event.repeat || event.isComposing ||
+    if (panel.hidden || !chat || document.querySelector('.townWatch[open]') || event.defaultPrevented || event.repeat || event.isComposing ||
         event.ctrlKey || event.metaKey || event.altKey || overlayLayer.classList.contains('townPhoto') ||
         event.target.matches('input,select,textarea,button,[contenteditable]')) return
     if (event.key === 'Enter') focus()

@@ -6,7 +6,7 @@ export async function observe(p) {
     const scenes = []
     bus.addEventListener('observe', ({ detail: o }) => {
       if (o.isScene) scenes.push(o)
-      if (o.isWebGLRenderer) window.renderer = o
+      if (o.isWebGLRenderer && !o.domElement.classList.contains('mapCanvas')) window.renderer = o
     })
     const canvas = CanvasRenderingContext2D.prototype,
       write = canvas.fillText,

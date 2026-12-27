@@ -5,7 +5,8 @@ import { wear } from '../world/wrist.ts'
 import { liquidGlass, syncWristGlass } from '../ui/liquidGlass.ts'
 import { watchNote } from '../ui/watchNote.ts'
 import { lensCaption } from '../ui/caption.ts'
-import { watchModel, routeInset, preference } from './menu.mjs'
+import { miniature } from './miniature.mjs'
+import { watchModel, preference } from './menu.mjs'
 
 function wristMenu(p, glass) {
   const face = watchFace(glass)
@@ -13,23 +14,20 @@ function wristMenu(p, glass) {
   const { panel, dial } = face
   const model = watchModel(p, true, () => { key = ''; refresh() }, close)
   const note = watchNote()
-  const inset = document.createElement('canvas')
-  inset.width = 882
-  inset.height = 240
   function refresh() {
     if (!panel.visible) return
     const next = model.read()
-    const stamp = JSON.stringify([next.title, next.page, next.detail, next.map?.id, next.choices.map(o => o.label)])
+    const stamp = JSON.stringify([next.title, next.page, next.detail, next.choices.map(o => o.label)])
     if (key === stamp) return
     key = stamp
     revision++
     state = next
     const record = state.page === '收藏'
-    if (state.map) routeInset(inset.getContext('2d'), p.city.streets, state.map)
-    const preview = note(state.detail, record, state.map ? inset : undefined)
+    const preview = note(state.detail, record)
     face.layout(!state.page, state.choices.map(o => o.label), preview)
   }
   function close() {
+    if (panel.visible && model.page === '地图') p.atlas.close()
     panel.visible = false
     revision++
   }
@@ -57,11 +55,11 @@ function wristMenu(p, glass) {
       if (!panel.visible || !id.startsWith(revision + '/')) return
       const i = Number(id.split('/')[1])
       if (i === -2) back()
-      else if (i === -3) p.chat?.listen()
+      else if (i === -3) p.atlas.active ? p.atlas.dictate() : p.chat?.listen()
       else state.choices[i]?.run()
     },
     draw(hover, night, visible) {
-      const live = !!p.talk?.live
+      const live = p.atlas.active ? p.atlas.listening : !!p.talk?.live
       if (panel.visible) face.draw(state.title, Number(hover.split('/')[1] ?? -1), night, live, false)
       face.time(visible, live, false, night, p.district.ui.sky + (p.district.together ? ' · 同行' : ''))
     },
@@ -102,6 +100,7 @@ export function townHeadset(p) {
     xr.setReferenceSpaceType('local-floor')
     xr.setFramebufferScaleFactor(.82)
     session.addEventListener('end', () => {
+      if (p.table?.board.parent === rig) rig.remove(p.table.board)
       rig.visible = xr.enabled = false
       glass.reset()
       watch.clear()
@@ -139,7 +138,7 @@ export function townHeadset(p) {
       rig.rotation.y = p.yaw - angle(forward)
       first = false
     }
-    let x = false, right = 0, ahead = 0, turn = 0, pointer, trigger = false
+    let x = false, right = 0, ahead = 0, turn = 0, incline = 0, pointer, trigger = false
     for (const input of frame.session.inputSources) {
       const pad = input.gamepad
       if (!pad || input.hand) continue
@@ -151,9 +150,10 @@ export function townHeadset(p) {
         ahead = -(pad.axes[3] ?? 0)
         right = pad.axes[2] ?? 0
       } else if (input.handedness === 'right') {
-        if (tap(4)) p.chat?.listen()
+        if (tap(4)) p.atlas.active ? p.atlas.dictate() : p.chat?.listen()
         if (tap(5)) menu.back()
         turn = pad.axes[2] ?? 0
+        incline = pad.axes[3] ?? 0
       }
       if (input.handedness !== menu.side) {
         pointer = input
@@ -211,6 +211,24 @@ export function townHeadset(p) {
       if (poseRay && !trigger && selected && selected === hover) menu.confirm(selected)
       selected = ''
     }
+    // Anchor the relief in tracking space once. Turning your head changes
+    // the compass heading without dragging the whole board along with you.
+    if (menu.open && p.atlas.active) {
+      const table = p.table ??= miniature(p)
+      const board = table.board
+      if (board.parent !== rig) {
+        rig.add(board)
+        board.scale.setScalar(.62)
+        forward.y = 0
+        if (forward.lengthSq() < .001) forward.set(0,0,-1)
+        board.position.copy(head).addScaledVector(forward.normalize(),1.45)
+        board.position.y += .16
+        board.rotation.y = Math.atan2(-forward.x,-forward.z)
+      }
+      if (Math.abs(ahead) > .22) table.resize(Math.exp(ahead*dt*1.4))
+      if (Math.hypot(turn,incline) > .22) table.drag(turn*dt*.65,incline*dt*.45,false)
+      table.update()
+    } else if (p.table?.board.parent === rig) rig.remove(p.table.board)
     night.value = ['暮色','夜航'].includes(p.district.ui.sky) ? 1 : 0
     menu.draw(hover, !!night.value, watch.visible)
     const line = p.chat?.subtitle

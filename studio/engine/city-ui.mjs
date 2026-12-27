@@ -8,6 +8,7 @@ import { streetEntry, parcelView } from './city-path.mjs'
 import { entrance } from './city-walk.mjs'
 import { scenePoint, timeLabel, routeIndex, followPath } from './city-routes.mjs'
 
+import { matching, placeIndex } from './city-search.mjs'
 import { lives, makeDay, destinations, chapters } from './city-days.mjs'
 
 function el(host, tag, cls, text) {
@@ -146,6 +147,7 @@ export function cityUI(st, city, signal, ctl) {
   }))
   const aboard = () => lift?.active || train?.active || bus?.active || boat?.active
   const around = routeIndex(streets)
+  const placeNames = placeIndex(world,streets)
   const houses = new Map(world.houses.map(h => [h.id, h]))
   const homes = new Map(streets.homes.map(h => [h.id, h]))
   const skyKeys = Object.keys(skies)
@@ -166,7 +168,8 @@ export function cityUI(st, city, signal, ctl) {
     drop.blur()
     if (view) { endTrip(); position = view.position; ctl.jump(view); canvas.focus() }
   }
-  button(tools, '生活圈', 'M　从任一住户出发', show)
+  const directory = button(tools, '生活圈', 'M　从任一住户出发', show)
+  if (host.classList.contains('playerLayer')) directory.title = 'Shift + M　从任一住户出发'
   const watch = button(tools, '街坊', 'N　从眼前一位街坊的视角看城镇', () => visit())
   const post = letters({host,world,el,button,canvas})
   const cats = world.neighbours?.length ? album({
@@ -532,7 +535,9 @@ export function cityUI(st, city, signal, ctl) {
     }
     if (any) {
       const match = search.value.trim().normalize('NFKC').toLowerCase()
-      const filtered = (current ? localPlaces : places).filter(p => (!section.value || section.value === p.section) && p.query.includes(match))
+      const found = match && new Set(matching(placeNames,match).map(p => p.id))
+      const filtered = (current ? localPlaces : places).filter(p =>
+        (!section.value || section.value === p.section) && (p.query.includes(match) || found?.has(p.id)))
       if (!filtered.some(p => p.id === goal)) goal = filtered[0]?.id
       if (goal) trip = origin.route(goal)
       for (const place of filtered) {
@@ -798,6 +803,7 @@ export function cityUI(st, city, signal, ctl) {
       else shelf.toggle()
     }
     else if (e.code === 'Space' && seats.current?.cinema) screen.toggle()
+    else if (e.code === 'KeyM' && st.showMap && !e.shiftKey) st.showMap()
     else if (e.code === 'KeyM') show()
     else if (e.code === 'KeyN') visit()
     else if (e.code === 'KeyJ') cats?.show()
@@ -839,19 +845,10 @@ export function cityUI(st, city, signal, ctl) {
     get destination() { return trip && (guide || erase) ? trip.label : '' },
     get ambience() { return sound.getAttribute('aria-pressed') === 'true' },
     toggleAmbience() { sound.click() },
-    nearby() {
-      if (!onStreet || !position) return []
-      const entry = streetEntry(walk, streets, position)
-      if (!entry) return []
-      const origin = around(entry)
-      // Keep the nearest destination of each type for a short wrist list.
-      const kinds = new Set()
-      const places = destinations(streets, origin).filter(place => {
-        if (kinds.has(place.kind) || place.seconds < 10) return false
-        kinds.add(place.kind)
-        return true
-      })
-      return places.map(place => origin.route(place.id))
+    placeNames,
+    routeOrigin(feet) {
+      const entry = streetEntry(walk, streets, feet)
+      return entry && around(entry)
     },
     mark(route) {
       endTrip()

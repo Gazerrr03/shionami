@@ -1,3 +1,5 @@
+import { modes } from './atlas.mjs'
+
 // The desk and wrist share actions, route selection and the current conversation.
 // Each choice runs directly against live game state. No separate inventory/save.
 export const sections = ['地图','同行','对话','收藏','拍照','设置']
@@ -15,14 +17,13 @@ export function clock() {
 }
 export function watchModel(p, vr, change, close) {
   const { ui, partner } = p.district
-  let page = '', cursor = 0, groups, saved = false
+  let page = '', cursor = 0, saved = false
   function go(next) {
+    if (page === '地图') p.atlas.close()
     page = next
     cursor = 0
     saved = false
-    if (next === '地图') {
-      groups = ui.nearby()
-    }
+    if (next === '地图') return p.atlas.open(change)
     change()
   }
   function step(by, count) {
@@ -37,7 +38,7 @@ export function watchModel(p, vr, change, close) {
     function add(label, fn) { choices.push(option(label, fn)) }
     const partnerName = talk?.mateName && talk.mateName !== 'mate' ? talk.mateName
       : talk?.info.selection?.mateId === 'whale-01' ? '鲸鱼娘' : '同行伙伴'
-    let title = page, detail = '', map
+    let title = page, detail = ''
     const invite = () => {
       if (!partner) return
       add(partner.enabled ? '结束同行' : '邀请同行', done(partner.invite))
@@ -47,19 +48,23 @@ export function watchModel(p, vr, change, close) {
       detail = p.area + '  ·  ' + (partner?.walking ? partnerName + '同行' : partner?.enabled ? '等候同行' : '独自行走')
       for (const label of sections) add(label, () => go(label))
     } else if (page === '地图') {
-      if (groups?.length) {
-        const route = groups[cursor]
-        title = route.label
-        detail = Math.round(route.metres) + ' m  ·  步行约 ' + Math.max(1, Math.round(route.seconds / 60)) + ' 分钟'
-        map = route
-        add('上一处', () => step(-1, groups.length))
-        add('标记路线', done(() => ui.mark(route)))
-        add('下一处', () => step(1, groups.length))
-      } else detail = '这里暂未接通步道，请走到街上再试'
-      if (ui.destination) add('结束导航', done(ui.endTrip))
-      if (!vr) {
-        add('全町地图', done(() => ui.show()))
-        add('公共交通', done(ui.transport))
+      const nav = p.atlas
+      if (vr) {
+        const count = nav.places.length
+        title = nav.selected ? nav.selected.name + '   ' + (nav.cursor+1) + '/' + count : '地图'
+        detail = nav.status || [nav.mode, nav.query, nav.summary].filter(Boolean).join(' · ')
+        for (const type of modes) add(type, () => nav.modeTo(type))
+        if (count) {
+          add('上一处', () => nav.step(-1))
+          add('标记路线', () => { if (nav.mark()) close() })
+          add('下一处', () => nav.step(1))
+        }
+        if (nav.speech) add(nav.listening ? '取消收音' : '语音搜索', nav.dictate)
+        add('商店', () => nav.search('商店'))
+        add('清空搜索', () => nav.search(''))
+        add('全町', () => p.table?.overview())
+        add('回正', () => p.table?.fit())
+        if (ui.destination) add('结束导航', done(ui.endTrip))
       }
     } else if (page === '同行') {
       detail = partner?.walking ? partnerName + '正在同行' : partner?.enabled ? '在空旷处会合' : '独自行走'
@@ -113,47 +118,7 @@ export function watchModel(p, vr, change, close) {
       add(saved ? '最近对话' : '只看收藏', () => { cursor = 0; saved = !saved; change() })
       if (!vr) add('完整记录', done(chat.log))
     }
-    return { title, detail, map, choices, page }
+    return { title, detail, choices, page }
   }
   return { read, go, get page() { return page } }
-}
-
-// A north-up route inset. Use the same graph and handedness as the walk solver.
-export function routeInset(c, streets, route) {
-  const { width, height } = c.canvas
-  const points = route.path
-  const xs = points.map(p => p[0]), ys = points.map(p => p[2])
-  const left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys)
-  const k = Math.min((width - 98)/Math.max(40, right-left), (height-68)/Math.max(24,bottom-top))
-  const x = v => width/2 + (v - (left+right)/2)*k
-  const y = v => height/2 + (v - (top+bottom)/2)*k
-  c.fillStyle = '#193848'
-  c.fillRect(0,0,width,height)
-  c.beginPath()
-  for (const [a,b] of streets.links) {
-    const u = streets.nodes[a], v = streets.nodes[b]
-    c.moveTo(x(u[0]),y(-u[1]))
-    c.lineTo(x(v[0]),y(-v[1]))
-  }
-  c.lineWidth = 5
-  c.strokeStyle = '#426070'
-  c.stroke()
-  c.beginPath()
-  for (const p of points) c.lineTo(x(p[0]),y(p[2]))
-  c.lineWidth = 8
-  c.lineJoin = 'round'
-  c.strokeStyle = '#ffd49b'
-  c.stroke()
-  for (const [p, color] of [[points[0],'#69f3d5'], [points.at(-1),'#ffad58']]) {
-    c.beginPath()
-    c.arc(x(p[0]),y(p[2]),14,0,2*Math.PI)
-    c.fillStyle = color
-    c.fill()
-    c.lineWidth = 4
-    c.strokeStyle = '#fff'
-    c.stroke()
-  }
-  c.font = 'bold 28px system-ui'
-  c.fillStyle = '#fff'
-  c.fillText('↑ 北', 16, 36)
 }
