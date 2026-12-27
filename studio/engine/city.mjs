@@ -17,6 +17,7 @@ import { lensPass } from './city-lens.mjs'
 import { cityArt } from './city-art.mjs'
 import { soundscape } from './city-sound.mjs'
 import { neighbours } from './city-life.mjs'
+import { cityCompanion } from './city-companion.mjs'
 import { cityUI } from './city-ui.mjs'
 
 const axes = new T.Matrix4().makeRotationX(-Math.PI / 2)
@@ -235,7 +236,10 @@ function display(st, city, signal, callbacks) {
   const frustum = new T.Frustum(), view = new T.Matrix4()
   const nullFeet = [0, 3000, 0]
   let paused = false, force = true, time = 0, elapsed = 0, movingDoor = false
+  const partner = callbacks.companion && cityCompanion(st, city.walk, callbacks.companion, signal,
+    callbacks.face, art.material.uniforms.evening, () => { force = true })
   const ui = cityUI(st, city, signal, {
+    partner,
     ...callbacks,
     lift, train, bus, boat, audio, locals, seats, festival, keys: motion.keys, cars: motion.cars, spot,
     get time() { return time },
@@ -258,6 +262,8 @@ function display(st, city, signal, callbacks) {
     const riding = room ? 'cinema' : boat?.active ? 'ferry' : train?.active ? 'rail' : lift?.active ? 'lift' : bus?.active ? 'bus'
       : seats.current || locals.current?.seated ? 'seat' : ''
     audio.update(game, feet, weather, riding, paused, train?.time, time)
+    const companionFeet = partner?.update(paused ? 0 : dt, feet,
+      game && !riding && !locals.current && !motion.cars.active)
     // The auditorium is enclosed. On a still view only the film needs refresh.
     if (room && !reset) {
       if (!paused) time += elapsed
@@ -299,7 +305,7 @@ function display(st, city, signal, callbacks) {
           const d = eye.distanceToSquared(center)
           if (d < low || d >= high) continue
           if (animate) {
-            matrix(m, rec, animate(time, game ? feet : nullFeet, delta))
+            matrix(m, rec, animate(time, game ? feet : nullFeet, delta, companionFeet))
             if (animate.moving) movingDoor = true
             s.copy(g.boundingSphere).applyMatrix4(m)
           }
@@ -410,6 +416,7 @@ function display(st, city, signal, callbacks) {
     if (triangles !== info.triangles) canvas.dataset.triangles = String(triangles = info.triangles)
   }
   return { groups, update, pick, afterRender, follow: ui.follow, disembark: ui.disembark,
+    get together() { return partner?.walking },
     get riding() { return boat?.active ? '風待丸 · ' + boat.deck : lift?.active ? '雲路' : train?.active ? '汐風電鉄' : bus?.name ?? locals.current?.home?.name
       ?? (seats.current?.cinema ? '星の座' : seats.current?.piano ? '街角钢琴' : seats.current ? '休息中' : null) } }
 }

@@ -6,6 +6,8 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { workspace } from '../studio/engine/files.mjs'
 import { browse } from '../studio/engine/cli.mjs'
+import { Group } from 'three'
+import { meetingSpot, walkingPartner } from '../studio/engine/city-trail.mjs'
 import { cityWalk, entrance } from '../studio/engine/city-walk.mjs'
 import { publicPaths, streetEntry, parcelView } from '../studio/engine/city-path.mjs'
 import { followPath, routeIndex, scenePoint, timeLabel } from '../studio/engine/city-routes.mjs'
@@ -161,6 +163,54 @@ test('a pedestrian uses the safest quick route, respecting cost instead of Eucli
   assert.throws(() => west.route('far'), /断开/)
   assert.deepEqual(destinations(roads, west).map(p => p.label), ['東'])
   assert.equal(timeLabel(59.75), '1′00″')
+})
+
+test('a companion follows a player around a wall, without cutting across the corner', () => {
+  const wall = [0,0, -.08,-1,3, .08,-1,3, .08,5,3, -.08,5,3]
+  const floor = [1,0, -6,-6,0, 6,-6,0, 6,6,0, -6,6,0]
+  const map = cityWalk({ houses: [], precincts: [], views: [],
+    instances: [['room',0,0,0,0,1,1,1,'shell','test','']] }, {room: [wall, floor]})
+  let viewer = [-1,0,0]
+  const start = meetingSpot(map, viewer, {x:1,z:0})
+  assert.ok(start && start[0] < 0)
+  const actor = new Group()
+  const step = walkingPartner(map, actor, start, viewer)
+  for (const [dx,dz,frames] of [[0,.04,65],[.04,0,60],[0,-.04,125],[0,0,260]]) {
+    for (let i = 0; i < frames; ++i) {
+      viewer = map.move(viewer, dx, dz)
+      const prev = actor.position.clone()
+      const { distance } = step(1/60, viewer)
+      assert.ok(distance <= 3.65/60+.001)
+      const {x,y,z} = actor.position
+      assert.equal(map.ground(x,z,y), y)
+      assert.ok(!(prev.x*x < 0 && z < 1))
+    }
+  }
+  assert.ok(actor.position.x > 0)
+  assert.ok(Math.abs(actor.position.distanceTo({x:viewer[0],y:viewer[1],z:viewer[2]})-1.85) < .03)
+})
+
+test('an approaching player gets room to pass without a camera overlap', () => {
+  const floor = [1,0, -6,-3,0, 6,-3,0, 6,3,0, -6,3,0]
+  const walk = cityWalk({houses: [], precincts: [], views: [],
+    instances: [['lane',0,0,0,0,1,1,1,'roads','path','']]}, {lane:[floor]})
+  const actor = new Group()
+  const step = walkingPartner(walk, actor, [2.5,0,0], [0,0,0])
+  for (let i = 0; i < 120; i++) {
+    step(1/60, [.04*i,0,0])
+    assert.ok(Math.hypot(actor.position.x - .04*i, actor.position.z) > .6)
+  }
+})
+
+test('the partner can independently hold the entrance and interior doors', () => {
+  const motion = cityMotion({ actors: [], routes: {} })
+  for (const tag of ['slide', 'partition#1']) {
+    const door = motion.bind(['door',0,0,0,0,1,1,1,'doors','lot',tag])
+    const away = [0,0,6]
+    assert.equal(door(0,away,.25,[0,3,0])[0], 0)
+    assert.ok(Math.abs(door(0,away,.25,[0,0,0])[0]) > .9)
+    assert.equal(door(0,away,1)[0], 0)
+  }
 })
 
 test('the guided walk crosses low steps and cannot tunnel past a thin wall', () => {

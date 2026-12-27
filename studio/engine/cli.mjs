@@ -66,7 +66,8 @@ function readJsonBody(req, maxBytes = 12 * 1024 * 1024) {
 const viewportSources = [
   'viewport.mjs', 'space.mjs', 'walk.mjs', 'viewpoint.mjs', 'atlas.mjs', 'terrain.mjs',
   '../../src/game/deepseek-face.ts', '../../src/game/deepseek-mouth.ts', '../../src/game/deepseek-eyes.ts',
-  'city.mjs', 'city-walk.mjs', 'city-motion.mjs', 'city-ui.mjs', 'city-art.mjs', 'city-routes.mjs',
+  '../../src/game/body.ts', '../../src/game/gait.ts', '../../src/game/deepseek.ts', '../../shared/character-rig.js',
+  'city-companion.mjs', 'city-trail.mjs', 'city.mjs', 'city-walk.mjs', 'city-motion.mjs', 'city-ui.mjs', 'city-art.mjs', 'city-routes.mjs',
   'city-ride.mjs', 'city-wake.mjs', 'city-lens.mjs', 'city-beacon.mjs', 'city-mirrors.mjs', 'city-springs.mjs', 'city-hanabi.mjs', 'city-piano.mjs', 'city-visits.mjs', 'city-keepsakes.mjs', 'city-album.mjs', 'city-days.mjs', 'city-sound.mjs', 'city-lights.mjs', 'city-life.mjs', 'city-bus.mjs', 'city-elevator.mjs', 'city-cinema.mjs', 'city-path.mjs']
   .map(name => fileURLToPath(new URL(name, import.meta.url)))
 const viewportStamp = () => viewportSources.map(p => {

@@ -232,7 +232,7 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 | 试用桌面宠物（仅源码工作区） | 在源码目录双击 [启动桌宠.command](./启动桌宠.command)，说明见 [桌宠](pet/README.md) · [Live2D 对照](pet/docs/live2d.md)。不进交付包 |
 | 试用手机端界面（仅源码工作区） | 双击 [启动手机界面.command](./启动手机界面.command)，说明见 [手机端界面](mobile/README.md)。不进交付包 |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
-| 漫游与扩建風待町 | [滨海小城制作说明](studio/kazemachi/README.md) · 制作端地图。运行 `node studio/kazemachi/open.mjs --open` 从主角家「橘の屋敷」的缘侧出发。未建宅院的版本仍从風鈴坂出发。按 M 选择住户和步行图册，V 乘车，F 登船，K 进影院。扩建可用 Blender 曲线街道与组件库 |
+| 漫游与扩建風待町 | [滨海小城制作说明](studio/kazemachi/README.md) · 制作端地图。运行 `node studio/kazemachi/open.mjs --open` 与当前角色从主角家「橘の屋敷」的缘侧出发。按 Q 转向她打招呼，点击「同行中」可独自散步。按 M 选择住户和步行图册，V 乘车，F 登船，K 进影院。扩建可用 Blender 曲线街道与组件库 |
 | 编辑住宅 | [神乐坂住宅](studio/quest3/home/Kagurazaka.blend) · [制作脚本](studio/quest3/home/) |
 
 在新的 Apple Silicon Mac 上，可从项目根目录执行下列命令，使用本机 2B 模型进行对话。已有 4B 权重或使用外部对话服务时，把第二行换成 `npm run models`。运行应用不需要安装 Blender。

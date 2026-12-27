@@ -156,6 +156,7 @@ export function cityUI(st, city, signal, ctl) {
   drop.title = '快速前往城镇视点'
   drop.setAttribute('aria-label', drop.title)
   el(drop, 'option', '', '風待町').value = ''
+  ctl.partner?.mount(button, tools, options)
   const homesAlbum=houseViews(world,walk)
   const views=[...walk.views,...homesAlbum]
   for (const v of views) el(drop, 'option', '', v.label).value = v.id
@@ -785,7 +786,8 @@ export function cityUI(st, city, signal, ctl) {
       return
     }
     if (host.classList.contains('townPhoto') && e.code !== 'KeyP') host.classList.remove('townPhoto')
-    if (e.code === 'KeyK') screen.visit()
+    if (e.code === 'KeyQ' && ctl.partner) ctl.partner.wave()
+    else if (e.code === 'KeyK') screen.visit()
     else if (e.code === 'KeyE' && boat?.active) deck()
     else if (e.code === 'KeyE') screen.key()
     else if (e.code === 'KeyF' && boat && onStreet) board(boat)

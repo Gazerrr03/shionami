@@ -98,11 +98,15 @@ export function cityMotion(world) {
         const depth = pair ? 1.39 : 1.10
         const c=cos(a), s=sin(a)
         let openness=0, held=false
-        const panel=(t,feet,dt)=>{
-          const u=feet[0]-cx, v=-feet[2]-cy
-          const along=Math.abs(u*c+v*s), away=Math.abs(v*c-u*s)
+        const approach = (p, margin) => {
+          if (Math.abs(p[1]-z) >= .53) return Infinity
+          const u = p[0]-cx, v = -p[2]-cy
+          return Math.abs(u*c+v*s) < width+.264+margin ? Math.abs(v*c-u*s) : Infinity
+        }
+        const panel=(t,feet,dt,partner)=>{
           const margin=held ? .17 : 0
-          held=Math.abs(feet[1]-z)<.53 && along<width+.264+margin && away<depth+margin
+          const away = min(approach(feet, margin), partner ? approach(partner, margin) : Infinity)
+          held=away<depth+margin
           // Do not let a fast step or a freshly loaded doorway put the
           // player inside the leaf before the first animation tick.
           openness=held ? min(1,max(openness+dt*8.5,(.94-away)/.61)) : max(0,openness-dt*3.8)
@@ -115,10 +119,14 @@ export function cityMotion(world) {
       if (who === 'slide') {
         const reach = record[0].startsWith('tachibana/') ? 1.32 : 2.37
         let open = 0
-        const slider = (t, feet, dt) => {
-          const dx=feet[0]-x, dy=-feet[2]-y
-          const away=Math.abs(dy*cos(a)-dx*sin(a))
-          const near=Math.abs(feet[1]-z)<.75 && Math.hypot(dx,dy)<reach+(open>0 ? .12 : 0)
+        const approach = p => {
+          const dx = p[0]-x, dy = -p[2]-y
+          return Math.abs(p[1]-z)<.75 && Math.hypot(dx,dy)<reach+(open>0 ? .12 : 0)
+            ? Math.abs(dy*cos(a)-dx*sin(a)) : Infinity
+        }
+        const slider = (t, feet, dt, partner) => {
+          const away = min(approach(feet), partner ? approach(partner) : Infinity)
+          const near = away < Infinity
           open=near ? min(1,max(open+dt*5.3,(1.29-away)/.95)) : max(0,open-dt*2)
           slider.moving=open>0 && open<1
           const q = (joint === 'right' ? -1 : 1) * sx * 1.54 * open * open * (3 - 2 * open)

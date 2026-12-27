@@ -27,7 +27,7 @@ node studio/engine/cli.mjs serve
 
 [生成滨海城镇](../kazemachi/README.md)后，项目地图里会多出 **風待町 · 滨海小城**。它和空白场地分开存放。生成的几何与道路仅供读取，保留现有的勘测、空间批注和视角功能。重建走 `studio/kazemachi/`，不会写入沙盒的地图记录。
 
-在仓库根目录运行 `node studio/kazemachi/open.mjs --open` 可直达風鈴坂。URL 的片段形如 `#worlds/kazemachi.json@station`。用 M 选择住户或沿街地点，N 跟随街坊的视角，I 翻看家中书架上的纪念物，V 搭乘巴士和电车，R 搭缆车，F 乘渡船去冲之岛。用 E 坐下、弹街角钢琴、泡足汤，或从船头换到船尾。按 Y 看海上花火，O 听周围的声音。M 中的「步行图册」可从俯视图选择住址和路线。K 进入「星の座」电影院。只有本机存在放映版 `output/showcase/Kazemachi.mp4` 时，影厅才提供点播。用 G 切换城规视角，双击可落脚的地面进入第一人称。按 H 在漫游和工作台间切换。
+在仓库根目录运行 `node studio/kazemachi/open.mjs --open` 可在橘宅与当前住户一起散步。启动参数 `--solo` 保留独自漫游。URL 的片段形如 `#worlds/kazemachi.json@station`。用 M 选择住户或沿街地点，N 跟随街坊的视角，I 翻看家中书架上的纪念物，V 搭乘巴士和电车，R 搭缆车，F 乘渡船去冲之岛。用 E 坐下、弹街角钢琴、泡足汤，或从船头换到船尾。按 Y 看海上花火，O 听周围的声音。M 中的「步行图册」可从俯视图选择住址和路线。K 进入「星の座」电影院。只有本机存在放映版 `output/showcase/Kazemachi.mp4` 时，影厅才提供点播。用 G 切换城规视角，双击可落脚的地面进入第一人称。按 H 在漫游和工作台间切换。
 
 ## 空间勘测与三种批注锚点
 

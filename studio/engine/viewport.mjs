@@ -902,6 +902,14 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
     camera.far = 6000
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25))
     district = city.attach(st, {
+      companion: model && { revision: model.revision, load: () => loadGlb(model, signal), release },
+      face(point, offset = 0) {
+        const dx = point.x - feet[0], dz = point.z - feet[2]
+        yaw = Math.atan2(-dz, dx) - offset
+        pitch = Math.atan2(point.y + 1.02 - camY, Math.hypot(dx, dz))
+        syncGameCamera()
+        dirty = true
+      },
       jump: view => applyMode('game', view),
       scene: (point, distance) => { applyMode('scene'); framePoint(point, distance) },
     })
@@ -1622,7 +1630,11 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
       if (pressed.size) {
         yaw += dt * 1.85 * (Number(pressed.has('ArrowLeft')) - Number(pressed.has('ArrowRight')))
         pitch = clamp(pitch + dt * 1.2 * (Number(pressed.has('ArrowUp')) - Number(pressed.has('ArrowDown'))), -1.36, 1.36)
-        if (!auto?.cabin) advance(dt * (pressed.has('ShiftLeft') || pressed.has('ShiftRight') ? 6.5 : 3.2), pressed)
+        if (!auto?.cabin) {
+          const fast = pressed.has('ShiftLeft') || pressed.has('ShiftRight')
+          const pace = district?.together ? (fast ? 3.2 : 1.68) : (fast ? 6.5 : 3.2)
+          advance(dt * pace, pressed)
+        }
         dirty = true
       }
       if (Math.abs(feet[1] + eye - camY) > .001) {

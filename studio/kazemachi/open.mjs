@@ -15,12 +15,14 @@ if (!entry) {
 }
 const courtyard = town.catalog().find(row => row.path === id)?.value?.playerHome
 const arrival = courtyard?.entry ?? 'windroad'
+const together = !!entry.modelRevision && !process.argv.includes('--solo')
 const base = '127.0.0.1'
 const address = port => 'http://' + base + ':' + port
 
 function ready(port) {
-  const url = address(port) + '/?walk=1#' + id + '@' + arrival
+  const url = address(port) + (together ? '/?walk=1&companion=1#' : '/?walk=1#') + id + '@' + arrival
   console.log('風待町   ' + url)
+  if (together) console.log('按 Q 回头打招呼，点「同行中」切换为独自散步。')
   console.log('按 N 看街坊视角，M 选住址，V 乘车，F 登船，T 换天色，O 开环境声，Y 看花火，J 看集章册，K 进电影院。')
   try {
     town.cityFile('atlas.json')
@@ -44,12 +46,12 @@ function launch(port) {
     }
     try {
       const r = await fetch(address(port) + '/assets', { signal: AbortSignal.timeout(1500), redirect: 'error' })
-      if (r.ok && (await r.json()).some(it => it.id === id && it.revision === entry.revision)) {
+      if (r.ok && (await r.json()).some(it => it.id === id && it.revision === entry.revision && (!together || it.modelRevision === entry.modelRevision))) {
         ready(port)
         return
       }
     } catch { /* The port is being used by another service. */ }
-    launch(0)
+    launch(port === 55026 ? 55276 : 0)
   })
   server.listen(port, base, () => {
     ready(server.address().port)

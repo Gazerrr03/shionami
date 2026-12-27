@@ -269,7 +269,13 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
     const walkMaps = rows.filter(r => r.kind === 'walk' && !r.error)
     for (const m of walkMaps) {
       if (m.path === cityPath) {
+        const project = rows.find(r => r.kind === 'project')?.value
+        const resident = project?.residents?.[project.activeResident]?.mate
+        const mate = rows.find(r => r.kind === 'mate' && r.value?.id === resident)
+        const avatar = mate?.value?.avatar?.adapter === 'deepseek' &&
+          rows.find(r => r.kind === 'model' && r.owner === mate.path && !r.error)
         items.push({ id: m.path, category: 'map', title: m.title, city: m.value.city,
+          modelRevision: avatar?.revision,
           subtitle: m.value.subtitle, revision: m.revision, writable: false, layers: m.value.layers })
         continue
       }

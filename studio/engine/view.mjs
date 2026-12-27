@@ -1044,7 +1044,7 @@ async function openAsset(assetId, startParam = null) {
   try {
     if (asset.category === 'map') {
       const file = catalog.find(f => f.path === asset.id)
-      const model = catalog.find(f => f.kind === 'model' && f.owner === asset.id)
+      const model = catalog.find(f => f.kind === 'model' && (asset.city ? f.revision === asset.modelRevision : f.owner === asset.id))
       const loading = el(vpHost, 'div', '正在装入三维空间…', 'mediaStage')
       const { createMapViewport } = await import('/viewport.mjs')
       if (signal.aborted) return

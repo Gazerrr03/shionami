@@ -11,6 +11,10 @@ const angle = (r: number) => Math.atan2(Math.sin(r), Math.cos(r))
 
 // One trip is tied to the point where the player called. No perpetual following.
 export class Gait {
+  // Another walkable scene can own collision and deliver the displacement
+  // actually covered this frame. Keep the shared leg IK and gait clock.
+  travel?: (dt: number, viewer: Spot) => { distance: number, rise: number, turning: boolean }
+  private travelling = false
   private path: Spot[] = []
   private speed = 0
   private phase = 0
@@ -31,7 +35,7 @@ export class Gait {
     this.legSize = [rig.lengths('R'), rig.lengths('L')]
   }
   get moving() {
-    return this.path.length > 0 && !this.stroll?.paused
+    return this.travel ? this.travelling : this.path.length > 0 && !this.stroll?.paused
   }
   get onSteps() {
     return !!this.treads
@@ -91,7 +95,13 @@ export class Gait {
     const pos = this.root.position,
       waypoint = pause || this.settle > 0 ? undefined : this.path[0]
     let uphill = 0
-    if (waypoint) {
+    if (this.travel) {
+      const { distance, rise, turning } = this.travel(dt, viewer)
+      this.travelling = turning || distance > 0.0001
+      this.speed = dt > 0 ? distance / dt : 0
+      uphill = distance > .001 ? clamp(rise / distance, -.75, .75) : 0
+      this.phase = (this.phase + distance / 1.039) % 1
+    } else if (waypoint) {
       const dx = waypoint[0] - pos.x,
         dz = waypoint[2] - pos.z
       const gap = Math.hypot(dx, dz)
@@ -131,7 +141,7 @@ export class Gait {
     } else this.speed = 0
     this.weight = damp(this.weight, Math.min((this.speed * 1.64) / pace, 1), 12, dt)
     this.slope = damp(this.slope, uphill, 7, dt)
-    this.treads = this.onRoute || this.moving ? descent(pos, this.settle) : undefined
+    this.treads = !this.travel && (this.onRoute || this.moving) ? descent(pos, this.settle) : undefined
     if (this.treads) {
       const target = this.treads.phase
       const distance = angle(tau * (target - this.phase)) / tau
