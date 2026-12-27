@@ -10,7 +10,7 @@
 
 ## 第一次打开
 
-在这台 Mac 上双击 [启动潮间.command](./启动潮间.command)，保持终端窗口打开。也可在此目录执行 `./启动潮间.command`。打开 [本机小屋](http://127.0.0.1:5173/)，建议用 Chrome。停止时在启动窗口按 Control + C。关掉网页不会关闭 Mac 服务。
+在这台 Mac 上双击 [启动潮间.command](./启动潮间.command)，保持终端窗口打开。已安装完整本机地图时会打开 [風待町](http://127.0.0.1:5173/?town=1)，其余情况进入 [海边小屋](http://127.0.0.1:5173/)。想直接回家可执行 `./启动潮间.command --home`。建议用 Chrome。停止时在启动窗口按 Control + C。关掉网页不会关闭 Mac 服务。
 
 在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖、语音模型和本地对话程序。要在本机生成回答，可用 `npm run models:small` 安装 2B 对话模型后重启，或按[本机模型清单](#本机模型清单)放好已有的 4B 权重。
 
@@ -18,7 +18,16 @@
 
 想了解开发机上各模型占用的磁盘和内存，可查看[本机模型清单](#本机模型清单)。
 
-### 三分钟试一遍
+### 在風待町游玩
+
+同一台 Mac 上，两个场景共用角色、对话、语音和收藏。城镇从橘の屋敷的缘侧开始，点腕表下方的「回小屋」切换场景。小屋右上角有「風待町」。切换时会停止当前语音，开麦需要自己操作。
+
+- 在桌面按 WASD 走动，拖动环顾，按 Enter 输入、B 开关麦克风、Q 和她打招呼、T 切时段。按 Tab 或点左上角腕表打开控制台。地点旁的箭头展开交通和视点等操作。按 M 看全町地图，按 P 隐藏或恢复界面。
+- 在 Quest 先完成配对，点 VR。左摇杆走路，右摇杆左右转身。按 X 唤出腕表，用另一侧手柄瞄准后按扳机。手部追踪下可抬腕后用另一只手捏合唤出面板，伸指轻触选项。A 开关麦克风，B 返回或打断。
+- 腕表的地图会按当前位置列出附近去处，标记后跟着街上的橘色路标走。收藏页可翻看最近对话，照片由当前浏览器下载。照片不含腕表或字幕。
+- 地图和成片单独安装。制作工作区首次建城见 [風待町说明](studio/kazemachi/README.md)。在地图生成或更换后重启服务。已有地图时，用 `npm run build && node tests/browser/town-player.mjs` 在隔离存档中检查独立入口、双眼投影、手柄、对话和照片。
+
+### 在小屋试一遍
 
 先在右上角 **控制与设置 → 伴侣名字** 输入你想叫她的名字，点 **保存**。默认叫 `mate`，也能改回「deepseek」。名字和这份小屋存档一起保存在 Mac，手机和 Quest 会同步。Quest 请在进入沉浸模式前用浏览器改名。下面的菜单文字以默认名字为例。
 
@@ -146,14 +155,14 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 场景 | `assets/scenes/<场景 ID>/` | [scene.json](assets/scenes/seaside-home/scene.json) 维护住宅模型和贴图引用、站位、地点描述及交互节点 |
 | 伙伴智能与 Pi 调度 | `agent/` | [Agent Harness](docs/architecture/agent.md) 通过 [统一入口](agent/index.mjs) 供宿主使用。角色事实、场景能力、模型连接与存档由宿主提供，智能模块不导入游戏和服务代码 |
 | Agent 运行策略 | `config/agent-runtime/` | [companion.json](config/agent-runtime/companion.json) 定义可用工具和记忆上限。个人设置可以缩小权限范围 |
-| 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。桌面和腕表共用的菜单定义放在 `src/app/menu.ts` |
+| 游戏与界面 | `src/app/`、`src/game/`、`src/world/`、`src/ui/` | 分别维护应用流程和菜单、玩法与角色行为、三维场景、VR 组件。小屋菜单定义放在 `src/app/menu.ts`。独立城镇入口在 `src/town/`，键鼠和腕表共用 `src/town/menu.mjs`，地图由 `server/town-assets.mjs` 只读提供 |
 | 本机服务与工具页面 | `server/`、`mate-console/`、`studio/ui/` | 服务负责对话、声音与存档。控制台提供本机编辑入口。VR 界面预览由 `studio/ui/` 制作 |
 | 其他客户端 | `pet/`、`mobile/`（仅源码工作区） | 桌宠和手机原型各自提供启动、测试与交付说明。复用同一角色和绑定，禁止从另一个客户端的私有目录取依赖。桌宠通过本机代理接入小屋的对话服务，共用最近对话记录 |
 | 客户端共享模块 | `shared/` | 游戏与各轻量端共用同一份正式 GLB 绑定契约，体验层各自拥有动作和交互策略。[`shared/character-rig.js`](shared/character-rig.js) 是无体验依赖的绑定核心：接收已解析 GLTF，统一解析 `Face`、描线节点（兼容 `Head | Line`/`Head_|_Line`）、111 根骨骼的唯一命名契约和 `idle/dance/kick/run` 动画片段索引，并提供 Face/描线绑定入口。[`shared/presentation-rig.js`](shared/presentation-rig.js) 的 `PresentationRig` 是手机原型、控制台动作预览和桌宠共用的轻量呈现核心：Mixer 片段播放、表情/口型、基础眨眼/视线、呼吸与次级弹簧、可选裙摆解算和预览重置。[`shared/rig.js`](shared/rig.js) 的 `PetRig` 只在其上保留桌宠专属的触摸热区与分类、拖拽拎起、落地回弹和触摸偏移；手机竖屏构图/视线意图在 `mobile/stage.js`，控制台试演/擦洗在 `mate-console/motion-stage.mjs`，游戏的坐姿/姿态 IK/行走互动/昼夜材质/热替换协调仍在 `src/game/deepseek.ts` 与 `body.ts`。不使用 `isVR`/`isPet` 端开关。控制台和服务端从 `shared/motions.js` 读取动作库规则。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；各端从这里 import，不互相引用私有目录 |
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
 | 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |
-| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`。只读工程浏览器与本机 Agent 工具在 `studio/engine/`。風待町的建城规则、构件、天空与环境声在 `studio/kazemachi/`，本机地图、Blender 导出和渲染底片在 `.work/kaze/`。重复操作写成脚本，可复用的制作判断整理成 Skill |
+| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`。只读工程浏览器与本机 Agent 工具在 `studio/engine/`。其中 `city*.mjs`、`city.css`、`walk.mjs`、`terrain.mjs` 同时供玩家端和制作预览调用，玩家包仅带这些共享运行代码。風待町的建城规则、构件、天空与环境声在 `studio/kazemachi/`，本机地图、Blender 导出和渲染底片在 `.work/kaze/`。重复操作写成脚本，可复用的制作判断整理成 Skill |
 | 浏览器运行资产 | `public/` | 角色 GLB 由构建工具按角色清单单独导出。这里放可公开的场景模型、贴图、音频、界面配置和许可。浏览器可直接访问这里的文件。同一成品只存一份，各清单引用其公开路径 |
 | 测试与文档 | `tests/`、`docs/` | 可重复的测试与测试样本放在 `tests/`。设计决策、操作说明和可分享的研究记录放在 `docs/` |
 | 展示与验收 | `output/` | 导览、`output/showcase/` 成片和选定的 `output/qa/` 证据逐项审核后提交。其余截图、录音、日志和 ZIP 留在本机 |
@@ -232,7 +241,7 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 | 试用桌面宠物（仅源码工作区） | 在源码目录双击 [启动桌宠.command](./启动桌宠.command)，说明见 [桌宠](pet/README.md) · [Live2D 对照](pet/docs/live2d.md)。不进交付包 |
 | 试用手机端界面（仅源码工作区） | 双击 [启动手机界面.command](./启动手机界面.command)，说明见 [手机端界面](mobile/README.md)。不进交付包 |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
-| 漫游与扩建風待町 | [滨海小城制作说明](studio/kazemachi/README.md) · 制作端地图。运行 `node studio/kazemachi/open.mjs --open` 与当前角色从主角家「橘の屋敷」的缘侧出发。按 Enter 打字，B 开关麦克风，Q 转向她打招呼。「回忆」与小屋共用对话和收藏，点击「同行中」可独自散步。按 M 选择住户和步行图册，V 乘车，F 登船，K 进影院。扩建可用 Blender 曲线街道与组件库 |
+| 漫游与扩建風待町 | [滨海小城制作说明](studio/kazemachi/README.md) · 日常游玩请双击根目录的「启动潮间」。制作端预览可运行 `node studio/kazemachi/open.mjs --open` 与当前角色从主角家「橘の屋敷」的缘侧出发。按 Enter 打字，B 开关麦克风，Q 转向她打招呼。「回忆」与小屋共用对话和收藏，点击「同行中」可独自散步。按 M 选择住户和步行图册，V 乘车，F 登船，K 进影院。扩建可用 Blender 曲线街道与组件库 |
 | 编辑住宅 | [神乐坂住宅](studio/quest3/home/Kagurazaka.blend) · [制作脚本](studio/quest3/home/) |
 
 在新的 Apple Silicon Mac 上，可从项目根目录执行下列命令，使用本机 2B 模型进行对话。已有 4B 权重或使用外部对话服务时，把第二行换成 `npm run models`。运行应用不需要安装 Blender。

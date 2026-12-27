@@ -17,6 +17,12 @@ async function boot() {
   loadIcons()
   const ui = new Hud()
   const info = await connect()
+  void request('health').then(response => {
+    if (response.headers.get('X-Shionami-Map') !== 'kazemachi') return
+    const town = el('town')
+    town.hidden = false
+    town.onclick = () => location.assign('/?town=1')
+  }).catch(() => {})
   const world = await stage(el<HTMLCanvasElement>('view'), info.selection, info.avatarRevision)
   const { actor, camera, renderer, scene, chime } = world
   const body = new Body(actor)

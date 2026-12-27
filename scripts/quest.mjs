@@ -48,7 +48,7 @@ export function forward(run = adb, log = console.log, purpose = 'play') {
   // The isolated graphics check has its own port, never the owner API.
   const port = purpose === 'check' ? 5175 : 5174
   const socket = 'tcp:' + port
-  const page = 'http://localhost:' + port + '/'
+  const page = 'http://localhost:' + port + (purpose === 'town' ? '/?town=1' : '/')
   let target
   try {
     const serial = run('-d', 'get-serialno')
@@ -104,7 +104,7 @@ async function owner(action) {
     signal: AbortSignal.timeout(3500),
   })
   if (!response.ok) throw Error('本机设备连接不可用，请检查 5173 和 5174 端口。')
-  return response.json()
+  return { ...await response.json(), town: response.headers.get('X-Shionami-Map') === 'kazemachi' }
 }
 
 async function main() {
@@ -144,12 +144,12 @@ async function main() {
     if (stopping) return
     const current = await owner()
     if (current.code !== state.code) return
-    undo = forward()
+    undo = forward(adb, console.log, current.town ? 'town' : 'play')
     if (!undo)
       console.log(
         'Mac Chrome 打开 chrome://inspect/#devices，设置 Port forwarding，设备端填 5174，目标填 localhost:5174。手动转发用完请自行移除。',
       )
-    console.log('头显浏览器地址  ' + address + '/\n本次配对码  ' + state.code)
+    console.log('头显浏览器地址  ' + address + (current.town ? '/?town=1' : '/') + '\n本次配对码  ' + state.code)
     console.log('保持这个窗口打开，用完在这里按 Control + C。')
     if (!ownCode) console.log('沿用已开启的 USB 配对，用完请在 Mac 页面关闭它。')
     let watching = true

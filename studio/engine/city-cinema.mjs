@@ -164,7 +164,7 @@ function intermission() {
 
 // Film and ambient mix never compete. Open the local print only on a deliberate
 // click. The same media clock can be viewed on the physical screen or enlarged.
-export function cinema({ st, signal, seats, world, keys, tools, el, button, sit, invalidate }) {
+export function cinema({ assets = '/kazemachi/', st, signal, seats, world, keys, tools, el, button, sit, invalidate }) {
   const { house, premiere } = seats
   const { scene, overlayLayer: host, canvas } = st
   const prompt = button(host, 'E　坐一会儿', '坐下，按 E 回到刚才的位置', () => sit(candidate), 'townSit')
@@ -231,7 +231,7 @@ export function cinema({ st, signal, seats, world, keys, tools, el, button, sit,
     if (ready || loading) return
     loading = true
     try {
-      const response = await fetch('/kazemachi/now.json', { signal })
+      const response = await fetch(assets + 'now.json', { signal })
       ready = response.ok && (await response.json()).showing
       if (mounted && seats.current?.cinema) label()
     } catch { /* Seats remain usable away from the editing workspace. */ }
@@ -261,7 +261,7 @@ export function cinema({ st, signal, seats, world, keys, tools, el, button, sit,
   }
   function install() {
     if (movie || !frame) return
-    video.src = '/kazemachi/Kazemachi.mp4'
+    video.src = assets + 'Kazemachi.mp4'
     video.preload = 'auto'
     movie = new T.VideoTexture(video)
     movie.colorSpace = T.SRGBColorSpace

@@ -1,0 +1,59 @@
+.townPlayer,.playerLayer,.streetView,.townPlayer .cityLoading {
+  position: fixed; inset: 0; width: 100%; height: 100dvh;
+}
+.streetView { touch-action: none; cursor: grab; outline: none; }
+.streetView:active { cursor: grabbing }
+/* Some XR runtimes put the canvas back after the controls on session end. */
+.playerLayer { z-index: 2; pointer-events: none; font-size: 14px }
+.playerLayer :is(header,footer,nav) { position: static; inset: auto; padding: 0; flex-direction: row; }
+.playerLayer button { min-height: 0; min-width: 0; }
+.playerLayer .townTrip { top: 74px }
+.playerLayer .townTools { top: 72px; bottom: auto; left: var(--edge); max-width: calc(100% - var(--edge)*2); z-index: 5; flex-wrap: wrap; padding: 6px; }
+.playerLayer .townTools :is(button,select) { height: 34px }
+.playerLayer .townDirectory { bottom: 20px; max-height: calc(100% - 98px) }
+.playerLayer .townChat { bottom: var(--base) }
+.townDock, .townWatch {
+  --chalk: #f4f9fc; --foam: #97e7d9;
+  pointer-events: auto; color: var(--chalk);
+  background: linear-gradient(143deg,#183745d9,#132736e8);
+  border: 1px solid #e5fcff40; box-shadow: inset 0 1px #ffffff18,0 9px 32px #09223530;
+  backdrop-filter: blur(22px) saturate(125%); font: 500 14px/1.45 system-ui,"PingFang SC",sans-serif;
+}
+.townDock {
+  position: absolute; top: max(18px, env(safe-area-inset-top)); left: var(--edge);
+  display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 25px;
+}
+.townDock button { height: 38px; padding: 0 10px; max-width: min(55vw,370px) }
+.townDock button span,.watchFoot span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.townDock button:first-child svg, .townWatch button[aria-pressed=true] { color: var(--foam) }
+.townDock button:last-child { width: 36px; padding: 0; background: #ffffff12; }
+.townDock [aria-expanded=true] svg { transform: rotate(90deg) }
+.townWatch {
+  inset: 0; margin: auto; padding: 18px 22px 19px; width: min(calc(100% - 28px),450px);
+  border-radius: 32px; max-height: 90dvh; overscroll-behavior: contain;
+}
+.townWatch::backdrop { background: #02192745; backdrop-filter: blur(3px) }
+.watchHead, .watchFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.watchHead button { width: 38px; height: 38px; background: #ffffff0f; flex: none }
+.watchHead button:disabled { opacity: .38; cursor: default }
+.watchHead strong { font-size: 20px; font-weight: 580; font-variant-numeric: tabular-nums; white-space: pre }
+.watchDetail { margin: 6px 0 18px; font-size: 14px; color: #c1dddF; text-align: center; white-space: pre-line }
+.watchDetail.record { text-align: left; line-height: 1.8; overflow-wrap: anywhere; max-height: 35vh; overflow: auto }
+.watchGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px }
+.watchGrid.watchHome, .watchMap:not([hidden]) + .watchGrid { grid-template-columns: repeat(3,minmax(0,1fr)) }
+.watchGrid button { padding: 16px 4px; background: #ecfdff0e; border-radius: 19px; border: 1px solid #fff1 }
+.watchHome button { flex-direction: column; gap: 10px; padding: 19px 0 15px }
+.watchHome svg { width: 27px; height: 27px; color: #aadeff }
+.watchHome button:nth-child(3n + 2) svg { color: var(--foam) }
+.watchHome button:nth-child(3n) svg { color: #ffdbad }
+.townWatch button:enabled:hover, .townWatch button:focus-visible { background: #b4eefa27 }
+.watchMap { width: 100%; border-radius: 18px; margin-bottom: 9px }
+.watchFoot { margin-top: 16px; font-size: 12px; color: #bdd1d8 }
+.watchFoot span { display: flex; align-items: center; gap: 8px }
+.watchFoot a { color: var(--foam); text-decoration: none; flex: none; padding: 3px }
+.watchFoot a:hover { text-decoration: underline }
+@media (max-width: 540px) {
+  .townWatch { padding-inline: 14px }
+  .watchHead strong { font-size: 16px }
+  .watchFoot { font-size: 11px }
+}

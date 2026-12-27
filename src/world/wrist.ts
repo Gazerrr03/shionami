@@ -88,7 +88,9 @@ export function wear(menu: WatchMenu) {
     horizontal.crossVectors(direction, yUp)
     const delta = corner.subVectors(dial.position, anchor)
     const dist = following ? MathUtils.clamp(delta.dot(direction) + 0.13, 0.54, 0.66) : 0.64
-    const side = following ? MathUtils.clamp(sign * delta.dot(horizontal), 0.108, 0.19) : 0.155
+    // Pull the large console inwards so its outer column clears the dial in both eyes.
+    const wide = panel.scale.y > .19
+    const side = wide ? .079 : following ? MathUtils.clamp(sign * delta.dot(horizontal), 0.108, 0.19) : 0.155
     const below = following ? MathUtils.clamp(-delta.y - 0.095, 0.17, 0.315) : 0.212
     target
       .copy(anchor)

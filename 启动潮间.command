@@ -11,10 +11,17 @@ url="http://127.0.0.1:$PORT/"
 shionami_ready() {
   [[ "$(/usr/bin/curl --noproxy '*' --max-time 2 -fs -H 'X-Mate: 1' "${url}api/health")" == shionami ]]
 }
+player_url() {
+  if [[ "$1" != --home ]] && /usr/bin/curl --noproxy '*' --max-time 2 -fsI -H 'X-Mate: 1' "${url}api/health" | /usr/bin/grep -qi '^X-Shionami-Map: kazemachi'; then
+    echo "${url}?town=1"
+  else
+    echo "$url"
+  fi
+}
 if shionami_ready; then
   if [[ "$1" == --quest ]]; then exec node scripts/quest.mjs; fi
-  echo "潮间已经打开  $url"
-  if [[ "$1" != --no-open ]]; then /usr/bin/open "$url"; fi
+  echo "潮间已经打开  $(player_url "$1")"
+  if [[ "$1" != --no-open ]]; then /usr/bin/open "$(player_url "$1")"; fi
   exit 0
 fi
 if ! command -v npm >/dev/null || ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);process.exit(major>22||major===22&&minor>=19?0:1)' ; then
@@ -36,8 +43,8 @@ fi
 if ! node --env-file-if-exists=.env scripts/check-voice.mjs; then
   echo '中文参考声缺失或参数有误。请运行 npm run voice:status 查看当前角色的语音依赖。中文暂用字幕。'
 fi
-if [[ ! -r dist/index.html || -n "$(find src public assets/scenes assets/mates index.html vite.config.mjs package-lock.json -newer dist/index.html -print -quit)" ]]; then
-  echo '正在准备小屋…'
+if [[ ! -r dist/index.html || -n "$(find src shared studio/engine public assets/scenes assets/mates index.html vite.config.mjs package-lock.json -newer dist/index.html -print -quit)" ]]; then
+  echo '正在准备潮间…'
   npm run build
 fi
 if [[ "$1" == --quest ]]; then
@@ -46,7 +53,7 @@ fi
 if [[ "$1" != --no-open ]]; then
   (
     for attempt in {1..60}; do
-      if shionami_ready; then /usr/bin/open "$url"; exit 0; fi
+      if shionami_ready; then /usr/bin/open "$(player_url "$1")"; exit 0; fi
       /bin/sleep .25
     done
     echo '没有自动打开页面。请查看上方启动情况。'

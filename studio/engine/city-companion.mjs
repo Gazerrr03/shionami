@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { lightAvatar } from './city-avatar.mjs'
 import { cityChat } from './city-chat.mjs'
 import { Body } from '../../src/game/body.ts'
 import { DeepSeek } from '../../src/game/deepseek.ts'
@@ -7,7 +8,7 @@ import { meetingSpot, walkingPartner } from './city-trail.mjs'
 // Load only on invitation. The town, its routes and the other maps are still
 // usable without a published avatar. All character resources belong to the
 // viewport and are disposed along with the stage on abort.
-export function cityCompanion(st, walk, source, signal, face, evening, invalidate, environment) {
+export function cityCompanion(st, walk, source, signal, face, uniforms, invalidate, environment) {
   const { scene, camera, canvas } = st
   let chatting, chat, actor, body, toggle, greet, last, loading, enabled = false
   let position, invited = false, retry
@@ -26,6 +27,7 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
     disconnect()
     position = last = retry = undefined
     if (actor) actor.visible = false
+    uniforms.soles.value.forEach(p => p.y = -1000)
     if (body) body.gait.travel = undefined
     delete canvas.dataset.partner
   }
@@ -43,7 +45,8 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
       try {
         gltf = await source.load()
         signal.throwIfAborted()
-        const model = new DeepSeek(gltf, evening)
+        const model = new DeepSeek(gltf, { value: 0 })
+        lightAvatar(model, uniforms)
         body = new Body(model)
         actor = model
         actor.visible = false
@@ -72,11 +75,11 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
     canvas.focus()
   }
   function mount(button, tools, options) {
-    chatting = options.get('chat') === '1'
+    chatting = st.player ? options.get('chat') !== '0' : options.get('chat') === '1'
     toggle = button(tools, '同行', '邀请当前住户同行，再点一次独自散步', invite, 'townPartner')
     greet = button(tools, '招手 Q', '转向她，和她打招呼', wave, 'townWave')
     status('同行')
-    if (options.get('companion') === '1') invite()
+    if (st.player ? options.get('companion') !== '0' : options.get('companion') === '1') invite()
   }
   function update(dt, feet, active) {
     if (!enabled || !actor) return
@@ -107,10 +110,14 @@ export function cityCompanion(st, walk, source, signal, face, evening, invalidat
     actor.position.toArray(position)
     const d = Math.hypot(feet[0]-position[0], feet[2]-position[2])
     actor.visible = d > .46
+    const soles = uniforms.soles.value
+    body.position('ShoeL', soles[0])
+    body.position('ShoeR', soles[1])
+    if (!actor.visible) soles[0].y = soles[1].y = -1000
     const label = d > 4 ? '等她一下' : '同行中'
     if (toggle.textContent !== label) status(label)
     if (body.gait.moving || !canvas.dataset.partner) canvas.dataset.partner = position.map(v => v.toFixed(3)).join(',')
     return position
   }
-  return { mount, wave, update, get walking() { return enabled && !!position } }
+  return { mount, wave, update, invite, get chat() { return chat }, get enabled() { return enabled }, get walking() { return enabled && !!position } }
 }

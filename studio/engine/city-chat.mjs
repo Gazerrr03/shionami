@@ -74,6 +74,10 @@ export function cityChat(st, body, revision, environment) {
     fold.textContent = panel.classList.contains('folded') ? '聊天 ↵' : '收起'
     canvas.focus()
   })
+  if (st.player) {
+    panel.classList.add('folded')
+    fold.textContent = '聊天 ↵'
+  }
   subtitle.hidden = notice.hidden = pinned.hidden = retry.hidden = stop.hidden = save.hidden = true
   function toast(message) {
     notice.textContent = message
@@ -286,6 +290,12 @@ export function cityChat(st, body, revision, environment) {
   }, { signal })
   window.addEventListener('pagehide', reset, { signal })
   return {
+    get conversation() { return chat },
+    get subtitle() { return !notice.hidden ? { text: notice.textContent, who: '', name: '' } :
+      { text: subtitle.hidden ? '' : words.textContent, who: speaker.textContent === '我' ? 'player' : 'mate', name: name() } },
+    focus, listen, star,
+    toggleAudio() { if (!audio.disabled) audio.click() },
+    log() { log.hidden = false; history() },
     wave() { if (chat) void chat.interact('wave'); else body.react('wave') },
     frame(feet) {
       if (here && Math.hypot(feet[0]-here[0], feet[2]-here[2]) > .001) lastStep = performance.now()

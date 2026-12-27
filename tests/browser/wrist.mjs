@@ -35,6 +35,9 @@ try {
   await p.goto(server.local)
   await p.click('#vr')
   await p.waitForFunction(() => window.framesRendered > 18)
+  // The opening greeting now uses the default-on subtitle. Check the clean
+  // state once the greeting has expired, independently of frame rate.
+  await p.waitForFunction(() => !watch().caption)
   const room = await state()
   console.log('start', room)
   assert.equal(room.eyes, 2)
@@ -60,8 +63,17 @@ try {
   await p.evaluate(() => device.quaternion.set(0, 0, 0, 1))
   assert.deepEqual(
     opened.items.map((x) => x.value),
-    ['潮间', '地点', '一起做', '设置'],
+    ['潮间', '地点', '一起做', '对话', '收藏', '拍照', '设置'],
   )
+  await select('收藏')
+  await select('只看收藏')
+  assert.ok((await state()).items.some(o => o.value === '最近对话'))
+  await tap('b')
+  await select('拍照')
+  const file = p.waitForEvent('download')
+  await select('保存照片')
+  assert.match((await file).suggestedFilename(), /\.jpg$/)
+  await tap('x')
   await aim('一起做')
   await snap('focus')
   await tap('trigger')

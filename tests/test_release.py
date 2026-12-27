@@ -61,9 +61,12 @@ class Delivery(unittest.TestCase):
     def test_city_kit_isolated_from_personal_audio_and_intermediates(self):
         city = "studio/kazemachi/"
         artwork = {city + "art/" + s for s in ("sora.png", "yoizora.png", "umioto.wav", "umioto.json")}
-        workshop = {city + "prepare.py", city + "打开风待町.command", city + "relief.cpp", "studio/engine/city.mjs"}
+        workshop = {city + "prepare.py", city + "打开风待町.command", city + "relief.cpp", "studio/engine/viewport.mjs",
+                    "studio/engine/city-draft.mjs"}
         local = {".work/kaze/engine/map.json", ".work/kaze/sound/leaves.wav", ".work/kaze/sound/leaves.dat",
                  ".work/kaze/release/Kazemachi.blend", city + "art/try.wav", city + "art/reference.png"}
+        runtime = {"studio/engine/city.mjs", "studio/engine/city-ui.mjs", "studio/engine/city.css"}
+        self.assertEqual(source_files("player", runtime | workshop) & (runtime | workshop), runtime)
         candidate = artwork | workshop | local
         self.assertEqual(source_files("studio", candidate) & candidate, artwork | workshop)
         for target in ("player", "showcase"):

@@ -45,6 +45,16 @@ output/showcase/Stereo.mp4 output/showcase/Call.mp4 output/showcase/Recital.mp4 
 # generated previews, hidden folders, weights or arbitrary files from public/.
 CODE = {".mjs", ".ts", ".css", ".glsl", ".vert", ".frag", ".py", ".html", ".sh", ".md", ".cmd"}
 APP = ("src/", "agent/", "server/", "mate-console/", "studio/ui/", "windows/", "docs/architecture/")
+# Explicit city runtime only. The generator, editor, experiments and every local
+# .kz / .blend file stay outside the player source distribution.
+TOWN_RUNTIME = {"studio/engine/" + name for name in (
+    "city.mjs", "city.css", "terrain.mjs", "walk.mjs",
+    *("city-" + part + ".mjs" for part in """
+    album art avatar awareness beacon bus chat cinema companion days elevator greetings hanabi
+    keepsakes lens letters life lights mirrors motion path piano ride routes sound springs
+    trail ui visits wake walk
+    """.split())
+)}
 TOOLS = ("scripts/", "tests/", "studio/", "docs/", ".agents/skills/character-workshop/")
 
 
@@ -114,6 +124,9 @@ def source_files(target, tracked, root=ROOT):
             continue
         if any(part.startswith(".") for part in path.parts if part != ".agents"):
             continue
+        # The playable town and the editor share the same render, walk and interaction code.
+        if name in TOWN_RUNTIME:
+            paths.add(name)
         if name.startswith(APP) and (path.suffix in CODE | {".svg"} or name.startswith("src/") and path.suffix == ".json"):
             paths.add(name)
         if target == "studio" and name.startswith(TOOLS) and path.suffix in CODE | {".json", ".jsonl", ".yaml"}:

@@ -9,6 +9,7 @@ function headset({
   occupied = false,
   different = false,
   check = false,
+  town = false,
 } = {}) {
   const commands = [],
     notes = []
@@ -28,10 +29,14 @@ function headset({
     }
     return ''
   }
-  const undo = forward(run, (line) => notes.push(line), check ? 'check' : 'play')
+  const undo = forward(run, (line) => notes.push(line), check ? 'check' : town ? 'town' : 'play')
   undo?.()
   return { commands: commands.join('\n'), notes: notes.join('\n') }
 }
+
+test('the paired USB player can go directly into the installed town', () => {
+  assert.match(headset({ town: true }).commands, /android.intent.action.VIEW -d http:\/\/localhost:5174\/\?town=1\n/)
+})
 
 test('the Mac helper forwards only the paired port and opens a URL without a pairing code', () => {
   const { commands, notes } = headset()

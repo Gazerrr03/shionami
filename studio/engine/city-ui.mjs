@@ -256,7 +256,7 @@ export function cityUI(st, city, signal, ctl) {
   const tour = boat && button(marine, '逛分校', '从岛上码头走进海洋教室', () => excursion(0))
   const trail = boat?.hike.length ? button(marine, '走灯塔线', '从码头或附近的路标继续环岛步行',
     () => excursion(boat.resume(position), true)) : null
-  const screen = cinema({ st, signal, seats, world, keys: ctl.keys, tools, el, button, sit, invalidate: ctl.invalidate })
+  const screen = cinema({ assets: city.assets, st, signal, seats, world, keys: ctl.keys, tools, el, button, sit, invalidate: ctl.invalidate })
   const sun = button(tools, skies[weather][0], 'T　切换时间', changeSky)
   ctl.weather(weather)
   const viewing = ctl.festival && button(tools, '花火', 'Y　在海湾上空放花火。选白砂海岸的观海席看全景。', lightShow)
@@ -488,7 +488,7 @@ export function cityUI(st, city, signal, ctl) {
     atlas.href = '/kazemachi/atlas.html#home=' + encodeURIComponent(h.id)
     if (!requested) {
       requested = true
-      fetch('/kazemachi/now.json', { signal }).then(r => r.ok && r.json()).then(info => {
+      fetch(city.assets + 'now.json', { signal }).then(r => r.ok && r.json()).then(info => {
         atlas.hidden = !info?.atlas
       }).catch(() => { requested = false })
     }
@@ -749,6 +749,7 @@ export function cityUI(st, city, signal, ctl) {
   const dock = frameWrap.parentNode
   const theater = el(document.body, 'dialog', 'townTheater')
   function toggle() {
+    if (st.player) return
     if (theater.open) {
       dock.append(frameWrap)
       theater.close()
@@ -819,7 +820,10 @@ export function cityUI(st, city, signal, ctl) {
     if (theater.open) theater.close()
     theater.remove()
   }, { once: true })
-  if (options.has('walk')) toggle()
+  if (st.player) {
+    enter.hidden = true
+    frame.hidden = true
+  } else if (options.has('walk')) toggle()
   let premiere = options.get('seat') === 'hoshinoza'
   let sailingNow = boat && !premiere && !options.has('parcel') && options.has('ferry')
   let hikingNow = boat?.hike.length && !sailingNow && !premiere && !options.has('parcel') && options.has('hike')
@@ -831,6 +835,33 @@ export function cityUI(st, city, signal, ctl) {
   }
   let arrival = walkIn || (!premiere && (homesAlbum.find(v=>v.id===options.get('interior')) || parcelView(world, streets, walk, start)))
   return {
+    get sky() { return skies[weather][0] },
+    get destination() { return trip && (guide || erase) ? trip.label : '' },
+    get ambience() { return sound.getAttribute('aria-pressed') === 'true' },
+    toggleAmbience() { sound.click() },
+    nearby() {
+      if (!onStreet || !position) return []
+      const entry = streetEntry(walk, streets, position)
+      if (!entry) return []
+      const origin = around(entry)
+      // Keep the nearest destination of each type for a short wrist list.
+      const kinds = new Set()
+      const places = destinations(streets, origin).filter(place => {
+        if (kinds.has(place.kind) || place.seconds < 10) return false
+        kinds.add(place.kind)
+        return true
+      })
+      return places.map(place => origin.route(place.id))
+    },
+    mark(route) {
+      endTrip()
+      trip = route
+      erase = waymarks(scene, route)
+      notice.hidden = false
+      status.textContent = '沿橘色路标前往 ' + route.label
+      ctl.invalidate()
+    },
+    changeSky, show, hide, takeOver, transport, endTrip,
     update(game, feet, focus) {
       onStreet = game
       position = game ? feet : focus.toArray()

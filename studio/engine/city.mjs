@@ -222,7 +222,7 @@ function display(st, city, signal, callbacks) {
     info[2] = line.name + ' · ' + stop.name + ' 巴士站'
   }
   const locals = neighbours(world, city.streets, motion)
-  const audio = soundscape(world, city.walk, motion, camera, signal)
+  const audio = soundscape(world, city.walk, motion, camera, signal, city.assets)
   let weather = 'azur'
   const art = cityArt(st, world, textures, signal, city.walk, motion)
   lensPass(st,signal,art.material.uniforms,() => !!seats.current?.cinema)
@@ -238,7 +238,7 @@ function display(st, city, signal, callbacks) {
   const nullFeet = [0, 3000, 0]
   let paused = false, force = true, time = 0, elapsed = 0, movingDoor = false
   const partner = callbacks.companion && cityCompanion(st, city.walk, callbacks.companion, signal,
-    callbacks.face, art.material.uniforms.evening, () => { force = true }, {
+    callbacks.face, art.material.uniforms, () => { force = true }, {
       snapshot: cityAwareness(city), sky: () => skies[weather][0],
       hit: ray => pick(ray, false, Infinity),
     })
@@ -348,7 +348,7 @@ function display(st, city, signal, callbacks) {
         mesh.boundingSphere = null
       }
     }
-    if (game) {
+    if (game && !renderer.xr.isPresenting) {
       reflections?.(eye,frustum,time,force)
       pool?.(camera,frustum,time,force)
     } else {
@@ -419,20 +419,20 @@ function display(st, city, signal, callbacks) {
     if (calls !== info.calls) canvas.dataset.draws = String(calls = info.calls)
     if (triangles !== info.triangles) canvas.dataset.triangles = String(triangles = info.triangles)
   }
-  return { groups, update, pick, afterRender, follow: ui.follow, disembark: ui.disembark,
+  return { ui, partner, groups, update, pick, afterRender, follow: ui.follow, disembark: ui.disembark,
     get together() { return partner?.walking },
     get riding() { return boat?.active ? '風待丸 · ' + boat.deck : lift?.active ? '雲路' : train?.active ? '汐風電鉄' : bus?.name ?? locals.current?.home?.name
       ?? (seats.current?.cinema ? '星の座' : seats.current?.piano ? '街角钢琴' : seats.current ? '休息中' : null) } }
 }
 
-export async function loadCity(host, signal) {
+export async function loadCity(host, signal, assets = '/kazemachi/') {
   const progress = document.createElement('div')
   progress.className = 'cityLoading'
   progress.textContent = '風待町　·　正在读取街区和地形'
   host.append(progress)
   try {
     const get = async name => {
-      const r = await fetch('/kazemachi/' + name, { signal })
+      const r = await fetch(assets + name, { signal })
       if (!r.ok) throw Error('无法读取城市组件 ' + name)
       return r
     }
@@ -466,7 +466,7 @@ export async function loadCity(host, signal) {
     signal.throwIfAborted()
     progress.textContent = '風待町　·　正在连接巷道、楼梯和住户'
     const walk = cityWalk(world, navigation)
-    return { world, streets: publicPaths(world, withPlatforms(world, streets)), buffers, textures, walk,
+    return { world, assets, streets: publicPaths(world, withPlatforms(world, streets)), buffers, textures, walk,
       attach(st, callbacks) { return display(st, this, signal, callbacks) } }
   } finally {
     progress.remove()

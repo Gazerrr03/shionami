@@ -139,6 +139,7 @@ const fragmentShader = /* glsl */ `
   uniform sampler2D celebration;
   uniform vec3 sunTint, fill, horizon;
   uniform vec4 lamp[10];
+  uniform vec3 soles[2];
   uniform vec3 warm[10];
   varying vec3 worldAt;
   varying vec2 texUV;
@@ -450,6 +451,14 @@ const fragmentShader = /* glsl */ `
         lit = stain*(ambient + local + .277 + rim) + light + vec3(.15,.155,.19)*rim;
       }
     #endif
+    // Receive the two ankle contact shadows on the actual floor or stair.
+    if (n.y > .62 && d < 12.) {
+      for (int k = 0; k < 2; ++k) {
+        vec3 foot = soles[k] - worldAt;
+        float near = (1. - smoothstep(.065, .37, foot.y)) * smoothstep(-.04,.02,foot.y);
+        lit *= 1. - .39 * near * (1. - smoothstep(.001, .07, dot(foot.xz,foot.xz)));
+      }
+    }
     gl_FragColor = vec4(mix(horizon, lit, air) * houseLevel, opacity);
     #include <colorspace_fragment>
   }
@@ -476,6 +485,7 @@ export function cityArt(st, world, textures, signal, walk, motion) {
     mirrorMap: make(null), mirrorView: make(new T.Matrix4()),
     mirrorNormal: make(new T.Vector3()), mirrorCenter: make(new T.Vector4(0,0,0,0)),
     busPos: make(new T.Vector3(0, -100, 0)), busDir: make(new T.Vector3(1, 0, 0)),
+    soles: make([new T.Vector3(0,-1000,0), new T.Vector3(0,-1000,0)]),
     lamp: make(Array.from({ length: 10 }, () => new T.Vector4())),
     warm: make(Array.from({ length: 10 }, () => new T.Color())),
   }

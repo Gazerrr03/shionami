@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { surface } from './surface.ts'
-import { defaultGlass } from './glassSettings.mjs'
+import { defaultGlass, validGlass } from './glassSettings.mjs'
 import optics from './liquidGlass.glsl?raw'
 
 type Environment = {
@@ -138,3 +138,38 @@ export function liquidGlass({ renderer, scene, rig, camera, night }: Environment
 }
 
 export type LiquidGlass = ReturnType<typeof liquidGlass>
+
+export function syncWristGlass(xr: T.WebXRManager, glass: LiquidGlass) {
+  // Use the game origin on both USB and Wi-Fi. No Studio connection or
+  // scene reload is needed. A missed read keeps the last working values.
+  xr.addEventListener('sessionstart', () => {
+    const session = xr.getSession()!
+    const controller = new AbortController()
+    let timer: number, loading = false
+    async function syncGlass() {
+      if (loading || controller.signal.aborted || session.visibilityState !== 'visible') return
+      clearTimeout(timer)
+      loading = true
+      try {
+        const res = await fetch('/vr-glass.json', {
+          cache: 'no-store',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4000)]),
+        })
+        if (res.ok) {
+          const settings = await res.json()
+          if (validGlass(settings) && !controller.signal.aborted) glass.tune(settings)
+        }
+      } catch {} finally {
+        loading = false
+        if (!controller.signal.aborted) timer = window.setTimeout(syncGlass, 1500)
+      }
+    }
+    session.addEventListener('visibilitychange', syncGlass)
+    session.addEventListener('end', () => {
+      clearTimeout(timer)
+      controller.abort()
+      session.removeEventListener('visibilitychange', syncGlass)
+    }, { once: true })
+    void syncGlass()
+  })
+}

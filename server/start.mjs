@@ -1,5 +1,6 @@
 // Single-household server. Loopback by default. --lan adds paired HTTPS.
 import { createServer as http } from 'node:http'
+import { townAssets } from './town-assets.mjs'
 import { devices } from './devices.mjs'
 import { createReadStream, existsSync, statSync, mkdirSync } from 'node:fs'
 import { extname, resolve, sep } from 'node:path'
@@ -31,6 +32,7 @@ const withTown = process.argv.includes('--with-town')
 const root = withTown ? fileURLToPath(new URL('../dist', import.meta.url))
   : resolve(preview && process.argv.includes('--staged') ? '.work/dist-check' : 'dist')
 if (preview) mkdirSync('.work', { recursive: true, mode: 0o700 })
+const town = process.argv.includes('--staged') ? null : townAssets()
 const links = devices(serve, preview)
 let route
 
@@ -71,10 +73,17 @@ function serve(hosts, remote, vite, scheme = remote ? 'https' : 'http') {
         res.end('Mate 控制台未能启动，请检查本机端口设置后重试。')
       })
     }
+    // Same /api/ pairing cookie as chat. Media elements cannot attach X-Mate.
+    if (path.startsWith('/api/town/')) {
+      if (remote && !remote(req, res, path)) return
+      if (!town) return fail(404)
+      return town(req, res, path.slice('/api/town/'.length))
+    }
     if (path.startsWith('/api/')) {
       if (req.headers['x-mate'] !== '1') return fail(403)
       res.setHeader('Cache-Control', 'no-store')
       if (remote && !remote(req, res, path)) return
+      if (town && (path === '/api/health' || path === '/api/devices')) res.setHeader('X-Shionami-Map', 'kazemachi')
       if (path === '/api/devices') return links.route(req, res)
       if (path === '/api/health') {
         if (!remote && !preview) res.setHeader('X-Shionami-Town', '1')
@@ -127,6 +136,7 @@ local.listen(localPort, '127.0.0.1', async () => {
     config: preview && process.argv.includes('--graphics-only') ? null : undefined,
   })
   console.log('潮间  http://127.0.0.1:' + localPort)
+  if (town) console.log('風待町  http://127.0.0.1:' + localPort + '/?town=1')
   if (openConsole && !withTown) {
     openConsole()
       .then((url) => console.log('Mate 控制台  ' + url))

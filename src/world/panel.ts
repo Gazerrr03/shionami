@@ -1,3 +1,4 @@
+import { watchNote } from '../ui/watchNote'
 import { watchFace } from './watchFace'
 import { lensCaption } from '../ui/caption'
 import type { LiquidGlass } from '../ui/liquidGlass'
@@ -32,12 +33,15 @@ export type Commands = {
   watch: (on: boolean) => void
   toast: (s: string) => void
 }
-type Tab = 'home' | 'places' | 'together' | 'settings' | 'move' | 'music' | 'body'
+type Tab = 'home' | 'places' | 'together' | 'settings' | 'move' | 'music' | 'body' | 'talk' | 'journal' | 'photo'
 type Choice = [label: string, action: Tab | (() => void)]
 const title = {
   home: '潮间',
   places: '地点',
   together: '一起做',
+  talk: '对话',
+  journal: '收藏',
+  photo: '拍照',
   settings: '设置',
   move: '移动方式',
   music: '音乐',
@@ -66,9 +70,15 @@ export function watchMenu(
   sticks: Sticks,
   glass: LiquidGlass,
   exit: () => void,
+  photograph: () => void,
 ) {
   const view = watchFace(glass)
   const subtitle = lensCaption(glass)
+  const note = watchNote()
+  let record = 0, saved = false
+  function records() {
+    return (saved ? chat.info.saved : chat.info.recent).slice().sort((a,b) => b.at - a.at)
+  }
   const stack: Tab[] = []
   const tab = () => stack.at(-1)
   let onRight = read('right'),
@@ -116,8 +126,37 @@ export function watchMenu(
         return [
           ['地点', 'places'],
           ['一起做', 'together'],
+          ['对话', 'talk'],
+          ['收藏', 'journal'],
+          ['拍照', 'photo'],
           ['设置', 'settings'],
         ]
+      case 'talk': {
+        const list: Choice[] = []
+        if (chat.info.speech) list.push([chat.live ? '关闭麦克风' : '打开麦克风', () => void chat.mic()])
+        if (chat.info.chineseVoice) list.push([chat.muted ? '恢复朗读' : '静音', () => chat.soundOff(!chat.muted)])
+        if (chat.busy) list.push(['打断', () => chat.interrupt()])
+        list.push(['聊天记录', 'journal'])
+        return list
+      }
+      case 'journal': {
+        const turns = records()
+        const turn = turns[record]
+        const list: Choice[] = []
+        const step = (by: number) => { record = (record + by + turns.length) % turns.length }
+        if (turn) {
+          const kept = chat.info.saved.some(t => t.id === turn.id)
+          if (turns.length > 1) list.push(['上一条', () => step(-1)])
+          list.push([kept ? '取消收藏' : '收藏本轮', () => {
+            void chat.memory(turn.id, !kept).catch(() => cmd.toast('未能更新收藏'))
+          }])
+          if (turns.length > 1) list.push(['下一条', () => step(1)])
+        }
+        list.push([saved ? '最近对话' : '只看收藏', () => { record = 0; saved = !saved }])
+        return list
+      }
+      case 'photo':
+        return [['保存照片', photograph], ['请她招手', () => cmd.fire('wave')]]
       case 'places':
         return toChoices(placeMenuItems(state, actions, 'vr'))
       case 'settings': {
@@ -167,6 +206,7 @@ export function watchMenu(
     }
   }
   function change(to?: Tab) {
+    if (to === 'journal') { record = 0; saved = false }
     if (to) stack.push(to)
     else stack.pop()
     revision++
@@ -186,7 +226,14 @@ export function watchMenu(
     if (!page) return
     const next = cmd.read().offer
     const state = snapshotMenuState(player, chat, false, next)
-    const key = menuStateKey(state, page)
+    const turns = page === 'journal' ? records() : []
+    if (page === 'journal') record = Math.min(record, Math.max(0, turns.length - 1))
+    const turn = turns[record]
+    const detail = page === 'home' ? player.label + '  ·  ' + (chat.live ? '麦克风已开' : '麦克风已关')
+      : page === 'talk' ? (chat.live ? '麦克风已开' : '麦克风已关') + '  ·  ' + (chat.info.chineseVoice && !chat.muted ? '朗读' : '字幕')
+      : page === 'journal' ? (turn ? '我  ' + turn.user + '\n' + chat.mateName + '  ' + turn.text : saved ? '还没有收藏' : '还没有聊天记录')
+      : page === 'photo' ? '保存当前视野，不含界面' : ''
+    const key = menuStateKey(state, page) + JSON.stringify([detail, turn?.id, turns.length, chat.info.saved.length, saved, chat.busy])
     if (key === selected) return
     selected = key
     options = choices(page, state)
@@ -194,6 +241,7 @@ export function watchMenu(
     view.layout(
       page === 'home',
       options.map((o) => o[0]),
+      detail ? note(detail, page === 'journal') : undefined,
     )
   }
   function press(x: number, y: number) {
@@ -214,7 +262,7 @@ export function watchMenu(
     if (!action) return
     if (typeof action === 'string') change(action)
     else {
-      close()
+      if (tab() !== 'journal') close()
       action()
     }
   }
@@ -253,7 +301,7 @@ export function watchMenu(
         refresh()
         view.draw(title[page], Number(hover.split('/')[1] ?? -1), night, chat.live, !!state.offer)
       }
-      view.time(showDial, chat.live, !!state.offer, night)
+      view.time(showDial, chat.live, !!state.offer, night, player.label)
       const prompt =
         state.status === '正在打开麦克风'
           ? state.status

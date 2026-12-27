@@ -49,7 +49,7 @@ function mortar(context, filter, brightness, pan, level) {
   }
 }
 
-export function soundscape(world, walk, motion, camera, signal) {
+export function soundscape(world, walk, motion, camera, signal, assets = '/kazemachi/') {
   let context, ready, output, filter, data, cues, audible = false
   const beds = new Map()
   const engines = [...motion.actors.values()].filter(a => /^(service-|windbus-)/.test(a.id))
@@ -93,7 +93,7 @@ export function soundscape(world, walk, motion, camera, signal) {
 
   async function init() {
     const get = async name => {
-      const r = await fetch('/kazemachi/umioto.' + name, { signal })
+      const r = await fetch(assets + 'umioto.' + name, { signal })
       if (!r.ok) throw Error('环境声文件不可用')
       return name === 'json' ? r.json() : r.arrayBuffer()
     }
