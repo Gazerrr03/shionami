@@ -506,10 +506,10 @@ function renderHierarchy() {
     const layerSec = el(tree, 'div', null, 'treeSection')
     el(layerSec, 'div', '空间图层', 'treeHeading')
     const layers = [
-      ['terrain', '地形与水体', asset.layers ? '高程场' : '海面'],
-      ['contours', '等高线 (1m/5m)', asset.layers ? '已开启' : '—'],
+      ['terrain', '地形与水体', asset.city ? '山海' : asset.layers ? '高程场' : '海面'],
+      ['contours', '等高线 (1m/5m)', asset.layers ? (layerVisibility.contours ? '已开启' : '已关闭') : '—'],
       ['roads', '路网与台阶', asset.layers ? `${asset.layers.roads}` : '—'],
-      ['parcels', '地块分区', asset.layers ? `${asset.layers.parcels}` : '—'],
+      ['parcels', asset.city ? '庭院与树木' : '地块分区', asset.layers ? `${asset.layers.parcels}` : '—'],
       ['buildings', '建筑体量', asset.layers ? `${asset.layers.buildings}` : 'GLB'],
       ['interiors', '室内与陈设', asset.layers ? `${asset.layers.interiors}` : '—'],
     ]
@@ -803,9 +803,10 @@ function renderInspector() {
     const kv = el(card, 'dl', null, 'inspKv')
     const addKv = (k, v) => { el(kv, 'dt', k); el(kv, 'dd', String(v)) }
     if (asset.layers) {
-      addKv('工作区', asset.writable ? '本机沙盒' : '正式资产')
+      addKv('工作区', asset.city ? '本机城市工程' : asset.writable ? '本机沙盒' : '正式资产')
       addKv('图层统计', `路网 ${asset.layers.roads} · 地块 ${asset.layers.parcels} · 建筑 ${asset.layers.buildings}`)
     }
+    if (asset.city) el(card, 'p', 'M 打开生活圈，选择住户和目的地。H 切换沉浸漫游。T 改变时段。拖动看四周，WASD 步行，按住 Shift 加速。', 'inspNote')
     addKv('待处理批注', `${comments.filter(c => c.assetId === asset.id && c.status !== 'resolved').length} 条`)
     el(card, 'p', '• Scene 视角可拖动地表画线、框选片区或点选打钉\n• 双击地面原地落入 Game 第一人称视角\n• 按 F 聚焦选中项，Shift + Space 最大化任意面板', 'inspNote')
     return
@@ -1031,7 +1032,7 @@ async function openAsset(assetId, startParam = null) {
   hiddenModelNodes = new Set()
   collapsedModelGroups = new Set()
   selectedBlueprintNode = null
-  layerVisibility = { terrain: true, contours: true, roads: true, parcels: true, buildings: true, interiors: true }
+  layerVisibility = { terrain: true, contours: !asset.city, roads: true, parcels: true, buildings: true, interiors: true }
 
   const vpHost = $('#viewportHost')
   vpHost.replaceChildren()

@@ -58,6 +58,17 @@ class Delivery(unittest.TestCase):
         missing = sorted(folder for folder in folders if f"`{folder}/" not in guide)
         self.assertFalse(missing, f"Document these top-level directories in README.md under {heading}: {missing}")
 
+    def test_city_kit_isolated_from_personal_audio_and_intermediates(self):
+        city = "studio/kazemachi/"
+        artwork = {city + "art/" + s for s in ("sora.png", "yoizora.png", "umioto.wav", "umioto.json")}
+        workshop = {city + "prepare.py", city + "打开风待町.command", city + "relief.cpp", "studio/engine/city.mjs"}
+        local = {".work/kaze/engine/map.json", ".work/kaze/sound/leaves.wav", ".work/kaze/sound/leaves.dat",
+                 ".work/kaze/release/Kazemachi.blend", city + "art/try.wav", city + "art/reference.png"}
+        candidate = artwork | workshop | local
+        self.assertEqual(source_files("studio", candidate) & candidate, artwork | workshop)
+        for target in ("player", "showcase"):
+            self.assertFalse(source_files(target, candidate) & candidate)
+
     def test_scopes(self):
         tracked = tracked_files()
         private = {".local/keepsakes.json", ".work/avatar.blend", ".env", "output/qa/result.json",

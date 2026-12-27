@@ -8,6 +8,14 @@ import { commentStore } from './comments.mjs'
 import { createRuntimeBridge } from './runtime-bridge.mjs'
 
 const work = '.work/engine'
+const cityBase = '.work/kaze/engine/'
+const detailedTown = '.work/kaze/town/'
+const cityPath = 'worlds/kazemachi.json'
+const cityAssets = new Set([
+  'Kazemachi.mp4', 'atlas.json', 'umioto.json', 'umioto.wav', 'world.json', 'streets.json', 'navigation.json', 'surfaces.png', 'lettering.png', 'ripples.png', 'sora.png', 'yoizora.png',
+  ...'bay birds craft distant garden groves joinery marine motion neighbours paths public residents retail rooms signs slopes street summit town west keepsakes homes eaves arcades foyer ocean matsuri seseragi civic'
+    .split(' ').map(key => key + '.kz'),
+])
 const id = /^[a-z][a-z0-9-]{0,62}$/
 const draft = /^(maps\/[a-z][a-z0-9-]{0,62}\.json|buildings\/[a-z][a-z0-9-]{0,62}\.json|drafts\/[a-z][a-z0-9-]{0,62}\.(md|json))$/
 const ranges = { floors: [1, 12], bays: [1, 6], doorPct: [10, 90], servicePct: [10, 90] }
@@ -218,7 +226,39 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
         files.push(row)
       }
     }
+    const city = read(currentTown() + 'map.json')
+    if (city != null) files.push(describe(cityPath, city, 'walk'))
     return files
+  }
+
+  // The film can keep reading its sealed set while a new detail pack is built.
+  // Only pair that pack with the exact base it was made from. The studio also
+  // runs with a base alone, or a self-contained detailed town on a new machine.
+  function currentTown() {
+    const fine = read(detailedTown + 'map.json')
+    if (fine == null) return cityBase
+    const base = read(cityBase + 'map.json')
+    return base == null || JSON.parse(fine).base === JSON.parse(base).revision ? detailedTown : cityBase
+  }
+
+  function cityFile(name) {
+    check(cityAssets.has(name), '未登记的城镇资源', 'NOT_FOUND')
+    const feature = name === 'Kazemachi.mp4'
+    const atlas = name === 'atlas.json'
+    let edition
+    if (atlas) {
+      const current = read(currentTown() + 'map.json')
+      edition = current && JSON.parse(current).revision
+      check(/^[a-f0-9]{64}$/.test(edition), '请先生成風待町', 'NOT_FOUND')
+    }
+    const prefix = feature ? 'output/showcase/' : atlas ? '.work/kaze/fieldbook/' + edition.slice(0,16) + '/' :
+      name === 'umioto.json' || name === 'umioto.wav' ? 'studio/kazemachi/art/' : currentTown()
+    const path = locate(prefix + name)
+    const stat = lstatSync(path, { throwIfNoEntry: false })
+    check(stat?.isFile() && stat.size > 0 && stat.size <= (feature ? 2048 : 128) * 1024 * 1024, '请先生成風待町', 'NOT_FOUND')
+    const type = feature ? 'video/mp4' : name.endsWith('.json') ? 'application/json' : name.endsWith('.png') ? 'image/png'
+      : name.endsWith('.wav') ? 'audio/wav' : 'application/octet-stream'
+    return { path, size: stat.size, type }
   }
 
   // Experiential asset view: hides raw JSON/config plumbing and exposes only tangible gameplay content.
@@ -228,6 +268,11 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
     // 1. Maps & Playable 3D Spaces (workspace maps first so Blank Terrain Sandbox leads)
     const walkMaps = rows.filter(r => r.kind === 'walk' && !r.error)
     for (const m of walkMaps) {
+      if (m.path === cityPath) {
+        items.push({ id: m.path, category: 'map', title: m.title, city: m.value.city,
+          subtitle: m.value.subtitle, revision: m.revision, writable: false, layers: m.value.layers })
+        continue
+      }
       const hasTerrain = Array.isArray(m.value?.landforms) || Array.isArray(m.value?.sizeM)
       const terrainInfo = hasTerrain ? compileTerrain(m.value).summary : null
       items.push({
@@ -417,6 +462,8 @@ export function workspace(root, { autoSeedBlankMap = false } = {}) {
   return {
     root,
     catalog,
+    cityFile,
+    cityData: name => JSON.parse(readFileSync(cityFile(name + '.json').path, 'utf8')),
     assets: experientialAssets,
     ensureBlankMap,
     comments,

@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs'
+import { createReadStream, readFileSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { tools, workspace } from './files.mjs'
@@ -66,7 +66,9 @@ function readJsonBody(req, maxBytes = 12 * 1024 * 1024) {
 const viewportSources = [
   'viewport.mjs', 'space.mjs', 'walk.mjs', 'viewpoint.mjs', 'atlas.mjs', 'terrain.mjs',
   '../../src/game/deepseek-face.ts', '../../src/game/deepseek-mouth.ts', '../../src/game/deepseek-eyes.ts',
-].map(name => fileURLToPath(new URL(name, import.meta.url)))
+  'city.mjs', 'city-walk.mjs', 'city-motion.mjs', 'city-ui.mjs', 'city-art.mjs', 'city-routes.mjs',
+  'city-ride.mjs', 'city-wake.mjs', 'city-lens.mjs', 'city-beacon.mjs', 'city-mirrors.mjs', 'city-springs.mjs', 'city-hanabi.mjs', 'city-piano.mjs', 'city-visits.mjs', 'city-keepsakes.mjs', 'city-album.mjs', 'city-days.mjs', 'city-sound.mjs', 'city-lights.mjs', 'city-life.mjs', 'city-bus.mjs', 'city-elevator.mjs', 'city-cinema.mjs', 'city-path.mjs']
+  .map(name => fileURLToPath(new URL(name, import.meta.url)))
 const viewportStamp = () => viewportSources.map(p => {
   try { return statSync(p).mtimeMs } catch { return 0 }
 }).join(':')
@@ -78,12 +80,21 @@ export function browse(engine) {
     ['/view.mjs', ['view.mjs', 'text/javascript']],
     ['/playground-view.mjs', ['playground-view.mjs', 'text/javascript']],
     ['/view.css', ['view.css', 'text/css']],
+    ['/city.css', ['city.css', 'text/css']],
+    ['/engine/city-days.mjs', ['city-days.mjs', 'text/javascript']],
+    ['/engine/city-routes.mjs', ['city-routes.mjs', 'text/javascript']],
+    ['/kazemachi/atlas.html', ['../kazemachi/atlas.html', 'text/html']],
+    ['/kazemachi/atlas.css', ['../kazemachi/atlas.css', 'text/css']],
+    ['/kazemachi/atlas-view.mjs', ['../kazemachi/atlas-view.mjs', 'text/javascript']],
     ['/icons.mjs', ['icons.mjs', 'text/javascript']],
     ['/layout.mjs', ['layout.mjs', 'text/javascript']],
     ['/blueprint.mjs', ['blueprint.mjs', 'text/javascript']],
     ['/sections.mjs', ['sections.mjs', 'text/javascript']],
   ])
   return createServer(async (req, res) => {
+    // Pipelined requests may arrive before Node attaches a socket to the response.
+    const port = req.socket?.localPort
+    if (req.destroyed || !port) return res.destroy()
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
@@ -92,12 +103,11 @@ export function browse(engine) {
       res.writeHead(status, { 'Content-Type': type + (/^(audio|image|model)\//.test(type) ? '' : '; charset=utf-8') })
       res.end(type === 'application/json' ? JSON.stringify(data) : data)
     }
-    const host = '127.0.0.1:' + res.socket.localPort
+    const host = '127.0.0.1:' + port
     if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== 'http://' + host)) return send(403, {})
-    const parsed = new URL(req.url, 'http://' + host)
-    const pathname = parsed.pathname
-
     try {
+      const parsed = new URL(req.url, 'http://' + host)
+      const pathname = parsed.pathname
       // Local workspace HITL spatial comments API (writes strictly to .work/engine/comments/)
       if (pathname === '/api/comments') {
         if (req.method === 'GET') {
@@ -258,6 +268,41 @@ export function browse(engine) {
 
       // All repository & catalog endpoints remain strictly GET-only
       if (req.method !== 'GET') return send(405, {})
+      if (pathname === '/kazemachi/now.json') {
+        // The feature is an optional, separately produced local deliverable.
+        let showing = false
+        try { showing = !!engine.cityFile('Kazemachi.mp4') }
+        catch (e) { if (e.code !== 'NOT_FOUND') throw e }
+        const info = { showing }
+        try { if (engine.cityFile('atlas.json')) info.atlas = true }
+        catch (e) { if (e.code !== 'NOT_FOUND') throw e }
+        return send(200, info)
+      }
+      if (pathname.startsWith('/kazemachi/') && !pages.has(pathname)) {
+        const { path, size, type } = engine.cityFile(pathname.slice('/kazemachi/'.length))
+        let start = 0, end = size - 1, code = 200
+        if (type === 'video/mp4') {
+          res.setHeader('Accept-Ranges', 'bytes')
+          const range = req.headers.range
+          if (range != null) {
+            const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+            start = match?.[1] ? Number(match[1]) : Math.max(0, size - Number(match?.[2]))
+            if (match?.[1] && match[2]) end = Math.min(end, Number(match[2]))
+            if (!(Number.isSafeInteger(start) && start <= end)) {
+              res.setHeader('Content-Range', 'bytes */' + size)
+              return send(416, {})
+            }
+            res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size)
+            code = 206
+          }
+        }
+        const file = createReadStream(path, { start, end })
+        file.on('error', () => res.destroy())
+        res.once('close', () => file.destroy())
+        res.writeHead(code, { 'Content-Type': type, 'Content-Length': end - start + 1 })
+        file.pipe(res)
+        return
+      }
       if (pathname === '/catalog') return send(200, engine.catalog())
       if (pathname === '/assets') return send(200, engine.assets())
       if (pathname === '/viewport.mjs') {

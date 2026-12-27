@@ -153,7 +153,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
 | 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |
-| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`。只读工程浏览器与本机 Agent 工具在 `studio/engine/`。重复操作写成脚本，可复用的制作判断整理成 Skill |
+| 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`。只读工程浏览器与本机 Agent 工具在 `studio/engine/`。風待町的建城规则、构件、天空与环境声在 `studio/kazemachi/`，本机地图、Blender 导出和渲染底片在 `.work/kaze/`。重复操作写成脚本，可复用的制作判断整理成 Skill |
 | 浏览器运行资产 | `public/` | 角色 GLB 由构建工具按角色清单单独导出。这里放可公开的场景模型、贴图、音频、界面配置和许可。浏览器可直接访问这里的文件。同一成品只存一份，各清单引用其公开路径 |
 | 测试与文档 | `tests/`、`docs/` | 可重复的测试与测试样本放在 `tests/`。设计决策、操作说明和可分享的研究记录放在 `docs/` |
 | 展示与验收 | `output/` | 导览、`output/showcase/` 成片和选定的 `output/qa/` 证据逐项审核后提交。其余截图、录音、日志和 ZIP 留在本机 |
@@ -232,6 +232,7 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 | 试用桌面宠物（仅源码工作区） | 在源码目录双击 [启动桌宠.command](./启动桌宠.command)，说明见 [桌宠](pet/README.md) · [Live2D 对照](pet/docs/live2d.md)。不进交付包 |
 | 试用手机端界面（仅源码工作区） | 双击 [启动手机界面.command](./启动手机界面.command)，说明见 [手机端界面](mobile/README.md)。不进交付包 |
 | 试用其他形象 | 设置中临时载入自备的单文件 VRM 1.0。只在当前设备试穿，刷新恢复。另见 [角色包](docs/美术管线.md#角色包) |
+| 漫游与扩建風待町 | [滨海小城制作说明](studio/kazemachi/README.md) · 制作端地图。运行 `node studio/kazemachi/open.mjs --open` 从主角家「橘の屋敷」的缘侧出发。未建宅院的版本仍从風鈴坂出发。按 M 选择住户和步行图册，V 乘车，F 登船，K 进影院。扩建可用 Blender 曲线街道与组件库 |
 | 编辑住宅 | [神乐坂住宅](studio/quest3/home/Kagurazaka.blend) · [制作脚本](studio/quest3/home/) |
 
 在新的 Apple Silicon Mac 上，可从项目根目录执行下列命令，使用本机 2B 模型进行对话。已有 4B 权重或使用外部对话服务时，把第二行换成 `npm run models`。运行应用不需要安装 Blender。

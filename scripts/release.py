@@ -98,6 +98,15 @@ def source_files(target, tracked, root=ROOT):
     paths = set(PLAYER.split())
     if target == "studio":
         paths.update(STUDIO.split())
+        # Kazemachi ships as the generator and its small authored inputs.
+        # Never glob a production folder for audio or images.
+        if "studio/kazemachi/prepare.py" in tracked:
+            paths.update({
+                "studio/kazemachi/打开风待町.command",
+                "studio/kazemachi/relief.cpp",
+                "studio/kazemachi/art/sora.png", "studio/kazemachi/art/yoizora.png",
+                "studio/kazemachi/art/umioto.wav", "studio/kazemachi/art/umioto.json",
+            })
         paths.update(character_files(root, tracked))
     for name in tracked:
         path = Path(name)

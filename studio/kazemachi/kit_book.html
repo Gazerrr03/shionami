@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>風待町　部品帖</title>
+<style>
+:root {
+  --paper:#f8f6ee;--ink:#143d46;--blue:#4d7377;--line:#20444929;--orange:#b53d25;
+  --serif:"Hiragino Mincho ProN","YuMincho","Songti SC",serif;
+  --sans:system-ui,"Hiragino Sans GB","PingFang SC",sans-serif;
+  --mono:ui-monospace,Menlo,monospace
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--paper);font:14px/1.6 var(--sans);border-top:6px solid var(--ink)}
+main {width:min(1540px,92%);margin:auto}
+button,input,select {font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+button {padding:0}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible {outline:3px solid #db6d2b;outline-offset:2px}
+a {color:inherit}
+header,.section,.mast,aside,nav,.panelTitle,.action,.line,.info {display:flex;align-items:center;gap:16px}
+header {height:61px;border-bottom:1px solid var(--line);justify-content:space-between}
+header strong {font:700 13px var(--serif);letter-spacing:3px}
+header span,footer {font:11px var(--mono);letter-spacing:.1em;color:var(--blue)}
+.mast {height:235px;justify-content:space-between;position:relative;overflow:hidden}
+.eyebrow {font:600 10px var(--mono);letter-spacing:.21em;color:var(--orange);margin:0}
+h1 {font:800 clamp(36px,4vw,65px)/1.36 var(--serif);letter-spacing:.058em;margin:6px 0 10px}
+h1 span {color:var(--orange);font:800 .39em var(--serif);letter-spacing:0;border:2px solid;border-radius:5px;
+ vertical-align:top;writing-mode:vertical-rl;padding:3px 2px;margin:7px 0 0 8px;display:inline-block;transform:rotate(6deg)}
+.sub {margin:0;color:var(--blue);font-size:13px}
+.hero {position:relative;width:49%;max-width:665px;height:100%;isolation:isolate}
+.hero img {height:100%;position:absolute;bottom:0;object-fit:contain;filter:drop-shadow(2px 5px 4px #1e3e460b)}
+.hero .shop {right:25%;height:97%;bottom:4%;z-index:2}
+.hero .tree {right:10%;height:89%;bottom:8%;z-index:1}
+.hero .post {right:59%;height:75%;bottom:10%;z-index:1}
+.hero .cat {right:5%;height:25%;bottom:10%;z-index:3}
+.hero .tram {right:49%;height:71%;bottom:-6%;z-index:4}
+.section {position:sticky;top:0;z-index:6;background:var(--paper);border-block:1px solid var(--ink);
+ padding:10px 0;justify-content:space-between}
+nav {flex-wrap:wrap;gap:2px 6px}
+nav button {padding:6px 9px;white-space:nowrap;font:600 13px var(--sans);border-radius:4px}
+nav button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
+nav button:hover {color:var(--orange)}
+nav button[aria-pressed=true]:hover {color:var(--paper)}
+nav i {font:10px var(--mono);font-style:normal;opacity:.8;margin-right:5px}
+input {cursor:text;background:#e8ebe3;padding:7px 13px;width:min(24vw,270px);border-radius:4px;min-width:170px}
+input::placeholder {color:#4f6866}
+aside {justify-content:space-between;font-size:12px;color:var(--blue);padding:15px 0}
+aside button {font-size:12px;color:var(--ink)}
+aside span {font-family:var(--mono)}
+aside select {font-size:12px}
+#shelf {display:grid;gap:10px 15px;grid-template-columns:repeat(auto-fill,minmax(206px,1fr))}
+figure {position:relative;text-align:left;border-block-end:1px solid var(--line);margin:0 0 12px;min-width:0}
+figure button {background:#eeefe7;width:100%;position:relative;display:block;overflow:hidden;border-radius:3px}
+figure img {display:block;width:100%;aspect-ratio:1;padding:6%;transition:transform .26s ease}
+figure button:hover img {transform:scale(1.08)}
+figure button:hover {background:#e5ece4}
+figure i {position:absolute;top:12px;left:14px;font:600 12px var(--mono);color:var(--blue)}
+figcaption {padding:9px 1px 11px;display:flex;align-items:baseline;justify-content:space-between;gap:3px}
+figcaption b {font:700 15px var(--serif);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+figcaption span {font:11px var(--mono);white-space:nowrap;color:var(--blue)}
+footer {display:flex;justify-content:space-between;align-items:center;margin:32px 0 52px;border-top:1px solid var(--ink);padding:16px 0}
+footer a {font:13px var(--sans);letter-spacing:0}
+dialog {padding:0;border:0;border-radius:6px;background:var(--paper);color:var(--ink);width:min(890px,92%);max-height:92vh}
+dialog::backdrop {background:#0b2029bd;backdrop-filter:blur(4px)}
+.panelTitle {padding:14px 24px;border-bottom:1px solid var(--line);justify-content:space-between;font-size:13px}
+.panelTitle b {font:13px var(--mono)}
+.panelTitle button {border:1px solid var(--line);border-radius:3px;min-width:30px;font:16px/1.6 var(--sans)}
+.panelTitle button:hover {border-color:var(--blue)}
+.detail {display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+aside button:hover,.panelTitle button:hover {color:var(--orange)}
+.focus {display:grid;align-content:center;background:#edeee3;padding:20px 8px}
+.focus img {width:100%;max-width:436px;justify-self:center}
+.sheet {padding:28px 28px 22px}
+h2 {font:800 30px/1.4 var(--serif);margin:3px 0 12px}
+#caption {color:var(--blue);font-size:13px}
+dl {margin:18px 0 24px}
+dt,dd {margin:0;font-size:13px}
+dt {color:var(--blue)}
+.line {padding:7px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+dd {font-variant-numeric:tabular-nums;text-align:right}
+.action {gap:8px;flex-wrap:wrap}
+.action button,.action a {font-size:13px;padding:7px 14px;text-decoration:none;border-radius:4px}
+.action button {background:var(--ink);color:var(--paper)}
+.action a {border:1px solid var(--ink)}
+details {margin-top:16px;font:11px/1.85 var(--mono)}
+summary {font:600 13px var(--sans);color:var(--blue);cursor:pointer}
+#detailList {overflow:auto;max-height:172px;white-space:pre-wrap;word-break:break-word}
+#help {width:min(665px,92%);padding:36px}
+#help p {color:var(--blue)}
+#help button {font-weight:600;border-bottom:1px solid}
+#help code {font:12px var(--mono);color:var(--ink)}
+#empty {padding:42px;color:var(--blue);text-align:center}
+@media(max-width:1100px) { .hero .post {right:51%} .hero .shop {right:21%} .hero .tram {right:43%} #shelf{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))} .mast{height:218px} }
+@media(max-width:850px) {
+ .hero .post,.hero .tram{display:none}.hero{width:39%}.hero .shop{right:15%;max-width:94%}.hero .tree{right:-8%;max-width:73%}
+ .mast{height:172px}.sub{max-width:380px}.section{align-items:stretch;flex-direction:column;gap:10px}
+ .section input{width:100%;max-width:100%}nav{flex-wrap:nowrap;overflow-x:auto}
+ .detail{grid-template-columns:1fr}.focus{padding:3px}.focus img{max-height:33vh;object-fit:contain}
+}
+@media(max-width:560px) {
+ header span{display:none}header{height:44px}
+ .mast{height:164px;gap:0}.mast>div:first-child{width:69%}.eyebrow{font-size:9px}
+ .sub{font-size:11px;max-width:25em}.hero{width:31%}.hero .tree,.hero .cat{display:none}
+ .hero .shop{right:0;max-width:100%}
+ aside{flex-wrap:wrap;gap:5px}.info{gap:4px}
+ #shelf{grid-template-columns:repeat(2,1fr);gap:5px 9px}
+ figure i{top:6px;left:8px;font-size:10px}figcaption b{font-size:13px}figcaption span{font-size:10px}
+ .panelTitle{padding:13px 15px;gap:8px}.sheet{padding:18px 20px}
+}
+@media(prefers-reduced-motion:reduce) {figure img{transition:none}}
+</style>
+<main id="start">
+<header><strong>潮間　／　建築と道具</strong><span>SHIONAMI &nbsp; + &nbsp; BLENDER COLLECTIONS </span></header>
+<section class="mast"><div>
+  <p class="eyebrow">KAZEMACHI ・ FIELD INDEX</p>
+  <h1>風待町<span>部品帖</span></h1>
+  <p class="sub" id="intro"></p>
+</div><div class="hero" aria-hidden="true"></div></section>
+<div class="section"><nav aria-label="按用途筛选"></nav>
+<input id="query" aria-label="搜索资产" type="search" placeholder="查找名称、编号或地番…"></div>
+<aside><span id="count" aria-live="polite"></span><div class="info">
+<select id="order" aria-label="排序"><option value="standard">按编号</option><option value="small">小件在前</option><option value="large">大件在前</option><option value="light">三角面少的在前</option></select>
+<button id="how">如何在 Blender 里用　↗</button></div></aside>
+<section id="shelf" aria-label="集合资产"></section><p id="empty" hidden>没有匹配的组件。试试地番、店名或用途。</p>
+<footer><span id="rev"></span><a href="#start">回到顶部　↑</a></footer>
+</main>
+<dialog id="item">
+<div class="panelTitle"><b id="no"></b><div class="action">
+<button id="prev" aria-label="上一件">←</button><button id="next" aria-label="下一件">→</button>
+<button id="close" aria-label="关闭">×</button></div></div>
+<div class="detail"><div class="focus"><img id="photo" alt=""></div><div class="sheet">
+<p class="eyebrow" id="type"></p><h2 id="name"></h2>
+<div id="caption"></div><dl></dl>
+<div class="action"><button id="copy">复制集合名</button><a id="jump" target="_blank" rel="noopener">在城里看　↗</a></div>
+<details><summary>查看构件与数量</summary><pre id="detailList"></pre></details>
+</div></div></dialog>
+<dialog id="help"><p class="eyebrow">KAZEMACHI ・ ASSET BROWSER</p>
+<h2>拿一间店来用</h2>
+<p>打开同目录里的 <code>Kazemachi-Kits.blend</code>。用左右方向键逐件翻页，或在时间轴输入部品帖上的帧号。按 F12 拍下当前组件。</p>
+<p>把这个文件夹添加到 Blender 偏好设置里的资产库，或在当前文件的资产浏览器打开「風待町」。复制集合名后，按编号搜索，拖进新场景即可。需要单独调整一座建筑时，把实例转成真实物体，为要修改的网格建立单用户副本。</p>
+<p>尺寸单位是米。沿街建筑以门口落地，正面朝本地负 Y，Z 轴向上。用地宽深指原址地块，外包尺寸还含挑檐、空调、招牌和室外陈设。原始网格名称与构件坐标可查阅 <code>collections.json</code>。</p>
+<p>「在城里看」会在本机 55026 端口打开原址。请先启动風待町。部品帖本身可以离线查阅。</p>
+<button>合上说明</button></dialog>
+<script type="application/json" id="source">/*SOURCE*/</script>
+<script>
+
+const $ = id => document.getElementById(id)
+const make = (tag, text='', parent) => {
+  const e = document.createElement(tag)
+  if (text) e.textContent = text
+  parent?.append(e)
+  return e
+}
+const labels = {shell:'外壳',trim:'门窗与细部',covers:'屋盖',ridge:'屋脊',furniture:'室内陈设',
+  craft:'工艺件',props:'道具',medium:'中景树木',garden:'庭院',petals:'花草',sign:'招牌',doors:'移门',
+  street:'街具',trees:'树木',transit:'交通',landmark:'主体',tram:'电车',boats:'船舶'}
+const { assets,revision,groups,pivots,trades } = JSON.parse($('source').textContent)
+const norm = s => String(s).normalize('NFKC').toLowerCase().replace(/\s+/g,'')
+const numbers = new Intl.NumberFormat('zh-CN')
+const metres = dims => dims.map(k=>k.toFixed(2)).join(' × ')+' m'
+for(const m of assets) {
+  m.size=m.bounds.slice(3).map((k,i)=>k-m.bounds[i])
+  m.longest=Math.max(...m.size)
+  m.term=norm([m.code,m.title,m.source,m.example,m.view,m.visit,m.walk,groups[m.category],m.use,m.job,m.town,m.kit,trades[m.job],
+    ...Object.values(m.inventory).flatMap(Object.keys)].filter(Boolean).join(' '))
+}
+const chapter=document.querySelector('nav')
+const shelf=$('shelf')
+const panel=$('item')
+const help=$('help')
+let section='',cards=[],selected,frame=0
+$('intro').textContent=assets.length+' 组可复用的 Blender 资产。打开一件，看看它在城里哪条街上。'
+$('rev').textContent='KAZEMACHI  /  '+revision.slice(0,10).toUpperCase()
+for (const [name,code] of Object.entries({shop:'B03',post:'C02',tree:'G19',cat:'J04',tram:'H05'})) {
+  const image = make('img','',document.querySelector('.hero'))
+  image.src=assets.find(v=>v.code===code)?.image ?? ''
+  image.className=name
+}
+for(const [key,title] of [['','全部'],...Object.entries(groups)]){
+  const b=make('button','',chapter)
+  if(key)make('i',key,b)
+  b.append(document.createTextNode(title))
+  b.dataset.key=key
+  b.onclick=()=>{ section=key; list(true) }
+}
+function list(scroll=false) {
+  const query=norm($('query').value)
+  cards=assets.filter(m=>(!section || m.category===section) && m.term.includes(query))
+  const criterion=$('order').value
+  if(criterion==='small')cards.sort((a,b)=>a.longest-b.longest)
+  if(criterion==='large')cards.sort((a,b)=>b.longest-a.longest)
+  if(criterion==='light')cards.sort((a,b)=>a.faces-b.faces)
+  chapter.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===section)))
+  $('empty').hidden=!!cards.length
+  $('count').textContent='№  '+String(cards.length).padStart(3,'0')+' / '+assets.length+'　·　'+(groups[section]||'全部资产')
+  const frag=document.createDocumentFragment()
+  for(const m of cards) {
+    const cell=make('figure','',frag)
+    const open=make('button','',cell)
+    open.setAttribute('aria-label',m.code+' '+m.title)
+    const pic=make('img','',open)
+    pic.loading='lazy'
+    pic.alt=''
+    pic.src=m.image
+    make('i',m.code,open)
+    open.onclick=()=>view(m)
+    const caption=make('figcaption','',cell)
+    make('b',m.title,caption)
+    make('span',m.longest.toFixed(2)+' m',caption).title='最长外包边'
+  }
+  shelf.replaceChildren(frag)
+  if (scroll && document.querySelector('.section').getBoundingClientRect().top===0)
+    document.querySelector('.section').scrollIntoView()
+}
+function view(m) {
+  selected=m
+  frame=cards.indexOf(m)
+  $('no').textContent='№ '+m.code+'　/　'+groups[m.category]
+  $('name').textContent=m.title
+  $('caption').textContent=[m.town, m.category==='A'?trades[m.job]:'', (m.levels?m.levels+' 层':''),
+    m.kit || m.source].filter(Boolean).join('　·　')
+  $('type').textContent='BLENDER　/　FRAME '+String(m.frame).padStart(3,'0')
+  $('photo').src=m.image
+  $('photo').alt=m.title
+  $('copy').textContent='复制集合名'
+  const target=$('jump')
+  target.hidden=!m.example && !m.visit && !m.view && !'ABCD'.includes(m.category)
+  const guided = m.visit || (m.category==='D' && m.use!=='cable')
+  target.textContent=m.category==='K'?'去书架旁　↗':m.walk?'走进'+m.walk+'　↗':m.visit?'上石阶　↗':guided?'从入口走进去　↗':'在城里看　↗'
+  const link=new URL('http://127.0.0.1:55026/?walk=1')
+  if(!m.view)link.searchParams.set('parcel',m.visit||m.example||m.source)
+  if(m.category==='K')link.searchParams.set('shelf',1)
+  if(guided)link.searchParams.set('visit',1)
+  link.hash='worlds/kazemachi.json@'+(m.view||'windroad')
+  target.href=link.href
+  const dl=document.querySelector('dl')
+  dl.replaceChildren()
+  for(const [what,value] of [['安装原点',pivots[m.category]],['原址地番',m.visit||m.example||(m.lot&&m.source)],
+       ['用地宽深',m.lot&&metres(m.lot)],['外包宽深高',metres(m.size)],
+       ['构件',numbers.format(m.count)],['三角面',numbers.format(m.faces)]]) {
+    if(!value)continue
+    const line=make('div','',dl)
+    line.className='line'
+    make('dt',what,line)
+    make('dd',value,line)
+  }
+  $('detailList').textContent=Object.entries(m.inventory).map(([key,items])=>
+    (labels[key]||key)+'\n'+Object.entries(items).map(([n,count])=>n+'   × '+count).join('\n')).join('\n\n')
+  document.querySelector('details').open=false
+  if(!panel.open)panel.showModal()
+  panel.scrollTop=0
+}
+$('copy').onclick=async()=>{
+  const text=selected.code+' ・ '+selected.title
+  try {
+    await navigator.clipboard.writeText(text)
+    $('copy').textContent='已复制'
+  } catch { $('copy').textContent=text }
+}
+$('prev').onclick=()=>view(cards[(frame+cards.length-1)%cards.length])
+$('next').onclick=()=>view(cards[(frame+1)%cards.length])
+$('close').onclick=()=>panel.close()
+$('query').oninput=()=>list(true)
+$('order').onchange=()=>list(true)
+$('how').onclick=()=>help.showModal()
+help.querySelector('button').onclick=()=>help.close()
+window.addEventListener('keydown',e=>{
+  if(panel.open && e.key==='ArrowRight') $('next').click()
+  if(panel.open && e.key==='ArrowLeft') $('prev').click()
+})
+list()
+</script>
+</html>

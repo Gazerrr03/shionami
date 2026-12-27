@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>風待町散歩図　·　海边小城步行图册</title>
+<link href="./atlas.css" rel="stylesheet">
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
+    <defs><clipPath id="bay"><circle cx="24" cy="24" r="20.4"/></clipPath></defs>
+    <circle cx="24" cy="24" r="21.9" fill="#f8f5e9" stroke="currentColor" stroke-width="1.7"/>
+    <g clip-path="url(#bay)">
+      <circle cx="31" cy="17.1" r="7.4" fill="#d25841"/>
+      <path fill="currentColor" d="M-2 22c8-1 12-1 19 2 6 3 12 2 18 .6 5-1.4 9-4 16-4V47H-2Z"/>
+      <path fill="none" stroke="#fffbeb" stroke-width="1.6" d="M0 26q8-2 17 2t18 1t16-3M0 31q8-2 17 2t18 1t16-3M0 36q8-2 17 2t18 1t16-3"/>
+      <path fill="currentColor" d="M7 13q6-1 9 2q4-4 10-4q-6 2-10 8q-2-4-9-6"/>
+    </g>
+  </svg><span lang="ja">風待町散歩図</span><small>KAZEMACHI<br>WALKING ATLAS</small></h1>
+  <nav aria-label="图册内容">
+    <button id="tripTab" aria-pressed="true"><i>01</i>沿街散步</button>
+    <button id="lifeTab" aria-pressed="false"><i>02</i>住在这里</button>
+    <button id="cutTab" aria-pressed="false"><i>03</i>山海剖面</button>
+  </nav>
+  <a id="enter" class="arrow" href="#">进入小城</a>
+</header>
+<main>
+  <section id="map" aria-label="可缩放的城镇正射图">
+    <canvas id="canvas" tabindex="0" aria-label="风待町地图。拖动或按方向键平移，滚轮和加减键缩放"></canvas>
+    <div id="marks"></div>
+    <div id="layer"></div>
+    <div id="scale" aria-hidden="true"></div>
+    <div id="legend"></div>
+    <div id="north" aria-hidden="true">N<svg width="18" height="25" viewBox="0 0 18 26"><path fill="#c7533f" d="M9 1L1 24l8-7z"/><path fill="#153953" d="M9 1l8 23-8-7Z"/></svg></div>
+    <div id="zoom">
+      <button id="plus" aria-label="放大" title="放大">＋</button>
+      <button id="minus" aria-label="缩小" title="缩小">−</button>
+      <button id="fit" aria-label="返回全景" title="返回全景"><svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M3 9V3H9M15 3h6v6M21 15v6h-6M9 21H3v-6" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+    </div>
+    <div id="tip" hidden></div>
+    <div id="readout" hidden></div>
+  </section>
+  <section id="profile" hidden>
+    <div class="measure"><b id="axis"></b><span id="measure"></span></div>
+    <div id="line" tabindex="0" aria-label="移动指针或按左右方向键，沿剖面读取高度">
+      <img id="strip" alt="地形和房屋的等比例南北剖面">
+      <div id="notes"></div><div id="cursor"></div>
+    </div>
+    <div id="rule"><span>南　S</span><span id="dimensions"></span><span>N　北</span></div>
+  </section>
+  <aside id="page" aria-label="街坊手帖"></aside>
+</main>
+<dialog id="album">
+  <button aria-label="收起相片" id="hide">×</button>
+  <img alt="" id="photo"><div id="caption"></div>
+</dialog>
+<script type="module" src="./atlas-view.mjs"></script>
+</body>
+</html>

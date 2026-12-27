@@ -1,4 +1,5 @@
 import { walk as moveHome, ground as homeGround, locate as homePlace } from '../../src/game/walk.ts'
+import { cityWalk } from './city-walk.mjs'
 import { lane, eye } from './walk.mjs'
 import { sightline } from './space.mjs'
 
@@ -50,7 +51,8 @@ export function at(engine, link = '') {
   const catalog = engine.catalog()
   const file = catalog.find(row => row.path === path)
   if (!file || file.error || !suffix) throw Error('请传入「复制视点」得到的完整链接')
-  const { ground, locate, move, terrain } = space(file)
+  const { ground, locate, move, terrain } = file.path === 'worlds/kazemachi.json'
+    ? cityWalk(engine.cityData('world'), engine.cityData('navigation')) : space(file)
   const pose = restore(suffix, ground)
   if (!pose) throw Error('视点已失效，请重新查看地面与净空')
   const { feet, yaw, pitch } = pose

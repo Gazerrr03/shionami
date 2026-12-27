@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { MeshoptDecoder } from 'meshoptimizer/decoder'
 import { composeDeepSeekFace } from '../../src/game/deepseek-face.ts'
 import { buildSpace, daylight, water } from './space.mjs'
+import { loadCity } from './city.mjs'
 import { eye } from './walk.mjs'
 import { space, restore } from './viewpoint.mjs'
 
@@ -55,7 +56,9 @@ function createStage(host, signal, shadows = true) {
   const camera = new T.PerspectiveCamera(42, 1, 0.08, 2800)
   const overlayLayer = el(frameBox, 'div', null, 'vpOverlay')
 
-  const render = () => renderer.render(scene, camera)
+  let draw = () => renderer.render(scene, camera)
+  const render = () => draw()
+  const setDraw = fn => { draw = fn }
   const onResizeCallbacks = new Set()
   function size() {
     const { clientWidth: w, clientHeight: h } = frameBox
@@ -72,13 +75,13 @@ function createStage(host, signal, shadows = true) {
   size()
 
   let handle
-  function animate(fn) {
+  function animate(fn, after) {
     let last = performance.now()
     function next(now) {
       if (signal.aborted) return
       const dt = clamp((now - last) / 1000, 0, .075)
       last = now
-      if (!document.hidden && fn(dt)) render()
+      if (!document.hidden && fn(dt)) { render(); after?.() }
       handle = requestAnimationFrame(next)
     }
     handle = requestAnimationFrame(next)
@@ -91,7 +94,7 @@ function createStage(host, signal, shadows = true) {
     renderer.forceContextLoss()
   }, { once: true })
 
-  return { frameWrap, frameBox, canvas, overlayLayer, scene, camera, renderer, render, animate, size, onResizeCallbacks }
+  return { frameWrap, frameBox, canvas, overlayLayer, scene, camera, renderer, render, setDraw, animate, size, onResizeCallbacks }
 }
 
 async function loadGlb(file, signal) {
@@ -885,15 +888,25 @@ function buildDrapedBox(bounds, terrain, fallbackY = 0, color = 0xffb44c) {
 export async function createMapViewport(host, { file, model, signal, start, onHover, onDraftComment, onSelectPin, onStateChange }) {
   const isWalk = file.kind === 'walk'
   const data = file.value
-  const sp = space(file)
+  const city = file.path === 'worlds/kazemachi.json' ? await loadCity(host, signal) : null
+  signal.throwIfAborted()
+  const sp = city?.walk ?? space(file)
   const { views, move, ground, locate, landings } = sp
   const asset = isWalk ? null : await loadGlb(model, signal)
 
   const st = createStage(host, signal, true)
   const { frameBox, canvas, overlayLayer, scene, camera, renderer, render, animate, size, onResizeCallbacks } = st
 
-  let groups = null, terrain = sp.terrain ?? null
-  if (isWalk) {
+  let groups = null, terrain = sp.terrain ?? null, district = null
+  if (city) {
+    camera.far = 6000
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25))
+    district = city.attach(st, {
+      jump: view => applyMode('game', view),
+      scene: (point, distance) => { applyMode('scene'); framePoint(point, distance) },
+    })
+    groups = district.groups
+  } else if (isWalk) {
     const built = buildSpace(scene, data)
     groups = built.groups
     terrain = built.terrain ?? terrain
@@ -969,20 +982,20 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
   // OrbitControls for Scene mode
   const orbit = new OrbitControls(camera, canvas)
   Object.assign(orbit, {
-    minDistance: 2, maxDistance: 680, maxPolarAngle: Math.PI * 0.488,
+    minDistance: 2, maxDistance: city ? 2650 : 680, maxPolarAngle: Math.PI * 0.488,
     screenSpacePanning: false, zoomToCursor: true, rotateSpeed: 0.72, panSpeed: 0.95,
   })
   orbit.addEventListener('change', () => { if (mode === 'scene') dirty = true })
   signal.addEventListener('abort', () => orbit.dispose(), { once: true })
 
   function fitScene(topDown = false) {
-    const ext = terrain ? Math.max(terrain.width, terrain.depth) : 34
-    const center = terrain ? new T.Vector3(0, 4, 6) : new T.Vector3(0, 2.8, 3)
+    const ext = city ? Math.min(2320, Math.max(953, 1670 / camera.aspect)) : terrain ? Math.max(terrain.width, terrain.depth) : 34
+    const center = city ? new T.Vector3(-69, 13, -154) : terrain ? new T.Vector3(0, 4, 6) : new T.Vector3(0, 2.8, 3)
     orbit.target.copy(center)
     if (topDown) {
       camera.position.set(center.x, center.y + ext * 1.12, center.z + 0.01)
     } else {
-      camera.position.set(center.x - ext * 0.56, center.y + ext * 0.58, center.z + ext * 0.72)
+      camera.position.set(center.x - ext * (city ? .235 : .56), center.y + ext * (city ? .846 : .58), center.z + ext * (city ? .786 : .72))
     }
     orbit.update()
     dirty = true
@@ -1013,6 +1026,7 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
 
   let savedSceneCam = null
   function applyMode(nextMode, landingView = null) {
+    if (nextMode === 'scene' && district?.riding) landingView = district.disembark()
     if (mode === 'scene' && nextMode === 'game') {
       savedSceneCam = { pos: camera.position.clone(), target: orbit.target.clone() }
     }
@@ -1121,7 +1135,7 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
     renderer.shadowMap.needsUpdate = true
     dirty = true
   }
-  let contoursVisible = true
+  let contoursVisible = !city
 
   // Raycasting against visible spatial geometry
   const raycaster = new T.Raycaster()
@@ -1141,8 +1155,8 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
     pointer.set(2 * px / w - 1, 1 - 2 * py / h)
     camera.updateMatrixWorld()
     raycaster.setFromCamera(pointer, camera)
-    const hits = raycaster.intersectObjects(pickMeshes(terrainOnly), false)
-    const hit = hits.find(item => item.point.y <= sectionLimit)
+    const hit = district ? district.pick(raycaster, terrainOnly, sectionLimit) :
+      raycaster.intersectObjects(pickMeshes(terrainOnly), false).find(item => item.point.y <= sectionLimit)
     if (!hit) return null
     const { x, y, z } = hit.point
     const slopePct = terrain ? terrain.slopePctAt(x, z) : null
@@ -1578,7 +1592,7 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
     } else {
       north.style.setProperty('--az', (Math.PI / 2 - yaw) + 'rad')
       const slope = terrain ? ` · 坡度 ${terrain.slopePctAt(feet[0], feet[2])}%` : ''
-      hudBadge.textContent = `Game · ${locate(feet)} · (${feet[0].toFixed(1)}, ${feet[2].toFixed(1)}) · 海拔 ${feet[1].toFixed(2)} m${slope} · FOV ${gameFov}°`
+      hudBadge.textContent = district?.riding ? district.riding + ' · 海拔 ' + Math.round(feet[1]) + ' m' : city && frameBox.closest('.townTheater') ? locate(feet) : `Game · ${locate(feet)} · (${feet[0].toFixed(1)}, ${feet[2].toFixed(1)}) · 海拔 ${feet[1].toFixed(2)} m${slope} · FOV ${gameFov}°`
     }
     updatePinPositions()
   }
@@ -1596,11 +1610,19 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
   }
 
   animate(dt => {
+    const auto = district?.follow(dt, mode === 'game', pressed.has('ShiftLeft') || pressed.has('ShiftRight'))
+    if (auto) {
+      feet = auto.feet
+      if (auto.cabin) camY = feet[1] + eye
+      yaw = auto.yaw ?? yaw + (auto.turn ?? 0)
+      pitch = auto.pitch ?? pitch
+      if (!auto.stationary) dirty = true
+    }
     if (mode === 'game') {
       if (pressed.size) {
         yaw += dt * 1.85 * (Number(pressed.has('ArrowLeft')) - Number(pressed.has('ArrowRight')))
         pitch = clamp(pitch + dt * 1.2 * (Number(pressed.has('ArrowUp')) - Number(pressed.has('ArrowDown'))), -1.36, 1.36)
-        advance(dt * (pressed.has('ShiftLeft') || pressed.has('ShiftRight') ? 6.5 : 3.2), pressed)
+        if (!auto?.cabin) advance(dt * (pressed.has('ShiftLeft') || pressed.has('ShiftRight') ? 6.5 : 3.2), pressed)
         dirty = true
       }
       if (Math.abs(feet[1] + eye - camY) > .001) {
@@ -1609,11 +1631,14 @@ export async function createMapViewport(host, { file, model, signal, start, onHo
       }
       if (dirty) syncGameCamera()
     }
-    if (!dirty) return false
-    dirty = false
-    updateHud()
-    return true
-  })
+    const redraw = district?.update(dt, dirty, mode === 'game', feet, orbit.target)
+    if (dirty) {
+      dirty = false
+      updateHud()
+      return true
+    }
+    return !!redraw
+  }, district?.afterRender)
 
   return {
     get state() { return { mode, tool, aspectMode, fov: gameFov, views } },
