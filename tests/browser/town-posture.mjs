@@ -25,7 +25,7 @@ export async function testTownPosture(browser, base) {
       const player = {
         feet:[100,23,150], yaw:1.3, clear(){},
         translate(x,z){this.feet[0]+=x; this.feet[2]+=z},
-        st:{renderer,scene,camera,canvas,size(){},quality:{scale:1,foveation:0}}, atlas:{active:false},
+        st:{renderer,scene,camera,canvas,size(){},quality:{resolution:{scale:1}}}, atlas:{active:false},
         district:{ui:{sky:'晴昼',canPoint:()=>false}},
       }
       const app = townHeadset(player)

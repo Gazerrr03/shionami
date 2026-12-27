@@ -92,6 +92,9 @@ export function watchModel(p, vr, change, close) {
         add('校准视高', done(() => p.recenter()))
         add('退出 VR', done(() => p.st.renderer.xr.getSession()?.end()))
       } else {
+        const resolution = p.st.quality?.resolution
+        if (p.st.supportsVR && resolution && !resolution.fixed)
+          add('VR 分辨率 · ' + Math.round(resolution.scale * 100) + '%', () => { resolution.toggle(); change() })
         if (p.info?.consolePath === '/console' && !p.info.paired)
           add('Mate 控制台', () => window.open('/console','_blank','noopener,noreferrer'))
         add('更多操作', done(() => {

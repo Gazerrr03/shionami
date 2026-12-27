@@ -21,26 +21,25 @@ try {
   })
   await page.addInitScript(() => {
     const render = requestAnimationFrame
-    const gl = WebGL2RenderingContext.prototype
-    const { linkProgram, useProgram, drawElements } = gl
-    const ink = new WeakSet()
-    let lines = 0,
-      draws = 0,
-      outline = false
-    gl.linkProgram = function (program) {
-      linkProgram.call(this, program)
-      const shaders = this.getAttachedShaders(program)
-      if (shaders.some((s) => this.getShaderSource(s).includes('#define INK_LINE 1'))) ink.add(program)
-    }
-    gl.useProgram = function (program) {
-      outline = ink.has(program)
-      useProgram.call(this, program)
-    }
-    gl.drawElements = function (...args) {
-      draws++
-      if (outline) lines++
-      drawElements.apply(this, args)
-    }
+    // Current avatars carry separate line meshes with ordinary materials.
+    // Count the actual submissions in the main view, excluding shadow maps.
+    const bus = (window.__THREE_DEVTOOLS__ = new EventTarget())
+    let draws = 0
+    const lines = new Set()
+    bus.addEventListener('observe', ({ detail: renderer }) => {
+      if (!renderer.isWebGLRenderer) return
+      const submit = renderer.renderBufferDirect
+      renderer.renderBufferDirect = function (camera, scene, geo, mat, object, group) {
+        const calls = this.info.render.calls
+        const result = submit.call(this, camera, scene, geo, mat, object, group)
+        if (!this.getRenderTarget() && this.info.render.calls > calls) {
+          draws++
+          const part = /^(.+?)[ _]\|[ _]Line$/.exec(object.name)
+          if (part) lines.add(part[1])
+        }
+        return result
+      }
+    })
     let frozen = false
     window.freeze = (value) => {
       frozen = value
@@ -52,9 +51,10 @@ try {
       render((t) => {
         if (frozen && last !== undefined) paused = t - last
         last = t - paused
-        draws = lines = 0
+        draws = 0
+        lines.clear()
         cb(last)
-        if (draws) window.outlines = lines
+        if (draws) window.outlines = [...lines]
       })
   })
   await page.goto(server.local)
@@ -114,7 +114,9 @@ try {
   writeFileSync(dir + 'compare.json', JSON.stringify(reports, null, 2) + '\n')
   for (const report of Object.values(reports)) {
     assert.ok(
-      report.outlines.high > report.outlines.light && report.outlines.light > 0,
+      report.outlines.high.includes('Head') && report.outlines.light.includes('Head') &&
+        report.outlines.high.includes('Skirt') && !report.outlines.light.includes('Skirt') &&
+        report.outlines.high.length > report.outlines.light.length,
       'Both modes must draw face ink. High quality must retain clothing outlines too.',
     )
     assert.ok(

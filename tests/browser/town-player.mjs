@@ -91,6 +91,10 @@ try {
   const select = label => page.locator('.townWatch').getByRole('button',{name:label,exact:true}).click()
   await page.waitForTimeout(300)
   await shot('watch')
+  await select('设置')
+  await select('VR 分辨率 · 100%')
+  await select('VR 分辨率 · 82%')
+  await select('返回')
   await select('地图')
   await shot('route')
   const search = page.getByRole('searchbox',{name:'搜索地点'})
@@ -198,6 +202,7 @@ try {
   await page.evaluate(()=>{ device.position.y = 1.09 })
   await page.locator('.townDock button[aria-label="进入 VR"]').click()
   await page.waitForFunction(() => window.session && watch().eyes === 2)
+  assert.equal(await page.evaluate(()=>renderer.xr.getFoveation()),0)
   if (vista) {
     await page.waitForFunction(()=>['stereo','multiview'].includes(document.querySelector('.streetView').dataset.vistaMode))
     const stage=await screen.evaluate(el=>({...el.dataset}))

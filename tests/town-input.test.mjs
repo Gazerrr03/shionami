@@ -5,6 +5,39 @@ import { stickYaw } from '../src/world/turn.ts'
 import { walkingFloor } from '../src/town/standing.mjs'
 import { clickLatch } from '../src/town/point.mjs'
 import { townQuality, vegetation } from '../src/town/quality.mjs'
+import { configureEyes, eyeResolution } from '../src/world/xr-resolution.mjs'
+
+test('house and town use a uniform projection, with density selected before every entry', () => {
+  const memory = new Map()
+  const storage = { localStorage: { getItem:k=>memory.get(k), setItem:(k,v)=>memory.set(k,v) } }
+  const query = new URLSearchParams()
+  const house = eyeResolution(query,.72,storage)
+  const events = []
+  const xr = {
+    setFoveation(n) { events.push(['foveation',n]) },
+    setFramebufferScaleFactor(n) { events.push(['scale',n]) },
+  }
+  function enter(setting, expected) {
+    configureEyes(xr,setting)
+    assert.deepEqual(events.splice(0),[['foveation',0],['scale',expected]])
+  }
+  enter(house,1)
+  house.toggle()
+  enter(house,.72)
+  const street = eyeResolution(query,.82,storage)
+  enter(street,.82)
+  street.toggle()
+  enter(eyeResolution(query,.72,storage),1)
+  for (const [preset,scale] of [['fast',.82],['pc',1]]) {
+    const selected = townQuality(new URLSearchParams({ quality:preset }),true).resolution
+    selected.toggle()
+    enter(selected,scale)
+  }
+  const denied = eyeResolution(query,.72,{ get localStorage() { throw Error('unavailable') } })
+  enter(denied,1)
+  denied.toggle()
+  enter(denied,.72)
+})
 
 test('turn is continuous across refresh rates, with a centre dead zone and no hitch jump', () => {
   for (const axis of [-.17,0,.05,.18]) assert.ok(stickYaw(axis,.02) === 0)

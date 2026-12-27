@@ -72,8 +72,16 @@ try {
   const enter = async () => {
     await p.goto(server.local)
     await p.waitForSelector('#vr:visible')
+    await p.click('#settings')
+    const pixels = p.getByRole('button',{name:'VR 全分辨率',exact:true})
+    assert.equal(await pixels.getAttribute('aria-pressed'),'true')
+    await pixels.click()
+    assert.equal(await pixels.getAttribute('aria-pressed'),'false')
+    await pixels.click()
+    await p.click('#close')
     await p.click('#vr')
     await p.waitForFunction(() => window.framesRendered > 18)
+    assert.equal(await p.evaluate(()=>renderer.xr.getFoveation()),0)
   }
   const diff = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]))
   const locked = async () => {

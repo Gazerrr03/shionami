@@ -9,6 +9,7 @@ import { watchNote } from '../ui/watchNote.ts'
 import { lensCaption } from '../ui/caption.ts'
 import { miniature } from './miniature.mjs'
 import { stickYaw } from '../world/turn.ts'
+import { configureEyes } from '../world/xr-resolution.mjs'
 import { walkingFloor, townOrigin, streetHeading } from './standing.mjs'
 import { trackedInput } from './tracked-input.mjs'
 import { townPointer } from './point.mjs'
@@ -155,7 +156,6 @@ export function townHeadset(p) {
     rig.visible = true
     xr.enabled = true
     xr.setReferenceSpaceType('local-floor')
-    xr.setFramebufferScaleFactor(p.st.quality.scale)
     session.addEventListener('end', () => {
       clearRate()
       cancelBlink()
@@ -183,9 +183,8 @@ export function townHeadset(p) {
       }
     })
     try {
+      configureEyes(xr, p.st.quality.resolution)
       await xr.setSession(session)
-      // Retain more detail above the centre of the lens when reading eaves.
-      xr.setFoveation(p.st.quality.foveation)
       p.talk?.audio.headset(true)
     } catch (e) { await session.end(); throw e }
   }

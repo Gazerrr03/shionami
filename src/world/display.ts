@@ -1,4 +1,5 @@
 import { BufferAttribute, Mesh, type Group, type WebGLRenderer } from 'three'
+import { eyeResolution } from './xr-resolution.mjs'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 
 // Toggle topology only. All positions, materials, pivot references and
@@ -81,6 +82,7 @@ export function display(
   resize: () => void,
   quality: (enabled: boolean) => void,
 ) {
+  const resolution = eyeResolution(new URLSearchParams(location.search), 0.72)
   const flat = new Samples(),
     vr = new Samples()
   let light = /Quest/.test(navigator.userAgent)
@@ -89,8 +91,6 @@ export function display(
     if (saved !== null) light = saved === '1'
   } catch {}
   const apply = () => {
-    // WebXR allocates its two views at session entry.
-    if (!renderer.xr.isPresenting) renderer.xr.setFramebufferScaleFactor(light ? 0.72 : 0.9)
     for (const layer of ink) layer.visible = !light
     quality(light)
     flat.reset()
@@ -100,6 +100,7 @@ export function display(
   renderer.xr.addEventListener('sessionend', () => flat.reset())
   return {
     apply,
+    resolution,
     get light() {
       return light
     },

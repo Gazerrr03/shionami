@@ -6,6 +6,7 @@ import { watchMenu, type Commands } from './panel'
 import * as T from 'three'
 import { teleport } from './teleport'
 import { stickYaw } from './turn'
+import { configureEyes } from './xr-resolution.mjs'
 import { shade, Sticks } from './locomotion'
 import { hands } from './hands'
 import { readViewer } from './tracking'
@@ -425,9 +426,9 @@ export function headset(world: Stage, player: Player, chat: Conversation, cmd: C
         if (session.visibilityState !== 'visible') pause()
       })
       try {
+        configureEyes(xr, world.screen.resolution)
         await xr.setSession(session)
         chat.audio.headset(true)
-        xr.setFoveation(0.65)
         player.callMode(false)
       } catch (e) {
         await session.end()

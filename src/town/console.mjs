@@ -20,7 +20,10 @@ export function playerConsole(p, headset) {
   }, Glasses)
   xr.append('VR')
   xr.hidden = true
-  navigator.xr?.isSessionSupported('immersive-vr').then(ok => { xr.hidden = !ok }).catch(() => {})
+  navigator.xr?.isSessionSupported('immersive-vr').then(ok => {
+    p.st.supportsVR = ok
+    xr.hidden = !ok
+  }).catch(() => {})
   const shortcuts = button(strip, '城镇操作', () => { tools.hidden = !tools.hidden }, ChevronRight)
   shortcuts.title = '视点、交通与城镇操作'
   shortcuts.setAttribute('aria-expanded', 'false')

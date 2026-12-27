@@ -1,10 +1,12 @@
+import { eyeResolution } from '../world/xr-resolution.mjs'
+
 // GPU choice belongs to the browser running the game. A USB reverse tunnel
 // from Quest Browser does not give it the graphics resources of the host.
 export function townQuality(query, headset) {
   const choice = query.get('quality')
-  if (!headset && choice === 'pc') return { name:'pc', scale:1, foveation:0, original:true }
-  if (choice === 'fast') return { name:'fast', scale:.82, foveation:.35 }
-  return { name:'balanced', scale:headset ? .93 : 1, foveation:headset ? .26 : 0 }
+  const resolution = eyeResolution(query, .82)
+  if (!headset && choice === 'pc') return { name:'pc', resolution, original:true }
+  return { name:choice === 'fast' ? 'fast' : 'balanced', resolution }
 }
 
 // Paired thresholds share the same trunk pivot. Never drop all representations

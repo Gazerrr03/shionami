@@ -131,7 +131,8 @@ function renderSettingsHelp(host: SheetHost) {
       ? '语言从下轮自由对话起生效，本设备会记住选择。麦克风识别普通话，固定剧情用中文。'
       : '在 Mac 上运行 npm run models:ja，按说明放好日语参考声后重启游戏。',
     '开启语音打断后，伴侣说话时也会听你讲话。外放可能有回声，打开菜单会暂停聆听。',
-    '轻量画面会降低分辨率、简化模型和描边并关闭人物投影。Quest 默认开启。',
+    '轻量画面会简化模型和描边，关闭人物投影，并限制平面画面的分辨率。Quest 默认开启。',
+    'VR 默认用头显推荐的分辨率。画面卡顿时可以关闭「VR 全分辨率」，下次进入 VR 生效。',
     '自选 VRM 只在当前页面使用，文件不会上传。刷新后恢复原有外观。',
     el('vr').hidden ? '当前浏览器未报告沉浸模式。' : '沉浸模式可用。',
     `Quest · A 开关麦克风，B 打断，X 开关腕表，Y 叫${mateName}过来。扳机点物件，也可以挥手和轻碰掌心。`,
@@ -210,6 +211,14 @@ export function renderSettingsSheet(host: SheetHost): SettingsRefs {
     () => c.screen.light,
     () => c.screen.toggle(),
   )
+  if (!el('vr').hidden && !c.screen.resolution.fixed) {
+    toggle(
+      icons.Monitor,
+      'VR 全分辨率',
+      () => c.screen.resolution.scale === 1,
+      () => c.screen.resolution.toggle(),
+    )
+  }
   toggle(
     icons.Wind,
     '减少动态效果',
