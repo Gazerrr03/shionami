@@ -192,7 +192,7 @@ export function cityChat(st, body, revision, environment) {
     return {
       place: 'kazemachi', companion: 'kazemachi', town, reference: card,
       night: sky === '暮色' || sky === '夜航', seated: false,
-      body: { ...state, free: state.free && !walking() },
+      body: { ...state, townWalk: true, free: state.free && !walking() },
     }
   }
   const hooks = {
@@ -203,7 +203,7 @@ export function cityChat(st, body, revision, environment) {
       const eye = camera.position.clone(), facing = camera.getWorldDirection(new T.Vector3())
       return steps => {
         if (!here || eye.distanceTo(camera.position) > .28 || !Array.isArray(steps) ||
-            steps.some(s => s.part === 'feet' || s.to === 'palm' || s.to === 'shoulder')) return false
+            steps.some(s => s?.to === 'palm' || s?.to === 'shoulder')) return false
         return body.motion.start(steps, text, camera.position, here[1], facing)
       }
     },
@@ -297,8 +297,8 @@ export function cityChat(st, body, revision, environment) {
     toggleAudio() { if (!audio.disabled) audio.click() },
     log() { log.hidden = false; history() },
     wave() { if (chat) void chat.interact('wave'); else body.react('wave') },
-    frame(feet) {
-      if (here && Math.hypot(feet[0]-here[0], feet[2]-here[2]) > .001) lastStep = performance.now()
+    frame(feet, moving) {
+      if (moving) lastStep = performance.now()
       here = feet.slice()
       if (!chat) return
       const sound = chat.audio

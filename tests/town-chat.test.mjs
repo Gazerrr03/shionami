@@ -62,6 +62,21 @@ test('the home navigation planner cannot walk the companion through city geometr
   assert.ok(request('请挥挥手').tools.some(t => t.name === 'compose_motion'))
 })
 
+test('only an explicit invitation on a stationary town client can request a Gait trip', async () => {
+  const plan = (townWalk, walking, text) => prepareTurn({
+    ...player, town: {...town,walking}, text, body: {version:1,free:true,townWalk}
+  },state).tools.find(t=>t.name==='compose_motion')
+  assert.equal(plan(false,false,'请走到我身边'), undefined)
+  assert.equal(plan(true,true,'请走到我身边'), undefined)
+  assert.equal(plan(true,false,'请过来牵我的手'), undefined)
+  const steps = [{part:'feet',to:'near'}]
+  const invite = plan(true,false,'请走到我身边')
+  assert.ok(invite)
+  assert.deepEqual((await invite.execute('test',{steps})).details.steps,steps)
+  const wave = plan(true,false,'请挥挥手')
+  await assert.rejects(wave.execute('test',{steps}))
+})
+
 test('current feet, signs, gaze and storefront distances use the correct world axes', () => {
   const shop = { id: '1', name: '书店', use: 'shop', door: [3, 52, 2], origin: [3, 55, 2],
     dims: [5, 6], yaw: 0, district: '山手' }

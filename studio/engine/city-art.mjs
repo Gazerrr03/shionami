@@ -13,10 +13,48 @@ export const skies = {
   night: ['夜航', 1, .39, [.26, .74, .564], .16, [.40, .52, 1], [.04, .063, .16], [.047, .094, .25], .00087],
 }
 
+// Tileable density and gradients for wind-driven, sunlit high clouds.
+// Only the field is baked. The two cloud heights intersect each eye's
+// world ray independently and advect at different speeds during play.
+function cloudField() {
+  const n = 256, density = new Float32Array(n*n)
+  const pixels = new Uint8Array(n*n*4)
+  let seed = 1381
+  const fade = x => x*x*(3-2*x)
+  for (let m = 8, a = .52; m <= 128; m *= 2, a *= .51) {
+    const knots = Float32Array.from({length:m*m}, () => {
+      seed = (Math.imul(1664525,seed) + 1013904223) >>> 0
+      return seed / 4294967296
+    })
+    const at = (x,z) => knots[(z%m)*m + x%m]
+    for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
+      const u = x*m/n, v = z*m/n, i = Math.floor(u), j = Math.floor(v)
+      const s = fade(u-i), t = fade(v-j)
+      density[z*n+x] += a*((1-t)*((1-s)*at(i,j)+s*at(i+1,j))+t*((1-s)*at(i,j+1)+s*at(i+1,j+1)))
+    }
+  }
+  const at = (x,z) => density[((z+n)%n)*n+(x+n)%n]
+  const slope = d => T.MathUtils.clamp(128 + d*1024,0,255)
+  for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) {
+    const k = (z*n+x)*4
+    pixels[k] = Math.min(255,255*at(x,z))
+    pixels[k+1] = slope(at(x+1,z)-at(x-1,z))
+    pixels[k+2] = slope(at(x,z+1)-at(x,z-1))
+    pixels[k+3] = 255
+  }
+  const tex = new T.DataTexture(pixels,n,n)
+  tex.wrapS = tex.wrapT = T.RepeatWrapping
+  tex.magFilter = T.LinearFilter
+  tex.minFilter = T.LinearMipmapLinearFilter
+  tex.generateMipmaps = tex.needsUpdate = true
+  return tex
+}
+
 const clouds = /* glsl */ `
   uniform sampler2D sora, yoizora;
   uniform float evening, exposureSky;
   uniform vec3 sunDir;
+  uniform vec3 seaWind;
   vec3 cloudPaint(sampler2D tex, vec2 st) {
     // The longitude is periodic. Do not use the discontinuity at the
     // wrap as a derivative or one column will choose a coarse mip level.
@@ -27,10 +65,18 @@ const clouds = /* glsl */ `
     return mix(layer, textureGrad(tex, st + vec2(.94, 0.), dx, dy).rgb, max(0., 1. - 16.666667 * st.x));
   }
   vec3 sky(vec3 dir) {
-    float u = fract(atan(-dir.z, dir.x) * .47746483 + .475);
-    float v = clamp(asin(clamp(dir.y, -1., 1.)) * 1.25 + .048, .002, .984);
-    vec2 st = vec2(.94 * u, v);
-    vec3 tint = mix(cloudPaint(sora, st), cloudPaint(yoizora, st), evening);
+    // Distant painted cumulus follows the slow offshore current. Keep
+    // the upper night sky and the direction of the sun fixed in the world.
+    float u = atan(-dir.z,dir.x)*.47746483 + .475;
+    float v = clamp(asin(clamp(dir.y,-1.,1.))*1.25 + .048,.002,.984);
+    vec2 st = vec2(.94*fract(u+seaWind.z),v);
+    vec2 stars = vec2(.94*fract(u),v);
+    vec3 tint = cloudPaint(sora,st);
+    if (evening > .0) {
+      vec3 dusk = cloudPaint(yoizora,st);
+      if (v > .595) dusk = mix(dusk,cloudPaint(yoizora,stars),smoothstep(.595,.725,v));
+      tint = mix(tint,dusk,evening);
+    }
     vec3 blue = mix(vec3(.025, .294, .789), vec3(.048, .087, .28), evening);
     vec3 result = mix(tint, blue, smoothstep(.463, .695, dir.y));
     float s = clamp(dot(dir, sunDir), 0., 1.);
@@ -471,11 +517,12 @@ export function cityArt(st, world, textures, signal, walk, motion) {
   sun.shadow.mapSize.setScalar(st.vista ? 768 : 2048)
   sun.shadow.radius = 1.09
   scene.add(sun, sun.target)
-  const dome = new T.SphereGeometry(1, 32, 24)
+  const dome = new T.PlaneGeometry(2, 2)
   const make = value => ({ value })
   const uniforms = {
     ...T.UniformsUtils.clone(T.UniformsLib.lights),
     sora: make(textures.sora), yoizora: make(textures.yoizora),
+    seaWind: make(new T.Vector3()), cloudMap: make(cloudField()),
     swatch: make(textures.surfaces), ink: make(textures.lettering), swell: make(textures.ripples),
     contours: make(0), tide: make(0), evening: make(0), sunDir: make(new T.Vector3()), exposureSky: make(1),
     sunTint: make(new T.Vector3()), fill: make(new T.Vector3()), horizon: make(new T.Vector3()), falloff: make(0),
@@ -506,16 +553,38 @@ export function cityArt(st, world, textures, signal, walk, motion) {
     defines: { SHOPWINDOW: 1 }, transparent: true, depthWrite: false, clipping: true, lights: true,
     side: T.DoubleSide, forceSinglePass: true })
   const sky = new T.Mesh(dome, new T.ShaderMaterial({
-    uniforms, side: T.BackSide, depthWrite: false, depthTest: true,
+    uniforms, depthWrite: false, depthTest: true,
+    // Use this eye's asymmetric projection directly, including when the
+    // head turns between street visibility updates. No previous sky frame.
     vertexShader: `varying vec3 eye;
       void main() {
-        eye = position;
-        gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww;
+        vec2 axis = vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+        vec2 ray = (position.xy + projectionMatrix[2].xy)/axis;
+        eye = vec3(ray,-1.) * mat3(viewMatrix);
+        gl_Position = vec4(position.xy,1.,1.);
       }`,
     fragmentShader: `${clouds}
       varying vec3 eye;
+      uniform sampler2D cloudMap;
       void main() {
-        gl_FragColor = vec4(sky(normalize(eye)), 1.);
+        vec3 dir = normalize(eye);
+        vec3 color = sky(dir);
+        // Flatten the distant horizon, never the head pose. The upper
+        // layer catches the sun through gaps in the lower layer.
+        vec2 ray = dir.xz / max(.115, dir.y);
+        vec2 origin = cameraPosition.xz;
+        vec2 low = origin + ray * max(70.,590.-cameraPosition.y);
+        vec2 high = origin + ray * max(70.,970.-cameraPosition.y);
+        vec3 a = texture2D(cloudMap,low*vec2(.00042,.00074)-seaWind.xy).rgb;
+        float b = texture2D(cloudMap,high*vec2(.00097,.00134)-2.*seaWind.xy).r;
+        float density = a.r + .31*(b-.5);
+        float veil = smoothstep(.543,.69,density) * smoothstep(.135,.50,dir.y);
+        float rim = clamp(.5 + dot(a.gb-.5,sunDir.xz)*1.7,0.,1.);
+        float light = smoothstep(.50,.92,dot(dir,sunDir));
+        vec3 silver = mix(vec3(.43,.656,.91),vec3(1.,.955,.879),.54*rim+.46*light);
+        vec3 twilight = mix(vec3(.096,.123,.32),vec3(.67,.247,.23),rim*light);
+        vec3 haze = mix(silver,twilight,evening)*exposureSky;
+        gl_FragColor = vec4(mix(color,haze,veil*(.47+.14*rim)), 1.);
         #include <colorspace_fragment>
       }`,
   }))
@@ -536,6 +605,7 @@ export function cityArt(st, world, textures, signal, walk, motion) {
     surface.dispose()
     canopy.dispose()
     uniforms.streetGrid.value.dispose()
+    uniforms.cloudMap.value.dispose()
     for (const tex of Object.values(textures)) { tex.dispose(); tex.image.close?.() }
   }, { once: true })
 
@@ -572,6 +642,8 @@ export function cityArt(st, world, textures, signal, walk, motion) {
   function update(t, game, focus, forced, contours) {
     uniforms.contours.value = contours ? 1 : 0
     uniforms.tide.value = t
+    // Both layers tile at integer multiples, including over a long session.
+    uniforms.seaWind.value.set((t*.0021)%1, (t*.00123)%1, (t*.00112)%1)
     const rangeToCentre = camera.position.distanceTo(focus)
     // Air between the orbit camera and the focus is outside the town.
     uniforms.falloff.value = game ? mist : mist / (1 + rangeToCentre / 242.)

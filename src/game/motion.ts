@@ -4,7 +4,6 @@ import { acceptedOffer } from './desire.mjs'
 import { reachWrist } from './arms.ts'
 import { ContactFit } from './fit.ts'
 import { DeepSeek } from './deepseek.ts'
-import { clearLine } from './walk.ts'
 import type { Body } from './body.ts'
 import type { Spot } from './home'
 
@@ -198,7 +197,7 @@ export class Motion {
           const lateral = offset * 0.98 * Math.cos(angle)
           const ahead = 0.98 * Math.sin(angle)
           const goal: Spot = [eyes.x + z * lateral + x * ahead, floor, eyes.z - x * lateral + z * ahead]
-          if (clearLine(goal, viewer) && this.body.gait.invite(goal, 0.2)) {
+          if (this.body.gait.clearLine(goal, viewer) && this.body.gait.invite(goal, 0.2)) {
             this.destination = goal
             break
           }
@@ -221,7 +220,7 @@ export class Motion {
       (this.personal || this.joining) &&
       back &&
       Math.hypot(back[0] - p.x, back[2] - p.z) > 0.08 &&
-      clearLine([p.x, p.y, p.z], back, true)
+      this.body.gait.clearLine([p.x, p.y, p.z], back, true)
     ) {
       this.returning = this.body.gait.backstep(back)
     }
@@ -280,7 +279,7 @@ export class Motion {
         !b.patted &&
         !b.costume &&
         Math.abs(eyes.y - p.y - 1.55) <= 0.32 &&
-        clearLine([p.x, p.y, p.z], [eyes.x, p.y, eyes.z])
+        this.body.gait.clearLine([p.x, p.y, p.z], [eyes.x, p.y, eyes.z])
       )
         this.begin([{ part: 'both', to: 'shoulder' }], eyes)
     }

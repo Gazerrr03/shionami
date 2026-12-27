@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { workspace } from '../studio/engine/files.mjs'
 import { browse } from '../studio/engine/cli.mjs'
 import { Group } from 'three'
+import { Gait } from '../src/game/gait.ts'
 import { meetingSpot, walkingPartner } from '../studio/engine/city-trail.mjs'
 import { cityWalk, entrance } from '../studio/engine/city-walk.mjs'
 import { publicPaths, streetEntry, parcelView } from '../studio/engine/city-path.mjs'
@@ -174,12 +175,15 @@ test('a companion follows a player around a wall, without cutting across the cor
   const start = meetingSpot(map, viewer, {x:1,z:0})
   assert.ok(start && start[0] < 0)
   const actor = new Group()
-  const step = walkingPartner(map, actor, start, viewer)
+  const gait = new Gait(actor)
+  const trip = walkingPartner(map, actor, start, viewer, gait)
   for (const [dx,dz,frames] of [[0,.04,65],[.04,0,60],[0,-.04,125],[0,0,260]]) {
     for (let i = 0; i < frames; ++i) {
       viewer = map.move(viewer, dx, dz)
       const prev = actor.position.clone()
-      const { distance } = step(1/60, viewer)
+      trip.update(1/60,viewer)
+      gait.step(1/60,viewer)
+      const distance = Math.hypot(prev.x-actor.position.x, prev.z-actor.position.z)
       assert.ok(distance <= 3.65/60+.001)
       const {x,y,z} = actor.position
       assert.equal(map.ground(x,z,y), y)
@@ -195,11 +199,66 @@ test('an approaching player gets room to pass without a camera overlap', () => {
   const walk = cityWalk({houses: [], precincts: [], views: [],
     instances: [['lane',0,0,0,0,1,1,1,'roads','path','']]}, {lane:[floor]})
   const actor = new Group()
-  const step = walkingPartner(walk, actor, [2.5,0,0], [0,0,0])
+  const gait = new Gait(actor)
+  const trip = walkingPartner(walk, actor, [2.5,0,0], [0,0,0], gait)
   for (let i = 0; i < 120; i++) {
-    step(1/60, [.04*i,0,0])
+    trip.update(1/60, [.04*i,0,0])
+    gait.step(1/60, [.04*i,0,0])
     assert.ok(Math.hypot(actor.position.x - .04*i, actor.position.z) > .6)
   }
+})
+
+function walkingPair(x = 2.52) {
+  const floor = [1,0, -20,-8,0, 20,-8,0, 20,8,0, -20,8,0]
+  const map = cityWalk({houses:[],precincts:[],views:[],
+    instances:[['lane',0,0,0,0,1,1,1,'roads','path','']]}, {lane:[floor]})
+  const actor = new Group(), gait = new Gait(actor)
+  const trip = walkingPartner(map,actor,[x,0,0],[0,0,0],gait)
+  const step = (point,dt=1/60) => { trip.update(dt,point); gait.step(dt,point) }
+  return {actor,gait,trip,step}
+}
+
+test('leaning, changing stance and tracking jitter cannot restart a settled walk', () => {
+  for (const hz of [24,50,72,90]) {
+    const {actor,gait,trip,step} = walkingPair()
+    const before = actor.position.clone()
+    for (let i=0;i<hz*3;i++) step([-.55*Math.sin(i/hz*2),0,.15*Math.sin(i/hz*3)],1/hz)
+    assert.deepEqual(actor.position,before)
+    for (let i=0;i<hz*4;i++) step([-i/hz*1.68,0,0],1/hz)
+    for (let i=0;i<hz*3;i++) step([-6.72,0,0],1/hz)
+    assert.ok(!gait.moving && !trip.walking && actor.position.x < -4)
+    const stopped = actor.position.clone()
+    for (let i=0;i<hz*6;i++) {
+      step([-6.72+.035*Math.sin(i/4),0,.11*Math.cos(i/10)],1/hz)
+      assert.deepEqual(actor.position,stopped)
+      assert.equal(gait.landed,undefined)
+      assert.ok(!gait.moving && !trip.walking)
+    }
+  }
+})
+
+test('waiting holds a world position, an invitation has a fixed goal, and resuming allows travel', () => {
+  const {actor,gait,trip,step} = walkingPair()
+  trip.wait([0,0,0])
+  for (let i=0;i<180;i++) step([-i/40,0,0])
+  assert.equal(actor.position.x,2.52)
+  assert.equal(trip.waiting,true)
+  assert.ok(trip.call([-4.5,0,0]))
+  for (let i=0;i<400;i++) step([-4.5-Math.min(1,i/60),0,0])
+  assert.ok(Math.abs(actor.position.x-(-4.5+1.16))<.001)
+  assert.equal(gait.moving,false)
+  trip.wait([-5.5,0,0])
+  for (let i=0;i<180;i++) step([-5.5-i/40,0,0])
+  assert.ok(actor.position.x < -6)
+})
+
+test('a city invitation checks the actual floor instead of a house coordinate lookup', () => {
+  const {gait,actor} = walkingPair()
+  assert.equal(gait.invite([0,3,0]),false)
+  assert.equal(gait.moving,false)
+  assert.ok(gait.invite([0,0,0]))
+  for (let i=0;i<180;i++) gait.step(1/60,[0,0,0])
+  assert.ok(Math.abs(actor.position.x - 1.16)<.001)
 })
 
 test('the partner can independently hold the entrance and interior doors', () => {

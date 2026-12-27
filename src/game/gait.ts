@@ -11,10 +11,15 @@ const angle = (r: number) => Math.atan2(Math.sin(r), Math.cos(r))
 
 // One trip is tied to the point where the player called. No perpetual following.
 export class Gait {
-  // Another walkable scene can own collision and deliver the displacement
-  // actually covered this frame. Keep the shared leg IK and gait clock.
-  travel?: (dt: number, viewer: Spot) => { distance: number, rise: number, turning: boolean }
-  private travelling = false
+  // Scenes supply the local terrain. Invitations,
+  // turns, stopping, footfalls and active motion plans all use the same path.
+  navigation?: {
+    routeTo: (from: Spot, to: Spot, radius: number) => Spot[] | null
+    clearLine: (from: Spot, to: Spot) => boolean
+    move: (from: Spot, dx: number, dz: number) => Spot
+  }
+  private pace = 1
+  private givingWay = false
   private path: Spot[] = []
   private speed = 0
   private phase = 0
@@ -35,7 +40,7 @@ export class Gait {
     this.legSize = [rig.lengths('R'), rig.lengths('L')]
   }
   get moving() {
-    return this.travel ? this.travelling : this.path.length > 0 && !this.stroll?.paused
+    return this.path.length > 0 && !this.stroll?.paused
   }
   get onSteps() {
     return !!this.treads
@@ -52,10 +57,21 @@ export class Gait {
     this.stroll = undefined
     this.speed = 0
     this.path = []
+    this.pace = 1
+    this.givingWay = false
   }
-  invite(to: Spot, radius?: number) {
+  clearLine(a: Spot, b: Spot, actor = false) {
+    return this.navigation ? this.navigation.clearLine(a, b) : clearLine(a, b, actor)
+  }
+  // Refreshing the next stretch of a walk must not reset the current stride.
+  proceed(path: Spot[], pace: number, givingWay = false) {
+    this.path = path
+    this.pace = pace
+    this.givingWay = givingWay
+  }
+  invite(to: Spot, radius = 1.16) {
     const { x, y, z } = this.root.position
-    const route = routeTo([x, y, z], to, radius)
+    const route = (this.navigation?.routeTo ?? routeTo)([x, y, z], to, radius)
     this.stop(route?.length ? 'relocate' : undefined)
     this.path = route ?? []
     return route !== null
@@ -64,14 +80,14 @@ export class Gait {
   // one short step along its final approach, without aiming past the user.
   approach(to: Spot, radius: number) {
     const { x, y, z } = this.root.position
-    const route = routeTo([x, y, z], to, Math.max(0.53, radius))
+    const route = (this.navigation?.routeTo ?? routeTo)([x, y, z], to, Math.max(0.53, radius))
     if (!route) return false
     const a = route.at(-1) ?? [x, y, z]
     const distance = Math.hypot(a[0] - to[0], a[2] - to[2])
     if (distance > radius + 0.005) {
       const s = radius / distance
       const end: Spot = [to[0] + (a[0] - to[0]) * s, a[1], to[2] + (a[2] - to[2]) * s]
-      if (!clearLine(a, end, true)) return false
+      if (!this.clearLine(a, end, true)) return false
       route.push(end)
     }
     this.stop('relocate')
@@ -86,7 +102,7 @@ export class Gait {
   }
   step(dt: number, viewer: Spot, clearance = 0.71, backing = false) {
     const before = this.phase < 0.5
-    const pace = this.stroll?.pace ?? 1
+    const pace = this.stroll?.pace ?? this.pace
     this.landed = undefined
     const pause = this.parked || !!this.stroll?.paused
     if (this.stroll && !pause && !this.path.length) this.path = this.stroll.proceed(dt, viewer)
@@ -95,13 +111,7 @@ export class Gait {
     const pos = this.root.position,
       waypoint = pause || this.settle > 0 ? undefined : this.path[0]
     let uphill = 0
-    if (this.travel) {
-      const { distance, rise, turning } = this.travel(dt, viewer)
-      this.travelling = turning || distance > 0.0001
-      this.speed = dt > 0 ? distance / dt : 0
-      uphill = distance > .001 ? clamp(rise / distance, -.75, .75) : 0
-      this.phase = (this.phase + distance / 1.039) % 1
-    } else if (waypoint) {
+    if (waypoint) {
       const dx = waypoint[0] - pos.x,
         dz = waypoint[2] - pos.z
       const gap = Math.hypot(dx, dz)
@@ -112,7 +122,7 @@ export class Gait {
       const close =
         Math.abs(pos.y - viewer[1]) < 0.52 &&
         Math.hypot(pos.x - viewer[0], pos.z - viewer[2]) < clearance &&
-        (!this.stroll || (viewer[0] - pos.x) * dx + (viewer[2] - pos.z) * dz > 0)
+        ((!this.stroll && !this.givingWay) || (viewer[0] - pos.x) * dx + (viewer[2] - pos.z) * dz > 0)
       const ramp = Math.abs(waypoint[1] - pos.y) > 0.078
       const speed =
         Math.abs(turn) > (this.stroll ? 0.23 : 0.755)
@@ -129,11 +139,16 @@ export class Gait {
       const f = gap > 0 ? step / gap : 1
       const x = pos.x + dx * f,
         z = pos.z + dz * f
-      const y = ground(x, z, pos.y, true)
-      if (y === null || (close && !this.stroll)) this.stop()
+      const next = this.navigation?.move([pos.x, pos.y, pos.z], dx * f, dz * f)
+      const y = next ? next[1] : ground(x, z, pos.y, true)
+      // Reject a deflected step instead of walking diagonally through a corner.
+      const blocked = next && Math.hypot(x - next[0], z - next[2]) > 0.00001
+      if (y === null || blocked || (close && !this.stroll)) this.stop()
       else if (close) this.speed = 0
       else {
         uphill = step > 0.001 ? (y - pos.y) / step : 0
+        // One stair riser can be many times longer than a single XR frame's stride.
+        if (this.navigation) uphill = clamp(uphill, -.75, .75)
         pos.set(x, y, z)
         if (step >= gap) this.path.shift()
         this.phase = (this.phase + step / (ramp ? 0.723 : 1.039)) % 1
@@ -141,7 +156,7 @@ export class Gait {
     } else this.speed = 0
     this.weight = damp(this.weight, Math.min((this.speed * 1.64) / pace, 1), 12, dt)
     this.slope = damp(this.slope, uphill, 7, dt)
-    this.treads = !this.travel && (this.onRoute || this.moving) ? descent(pos, this.settle) : undefined
+    this.treads = !this.navigation && (this.onRoute || this.moving) ? descent(pos, this.settle) : undefined
     if (this.treads) {
       const target = this.treads.phase
       const distance = angle(tau * (target - this.phase)) / tau

@@ -793,6 +793,7 @@ export function cityUI(st, city, signal, ctl) {
     }
     if (host.classList.contains('townPhoto') && e.code !== 'KeyP') host.classList.remove('townPhoto')
     if (e.code === 'KeyQ' && ctl.partner) ctl.partner.wave()
+    else if (e.code === 'KeyC' && st.player && ctl.partner) ctl.partner.call()
     else if (e.code === 'KeyK') screen.visit()
     else if (e.code === 'KeyE' && boat?.active) deck()
     else if (e.code === 'KeyE') screen.key()

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { lightAvatar } from './city-avatar.mjs'
 import { cityChat } from './city-chat.mjs'
+import { facingRoll } from '../../src/game/tilt.ts'
 import { Body } from '../../src/game/body.ts'
 import { DeepSeek } from '../../src/game/deepseek.ts'
 import { meetingSpot, walkingPartner } from './city-trail.mjs'
@@ -11,7 +12,7 @@ import { meetingSpot, walkingPartner } from './city-trail.mjs'
 export function cityCompanion(st, walk, source, signal, face, uniforms, invalidate, environment) {
   const { scene, camera, canvas } = st
   let chatting, chat, actor, body, toggle, greet, last, loading, enabled = false
-  let position, invited = false, retry
+  let position, trip, invited = false, retry
   const forward = new T.Vector3()
   function status(message) {
     if (toggle.textContent !== message) toggle.textContent = message
@@ -28,7 +29,12 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
     position = last = retry = undefined
     if (actor) actor.visible = false
     uniforms.soles.value.forEach(p => p.y = -1000)
-    if (body) body.gait.travel = undefined
+    trip = undefined
+    if (body) {
+      body.senses.player.reset()
+      body.gait.stop('relocate')
+      body.gait.navigation = undefined
+    }
     delete canvas.dataset.partner
   }
   async function invite() {
@@ -76,6 +82,24 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
     invalidate()
     canvas.focus()
   }
+  function returnWave() {
+    if (!position || !last || !actor.visible || body.gait.moving || !body.motion.free ||
+        body.touches?.active || body.listening || body.speaking || actor.position.distanceTo(camera.position) >= 4.2) return
+    if (!body.gait.clearLine(position, last) || body.senses.player.lookingAt(actor.position) < .68) return
+    body.react('wave')
+  }
+  function call() {
+    if (!trip || !last || body.motion.active) return
+    if (trip.call(last)) body.react('come')
+    invalidate()
+  }
+  function wait() {
+    if (trip && last) {
+      if (!trip.waiting && body.motion.active) body.motion.stop()
+      trip.wait(last)
+    }
+    invalidate()
+  }
   function mount(button, tools, options) {
     chatting = st.player ? options.get('chat') !== '0' : options.get('chat') === '1'
     toggle = button(tools, '同行', '邀请当前住户同行，再点一次独自散步', invite, 'townPartner')
@@ -99,16 +123,22 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
       if (!position) { retry = feet.slice(); status('到空处见'); return }
       actor.position.fromArray(position)
       body.relocate()
-      body.gait.travel = walkingPartner(walk, actor, position, feet)
+      trip = walkingPartner(walk, actor, position, feet, body.gait)
       body.react('wave')
       if (invited) face(actor.position, .14)
       invited = false
       if (chatting) chat = cityChat(st, body, source.revision, environment)
       status('同行中')
     }
-    chat?.frame(feet)
+    const viewer = body.senses.player
+    if (!st.renderer.xr?.isPresenting && viewer.source !== 'desktop') viewer.reset()
+    const roll = viewer.source === 'head' || viewer.source === 'torso'
+      ? facingRoll(camera.quaternion, 0, forward.subVectors(actor.position,camera.position).setY(actor.position.y + 1.52 - camera.position.y))
+      : undefined
+    trip.update(dt, feet, body.motion.active || body.patted || body.palm.offered || body.senses.embracing)
+    chat?.frame(feet, trip.walking)
     last = feet.slice()
-    body.update(dt, camera.position, false, undefined, feet[1])
+    body.update(dt, camera.position, false, roll, feet[1])
     actor.position.toArray(position)
     const d = Math.hypot(feet[0]-position[0], feet[2]-position[2])
     actor.visible = d > .46
@@ -116,10 +146,14 @@ export function cityCompanion(st, walk, source, signal, face, uniforms, invalida
     body.position('ShoeL', soles[0])
     body.position('ShoeR', soles[1])
     if (!actor.visible) soles[0].y = soles[1].y = -1000
-    const label = d > 4 ? '等她一下' : '同行中'
+    const label = trip.waiting ? '原地等候' : d > 4 ? '等她一下' : '同行中'
     if (toggle.textContent !== label) status(label)
-    if (body.gait.moving || !canvas.dataset.partner) canvas.dataset.partner = position.map(v => v.toFixed(3)).join(',')
+    const point = position.map(v => v.toFixed(3)).join(',')
+    if (canvas.dataset.partner !== point) canvas.dataset.partner = point
     return position
   }
-  return { mount, wave, update, invite, get chat() { return chat }, get enabled() { return enabled }, get walking() { return enabled && !!position } }
+  return { mount, wave, update, invite, call, wait, returnWave,
+    get waiting() { return !!trip?.waiting },
+    get viewer() { return body?.senses.player },
+    get chat() { return chat }, get enabled() { return enabled }, get walking() { return enabled && !!position } }
 }

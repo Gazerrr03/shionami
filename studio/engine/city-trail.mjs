@@ -1,7 +1,6 @@
 // City coordinates are Y-up. Every step uses the same ground, grade and
 // collision queries as the player, including inside homes and on stairs.
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2])
-const idle = { distance: 0, rise: 0, turning: false }
 
 function clear(walk, a, b) {
   const end = walk.move(a, b[0] - a[0], b[2] - a[2])
@@ -22,72 +21,130 @@ export function meetingSpot(walk, feet, forward) {
   }
 }
 
-// Keep a breadcrumb trail for blind corners. A shortcut is allowed only
-// after the same move succeeds. Never interpolate directly through a wall.
-export function walkingPartner(walk, actor, start, viewer) {
-  const path = [viewer.slice()]
+// Only navigation differs from the house. Gait owns the trip to a fixed
+// destination and Motion can take it over for a specific invitation.
+export function walkingPartner(walk, actor, start, viewer, gait) {
+  const trail = [viewer.slice()]
   const position = actor.position
   position.fromArray(start)
   actor.rotation.y = Math.atan2(viewer[0]-start[0], viewer[2]-start[2])
-  let speed = 0, waiting = true, aside
-  let lastX = viewer[0], lastZ = viewer[2]
-  return (dt, feet) => {
-    const vx = feet[0]-lastX, vz = feet[2]-lastZ
-    lastX = feet[0]
-    lastZ = feet[2]
-    if (waiting && gap(start, feet) > 1.1 && gap(viewer, feet) < .42) return idle
-    waiting = false
-    if (gap(path.at(-1), feet) >= .09 && path.length < 1024) path.push(feet.slice())
+  const visible = (a,b) => gap(a,b) < 14 && clear(walk,a,b)
+  let anchor = viewer.slice(), previous = viewer.slice()
+  const history = [{time:0, point:viewer.slice()}]
+  let time = 0, rest = 0, auto = false, yielding = false, stay = false
+  let walkOrigin = viewer.slice(), walking = false
+
+  // Keep checked corners from the player's own route. A direct invitation
+  // from the wrist or a motion plan can use the same turns as the walk.
+  function routeTo(from, to, radius) {
+    const points = []
+    let here = from, first = 0
+    while (!visible(here, to)) {
+      let i = Math.min(trail.length - 1, first + 32)
+      while (i >= first && !visible(here, trail[i])) i--
+      if (i < first) return null
+      here = trail[i]
+      points.push(here)
+      first = i + 1
+    }
+    const distance = gap(here, to)
+    if (distance > radius) {
+      const scale = 1 - radius / distance
+      const dx = (to[0]-here[0])*scale, dz = (to[2]-here[2])*scale
+      const goal = walk.move(here, dx, dz)
+      if (Math.hypot(goal[0]-here[0]-dx, goal[2]-here[2]-dz) > .002) return null
+      points.push(goal)
+    }
+    return points.filter((point,i) => gap(i ? points[i-1] : from, point) > .002)
+  }
+  gait.navigation = { routeTo, move: walk.move, clearLine: visible }
+
+  // Yield only to a sustained walk on an intersecting course. A single
+  // headset sample, a lean or looking at her from close up cannot do this.
+  function pass(here, feet, dx, dz) {
+    const side = (here[2]-feet[2])*dx - (here[0]-feet[0])*dz
+    if (Math.abs(side) >= .63 || (here[0]-feet[0])*dx + (here[2]-feet[2])*dz < .75) return false
+    const dir = side < 0 ? -1 : 1
+    for (const offset of [dir*.86-side, -dir*.86-side]) {
+      const p = walk.move(here, -dz*offset, dx*offset)
+      if (Math.abs(p[1]-here[1]) < .16 && gap(here,p) >= Math.abs(offset)-.14 &&
+          visible(here,p) && visible(p,feet)) {
+        gait.proceed([p], 1.35, true)
+        return true
+      }
+    }
+    return false
+  }
+
+  function update(dt, feet, engaged = false) {
+    if (dt <= 0) return
     const here = position.toArray()
     const distance = gap(here, feet)
-    const direct = distance < 6 && clear(walk, here, feet)
-    if (direct) { path.length = 1; path[0] = feet.slice() }
-    else {
-      while (path.length > 1 && gap(here, path[0]) < .08) path.shift()
-      // Retain the bend until the far side of it can actually be reached.
-      for (let i = Math.min(path.length - 1, 10); i > 0; i--) {
-        if (clear(walk, here, path[i])) { path.splice(0, i); break }
-      }
+    if (gap(trail.at(-1),feet) >= .13) {
+      if (visible(here,feet)) trail.length = 0
+      if (trail.length < 1024) trail.push(feet.slice())
     }
-    // Step out of an approaching player's line if the floor permits.
-    // Try the nearer side first, then the other side of a narrow corridor.
-    const stride = Math.hypot(vx, vz)
-    if (!aside && direct && distance < 1.95 && stride > .001) {
-      const x = here[0]-feet[0], z = here[2]-feet[2]
-      const side = (z*vx - x*vz)/stride
-      if (x*vx + z*vz > 0 && Math.abs(side) < .63) {
-        const dir = side < 0 ? -1 : 1
-        for (const offset of [dir*.82-side, -dir*.82-side]) {
-          const p = walk.move(here, -vz/stride*offset, vx/stride*offset)
-          if (Math.abs(p[1]-here[1]) < .16 && gap(here,p) >= Math.abs(offset)-.14 && clear(walk,p,feet)) {
-            aside = p
-            break
-          }
-        }
-      }
+    if (gap(previous,feet) > .075) {
+      previous = feet.slice()
+      rest = 0
+    } else rest += dt
+    // The same displacement gate is used for reporting "walking" to chat.
+    if (rest >= .31) {
+      walking = false
+      walkOrigin = feet.slice()
+    } else if (gap(walkOrigin,feet) > .36) walking = true
+    time += dt
+    if (time - history.at(-1).time >= .065) history.push({time,point:feet.slice()})
+    while (history.length > 1 && time - history[1].time > .46) history.shift()
+    const {point:sample, time:then} = history[0]
+    const stride = gap(sample, feet)
+    const speed = stride / (time - then)
+    const approaching = stride >= .64 && time - then > .18 && rest < .08 &&
+      distance < Math.min(2.18, .14 + speed*.86)
+    const dx = feet[0]-sample[0], dz = feet[2]-sample[2]
+    if (yielding && !gait.moving) yielding = false
+    if (stay || engaged || yielding || (!auto && gait.moving)) {
+      anchor = feet.slice()
+      return
     }
-    if (aside) {
-      const f = Math.min(1, 1.65*dt/Math.max(.001, gap(aside, here)))
-      const next = walk.move(here, (aside[0]-here[0])*f, (aside[2]-here[2])*f)
-      position.fromArray(next)
-      if (gap(next,aside) < .01 || gap(next,here) < .0001) aside = undefined
-      speed = 0
-      return { distance: gap(next,here), rise: next[1]-here[1], turning: false }
+    if (approaching && visible(here,feet) && pass(here,feet,dx/stride,dz/stride)) {
+      yielding = true
+      auto = false
+      anchor = feet.slice()
+      return
     }
-    const target = direct ? feet : path[0]
-    const dx = target[0] - here[0], dz = target[2] - here[2]
-    const length = Math.hypot(dx, dz)
-    const left = length - (direct ? 1.85 : 0)
-    if (left < .01 || dt <= 0) { speed = 0; return idle }
-    const yaw = Math.atan2(dx, dz) - actor.rotation.y
-    const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw))
-    actor.rotation.y += Math.max(-5*dt, Math.min(5*dt, turn))
-    if (Math.abs(turn) > .72) { speed = 0; return { ...idle, turning: true } }
-    const pace = Math.min(3.65, 1.16 + Math.max(0, distance - 2) * 1.48)
-    speed += (pace - speed) * (1 - Math.exp(-9*dt))
-    const f = Math.min(speed * dt, left) / length
-    const next = walk.move(here, dx*f, dz*f)
-    position.fromArray(next)
-    return { distance: gap(here, next), rise: next[1]-here[1], turning: false }
+    const moved = gap(anchor,feet)
+    if (!auto) {
+      if (moved < .72) return
+      if (distance < 3.05 && (moved < 1.05 || visible(here,feet))) return
+    } else if (moved < .68 && (rest < .22 || moved < .13)) {
+      if (!gait.moving) auto = false
+      return
+    }
+    // Plan a stretch, never a per-frame correction towards the eyes. Keep
+    // the last target through small changes in tracked position.
+    const route = routeTo(here, feet, 1.85)
+    anchor = feet.slice()
+    if (!route) return
+    const pace = Math.min(2.8, 1.38 + Math.max(0,distance-3)*.55)
+    if (route.length || auto) gait.proceed(route, pace)
+    auto = route.length > 0
+  }
+  return {
+    update,
+    get walking() { return walking },
+    get waiting() { return stay },
+    wait(feet) {
+      stay = !stay
+      if (stay || auto || yielding) gait.stop()
+      auto = yielding = false
+      anchor = (stay ? feet : position.toArray()).slice()
+    },
+    call(feet) {
+      if (!gait.invite(feet)) return false
+      auto = yielding = false
+      anchor = feet.slice()
+      return true
+    },
   }
 }

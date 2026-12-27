@@ -44,8 +44,10 @@ export function toolInventory(input, config) {
   const labels = []
   if (motionAvailable(input, config)) {
     const enabled = input.body.touchEnabled !== false
-    if (input.place === 'kazemachi') labels.push(ja ? '手を振ったりうなずいたり' : '挥手、点头')
-    else labels.push(ja ? '近づいたり手を振ったり' + (enabled ? '手をつないだり' : '') :
+    if (input.place === 'kazemachi') {
+      if (input.body.townWalk === true && !input.town?.walking) labels.push(ja ? '呼ばれた場所まで歩いたり' : '应邀走近你')
+      labels.push(ja ? '手を振ったりうなずいたり' : '挥手、点头')
+    } else labels.push(ja ? '近づいたり手を振ったり' + (enabled ? '手をつないだり' : '') :
       '走近你、挥手' + (enabled ? '、牵手' : ''))
   }
   if (config.skills.read_clock?.enabled) labels.push(ja ? '時刻を調べたり' : '查时间')
@@ -66,11 +68,11 @@ export function motionTurn(input, name, config) {
   if (state?.version !== 1) return {}
   const adult = state.adult === true && adultProfile(config)
   const access = motionAccess(withoutAddress(input.text, name, input.voice), adult)
-  // City locomotion belongs to the street follower. The home planner cannot
-  // decide where it is safe to approach a player on a curb or staircase.
+  // Only clients with the town's collision-aware Gait can accept a trip.
   const town = input.place === 'kazemachi'
-  if (town && (access.walk || access.palm || access.hug || access.tap || access.zones.length))
-    return { context: '在街上跟着对方走，不能用家里的路线靠近或发起接触，别声称已经做了。', adult }
+  const canApproach = state.townWalk === true && !input.town?.walking
+  if (town && ((access.walk && !canApproach) || access.palm || access.hug || access.tap || access.zones.length))
+    return { context: '此刻不能走近或发起接触，别声称已经做了。', adult }
   const touchEnabled = state.touchEnabled !== false
   const available = motionAvailable(input, config)
   const status = motionStates.includes(state.status) ? state.status : 'idle'
@@ -78,7 +80,7 @@ export function motionTurn(input, name, config) {
     ? Math.min(30, Math.max(0, state.distance)).toFixed(1) + '米'
     : '未知'
   const body = '你和玩家相距' + distance + '，上次身体状态 ' + status + '。'
-  const abilities = town ? '能原地转头、鞠躬、挥手、画心。' : '能走近、转头、鞠躬、挥手、画心' +
+  const abilities = town ? (canApproach ? '能应邀走近、转头、鞠躬、挥手、画心。' : '能原地转头、鞠躬、挥手、画心。') : '能走近、转头、鞠躬、挥手、画心' +
     (touchEnabled ? '、伸手击掌或握手、张臂邀请拥抱。' : '。对方关闭了触碰，不能发起接触动作。')
   let context =
     body +
@@ -111,7 +113,7 @@ export function motionTurn(input, name, config) {
   const detailed = /秒|米|先|再|然后|同时|慢|快|轻|大一点|小一点|高一点|低一点|偏|ゆっくり/.test(input.text)
   const guide =
     '用尽量少的steps控制自己的身体，通常1项。' +
-    (town ? '站在原地，只做上半身动作。' : 'feet到near走近或left/right站到对方左/右。') +
+    (town && !access.walk ? '站在原地，只做上半身动作。' : 'feet到near走近或left/right站到对方左/右。') +
     'head到player看对方、down低头、up仰头、left/right歪头。torso到front鞠躬或left/right侧倾。' +
     '手臂part为left左手、right右手或both双手，to为high举掌、out张开、front前伸、chest胸前。' +
     (access.hug ? '拥抱邀请只用both shoulder，等对方靠近。' : '') +

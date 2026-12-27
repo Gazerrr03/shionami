@@ -67,9 +67,11 @@ export function watchModel(p, vr, change, close) {
         if (ui.destination) add('结束导航', done(ui.endTrip))
       }
     } else if (page === '同行') {
-      detail = partner?.walking ? partnerName + '正在同行' : partner?.enabled ? '在空旷处会合' : '独自行走'
+      detail = partner?.waiting ? partnerName + '在原地等候' : partner?.walking ? partnerName + '正在同行' : partner?.enabled ? '在空旷处会合' : '独自行走'
       if (partner?.walking) {
         add('招手', done(partner.wave))
+        add('过来', done(partner.call))
+        add(partner.waiting ? '继续同行' : '在这等我', done(partner.wait))
         if (talk) add('牵手互动', done(() => talk.interact('hand')))
       }
       invite()

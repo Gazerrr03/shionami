@@ -1,5 +1,7 @@
 import { snapshot } from '../ui/photo.ts'
 import * as T from 'three'
+import { Wave } from '../game/wave.ts'
+import { readViewer } from '../world/tracking.ts'
 import { watchFace } from '../world/watchFace.ts'
 import { wear } from '../world/wrist.ts'
 import { liquidGlass, syncWristGlass } from '../ui/liquidGlass.ts'
@@ -87,10 +89,12 @@ export function townHeadset(p) {
   const ray = new T.Raycaster(), head = new T.Vector3(), forward = new T.Vector3()
   const last = new T.Vector3(), delta = new T.Vector3(), hand = new T.Quaternion()
   const pressed = new WeakMap()
+  let greetings = new WeakMap()
   // Measure callbacks actually rendered by this player. No timer runs while
   // the system menu covers the app. Never conflate refresh rate with FPS.
   let since = 0, frames = 0
   function clearRate() {
+    greetings = new WeakMap()
     since = frames = 0
     delete canvas.dataset.xrFps
   }
@@ -199,6 +203,22 @@ export function townHeadset(p) {
     // Shared culling, interaction and audio need the head pose in world metres.
     eyes.getWorldPosition(camera.position)
     eyes.getWorldQuaternion(camera.quaternion)
+    const viewer = p.district.partner?.viewer
+    if (viewer) readViewer(viewer, camera.position, pose, frame, ref, rig, dt)
+    // Reuse the house's three-sweep gesture in head-relative metres.
+    // Do not mistake aiming at the watch or a controller recenter for a wave.
+    if (viewer && viewer.source !== 'lost' && !watch.occupied && !p.talk?.busy && !trigger) {
+      for (const input of frame.session.inputSources) {
+        const space = input.hand?.get('wrist') ?? input.gripSpace
+        const handPose = space && frame.getPose(space,ref)
+        if (!handPose || handPose.emulatedPosition) continue
+        if (!greetings.has(input)) greetings.set(input, new Wave())
+        if (greetings.get(input).sample(frame.predictedDisplayTime, handPose.transform.position, head)) {
+          p.district.partner.returnWave()
+          break
+        }
+      }
+    } else if (viewer) greetings = new WeakMap()
     camera.fov = 120
     camera.aspect = 1.3
     camera.updateProjectionMatrix()
