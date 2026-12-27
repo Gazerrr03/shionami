@@ -98,8 +98,9 @@ function placeFoot(actor: DeepSeek, side: string, point: Vector3, rotation: Quat
 
 // Anchors measured in the current GLB's head and palm coordinate frames.
 // The lip centre is the centroid of the vertices in the Lip.Open morph.
+// The raised Head pivot also moves the local brow and cranium down 32 mm.
 export function facePoint(head: Object3D, brow: boolean, out: Vector3) {
-  return head.localToWorld(brow ? out.set(0, 0.15, 0.106) : out.set(0.00017, 0.02017, 0.10266))
+  return head.localToWorld(brow ? out.set(0, 0.118, 0.107) : out.set(0.00021, -0.01209, 0.10286))
 }
 
 export class ContactFit {
@@ -241,7 +242,7 @@ export class ContactFit {
       offset.y = clamp(offset.y, -0.163, 0.043)
       offset.z = clamp(offset.z, -0.07, 0.11)
       k.Hips.position.addScaledVector(offset, w)
-      const centre = k.Head.localToWorld(v.set(0, 0.084, 0))
+      const centre = k.Head.localToWorld(v.set(0, 0.052, 0.001))
       const gap = centre.distanceTo(viewer.head)
       if (gap < 0.169) {
         offset
