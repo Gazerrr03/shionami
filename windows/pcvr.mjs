@@ -1,12 +1,15 @@
 import { installed, location } from '../server/vista/manifest.mjs'
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
+import { statSync } from 'node:fs'
+import { installTown } from './setup-town.mjs'
 
 export const town = resolve('.work/kaze/town')
 export function requireMap(dir = town) {
-  try { return location(dir).revision }
-  catch {
-    throw Error('缺少完整的風待町地图。Git 不含地图，请将原电脑的 .work/kaze/town 整个目录复制到本项目同一位置，确认有 map.json 和 world.json。只进小屋可运行 启动潮间.cmd --home。')
-  }
+  installTown(dir)
+  try {
+    if (statSync(join(dir, 'world.json')).isFile()) return location(dir).revision
+  } catch { /* Protect existing maps, including incomplete or custom builds. */ }
+  throw Error('已有的風待町目录缺少有效的 map.json 或 world.json。请先备份并移走 .work/kaze/town，再双击启动PCVR自动安装。')
 }
 
 // An existing service pins the map it opened. Never advertise the PC profile

@@ -1,0 +1,47 @@
+name: Windows PCVR startup
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/pcvr.yml'
+      - 'windows/**'
+      - 'server/launch.mjs'
+      - 'tests/pcvr*.test.mjs'
+permissions:
+  contents: read
+
+jobs:
+  first-launch:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: node --test tests/pcvr.test.mjs tests/pcvr-install.test.mjs
+      - name: Start the real launcher without a headset, browser or speech weights
+        shell: pwsh
+        env:
+          PORT: '5199'
+        run: |
+          $game = Start-Process -FilePath $env:ComSpec -ArgumentList '/d /c windows\启动PCVR.cmd --no-open --skip-models <nul' -NoNewWindow -PassThru
+          try {
+            for ($i = 0; $i -lt 360; $i++) {
+              if ($game.HasExited) { throw "Launcher exited with $($game.ExitCode)" }
+              try {
+                $now = Invoke-RestMethod 'http://127.0.0.1:5199/api/town/now.json' -TimeoutSec 3
+              } catch { Start-Sleep 2; continue }
+              $map = Get-Content .work/kaze/town/map.json -Raw | ConvertFrom-Json
+              if (!$now.vista -or $now.vista -ne $map.revision) { throw 'Map/cache revision mismatch' }
+              node --input-type=module -e "import {pcvrURL} from './windows/pcvr.mjs'; console.log(await pcvrURL('http://127.0.0.1:5199/', true))"
+              if ($LASTEXITCODE) { throw 'PCVR URL check failed' }
+              return
+            }
+            throw 'PCVR server timed out'
+          } finally {
+            if (!$game.HasExited) { taskkill /PID $game.Id /T /F }
+          }

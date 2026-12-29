@@ -21,12 +21,14 @@ Qwen3-TTS 和 GPT-SoVITS 是开发版实验权重，未接入默认服务端；�
 
 ## 在电脑显卡上运行風待町
 
-Git 只同步程序，换机要单独带上地图。若使用 Kazemachi 地图 ZIP，将它解压到包含 `package.json` 的仓库根目录，压缩包里已含 `.work/kaze/town/` 层级。也可以把原机器 `.work/kaze/town` 整个目录复制到项目同一位置，检查 `.work/kaze/town/map.json` 和 `.work/kaze/town/world.json` 都存在。移动地图无需复制个人配置、密钥、存档或平台依赖。首次启动会生成约 784 MiB 的本机缓存。更换地图后关闭旧窗口里的服务再重新启动。
+装好 Node.js 后，拉取 `main` 并双击 [启动PCVR.cmd](启动PCVR.cmd)。首次启动会从 [GitHub Release](https://github.com/Gazerrr03/shionami/releases/tag/kazemachi-9fa05a710e96) 下载约 275 MiB 的地图包，校验 SHA-256，解压到临时目录，确认版本和运行文件后再安装到 `.work/kaze/town/`。地图和本机 VR 缓存合计约 1.5 GiB，另需预留依赖和上述语音模型的空间。
+
+网络中断后重新双击即可续传。已有地图会直接复用，启动器不会覆盖制作中的文件。若本地地图残缺，请关闭旧游戏服务，备份并移走 `.work/kaze/town/` 后重新双击。普通游戏和「连接 Quest」入口不会主动下载地图。
 
 - 双击 [启动潮间.cmd](启动潮间.cmd) 在电脑上用键鼠游玩。加 `--home` 可直接进小屋。
 - 要让电脑绘制 VR，先按 [Meta Horizon Link 或 Air Link 设置指南](https://www.meta.com/help/quest/509273027107091/) 连上头显。双击 [启动PCVR.cmd](启动PCVR.cmd)，在**电脑浏览器**的 [風待町页面](http://127.0.0.1:5173/?town=1&vista=1&quality=pc) 点 VR。需要电脑浏览器能通过当前 XR 运行时提供沉浸式 WebXR。没有 VR 按钮时先检查头显连接和浏览器的 `navigator.xr?.isSessionSupported('immersive-vr')` 结果。可在 Windows 任务管理器的 GPU 引擎列核对浏览器用的是哪块显卡。
 - 首次建议用 USB 3 数据线。在 Meta Horizon Link 里将 Meta 设为当前 OpenXR 运行时，启动头显里的 Link，再在电脑 Chrome 打开上述页面。PCVR 档保留鲸鱼娘完整网格，立体街树延伸到 166 米，使用运行时推荐的每眼分辨率。若显示「PC · 未检测到 VR」，检查 Link、OpenXR 和浏览器权限后刷新。
-- 「启动PCVR」每次校验地图内容，并为当前地图准备独立缓存。若窗口提示版本不匹配，请先用 Control + C 关闭旧游戏服务，确认复制的是同一份完整地图，再重开此入口。不要把两版地图叠在一个目录中。
+- 「启动PCVR」每次校验地图内容，并为当前地图准备独立缓存。若窗口提示版本不匹配，请先用 Control + C 关闭旧游戏服务，再重开此入口。不要把两版地图叠在一个目录中。
 - 无线使用 Air Link 时，先用网线让电脑直连路由器，头显在同一房间连接 5 GHz 或 6 GHz 无线网。尽量避开中继和大流量下载，先用动态码率。先在同一路线比较有线、无线和电脑镜像，区分电脑绘制压力与无线传输抖动。
 - 双击 [连接Quest.cmd](连接Quest.cmd) 会让 Quest 浏览器向电脑请求资源和对话，渲染仍在头显上。即使有 USB 线和独显，打开头显里的 `localhost:5174` 也属于这种模式。
 - 只想先检查画面可运行 `windows\启动PCVR.cmd --skip-models`。它只跳过缺失模型的下载。语音与对话仍需本机安装或配置。

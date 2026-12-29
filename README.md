@@ -20,7 +20,7 @@
 
 ### 在風待町游玩
 
-**Quest 和 Windows 电脑**　装有完整地图时，启动器首次运行会从 `.work/kaze/town/` 生成按地图版本区分的 VR 缓存。Quest 浏览器进入城镇自动选用它。常规桌面保留原始模型。换机需要单独复制 `.work/kaze/town/`，包括 `map.json`。在 Windows 上，`windows/启动潮间.cmd` 打开桌面游戏，`windows/启动PCVR.cmd` 打开电脑浏览器的 PCVR 画质档，保留原精度伙伴和更远的立体树冠。头显浏览器通过 `连接Quest` 访问时，画面仍由头显绘制。详见 [Windows 启动与连接](windows/README.md)。
+**Quest 和 Windows 电脑**　装有完整地图时，启动器首次运行会从 `.work/kaze/town/` 生成按地图版本区分的 VR 缓存。Quest 浏览器进入城镇自动选用它。常规桌面保留原始模型。Windows 换机后双击 [启动PCVR.cmd](windows/启动PCVR.cmd) 即可自动下载并安装缺失的地图，已有地图会保留。在 Windows 上，`windows/启动潮间.cmd` 打开桌面游戏，`windows/启动PCVR.cmd` 打开电脑浏览器的 PCVR 画质档，保留原精度伙伴和更远的立体树冠。头显浏览器通过 `连接Quest` 访问时，画面仍由头显绘制。详见 [Windows 启动与连接](windows/README.md)。
 
 需要手动生成时运行 `npm run town:prepare`。同版地图首次生成缓存后刷新游戏即可载入。更换地图版本需要重启服务。已安装同版缓存时会跳过。没有地图时仍可进小屋。访问 `/?town=1&vista=0` 可对照原画面。常规桌面和头显浏览器在 VR 缓存不可用时可回到常规路径。Windows 的「启动PCVR」会检查地图版本与服务缓存，缺少文件会提示修复并停止。用 `npm run test:town-vr` 复核完整地图、双眼剔除与游玩流程。用 `npm run test:town-pcvr` 验证 PC 档缺缓存提示、长椅交互和渔港击掌。随后可用 `node tests/browser/vista-profile.mjs` 比较缘侧、车站和鱼市的双眼绘制量。浏览器模拟数据不能用来推断头显帧率。
 

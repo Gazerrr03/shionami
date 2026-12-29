@@ -12,7 +12,7 @@ test('PC VR never opens a cabin, an unprepared map, or a service pinned to an ol
     assert.equal(init.headers['X-Mate'],'1')
     return Response.json(body)
   }
-  assert.throws(() => requireMap('not-a-map'),/map\.json/)
+  assert.throws(() => requireMap(import.meta.dirname),/map\.json/)
   await assert.rejects(pcvrURL(origin,false,cache),/没有加载/)
   await assert.rejects(pcvrURL(origin,true,null),/缓存/)
   for (const request of [serve({}),serve({vista:'b'.repeat(64)}), async () => Response.error(),
