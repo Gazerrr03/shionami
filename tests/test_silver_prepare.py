@@ -6,6 +6,7 @@ every case builds a tiny temporary character root and writes known bytes.
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,7 @@ from pathlib import Path
 from studio.characters.silver.tools import prepare as silver_prepare
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = REPO_ROOT / "studio" / "characters" / "silver" / "tools" / "prepare.py"
+SOURCE_SCRIPT = REPO_ROOT / "studio" / "characters" / "silver" / "tools" / "prepare.py"
 OLD_PATH = "studio/characters/silver/studies/figure-15/Silver-15.blend"
 SOURCE_COMMIT = "8e7068f1aae7b2a19cce0447c1ea934eb61c1348"
 RESTORED_BYTES = b"restored figure-15 body study fixture"
@@ -70,19 +71,40 @@ class SilverPrepareTests(unittest.TestCase):
         self.assertIn(silver_prepare.RESTORE_ENV, message)
         self.assertFalse((self.root / "working").exists())
 
+    def isolated_cli_tree(self):
+        """Copy the real prepare.py into a minimal temporary character tree.
+
+        Layout mirrors the repository so ROOT (parents[1] of tools/prepare.py)
+        resolves to the temporary character root and no subprocess can read or
+        write the real studio/characters/silver/ tree. The script only uses the
+        standard library and sibling modules are not imported.
+        """
+        root = Path(self._tmp.name) / "cli-character"
+        tools = root / "tools"
+        tools.mkdir(parents=True)
+        shutil.copy2(SOURCE_SCRIPT, tools / "prepare.py")
+        (root / "character.json").write_text(json.dumps(manifest()), encoding="utf-8")
+        cwd = Path(self._tmp.name) / "cli-cwd"
+        cwd.mkdir()
+        return root, tools / "prepare.py", cwd
+
     def test_cli_without_restore_exits_nonzero_and_names_old_path_and_commit(self):
-        # Running the real script against the real character.json from a clean CWD:
-        # no --restore and no environment variable must fail before touching anything.
+        # Run the copied real script from an unrelated clean CWD: no --restore and
+        # no environment variable must fail before touching anything. Everything
+        # the subprocess can resolve lives inside the temporary directory.
+        root, script, cwd = self.isolated_cli_tree()
         env = {k: v for k, v in os.environ.items() if k != silver_prepare.RESTORE_ENV}
         done = subprocess.run(
-            [sys.executable, "-B", str(SCRIPT)], cwd=REPO_ROOT, env=env,
+            [sys.executable, "-B", str(script)], cwd=cwd, env=env,
             capture_output=True, text=True,
         )
         self.assertNotEqual(done.returncode, 0)
         combined = done.stdout + done.stderr
         self.assertIn(OLD_PATH, combined)
         self.assertIn(SOURCE_COMMIT, combined)
-        self.assertFalse((REPO_ROOT / "studio/characters/silver/working/Silver.blend").exists())
+        # The failure happens before any working copy is created in the temp root.
+        self.assertFalse((root / "working").exists())
+        self.assertEqual(list(cwd.iterdir()), [])
 
     # 2. Correctly restored file validates and reaches the existing copy boundary.
     def test_valid_restore_is_verified_and_copied_to_working(self):

@@ -37,6 +37,9 @@ jobs:
       # first because launch.test.mjs imports server modules that resolve packages.
       - run: npm ci --no-fund --no-audit
       - run: node --test tests/launch.test.mjs
+      # Runs the real setup-models.mjs --check inside copied temp trees with
+      # overridden USERPROFILE/HOME; fixtures are empty/placeholder files, no downloads.
+      - run: node --test tests/windows-setup-models.test.mjs
       - run: node --test tests/pcvr.test.mjs tests/pcvr-install.test.mjs
       - name: Start the real launcher without a headset, browser or speech weights
         shell: pwsh

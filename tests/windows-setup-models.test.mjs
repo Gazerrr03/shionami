@@ -1,16 +1,24 @@
-// Regression for review 5086241906: the final "complete" verdict and --check exit
-// code must use the same non-empty-file readiness as speech(). All fixtures live in
-// temporary directories; no real .local, user cache, model download or Windows run.
+// Regression for review 5086241906 and PR 86 acceptance:
+// - readiness() and the installer share one verdict for every resource class.
+// - The non-Windows guard is only exercised on non-Windows hosts; on real Windows
+//   the CLI itself runs --check inside a copied, fully temporary project tree with
+//   overridden USERPROFILE/HOME/HOMEDRIVE/HOMEPATH. No real .local, user cache,
+//   model download or Windows machine is required to read this file.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import {
+  copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync,
+} from 'node:fs'
+import { tmpdir, homedir } from 'node:os'
+import { dirname, join, parse, resolve } from 'node:path'
 import { after, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { readiness } from '../windows/setup-models.mjs'
 
-const SCRIPT = fileURLToPath(new URL('../windows/setup-models.mjs', import.meta.url))
+const HERE = dirname(fileURLToPath(import.meta.url))
+const REPO = resolve(HERE, '..')
+const SCRIPT = join(REPO, 'windows', 'setup-models.mjs')
+const IS_WINDOWS = process.platform === 'win32'
 
 const SPEECH = [
   { name: 'sherpa-onnx-zipformer-ctc-zh-int8-2025-07-03', file: 'model.int8.onnx' },
@@ -57,6 +65,21 @@ function fillEverything(root, home) {
   write(root, '.local/llama/llama-server.exe', 'MZ fixture')
 }
 
+// Recursively list every file under a directory (posix-style relative paths).
+function listFiles(root) {
+  const out = []
+  const walk = (dir, prefix) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const rel = prefix ? `${prefix}/${entry.name}` : entry.name
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) walk(full, rel)
+      else if (entry.isFile()) out.push(rel)
+    }
+  }
+  if (existsSync(root)) walk(root, '')
+  return out
+}
+
 test('fully populated temporary tree is ready', () => {
   const root = tempTree()
   const home = tempTree()
@@ -66,7 +89,7 @@ test('fully populated temporary tree is ready', () => {
   assert.equal(result.ready, true)
 })
 
-test('zero-byte tokens.txt and zero-byte model files are not ready', () => {
+test('zero-byte tokens.txt and zero-byte speech model files are not ready', () => {
   const root = tempTree()
   const home = tempTree()
   fillEverything(root, home)
@@ -97,7 +120,7 @@ test('missing vocabulary file is not ready even when the model exists', () => {
   assert.match(result.missing.join('\n'), /paraformer.*tokens\.txt/)
 })
 
-test('missing model, missing GPT-SoVITS/Qwen files and missing llama exe are reported', () => {
+test('missing speech/GPT-SoVITS/Qwen files and missing llama exe are reported', () => {
   const root = tempTree()
   const home = tempTree()
   fillEverything(root, home)
@@ -114,7 +137,7 @@ test('missing model, missing GPT-SoVITS/Qwen files and missing llama exe are rep
   assert.match(text, /llama-server\.exe/)
 })
 
-test('a directory masquerading as a model file is not a non-empty regular file', () => {
+test('a directory masquerading as a speech model file is not a non-empty regular file', () => {
   const root = tempTree()
   const home = tempTree()
   fillEverything(root, home)
@@ -126,9 +149,114 @@ test('a directory masquerading as a model file is not a non-empty regular file',
   assert.match(result.missing.join('\n'), /zipformer.*model\.int8\.onnx/)
 })
 
-test('running the script on non-Windows exits 1 with the platform message (no downloads)', () => {
-  // The CLI guard runs before any network or .local work on macOS/Linux.
+test('zero-byte GPT-SoVITS/Qwen/llama placeholders match installer existsSync semantics', () => {
+  // Option A for PR 86 acceptance: the installer skips sovits()/qwenTts()/llama()
+  // entries whose path already exists (existsSync), so readiness() must use the same
+  // existence verdict. A zero-byte placeholder the installer would not re-download
+  // must not become a new hard failure that --check alone cannot repair.
+  const root = tempTree()
+  const home = tempTree()
+  fillEverything(root, home)
+  writeFileSync(join(root, '.local/speech/gpt-sovits/weights', SOVITS[0]), '')
+  writeFileSync(
+    join(home, '.cache/huggingface/hub/models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit/snapshots', QWEN_REV, QWEN[12]),
+    '',
+  )
+  writeFileSync(join(root, '.local/llama/llama-server.exe'), '')
+  const result = readiness({ root, home })
+  assert.deepEqual(result.missing, [])
+  assert.equal(result.ready, true)
+})
+
+test('running the script on non-Windows exits 1 with the platform message (no downloads)', {
+  skip: IS_WINDOWS,
+}, () => {
+  // The CLI guard runs before any network or .local work on macOS/Linux. On Windows
+  // this case is skipped and the isolated Windows subprocess cases below run instead.
   const done = spawnSync(process.execPath, [SCRIPT, '--check'], { encoding: 'utf8' })
   assert.notEqual(done.status, 0)
   assert.match(done.stderr + done.stdout, /Windows/)
+})
+
+// Build an isolated copy of the script in its own temporary project root. Keeping the
+// windows/ layout preserves `resolve(dirname(import.meta.url), '..')` -> temp root.
+function copyScriptIntoTempRoot() {
+  const root = tempTree()
+  const windowsDir = join(root, 'windows')
+  mkdirSync(windowsDir, { recursive: true })
+  const copied = join(windowsDir, 'setup-models.mjs')
+  copyFileSync(SCRIPT, copied)
+  return { root, script: copied }
+}
+
+// Windows-only: execute the real CLI --check against temp root/home with a scrubbed
+// user-profile environment. This never runs on macOS/Linux (the platform guard would
+// exit first); Windows CI is the host that executes these two cases.
+function isolatedWindowsEnv(home) {
+  const parsed = parse(home)
+  // e.g. C:\Users\foo\Temp -> HOMEDRIVE=C: , HOMEPATH=\Users\foo\Temp
+  const homePath = parsed.root ? '\\' + home.slice(parsed.root.length) : home
+  return {
+    ...process.env,
+    USERPROFILE: home,
+    HOME: home,
+    // Node's os.homedir() ultimately relies on USERPROFILE, but override the
+    // legacy drive/path pair as well so no code path can resolve the real profile.
+    HOMEDRIVE: parsed.root ? parsed.root.slice(0, 2) : process.env.HOMEDRIVE,
+    HOMEPATH: homePath,
+  }
+}
+
+test('Windows --check on an empty isolated tree reports missing and exits 1 without downloads', {
+  skip: !IS_WINDOWS,
+}, () => {
+  const { root, script } = copyScriptIntoTempRoot()
+  const home = tempTree()
+  const cwd = tempTree()
+  const done = spawnSync(process.execPath, [script, '--check'], {
+    cwd,
+    env: isolatedWindowsEnv(home),
+    encoding: 'utf8',
+  })
+
+  assert.notEqual(done.status, 0, done.stdout + done.stderr)
+  const combined = done.stdout + done.stderr
+  assert.match(combined, /缺少/)
+  // Check-only must not create archives, parts or downloaded weights.
+  const files = listFiles(root)
+  assert.deepEqual(files.filter((name) => !name.startsWith('windows/')), [])
+  assert.equal(existsSync(join(home, '.cache')), false)
+  assert.deepEqual(listFiles(cwd), [])
+  // The child must reference the copied temp project, never this checkout.
+  assert.ok(!combined.includes(realpathSync(REPO)), combined)
+  assert.ok(!combined.includes(homedir()), combined)
+})
+
+test('Windows --check on a complete isolated fixture reports ready and exits 0', {
+  skip: !IS_WINDOWS,
+}, () => {
+  const { root, script } = copyScriptIntoTempRoot()
+  const home = tempTree()
+  const cwd = tempTree()
+  fillEverything(root, home)
+
+  const done = spawnSync(process.execPath, [script, '--check'], {
+    cwd,
+    env: isolatedWindowsEnv(home),
+    encoding: 'utf8',
+  })
+
+  assert.equal(done.status, 0, done.stdout + done.stderr)
+  assert.match(done.stdout + done.stderr, /模型齐全/)
+  // Nothing was downloaded or written outside the pre-populated fixture.
+  assert.deepEqual(listFiles(cwd), [])
+  const rootReal = realpathSync(root)
+  const homeReal = realpathSync(home)
+  for (const name of listFiles(root)) {
+    assert.ok(realpathSync(join(root, name)).startsWith(rootReal), name)
+  }
+  for (const name of listFiles(home)) {
+    assert.ok(realpathSync(join(home, name)).startsWith(homeReal), name)
+  }
+  assert.ok(!(done.stdout + done.stderr).includes(realpathSync(REPO)))
 })

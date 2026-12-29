@@ -90,6 +90,11 @@ REM 只补 llama.cpp 运行时（权重由用户自行提供）
 node windows\setup-models.mjs --only=llama
 ```
 
+`--check` 与安装流程使用同一套判定：Zipformer/MeloTTS/Paraformer 的模型文件和 `tokens.txt`
+必须是非空常规文件，零字节或缺词表会被判为缺项，并由带 SHA-256 校验的下载/解压流程修复；
+GPT-SoVITS、Qwen3-TTS 与 `llama-server.exe` 按安装器相同的存在性判定（安装器对已存在路径直接跳过，
+不会重下或校验），因此这些资源若已是零字节占位文件，需要用户删除该文件后再运行安装器，或按上文说明自行提供。
+
 ## 不想用 Launcher 时的手动等价命令
 
 ```bat

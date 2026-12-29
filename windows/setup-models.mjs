@@ -145,18 +145,23 @@ export function readiness(options = {}) {
       }
     }
   }
+  // GPT-SoVITS/Qwen3-TTS 与 sovits()/qwenTts() 完全一致：安装器按 existsSync 逐项补缺，
+  // 已存在（含零字节/占位文件）的条目不会重下或校验，因此这里也只做存在性判定，
+  // 避免 --check 报「零字节缺项、再跑一次」而安装器却跳过的矛盾。
   for (const model of SOVITS_FILES) {
-    if (!nonEmptyFile(join(speechDir, 'gpt-sovits', 'weights', model.path))) {
+    if (!existsSync(join(speechDir, 'gpt-sovits', 'weights', model.path))) {
       missing.push(`缺少 GPT-SoVITS v2 权重 ${model.path}`)
     }
   }
   const qwenSnapshot = join(qwenTtsDir, 'snapshots', QWEN_TTS_REV)
   for (const model of QWEN_TTS_FILES) {
-    if (!nonEmptyFile(join(qwenSnapshot, model.path))) missing.push(`缺少 Qwen3-TTS 文件 ${model.path}`)
+    if (!existsSync(join(qwenSnapshot, model.path))) missing.push(`缺少 Qwen3-TTS 文件 ${model.path}`)
   }
   const llamaExe = join(root, '.local', 'llama', 'llama-server.exe')
-  // Windows 可执行文件按「存在的常规文件」判定（.exe），不要求 POSIX 可执行位。
-  if (!statSync(llamaExe, { throwIfNoEntry: false })?.isFile()) {
+  // 与 llama() 的 existsSync(exe) 判定保持一致：安装器只在路径不存在时下载/解压，
+  // 存在性由随后的 `llama-server.exe --version` 试跑兜底；这里不引入安装器没有的
+  // 额外失败条件（例如把同名目录判为缺项却不会被重装修复）。
+  if (!existsSync(llamaExe)) {
     missing.push('缺少 .local/llama/llama-server.exe')
   }
 
