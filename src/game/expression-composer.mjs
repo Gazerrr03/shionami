@@ -7,7 +7,11 @@
 //   calm eyes with zero smile leakage so it reads clearly distinct from "leak".
 // - "leak" (憋笑差点露馅) deliberately avoids unilateral Lip.Slip.L (which reads
 //   as a teasing smirk / 戏谑) and instead uses bilateral pinch/puff -> symmetric
-//   micro-smile + eye/cheek smile overflow + ear-fin twitch -> composure recovery.
+//   micro-smile + cheek lift + ear-fin twitch -> composure recovery.
+// - Never park Lid.Happy at partial weights (0.3-0.85): Lid.Happy descends from
+//   the closed-eye mesh and reads as sneaky/half-lidded when left partway open.
+//   Keep open-eyed happiness sparkling (cheekRaise + smile + open laugh/small mouth),
+//   and reserve full Lid.Happy = 1.0 strictly for full closed-eye laughing arcs.
 
 import { checkSkill, performanceTake } from './performance.mjs'
 
@@ -28,13 +32,13 @@ export const CAPABILITIES = Object.freeze({
     part: 'brows',
     label: '绷住眉眼强装镇定',
     intents: ['hide', 'leak'],
-    pose: { worry: 0.34, eyes: -0.22 },
+    pose: { worry: 0.34, eyes: 0.08 },
   },
   'bilateral-micro-leak': {
     part: 'corners',
-    label: '双侧嘴角短促松动与笑眼溢出',
+    label: '双侧嘴角短促松动与脸颊轻提',
     intents: ['leak'],
-    pose: { suppress: 0.52, smile: 0.44, happyLids: 0.68, squint: 0.44, cheekRaise: 0.78, blush: 0.42 },
+    pose: { suppress: 0.42, smile: 0.56, kind: 0.55, squint: 0.18, cheekRaise: 0.78, blush: 0.46 },
   },
   'fin-twitch': {
     part: 'fins',
@@ -46,25 +50,25 @@ export const CAPABILITIES = Object.freeze({
     part: 'gaze',
     label: '短暂移开视线再回望',
     intents: ['shy', 'leak'],
-    pose: { avert: 0.28, down: 0.18 },
+    pose: { avert: 0.34, down: 0.22 },
   },
   'soft-warmth': {
     part: 'brows',
     label: '眉眼稍松',
     intents: ['soften', 'warm'],
-    pose: { warm: 0.36, eyes: -0.12, smile: 0.22 },
+    pose: { warm: 0.42, eyes: 0.08, smile: 0.28 },
   },
   'open-smile': {
     part: 'corners',
     label: '放开笑意',
     intents: ['beam', 'burst', 'pause', 'yield'],
-    pose: { smile: 0.86, happyLids: 0.72, warm: 0.82, cheekRaise: 0.64, blush: 0.36, fins: 0.34 },
+    pose: { smile: 0.88, burst: 0.72, show: 0.42, warm: 0.82, cheekRaise: 0.72, blush: 0.38, fins: 0.42 },
   },
   'wide-wonder': {
     part: 'lids',
     label: '先睁大眼睛愣住/惊喜',
     intents: ['burst', 'pause'],
-    pose: { eyes: 0.66, brow: 0.64, fins: 0.46 },
+    pose: { eyes: 0.70, brow: 0.66, wonder: 0.68, fins: 0.48 },
   },
 })
 
@@ -128,7 +132,7 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
     return { ...performanceTake(skill, strength, duration), composed: true, capabilities: used }
   }
 
-  // 2. leak: bilateral stifled-laugh slip (NO unilateral slipL!).
+  // 2. leak: bilateral stifled-laugh slip (NO unilateral slipL, NO half-lidded happyLids!).
   // Separates involuntary leak (tries to pull back) vs voluntary yield (softens into genuine warmth).
   if (action === 'leak') {
     if (motive === 'voluntary-yield') {
@@ -140,10 +144,10 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
         duration: [1.8, 2.6],
         strength: [0.55, 1],
         beats: [
-          [0.16, { suppress: 1, pinch: 0.86, press: 0.74, roll: 0.24, puff: 0.34, cheekRaise: 0.42, eyes: -0.24, worry: 0.26, blush: 0.18 }],
-          [0.36, { suppress: 0.72, kind: 0.45, cheekRaise: 0.56, eyes: -0.20, warm: 0.45, blush: 0.26 }],
-          [0.64, { smile: 0.72, kind: 0.82, show: 0.18, happyLids: 0.66, warm: 0.84, cheekRaise: 0.62, blush: 0.36, fins: 0.30 }],
-          [0.80, { smile: 0.62, kind: 0.70, happyLids: 0.52, warm: 0.72, cheekRaise: 0.52, blush: 0.28, fins: 0.18 }],
+          [0.16, { suppress: 1, pinch: 0.86, press: 0.74, roll: 0.24, puff: 0.38, cheekRaise: 0.42, eyes: 0.08, worry: 0.28, blush: 0.22 }],
+          [0.36, { suppress: 0.62, kind: 0.48, cheekRaise: 0.56, eyes: 0.14, warm: 0.55, blush: 0.32 }],
+          [0.64, { smile: 0.78, kind: 0.72, show: 0.26, eyes: 0.16, squint: 0.12, warm: 0.86, cheekRaise: 0.66, blush: 0.42, fins: 0.36 }],
+          [0.80, { smile: 0.64, kind: 0.55, eyes: 0.10, warm: 0.72, cheekRaise: 0.52, blush: 0.32, fins: 0.20 }],
         ],
         release: 0.22,
       })
@@ -151,8 +155,8 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
     }
 
     // Involuntary stifled-laugh leak:
-    // pinch -> clean release gap (no pinch+smile overlap) -> bilateral micro-leak
-    // + happy lids + cheek raise + ear-fin twitch -> hurried pull-back.
+    // puff+pinch -> clean release gap -> bright-eyed bilateral chuckle leak
+    // + cheek raise + ear-fin twitch -> hurried pull-back.
     const used = ['press-corners', 'cheek-puff', 'bilateral-micro-leak', 'fin-twitch', 'avert-glimpse']
     const skill = makeSkill({
       id: 'composed-leak',
@@ -161,11 +165,11 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.8, 2.7],
       strength: [0.55, 1],
       beats: [
-        [0.15, { suppress: 1, pinch: 0.92, press: 0.76, roll: 0.24, puff: 0.62, cheekRaise: 0.56, eyes: -0.34, squint: 0.38, worry: 0.38, blush: 0.22 }],
-        [0.30, { suppress: 1, puff: 0.44, cheekRaise: 0.62, eyes: -0.38, squint: 0.48, worry: 0.44, blush: 0.28 }],
-        [0.48, { suppress: 0.52, smile: 0.44, kind: 0.48, width: 0.34, show: 0.16, happyLids: 0.68, squint: 0.44, cheekRaise: 0.78, blush: 0.42, fins: 0.38 }],
-        [0.64, { suppress: 0.88, puff: 0.38, cheekRaise: 0.52, eyes: -0.30, worry: 0.52, avert: 0.22, blush: 0.46, fins: 0.22 }],
-        [0.80, { suppress: 0.95, pinch: 0.76, press: 0.70, roll: 0.22, puff: 0.30, cheekRaise: 0.40, eyes: -0.24, worry: 0.40, avert: 0.14, blush: 0.36 }],
+        [0.15, { suppress: 1, pinch: 0.92, press: 0.76, roll: 0.24, puff: 0.72, cheekRaise: 0.56, eyes: 0.12, worry: 0.42, blush: 0.28 }],
+        [0.30, { suppress: 1, puff: 0.58, cheekRaise: 0.62, eyes: 0.18, worry: 0.48, blush: 0.34 }],
+        [0.48, { suppress: 0.40, smile: 0.56, kind: 0.68, width: 0.38, show: 0.22, eyes: 0.22, squint: 0.18, cheekRaise: 0.78, blush: 0.48, fins: 0.42 }],
+        [0.64, { suppress: 0.88, puff: 0.48, cheekRaise: 0.52, eyes: 0.10, worry: 0.56, avert: 0.28, blush: 0.52, fins: 0.24 }],
+        [0.80, { suppress: 0.95, pinch: 0.78, press: 0.72, roll: 0.22, puff: 0.36, cheekRaise: 0.40, worry: 0.42, avert: 0.16, blush: 0.40 }],
       ],
       release: 0.2,
     })
@@ -180,17 +184,17 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       speaker: role,
       intent: '眉眼稍松',
       duration: [1.1, 1.7],
-      strength: [0.3, 0.65],
+      strength: [0.35, 0.7],
       beats: [
-        [0.24, { warm: 0.36, eyes: -0.10, smile: 0.20, kind: 0.45, press: 0.35 }],
-        [0.62, { warm: 0.42, eyes: -0.14, smile: 0.24, kind: 0.55, press: 0.42, fins: 0.12 }],
+        [0.24, { warm: 0.42, eyes: 0.08, smile: 0.24, press: 0.38 }],
+        [0.62, { warm: 0.52, eyes: 0.10, smile: 0.32, cheekRaise: 0.28, press: 0.45, fins: 0.16 }],
       ],
       release: 0.18,
     })
-    return { ...performanceTake(skill, listening ? 0.38 : 0.5, 1.35), composed: true, capabilities: used }
+    return { ...performanceTake(skill, listening ? 0.42 : 0.55, 1.35), composed: true, capabilities: used }
   }
 
-  // 4. warm (L2): bright eyes / light smile
+  // 4. warm (L2): bright sparkling eyes + light gentle open smile (NO squinting slit!)
   if (action === 'warm') {
     const used = ['soft-warmth', 'fin-twitch']
     const skill = makeSkill({
@@ -198,18 +202,18 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       speaker: role,
       intent: '轻快微笑',
       duration: [1.2, 1.9],
-      strength: [0.4, 0.85],
+      strength: [0.45, 0.85],
       beats: [
-        [0.20, { eyes: 0.14, warm: 0.48, smile: 0.38, kind: 0.62, press: 0.48, fins: 0.22 }],
-        [0.52, { eyes: -0.14, warm: 0.66, smile: 0.58, kind: 0.82, press: 0.55, roll: 0.16, cheekRaise: 0.36, blush: 0.16, fins: 0.30 }],
-        [0.76, { eyes: -0.10, warm: 0.46, smile: 0.42, kind: 0.56, fins: 0.14 }],
+        [0.20, { eyes: 0.22, warm: 0.56, smile: 0.46, kind: 0.45, fins: 0.26 }],
+        [0.52, { eyes: 0.26, brow: 0.18, warm: 0.74, smile: 0.72, kind: 0.65, width: 0.32, cheekRaise: 0.48, blush: 0.26, fins: 0.36 }],
+        [0.76, { eyes: 0.16, warm: 0.52, smile: 0.48, kind: 0.40, fins: 0.18 }],
       ],
       release: 0.18,
     })
-    return { ...performanceTake(skill, listening ? 0.52 : 0.72, 1.55), composed: true, capabilities: used }
+    return { ...performanceTake(skill, listening ? 0.58 : 0.78, 1.55), composed: true, capabilities: used }
   }
 
-  // 5. beam (L3 shared joy / post-leak release)
+  // 5. beam (L3 shared joy): bright wide-eyed laugh with open mouth & teeth (zero half-lidded smirk!)
   if (action === 'beam') {
     const used = ['open-smile', 'fin-twitch']
     const skill = makeSkill({
@@ -217,18 +221,18 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       speaker: role,
       intent: '直接笑开',
       duration: [1.3, 2.2],
-      strength: [0.5, 1],
+      strength: [0.55, 1],
       beats: [
-        [0.18, { eyes: 0.20, brow: 0.30, smile: 0.52, burst: 0.55, width: 0.48, show: 0.28, warm: 0.56, fins: 0.36 }],
-        [0.46, { smile: 0.90, burst: 0.88, width: 0.80, show: 0.46, oralLift: 0.24, happyLids: 0.74, warm: 0.86, cheekRaise: 0.68, blush: 0.34, fins: 0.52 }],
-        [0.76, { smile: 0.72, burst: 0.62, width: 0.56, show: 0.30, happyLids: 0.52, warm: 0.68, cheekRaise: 0.48, blush: 0.24, fins: 0.22 }],
+        [0.18, { eyes: 0.34, brow: 0.36, smile: 0.58, burst: 0.52, width: 0.48, show: 0.32, warm: 0.64, fins: 0.40 }],
+        [0.46, { eyes: 0.28, brow: 0.26, squint: 0.14, smile: 0.90, burst: 0.86, width: 0.76, show: 0.48, oralLift: 0.24, warm: 0.88, cheekRaise: 0.76, blush: 0.40, fins: 0.56 }],
+        [0.76, { eyes: 0.20, smile: 0.74, burst: 0.62, width: 0.54, show: 0.32, warm: 0.70, cheekRaise: 0.54, blush: 0.28, fins: 0.26 }],
       ],
       release: 0.2,
     })
-    return { ...performanceTake(skill, listening ? 0.65 : 0.9, 1.8), composed: true, capabilities: used }
+    return { ...performanceTake(skill, listening ? 0.70 : 0.92, 1.8), composed: true, capabilities: used }
   }
 
-  // 6. shy (L3 remembered: hesitate and glance away before looking back with warmth)
+  // 6. shy (L3 remembered): glance away & blush -> warm look back with soft smile
   if (action === 'shy') {
     const used = ['avert-glimpse', 'soft-warmth', 'fin-twitch']
     const skill = makeSkill({
@@ -238,16 +242,16 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.4, 2.2],
       strength: [0.45, 0.92],
       beats: [
-        [0.18, { eyes: 0.32, brow: 0.28, avert: 0.24, down: 0.16, blush: 0.26, fins: 0.28 }],
-        [0.44, { eyes: -0.22, avert: 0.36, down: 0.30, blush: 0.54, smile: 0.24, fins: 0.18 }],
-        [0.74, { eyes: -0.14, warm: 0.62, smile: 0.66, cheekRaise: 0.44, blush: 0.42, fins: 0.32 }],
+        [0.18, { eyes: 0.40, brow: 0.34, avert: 0.30, down: 0.20, blush: 0.34, fins: 0.30 }],
+        [0.44, { eyes: 0.04, avert: 0.62, down: 0.38, blush: 0.68, smile: 0.34, kind: 0.35, fins: 0.22 }],
+        [0.74, { eyes: 0.18, warm: 0.68, smile: 0.74, kind: 0.52, cheekRaise: 0.54, blush: 0.56, fins: 0.38 }],
       ],
       release: 0.2,
     })
-    return { ...performanceTake(skill, listening ? 0.62 : 0.84, 1.9), composed: true, capabilities: used }
+    return { ...performanceTake(skill, listening ? 0.66 : 0.88, 1.9), composed: true, capabilities: used }
   }
 
-  // 7. burst (L4 surprise: wide-eyed wonder -> open smile)
+  // 7. burst (L4 surprise): wide-eyed "oh!" wonder -> bright open-eyed laughing grin
   if (action === 'burst') {
     const used = ['wide-wonder', 'open-smile', 'fin-twitch']
     const skill = makeSkill({
@@ -257,16 +261,16 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       duration: [1.4, 2.2],
       strength: [0.55, 1],
       beats: [
-        [0.16, { eyes: 0.70, brow: 0.66, wonder: 0.78, oralLift: 0.32, show: 0.14, fins: 0.54, locks: 0.28 }],
-        [0.44, { eyes: 0.24, brow: 0.36, smile: 0.82, wonder: 0.42, burst: 0.68, width: 0.62, show: 0.38, oralLift: 0.24, warm: 0.76, cheekRaise: 0.64, blush: 0.30, fins: 0.62 }],
-        [0.76, { smile: 0.88, burst: 0.80, width: 0.72, show: 0.42, happyLids: 0.72, warm: 0.84, cheekRaise: 0.66, blush: 0.36, fins: 0.30 }],
+        [0.16, { eyes: 0.78, brow: 0.74, wonder: 0.84, oralLift: 0.30, show: 0.18, fins: 0.58, locks: 0.32 }],
+        [0.44, { eyes: 0.46, brow: 0.48, smile: 0.84, wonder: 0.32, burst: 0.72, width: 0.62, show: 0.42, oralLift: 0.24, warm: 0.78, cheekRaise: 0.68, blush: 0.36, fins: 0.64 }],
+        [0.76, { eyes: 0.34, brow: 0.32, smile: 0.90, burst: 0.90, width: 0.76, show: 0.50, warm: 0.86, cheekRaise: 0.74, blush: 0.44, fins: 0.34 }],
       ],
       release: 0.2,
     })
-    return { ...performanceTake(skill, listening ? 0.72 : 0.94, 1.95), composed: true, capabilities: used }
+    return { ...performanceTake(skill, listening ? 0.76 : 0.95, 1.95), composed: true, capabilities: used }
   }
 
-  // 8. pause (L5 long-wait: still at 0-225ms, open eyes around 850ms, smile around 1850ms)
+  // 8. pause (L5 long-wait): still at 0-225ms -> wide wonder ~850ms -> full ecstatic closed-arc laugh (happyLids=1.0!)
   if (action === 'pause') {
     const used = ['wide-wonder', 'open-smile', 'fin-twitch']
     const skill = makeSkill({
@@ -277,12 +281,12 @@ export function composeExpressionTake(decision, { speaker = 'mate', listening = 
       strength: [0.6, 1],
       beats: [
         [0.14, { eyes: 0.04 }],
-        [0.34, { eyes: 0.68, brow: 0.58, wonder: 0.60, oralLift: 0.24, fins: 0.40 }],
-        [0.74, { smile: 0.92, burst: 0.88, width: 0.82, show: 0.46, oralLift: 0.26, happyLids: 0.76, warm: 0.90, cheekRaise: 0.72, blush: 0.44, fins: 0.58 }],
+        [0.34, { eyes: 0.72, brow: 0.62, wonder: 0.68, oralLift: 0.24, fins: 0.42 }],
+        [0.74, { smile: 0.94, burst: 0.94, width: 0.84, show: 0.52, oralLift: 0.26, happyLids: 1.0, warm: 0.92, cheekRaise: 0.80, blush: 0.52, fins: 0.62 }],
       ],
       release: 0.22,
     })
-    return { ...performanceTake(skill, 0.95, 2.5), composed: true, capabilities: used }
+    return { ...performanceTake(skill, 0.98, 2.5), composed: true, capabilities: used }
   }
 
   return null

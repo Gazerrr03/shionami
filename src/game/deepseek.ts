@@ -137,6 +137,14 @@ class AvatarRig {
   private limbs: ((arms: number, legs: number, seated: boolean) => void)[] = []
   private skirt: ReturnType<typeof walkingSkirt>
   private support: ReturnType<typeof garmentSupport>
+  private psdMeshes: {
+    mesh: SkinnedMesh
+    fistL?: number; fistR?: number
+    kneeL?: number; kneeR?: number
+    hipL?: number; hipR?: number
+    shoulderL?: number; shoulderR?: number
+    elbowL?: number; elbowR?: number
+  }[] = []
   private elapsed = 0
   private duration: number
   constructor(gltf: GLTF, night: { value: number }, controls: Group) {
@@ -167,6 +175,33 @@ class AvatarRig {
     this.hair = bindHair(bones)
     this.skirt = walkingSkirt(bones)
     this.support = garmentSupport(scene, bones.Chest)
+    scene.traverse(node => {
+      const mesh = node as SkinnedMesh
+      const d = mesh.morphTargetDictionary
+      if (!mesh.isSkinnedMesh || !d || !mesh.morphTargetInfluences) return
+      const entry = {
+        mesh,
+        fistL: d.FistL,
+        fistR: d.FistR,
+        kneeL: d.KneeBendL,
+        kneeR: d.KneeBendR,
+        hipL: d.HipLiftL,
+        hipR: d.HipLiftR,
+        shoulderL: d.ShoulderRaiseL,
+        shoulderR: d.ShoulderRaiseR,
+        elbowL: d.ElbowBendL,
+        elbowR: d.ElbowBendR,
+      }
+      if (
+        entry.fistL !== undefined || entry.fistR !== undefined ||
+        entry.kneeL !== undefined || entry.kneeR !== undefined ||
+        entry.hipL !== undefined || entry.hipR !== undefined ||
+        entry.shoulderL !== undefined || entry.shoulderR !== undefined ||
+        entry.elbowL !== undefined || entry.elbowR !== undefined
+      ) {
+        this.psdMeshes.push(entry)
+      }
+    })
     const clip = clips.idle!
     this.duration = clip.duration
     // Sample before every overlay, even when animation time is frozen.
@@ -259,6 +294,74 @@ class AvatarRig {
     }
     this.hair.update(dt, cue, pat, seated, wind)
     this.support(dt)
+    this.updateCorrectives(armL, armR)
+  }
+  private updateCorrectives(armL: number, armR: number) {
+    if (!this.psdMeshes.length) return
+    const b = this.bones
+    const v = this.posture ? this.posture.values : this.handLayer.values
+    const active = this.posture ? 1 : (armL || armR ? 1 : 0)
+    const fL = active ? MathUtils.smoothstep((v['L.grip'] ?? 0) / 100, 0.45, 1) : 0
+    const fR = active ? MathUtils.smoothstep((v['R.grip'] ?? 0) / 100, 0.45, 1) : 0
+    // Measure actual solved world knee flexion angle (independent of Euler order or IK path).
+    b.Hips.updateMatrixWorld(true)
+    const kneeWeight = (s: 'L' | 'R') => {
+      const pHip = b['Thigh' + s].getWorldPosition(psdA)
+      const pKnee = b['Shin' + s].getWorldPosition(psdB)
+      const pFoot = b['Foot' + s].getWorldPosition(psdC)
+      psdU.subVectors(pKnee, pHip).normalize()
+      psdV.subVectors(pFoot, pKnee).normalize()
+      const deg = MathUtils.radToDeg(Math.acos(MathUtils.clamp(psdU.dot(psdV), -1, 1)))
+      return MathUtils.clamp(MathUtils.smoothstep(deg, 20, 90) + MathUtils.smoothstep(deg, 90, 125) * 0.25, 0, 1.25)
+    }
+    const kL = kneeWeight('L'), kR = kneeWeight('R')
+    // Measure actual solved forward thigh flexion relative to Hips (works for lift, walk, sit, and clips).
+    const hipInvQ = b.Hips.getWorldQuaternion(psdQ).invert()
+    const hipLiftWeight = (s: 'L' | 'R') => {
+      const pHip = b['Thigh' + s].getWorldPosition(psdA)
+      const pKnee = b['Shin' + s].getWorldPosition(psdB)
+      psdU.subVectors(pKnee, pHip).applyQuaternion(hipInvQ).normalize()
+      const deg = MathUtils.radToDeg(Math.atan2(psdU.z, -psdU.y))
+      return MathUtils.clamp(MathUtils.smoothstep(deg, 18, 80) + MathUtils.smoothstep(deg, 80, 110) * 0.25, 0, 1.25)
+    }
+    const hL = hipLiftWeight('L'), hR = hipLiftWeight('R')
+    // Measure actual solved arm abduction/elevation relative to Chest (works for lift, wave, swing, clips).
+    const chestInvQ = b.Chest.getWorldQuaternion(psdQ2).invert()
+    const shoulderWeight = (s: 'L' | 'R') => {
+      const pSh = b['UpperArm' + s].getWorldPosition(psdA)
+      const pEl = b['Forearm' + s].getWorldPosition(psdB)
+      psdU.subVectors(pEl, pSh).applyQuaternion(chestInvQ).normalize()
+      // Resting arm hangs downward (-Y ~ -0.78); raised horizontal/upward pushes Y toward 0..+1.
+      const elev = MathUtils.radToDeg(Math.asin(MathUtils.clamp(psdU.y, -1, 1)))
+      return MathUtils.clamp(MathUtils.smoothstep(elev, -35, 18), 0, 1.0)
+    }
+    const sL = shoulderWeight('L'), sR = shoulderWeight('R')
+    // Measure actual solved elbow flexion angle.
+    const elbowWeight = (s: 'L' | 'R') => {
+      const pSh = b['UpperArm' + s].getWorldPosition(psdA)
+      const pEl = b['Forearm' + s].getWorldPosition(psdB)
+      const pHd = b['Hand' + s].getWorldPosition(psdC)
+      psdU.subVectors(pEl, pSh).normalize()
+      psdV.subVectors(pHd, pEl).normalize()
+      const deg = MathUtils.radToDeg(Math.acos(MathUtils.clamp(psdU.dot(psdV), -1, 1)))
+      return MathUtils.clamp(MathUtils.smoothstep(deg, 25, 105), 0, 1.0)
+    }
+    const eL = elbowWeight('L'), eR = elbowWeight('R')
+    for (const e of this.psdMeshes) {
+      const inf = e.mesh.morphTargetInfluences!
+      if (e.fistL !== undefined) inf[e.fistL] = fL
+      if (e.fistR !== undefined) inf[e.fistR] = fR
+      if (e.kneeL !== undefined) inf[e.kneeL] = kL
+      if (e.kneeR !== undefined) inf[e.kneeR] = kR
+      if (e.hipL !== undefined) inf[e.hipL] = hL
+      if (e.hipR !== undefined) inf[e.hipR] = hR
+      if (e.shoulderL !== undefined) inf[e.shoulderL] = sL
+      if (e.shoulderR !== undefined) inf[e.shoulderR] = sR
+      if (e.elbowL !== undefined) inf[e.elbowL] = eL
+      if (e.elbowR !== undefined) inf[e.elbowR] = eR
+    }
   }
 }
 const tiltPosition = new Vector3()
+const psdA = new Vector3(), psdB = new Vector3(), psdC = new Vector3(), psdU = new Vector3(), psdV = new Vector3()
+const psdQ = new Quaternion(), psdQ2 = new Quaternion()

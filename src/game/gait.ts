@@ -172,10 +172,15 @@ export class Gait {
     return this.treads ? MathUtils.lerp(normal, target, this.treads.blend) : normal
   }
   get sway() {
-    return this.weight * Math.cos(tau * this.phase)
+    // Shape lateral pelvis shift so weight settles cleanly over the stance leg
+    // instead of bouncing symmetrically like a raw cosine wave.
+    const c = Math.cos(tau * this.phase)
+    return this.weight * (c * 0.72 + Math.sign(c) * Math.sqrt(Math.abs(c)) * 0.28)
   }
   get lift() {
-    let h = this.weight * (-0.029 - 0.021 * Math.cos(tau * 2 * this.phase))
+    // Double-support weight dip (aligned with skirt swing clearance),
+    // soft crest at mid-stance.
+    let h = this.weight * (-0.029 - 0.020 * Math.cos(tau * 2 * this.phase))
     const { z } = this.root.position
     if (this.onRoute && this.root.position.y < 0.35) {
       const smooth = MathUtils.smoothstep
@@ -184,7 +189,7 @@ export class Gait {
     }
     return this.onStep(h, this.treads?.lift)
   }
-  // Two-link leg IK. A planted foot travels back at walking speed, then lifts.
+  // Two-link leg IK. A planted foot travels back at walking speed, rolls heel-to-toe, then lifts.
   leg(side: number) {
     const t = (this.phase + (side > 0 ? 0.5 : 0)) % 1
     const swing = clamp((t - 0.5) * 2, 0, 1)
@@ -206,8 +211,13 @@ export class Gait {
       foot && foot.drop + a + b - .806)
     const knee = Math.acos(clamp((drop * drop + reach * reach - a * a - b * b) / (2 * a * b), -0.7, 1))
     const hip = -Math.atan2(reach, drop) - Math.atan2(b * Math.sin(knee), a + b * Math.cos(knee))
-    const pitch =
-      this.onStep(0.184 * stride * Math.sin(2 * Math.PI * swing), foot?.pitch) + (sole?.pitch ?? 0)
+    // Heel-strike -> planted flat foot -> heel-off push -> gentle swing dorsiflexion.
+    let stepPitch = 0
+    if (t < 0.12) stepPitch = -0.15 * (1 - MathUtils.smoothstep(t, 0, 0.12))
+    else if (t < 0.34) stepPitch = 0
+    else if (t < 0.5) stepPitch = 0.18 * MathUtils.smoothstep(t, 0.34, 0.5)
+    else stepPitch = 0.18 * (1 - MathUtils.smoothstep(swing, 0, 0.28)) - 0.13 * MathUtils.smoothstep(swing, 0.58, 1)
+    const pitch = this.onStep(stride * stepPitch, foot?.pitch) + (sole?.pitch ?? 0)
     return [hip, knee, pitch - hip - knee, sole?.roll ?? 0]
   }
 }

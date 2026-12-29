@@ -82,7 +82,7 @@ export async function play() {
   // The Quest projection layer supplies a new external texture each frame.
   // Keep it out of the multisample-to-texture path during XR layer rebinds.
   const renderer = new T.WebGLRenderer({ canvas, antialias: !(packed && headsetBrowser), powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, revision ? 1 : 1.25))
+  renderer.setPixelRatio(Math.min(devicePixelRatio, quality.original ? 2 : revision ? 1 : 1.25))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false

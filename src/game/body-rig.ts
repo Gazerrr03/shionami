@@ -11,12 +11,17 @@ import {
   type Effector,
 } from './body-profile.ts'
 
+// Exact full-length fist curls for whale-01's ORIGINAL finger lengths (zero
+// shortening; Pinky's broken +21.4° dorsal bow straightened in rest pose).
 const closedFingers = [
-  [61, 68, 54],
-  [65, 74, 56],
-  [64, 68, 54],
-  [63, 69, 54],
+  [76, 104, 72],
+  [76, 102, 68],
+  [76, 100, 68],
+  [74, 98, 66],
 ]
+const fistAdduct = [0, 9, 2, -4.5, -7]
+const fistCup = [0, 0, 1, 3, 6]
+const fingerMax = [104, 108, 82]
 const { clamp, degToRad, radToDeg } = MathUtils
 const vec = (x = 0, y = 0, z = 0) => new Vector3(x, y, z)
 const X = vec(1),
@@ -177,39 +182,40 @@ export class BodyRig {
       // A closed hand has less room for lateral spread and cupping. In
       // particular, the little finger otherwise goes through the ring finger.
       const closing = MathUtils.smoothstep(total, 0.65, 1)
-      const axis = i ? palmAxis : down.clone().cross(across).normalize()
-      if (i) {
-        const cup = (1 - 0.58 * closing) * (v('cup') / 100) * [0, 2, 4, 8, 12][i] + v(d + 'Palm')
-        bone(d + 'Palm', palmAxis, cup, -6, 16)
-      } else {
-        // Move out of the fingers' path before curling across the palm.
-        const opposed = v('oppose') / 100
-        bone('Thumb01', down.clone().multiplyScalar(sign), 22 * MathUtils.smoothstep(total, 0.66, 1))
-        bone('Thumb01', palmAxis, Math.min(60, 55 * Math.sqrt(total) + opposed * 42), -18, 66)
-        const curl = MathUtils.smoothstep(total, 0.7, 1)
-        bone('Thumb02', down.clone().multiplyScalar(sign), 55 * curl)
-        bone('Thumb03', down.clone().multiplyScalar(sign), 45 * curl)
-        bone('Thumb02', palmAxis, 16 * total - 21 * curl, -12, 28)
-        bone('Thumb03', palmAxis, 9 * total + 20 * curl, -12, 30)
-      }
       const adduct =
-        total * [0, 5, 0, 0, 7][i] +
-        (1 - 0.8 * closing) * spread * [-10, -10, -2, 5, 12][i] +
+        closing * fistAdduct[i] +
+        (1 - 0.85 * closing) * spread * [-10, -10, -2, 5, 12][i] +
         v(d + 'Fan') * (i < 3 ? -1 : 1)
-      bone(d + '01', fan, adduct, -22, 22)
-      // The fingers have different rest angles and lengths. Ease into
-      // the deeper curl late, retaining the existing light grip for props.
-      const amounts = i ? [47, 58, 33].map((n, j) => n + closing * (closedFingers[i - 1][j] - n)) : [0, 12, 16]
-      for (let n = 1; n <= 3; n++) {
-        const label = d + '0' + n
-        const dgr = this.limit(
-          label + s,
-          v(label) + total * amounts[n - 1],
-          n === 1 ? -12 : -6,
-          i ? [66, 75, 56][n - 1] : [34, 42, 38][n - 1],
-        )
-        // The thumb flexes across the palm, the four other fingers toward it.
-        bone(label, axis, dgr, -15, i ? [66, 75, 56][n - 1] : [34, 42, 38][n - 1])
+      if (i) {
+        const cup =
+          (1 - 0.58 * closing) * (v('cup') / 100) * [0, 2, 4, 8, 12][i] +
+          closing * fistCup[i] +
+          v(d + 'Palm')
+        bone(d + 'Palm', palmAxis, cup, -6, 16)
+        bone(d + '01', fan, adduct, -22, 22)
+        // Ease from a relaxed prop grip into a snug, parallel fist wall.
+        const amounts = [47, 58, 33].map((n, j) => n + closing * (closedFingers[i - 1][j] - n))
+        for (let n = 1; n <= 3; n++) {
+          const label = d + '0' + n
+          const max = fingerMax[n - 1]
+          const dgr = this.limit(label + s, v(label) + total * amounts[n - 1], n === 1 ? -12 : -6, max)
+          bone(label, palmAxis, dgr, -15, max)
+        }
+      } else {
+        // Pronate and lift the thumb into opposition, then bend it cleanly
+        // across the front of the parallel curled index/middle phalanges.
+        const opposed = v('oppose') / 100
+        const acrossThumb = MathUtils.smoothstep(total, 0.55, 1)
+        const t1p = this.limit('Thumb01' + s, v('Thumb01') + 12 * total + 12 * acrossThumb + opposed * 22, -18, 56)
+        bone('Thumb01', palmAxis, t1p, -18, 56)
+        bone('Thumb01', down.clone().multiplyScalar(sign), 24 * total, -24, 52)
+        bone('Thumb01', fan, adduct + 20 * acrossThumb, -22, 32)
+        const t2f = this.limit('Thumb02' + s, v('Thumb02') + 44 * acrossThumb, -15, 52)
+        const t3f = this.limit('Thumb03' + s, v('Thumb03') + 22 * acrossThumb, -15, 48)
+        bone('Thumb02', fan, t2f, -15, 52)
+        bone('Thumb02', palmAxis, 22 * acrossThumb, -24, 48)
+        bone('Thumb03', fan, t3f, -15, 48)
+        bone('Thumb03', palmAxis, 14 * acrossThumb, -20, 45)
       }
     }
 

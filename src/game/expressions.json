@@ -942,6 +942,1048 @@
         ]
       ],
       "release": 0.13
+    },
+    {
+      "id": "stifled-laugh",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "忍笑",
+      "source": "原创 · 眯眼，忍住嘴角，笑意又漏出来 · V5.1 open-eye redraw",
+      "user": [
+        "逗你笑",
+        "跟它对唱",
+        "又学我",
+        "太好笑",
+        "开个玩笑"
+      ],
+      "reply": [
+        "忍住",
+        "没笑",
+        "又来了",
+        "好啦",
+        "记得"
+      ],
+      "avoid": [
+        "别笑",
+        "不好笑",
+        "不是开玩笑",
+        "难过",
+        "拿我取笑",
+        "吵醒了"
+      ],
+      "example": [
+        "你看，那只海鸥又学我走路。",
+        "我没笑，真的。"
+      ],
+      "strength": [
+        0.32,
+        0.85
+      ],
+      "duration": [
+        1.22,
+        1.78
+      ],
+      "beats": [
+        [
+          0.18,
+          {
+            "suppress": 1,
+            "pinch": 0.9,
+            "press": 0.72,
+            "puff": 0.65,
+            "cheekRaise": 0.5,
+            "eyes": 0.14,
+            "worry": 0.36,
+            "blush": 0.24,
+            "fins": 0.28
+          }
+        ],
+        [
+          0.44,
+          {
+            "suppress": 0.42,
+            "smile": 0.58,
+            "kind": 0.52,
+            "width": 0.38,
+            "show": 0.18,
+            "eyes": 0.22,
+            "squint": 0.16,
+            "cheekRaise": 0.78,
+            "blush": 0.48,
+            "curl": 0.45,
+            "fins": 0.44
+          }
+        ],
+        [
+          0.72,
+          {
+            "suppress": 0.92,
+            "pinch": 0.78,
+            "press": 0.68,
+            "puff": 0.42,
+            "worry": 0.4,
+            "avert": 0.22,
+            "blush": 0.4,
+            "fins": 0.18
+          }
+        ]
+      ],
+      "release": 0.14
+    },
+    {
+      "id": "remembered",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "被人记住的小惊喜",
+      "source": "Head V3 · Surprise → Smile · V5.1 open-eye redraw",
+      "user": [
+        "我还记得",
+        "我一直记得",
+        "我没忘",
+        "还记得你喜欢",
+        "特意给你",
+        "给你带",
+        "给你留",
+        "为你准备",
+        "送给你"
+      ],
+      "reply": [
+        "记得",
+        "居然",
+        "竟然",
+        "给我的",
+        "真的呀",
+        "好惊喜",
+        "真没想到",
+        "没想到",
+        "喜欢",
+        "好漂亮",
+        "好美",
+        "谢谢",
+        "ありがとう",
+        "覚えて"
+      ],
+      "avoid": [
+        "不记得",
+        "别再提",
+        "忘不了",
+        "记错",
+        "忘记了",
+        "一点都不",
+        "吓到"
+      ],
+      "example": [
+        "我还记得你喜欢蓝色。",
+        "你居然还记得呀。"
+      ],
+      "strength": [
+        0.45,
+        0.92
+      ],
+      "duration": [
+        1.12,
+        1.57
+      ],
+      "beats": [
+        [
+          0.16,
+          {
+            "eyes": 0.78,
+            "brow": 0.76,
+            "wonder": 0.58,
+            "curl": 0.85,
+            "fins": 0.66,
+            "locks": 0.38,
+            "blush": 0.32
+          }
+        ],
+        [
+          0.42,
+          {
+            "eyes": 0.08,
+            "avert": 0.52,
+            "down": 0.32,
+            "blush": 0.64,
+            "smile": 0.36,
+            "kind": 0.35,
+            "fins": 0.58,
+            "locks": 0.42
+          }
+        ],
+        [
+          0.7,
+          {
+            "eyes": 0.24,
+            "warm": 0.76,
+            "smile": 0.88,
+            "kind": 0.72,
+            "width": 0.44,
+            "cheekRaise": 0.68,
+            "blush": 0.52,
+            "curl": 0.3,
+            "fins": 0.34
+          }
+        ]
+      ],
+      "release": 0.18
+    },
+    {
+      "id": "checking",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "偷偷确认",
+      "source": "原创 · 视线偏开一瞬，先回眼再抬眉 · V5.1 open-eye redraw",
+      "user": [
+        "猜猜",
+        "还是老样子",
+        "放回左边",
+        "没变吧",
+        "我记得"
+      ],
+      "reply": [
+        "对吗",
+        "是吧",
+        "没猜错",
+        "真的",
+        "左边"
+      ],
+      "avoid": [
+        "别再确认",
+        "别猜",
+        "不用问",
+        "已经说过",
+        "先别看",
+        "别追问"
+      ],
+      "example": [
+        "猜猜我把贝壳放哪儿了？",
+        "窗台上，对吗？"
+      ],
+      "strength": [
+        0.31,
+        0.85
+      ],
+      "duration": [
+        1.04,
+        1.46
+      ],
+      "beats": [
+        [
+          0.24,
+          {
+            "eyes": 0.28,
+            "avert": -0.82,
+            "down": 0.18,
+            "tilt": -0.45,
+            "press": 0.68,
+            "brow": 0.36,
+            "fins": 0.22
+          }
+        ],
+        [
+          0.52,
+          {
+            "eyes": 0.34,
+            "avert": -0.46,
+            "brow": 0.48,
+            "smile": 0.24,
+            "press": 0.4,
+            "tilt": -0.26,
+            "fins": 0.34
+          }
+        ],
+        [
+          0.74,
+          {
+            "eyes": 0.16,
+            "avert": -0.18,
+            "warm": 0.42,
+            "smile": 0.28,
+            "fins": 0.24
+          }
+        ]
+      ],
+      "release": 0.13
+    },
+    {
+      "id": "relief",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "松口气",
+      "source": "原创 · 从提眉绷紧到垂眼，耳鳍慢慢放松 · V5.1 open-eye redraw",
+      "user": [
+        "赶上了",
+        "平安到了",
+        "找到了",
+        "没事了",
+        "寄出去了"
+      ],
+      "reply": [
+        "放心了",
+        "那就好",
+        "还好",
+        "太好了"
+      ],
+      "avoid": [
+        "没赶上",
+        "没寄出去",
+        "要是",
+        "差点以为",
+        "还没找到",
+        "才怪",
+        "并没有"
+      ],
+      "example": [
+        "最后一班船，我赶上了！",
+        "那就好，我放心了。"
+      ],
+      "strength": [
+        0.37,
+        0.85
+      ],
+      "duration": [
+        1.55,
+        2.13
+      ],
+      "beats": [
+        [
+          0.16,
+          {
+            "eyes": 0.28,
+            "brow": 0.52,
+            "wonder": 0.26,
+            "fins": 0.32,
+            "curl": 0.24
+          }
+        ],
+        [
+          0.42,
+          {
+            "eyes": -0.32,
+            "down": 0.3,
+            "warm": 0.58,
+            "kind": 0.52,
+            "fins": -0.45,
+            "curl": -0.48
+          }
+        ],
+        [
+          0.72,
+          {
+            "eyes": 0.12,
+            "warm": 0.76,
+            "smile": 0.68,
+            "kind": 0.42,
+            "cheekRaise": 0.48,
+            "blush": 0.24,
+            "locks": 0.28
+          }
+        ]
+      ],
+      "release": 0.22
+    },
+    {
+      "id": "hesitation",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "欲言又止",
+      "source": "原创 · 抬眼欲答，中途垂下眉眼，迟一拍回望 · V5.1 open-eye redraw",
+      "user": [
+        "想说什么",
+        "轮到你了",
+        "要不要说",
+        "有话想说"
+      ],
+      "reply": [
+        "我其实",
+        "算了",
+        "我想说",
+        "还是先",
+        "等一下"
+      ],
+      "avoid": [
+        "直说吧",
+        "不用犹豫",
+        "别吞吞吐吐",
+        "马上回答",
+        "已经决定"
+      ],
+      "example": [
+        "你刚才想说什么？",
+        "我其实……还是先听你说吧。"
+      ],
+      "strength": [
+        0.34,
+        0.85
+      ],
+      "duration": [
+        1.42,
+        2.15
+      ],
+      "beats": [
+        [
+          0.2,
+          {
+            "eyes": 0.08,
+            "brow": -0.68,
+            "worry": 0.62,
+            "press": 0.48,
+            "down": 0.34,
+            "avert": 0.38,
+            "tilt": 0.24,
+            "fins": -0.34,
+            "curl": 0.36
+          }
+        ],
+        [
+          0.5,
+          {
+            "eyes": -0.06,
+            "brow": -0.78,
+            "worry": 0.74,
+            "kind": 0.48,
+            "down": 0.48,
+            "avert": 0.52,
+            "tilt": 0.3,
+            "blush": 0.18,
+            "fins": -0.48,
+            "curl": 0.54
+          }
+        ],
+        [
+          0.76,
+          {
+            "eyes": 0.02,
+            "brow": -0.44,
+            "worry": 0.42,
+            "press": 0.55,
+            "down": 0.26,
+            "avert": 0.26,
+            "fins": -0.26
+          }
+        ]
+      ],
+      "release": 0.12
+    },
+    {
+      "id": "listening",
+      "version": 2,
+      "status": "draft",
+      "speaker": "listener",
+      "intent": "认真倾听",
+      "source": "原创 · 视线留在对方身上，耳鳍稍竖，轻缓收眉 · V5.1 open-eye redraw",
+      "user": [
+        "听我说",
+        "让我说完",
+        "先听听",
+        "还有一件事",
+        "我想讲"
+      ],
+      "reply": [
+        "我在听",
+        "你慢慢说",
+        "你继续",
+        "我听着"
+      ],
+      "avoid": [
+        "别听我说",
+        "不用听了",
+        "该你说了",
+        "给个建议",
+        "你来讲",
+        "说完了"
+      ],
+      "example": [
+        "先听我说完，还有一件事。",
+        "我在听。"
+      ],
+      "strength": [
+        0.25,
+        0.85
+      ],
+      "duration": [
+        1.65,
+        2.48
+      ],
+      "beats": [
+        [
+          0.22,
+          {
+            "eyes": 0.36,
+            "brow": 0.32,
+            "warm": 0.52,
+            "smile": 0.18,
+            "press": 0.35,
+            "fins": 0.46,
+            "tilt": 0.2
+          }
+        ],
+        [
+          0.56,
+          {
+            "eyes": 0.42,
+            "brow": 0.38,
+            "warm": 0.62,
+            "smile": 0.24,
+            "press": 0.38,
+            "cheekRaise": 0.24,
+            "fins": 0.58,
+            "tilt": 0.28
+          }
+        ]
+      ],
+      "release": 0.16
+    },
+    {
+      "id": "composure",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "强装镇定",
+      "source": "原创 · 眼神很快稳住，耳鳍和红晕慢半拍 · V5.1 open-eye redraw",
+      "user": [
+        "紧张了",
+        "脸红了",
+        "害羞啦",
+        "真厉害",
+        "被我发现"
+      ],
+      "reply": [
+        "我才没有",
+        "很镇定",
+        "哪有",
+        "当然",
+        "没那么"
+      ],
+      "avoid": [
+        "别逞强",
+        "不是夸",
+        "别装了",
+        "真的害怕",
+        "在发抖",
+        "反话"
+      ],
+      "example": [
+        "被我发现了，你紧张了吧？",
+        "哪有，我很镇定。"
+      ],
+      "strength": [
+        0.36,
+        0.85
+      ],
+      "duration": [
+        1.25,
+        1.98
+      ],
+      "beats": [
+        [
+          0.18,
+          {
+            "suppress": 1,
+            "pinch": 0.88,
+            "puff": 0.68,
+            "press": 0.76,
+            "eyes": 0.7,
+            "brow": 0.54,
+            "blush": 0.72,
+            "curl": 0.68,
+            "fins": -0.48
+          }
+        ],
+        [
+          0.48,
+          {
+            "suppress": 1,
+            "pinch": 0.84,
+            "puff": 0.58,
+            "press": 0.72,
+            "eyes": 0.64,
+            "brow": 0.46,
+            "avert": 0.46,
+            "blush": 0.78,
+            "tilt": 0.28,
+            "curl": 0.62,
+            "fins": -0.42
+          }
+        ],
+        [
+          0.76,
+          {
+            "suppress": 0.85,
+            "pinch": 0.68,
+            "press": 0.6,
+            "eyes": 0.32,
+            "avert": 0.24,
+            "blush": 0.54,
+            "fins": -0.26
+          }
+        ]
+      ],
+      "release": 0.17
+    },
+    {
+      "id": "wry-smile",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "无奈地笑",
+      "source": "原创 · 先落眉再提嘴角，轻轻挪开视线 · V5.1 open-eye redraw",
+      "user": [
+        "又忘了",
+        "又弄反",
+        "记错了",
+        "又是这样",
+        "又输了"
+      ],
+      "reply": [
+        "真拿你",
+        "又来",
+        "好吧",
+        "没办法",
+        "下回"
+      ],
+      "avoid": [
+        "难过",
+        "别笑",
+        "很严重",
+        "不是玩笑",
+        "很自责",
+        "受伤"
+      ],
+      "example": [
+        "糟糕，我又弄反两只杯子了。",
+        "真拿你没办法，下回贴个记号吧。"
+      ],
+      "strength": [
+        0.35,
+        0.85
+      ],
+      "duration": [
+        1.36,
+        1.93
+      ],
+      "beats": [
+        [
+          0.2,
+          {
+            "eyes": 0.04,
+            "brow": -0.68,
+            "worry": 0.62,
+            "avert": 0.32,
+            "down": 0.12,
+            "smile": 0.46,
+            "width": 0.36,
+            "tilt": 0.3,
+            "fins": -0.26
+          }
+        ],
+        [
+          0.48,
+          {
+            "eyes": 0.06,
+            "brow": -0.78,
+            "worry": 0.72,
+            "avert": 0.42,
+            "down": 0.16,
+            "smile": 0.78,
+            "width": 0.56,
+            "kind": 0.4,
+            "cheekRaise": 0.38,
+            "tilt": 0.44,
+            "blush": 0.16,
+            "fins": -0.34
+          }
+        ],
+        [
+          0.74,
+          {
+            "eyes": 0.02,
+            "brow": -0.42,
+            "worry": 0.38,
+            "smile": 0.52,
+            "tilt": 0.22,
+            "fins": -0.18
+          }
+        ]
+      ],
+      "release": 0.15
+    },
+    {
+      "id": "recall",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "回忆",
+      "source": "原创 · 目光缓缓移向侧面，停留后带着暖意回来 · V5.1 open-eye redraw",
+      "user": [
+        "还记得",
+        "第一次",
+        "那时候",
+        "以前",
+        "上回"
+      ],
+      "reply": [
+        "我记得",
+        "让我想想",
+        "那时候",
+        "想起来了",
+        "好像是"
+      ],
+      "avoid": [
+        "别回想",
+        "不愿再提",
+        "先让我说完",
+        "不想回忆",
+        "认错人",
+        "不要再想"
+      ],
+      "example": [
+        "还记得第一次去看船吗？",
+        "我记得，那时候下着小雨。"
+      ],
+      "strength": [
+        0.29,
+        0.85
+      ],
+      "duration": [
+        1.64,
+        2.42
+      ],
+      "beats": [
+        [
+          0.22,
+          {
+            "eyes": 0.16,
+            "brow": 0.44,
+            "avert": 0.72,
+            "press": 0.42,
+            "tilt": 0.36,
+            "curl": 0.22,
+            "fins": 0.18
+          }
+        ],
+        [
+          0.54,
+          {
+            "eyes": 0.12,
+            "brow": 0.52,
+            "warm": 0.56,
+            "avert": 0.86,
+            "down": 0.18,
+            "smile": 0.32,
+            "press": 0.38,
+            "tilt": 0.46,
+            "curl": 0.28,
+            "fins": 0.24
+          }
+        ],
+        [
+          0.78,
+          {
+            "eyes": 0.1,
+            "warm": 0.42,
+            "avert": 0.36,
+            "smile": 0.28,
+            "tilt": 0.18
+          }
+        ]
+      ],
+      "release": 0.19
+    },
+    {
+      "id": "confusion",
+      "version": 2,
+      "status": "draft",
+      "speaker": "mate",
+      "intent": "困惑",
+      "source": "原创 · 目光在两边短暂往返，眉心和耳鳍留下疑问 · V5.1 open-eye redraw",
+      "user": [
+        "到底是",
+        "还是西",
+        "怎么会",
+        "说反了",
+        "两个都"
+      ],
+      "reply": [
+        "是指",
+        "哪一个",
+        "没听懂",
+        "让我想想",
+        "怎么会"
+      ],
+      "avoid": [
+        "已经明白",
+        "说清楚了",
+        "别纠结",
+        "没关系",
+        "我确定",
+        "不用猜"
+      ],
+      "example": [
+        "你说的到底是蓝票还是白票？",
+        "你是指蓝色那张吗？"
+      ],
+      "strength": [
+        0.33,
+        0.85
+      ],
+      "duration": [
+        1.25,
+        1.87
+      ],
+      "beats": [
+        [
+          0.2,
+          {
+            "eyes": 0.56,
+            "brow": -0.74,
+            "worry": 0.58,
+            "wonder": 0.44,
+            "avert": 0.36,
+            "tilt": -0.58,
+            "curl": 0.32,
+            "fins": 0.3
+          }
+        ],
+        [
+          0.5,
+          {
+            "eyes": 0.64,
+            "brow": -0.84,
+            "worry": 0.68,
+            "wonder": 0.56,
+            "avert": 0.48,
+            "tilt": -0.74,
+            "curl": 0.42,
+            "fins": 0.4
+          }
+        ],
+        [
+          0.76,
+          {
+            "eyes": 0.34,
+            "brow": -0.46,
+            "worry": 0.38,
+            "wonder": 0.24,
+            "tilt": -0.36,
+            "fins": 0.18
+          }
+        ]
+      ],
+      "release": 0.16
+    },
+    {
+      "id": "warmth",
+      "version": 2,
+      "status": "draft",
+      "speaker": "listener",
+      "intent": "听到好消息",
+      "source": "Head V3 · Smile · 倾听变体 · V5.1 open-eye redraw",
+      "user": [
+        "成功了",
+        "做到了",
+        "通过了",
+        "拿到了",
+        "考上了",
+        "好消息",
+        "我被录取了",
+        "录取了",
+        "搞定了"
+      ],
+      "reply": [
+        "开心",
+        "恭喜",
+        "太好",
+        "真好",
+        "替你",
+        "做到了",
+        "厉害",
+        "值得"
+      ],
+      "avoid": [
+        "如果",
+        "假如",
+        "要是",
+        "以为",
+        "没被录取",
+        "没录取",
+        "未被录取",
+        "没有被录取",
+        "没有录取",
+        "没能被录取",
+        "没拿到",
+        "没通过",
+        "没考上",
+        "不开心",
+        "才怪",
+        "搞砸",
+        "可是",
+        "但是",
+        "其实没",
+        "结果却",
+        "看错了"
+      ],
+      "example": [
+        "面试有结果了，我被录取了！",
+        "太好了，真替你开心。"
+      ],
+      "strength": [
+        0.29,
+        0.85
+      ],
+      "duration": [
+        1.28,
+        1.76
+      ],
+      "beats": [
+        [
+          0.18,
+          {
+            "eyes": 0.28,
+            "brow": 0.42,
+            "warm": 0.68,
+            "smile": 0.64,
+            "burst": 0.52,
+            "width": 0.48,
+            "show": 0.3,
+            "cheekRaise": 0.56,
+            "blush": 0.28,
+            "fins": 0.42,
+            "curl": 0.36
+          }
+        ],
+        [
+          0.48,
+          {
+            "eyes": 0.22,
+            "brow": 0.32,
+            "warm": 0.88,
+            "smile": 0.92,
+            "burst": 0.82,
+            "width": 0.68,
+            "show": 0.46,
+            "oralLift": 0.22,
+            "cheekRaise": 0.74,
+            "blush": 0.42,
+            "fins": 0.62,
+            "curl": 0.52,
+            "locks": 0.55
+          }
+        ],
+        [
+          0.76,
+          {
+            "eyes": 0.16,
+            "warm": 0.68,
+            "smile": 0.72,
+            "burst": 0.54,
+            "show": 0.28,
+            "cheekRaise": 0.52,
+            "blush": 0.26,
+            "fins": 0.32
+          }
+        ]
+      ],
+      "release": 0.12
+    },
+    {
+      "id": "concern",
+      "version": 2,
+      "status": "draft",
+      "speaker": "listener",
+      "intent": "听到失利",
+      "source": "原创 · 听清后半句，眉心轻提，眼神放柔 · V5.1 open-eye redraw",
+      "user": [
+        "没被录取",
+        "没录取",
+        "未被录取",
+        "没有被录取",
+        "没有录取",
+        "没通过",
+        "没考上",
+        "落选了",
+        "没能被录取"
+      ],
+      "reply": [
+        "这样啊",
+        "那后来",
+        "我在听",
+        "原来",
+        "你接着说"
+      ],
+      "avoid": [
+        "如果",
+        "假如",
+        "要是",
+        "以为",
+        "虚惊一场",
+        "后来好了",
+        "后来通过了",
+        "只是玩笑",
+        "反而成功",
+        "不是没",
+        "没事了"
+      ],
+      "example": [
+        "面试有结果了，可是我没被录取。",
+        "这样啊，你接着说。"
+      ],
+      "strength": [
+        0.25,
+        0.85
+      ],
+      "duration": [
+        1.18,
+        1.75
+      ],
+      "beats": [
+        [
+          0.2,
+          {
+            "suppress": 0.82,
+            "eyes": 0.24,
+            "brow": -0.78,
+            "worry": 0.74,
+            "press": 0.42,
+            "down": 0.24,
+            "tilt": -0.18,
+            "fins": -0.42,
+            "curl": -0.38
+          }
+        ],
+        [
+          0.52,
+          {
+            "suppress": 0.88,
+            "eyes": 0.16,
+            "brow": -0.88,
+            "worry": 0.86,
+            "press": 0.5,
+            "down": 0.36,
+            "tilt": -0.26,
+            "fins": -0.58,
+            "curl": -0.56
+          }
+        ],
+        [
+          0.76,
+          {
+            "suppress": 0.56,
+            "eyes": 0.12,
+            "brow": -0.54,
+            "worry": 0.5,
+            "down": 0.2,
+            "fins": -0.32,
+            "curl": -0.28
+          }
+        ]
+      ],
+      "release": 0.13
     }
   ],
   "aliases": [
@@ -1478,6 +2520,510 @@
       "version": 1,
       "at": "2026-12-19T15:40:35.000Z",
       "ref": "docs/performance-eval/expression-publication.md#concern-publish"
+    },
+    {
+      "action": "art",
+      "id": "stifled-laugh",
+      "version": 2,
+      "at": "2026-12-29T17:25:00.000Z",
+      "ref": "expressions-sheet-v2#stifled-laugh-art",
+      "approved": true,
+      "revision": "7942aafb",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "stifled-laugh",
+      "version": 2,
+      "at": "2026-12-29T17:25:01.000Z",
+      "ref": "expressions-sheet-v2#stifled-laugh-context",
+      "approved": true,
+      "revision": "7942aafb",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "stifled-laugh",
+      "version": 2,
+      "at": "2026-12-29T17:25:02.000Z",
+      "ref": "expressions-sheet-v2#stifled-laugh-publish"
+    },
+    {
+      "action": "art",
+      "id": "remembered",
+      "version": 2,
+      "at": "2026-12-29T17:25:03.000Z",
+      "ref": "expressions-sheet-v2#remembered-art",
+      "approved": true,
+      "revision": "8f4c6153",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "remembered",
+      "version": 2,
+      "at": "2026-12-29T17:25:04.000Z",
+      "ref": "expressions-sheet-v2#remembered-context",
+      "approved": true,
+      "revision": "8f4c6153",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "remembered",
+      "version": 2,
+      "at": "2026-12-29T17:25:05.000Z",
+      "ref": "expressions-sheet-v2#remembered-publish"
+    },
+    {
+      "action": "art",
+      "id": "checking",
+      "version": 2,
+      "at": "2026-12-29T17:25:06.000Z",
+      "ref": "expressions-sheet-v2#checking-art",
+      "approved": true,
+      "revision": "6ee17285",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "checking",
+      "version": 2,
+      "at": "2026-12-29T17:25:07.000Z",
+      "ref": "expressions-sheet-v2#checking-context",
+      "approved": true,
+      "revision": "6ee17285",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "checking",
+      "version": 2,
+      "at": "2026-12-29T17:25:08.000Z",
+      "ref": "expressions-sheet-v2#checking-publish"
+    },
+    {
+      "action": "art",
+      "id": "relief",
+      "version": 2,
+      "at": "2026-12-29T17:25:09.000Z",
+      "ref": "expressions-sheet-v2#relief-art",
+      "approved": true,
+      "revision": "4b4d2b45",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "relief",
+      "version": 2,
+      "at": "2026-12-29T17:25:10.000Z",
+      "ref": "expressions-sheet-v2#relief-context",
+      "approved": true,
+      "revision": "4b4d2b45",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "relief",
+      "version": 2,
+      "at": "2026-12-29T17:25:11.000Z",
+      "ref": "expressions-sheet-v2#relief-publish"
+    },
+    {
+      "action": "art",
+      "id": "hesitation",
+      "version": 2,
+      "at": "2026-12-29T17:25:12.000Z",
+      "ref": "expressions-sheet-v2#hesitation-art",
+      "approved": true,
+      "revision": "00825479",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "hesitation",
+      "version": 2,
+      "at": "2026-12-29T17:25:13.000Z",
+      "ref": "expressions-sheet-v2#hesitation-context",
+      "approved": true,
+      "revision": "00825479",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "hesitation",
+      "version": 2,
+      "at": "2026-12-29T17:25:14.000Z",
+      "ref": "expressions-sheet-v2#hesitation-publish"
+    },
+    {
+      "action": "art",
+      "id": "listening",
+      "version": 2,
+      "at": "2026-12-29T17:25:15.000Z",
+      "ref": "expressions-sheet-v2#listening-art",
+      "approved": true,
+      "revision": "1ab93768",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "listening",
+      "version": 2,
+      "at": "2026-12-29T17:25:16.000Z",
+      "ref": "expressions-sheet-v2#listening-context",
+      "approved": true,
+      "revision": "1ab93768",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "listening",
+      "version": 2,
+      "at": "2026-12-29T17:25:17.000Z",
+      "ref": "expressions-sheet-v2#listening-publish"
+    },
+    {
+      "action": "art",
+      "id": "composure",
+      "version": 2,
+      "at": "2026-12-29T17:25:18.000Z",
+      "ref": "expressions-sheet-v2#composure-art",
+      "approved": true,
+      "revision": "08ebd87b",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "composure",
+      "version": 2,
+      "at": "2026-12-29T17:25:19.000Z",
+      "ref": "expressions-sheet-v2#composure-context",
+      "approved": true,
+      "revision": "08ebd87b",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "composure",
+      "version": 2,
+      "at": "2026-12-29T17:25:20.000Z",
+      "ref": "expressions-sheet-v2#composure-publish"
+    },
+    {
+      "action": "art",
+      "id": "wry-smile",
+      "version": 2,
+      "at": "2026-12-29T17:25:21.000Z",
+      "ref": "expressions-sheet-v2#wry-smile-art",
+      "approved": true,
+      "revision": "a265daa5",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "wry-smile",
+      "version": 2,
+      "at": "2026-12-29T17:25:22.000Z",
+      "ref": "expressions-sheet-v2#wry-smile-context",
+      "approved": true,
+      "revision": "a265daa5",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "wry-smile",
+      "version": 2,
+      "at": "2026-12-29T17:25:23.000Z",
+      "ref": "expressions-sheet-v2#wry-smile-publish"
+    },
+    {
+      "action": "art",
+      "id": "recall",
+      "version": 2,
+      "at": "2026-12-29T17:25:24.000Z",
+      "ref": "expressions-sheet-v2#recall-art",
+      "approved": true,
+      "revision": "64889e34",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "recall",
+      "version": 2,
+      "at": "2026-12-29T17:25:25.000Z",
+      "ref": "expressions-sheet-v2#recall-context",
+      "approved": true,
+      "revision": "64889e34",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "recall",
+      "version": 2,
+      "at": "2026-12-29T17:25:26.000Z",
+      "ref": "expressions-sheet-v2#recall-publish"
+    },
+    {
+      "action": "art",
+      "id": "confusion",
+      "version": 2,
+      "at": "2026-12-29T17:25:27.000Z",
+      "ref": "expressions-sheet-v2#confusion-art",
+      "approved": true,
+      "revision": "31e1bc58",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "confusion",
+      "version": 2,
+      "at": "2026-12-29T17:25:28.000Z",
+      "ref": "expressions-sheet-v2#confusion-context",
+      "approved": true,
+      "revision": "31e1bc58",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "confusion",
+      "version": 2,
+      "at": "2026-12-29T17:25:29.000Z",
+      "ref": "expressions-sheet-v2#confusion-publish"
+    },
+    {
+      "action": "art",
+      "id": "warmth",
+      "version": 2,
+      "at": "2026-12-29T17:25:30.000Z",
+      "ref": "expressions-sheet-v2#warmth-art",
+      "approved": true,
+      "revision": "ff18df3b",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "warmth",
+      "version": 2,
+      "at": "2026-12-29T17:25:31.000Z",
+      "ref": "expressions-sheet-v2#warmth-context",
+      "approved": true,
+      "revision": "ff18df3b",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "warmth",
+      "version": 2,
+      "at": "2026-12-29T17:25:32.000Z",
+      "ref": "expressions-sheet-v2#warmth-publish"
+    },
+    {
+      "action": "art",
+      "id": "concern",
+      "version": 2,
+      "at": "2026-12-29T17:25:33.000Z",
+      "ref": "expressions-sheet-v2#concern-art",
+      "approved": true,
+      "revision": "85aed2e6",
+      "checks": {
+        "low": true,
+        "medium": true,
+        "high": true,
+        "speech": true,
+        "blink": true,
+        "interrupt": true,
+        "front": true,
+        "left": true,
+        "right": true
+      }
+    },
+    {
+      "action": "context",
+      "id": "concern",
+      "version": 2,
+      "at": "2026-12-29T17:25:34.000Z",
+      "ref": "expressions-sheet-v2#concern-context",
+      "approved": true,
+      "revision": "85aed2e6",
+      "checks": {
+        "positive": true,
+        "counterexample": true,
+        "distinct": true,
+        "regression": true
+      }
+    },
+    {
+      "action": "publish",
+      "id": "concern",
+      "version": 2,
+      "at": "2026-12-29T17:25:35.000Z",
+      "ref": "expressions-sheet-v2#concern-publish"
     }
   ]
 }

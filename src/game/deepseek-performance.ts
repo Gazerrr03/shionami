@@ -211,6 +211,11 @@ export function layerFace(priorPose: FacePose, a: Accent, canLook: boolean) {
     base['Lip.Open'] = Math.max(base['Lip.Open'] ?? 0, a.mouthOpen)
     base['Jaw.Open'] = Math.max(base['Jaw.Open'] ?? 0, a.mouthOpen * 0.65)
   }
+  // Let composed laugh / surprise / soft-open cues shape the mouth even in
+  // silence (mixLips clears aperture channels automatically when speech takes over).
+  if (a.burst) base['Lip.Open.Laugh'] = Math.max(base['Lip.Open.Laugh'] ?? 0, a.burst * 0.78)
+  if (a.wonder) base['Lip.Open.Tall'] = Math.max(base['Lip.Open.Tall'] ?? 0, a.wonder * 0.62)
+  if (a.kind) base['Lip.Open.Small'] = Math.max(base['Lip.Open.Small'] ?? 0, a.kind * 0.36)
   if (a.tongueOut) {
     base['Tongue.Out'] = Math.max(base['Tongue.Out'] ?? 0, a.tongueOut)
   }

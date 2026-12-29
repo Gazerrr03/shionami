@@ -463,18 +463,21 @@ export class Body {
     const chin = 0.372 * sip
     b.Neck.rotation.x = this.nodAngle * 0.19 + chin
     b.Head.rotation.set(this.nodAngle - chin, this.gaze * 0.82 * (1 - sip) - lookDown * 0.149, this.roll)
+    // Pelvis-chest counter-rotation and lateral weight transfer during walks.
+    const walkTwist = seated ? 0 : gait.sway * 0.072
+    const idleShift = still ? 0 : 0.015 * Math.sin(t * 0.708)
     b.Spine.rotation.set(
       // While playing, keep the instrument resting on the skirt. Answer
       // with the neck and eyes instead of leaning the torso into the lap.
-      damp(b.Spine.rotation.x, this.guitar ? 0 : lean + pat * 0.065 + 0.11 * rest, 5, dt),
-      sway * 0.477,
-      -sway * 0.32,
+      damp(b.Spine.rotation.x, this.guitar ? 0 : lean + pat * 0.065 + 0.11 * rest + walking * 0.04, 5, dt),
+      sway * 0.477 - walkTwist * 0.62,
+      -sway * 0.32 - gait.sway * 0.022,
     )
-    b.Chest.position.y = 0.178 + 0.0036 * breath
-    b.Chest.rotation.set(-0.013 * breath, this.gaze * 0.151, sway * 0.399)
-    b.Hips.position.x = 0.013 * Math.sin(t * 0.708) * (still ? 0 : 1) + gait.sway * 0.013 - 0.046 * shift
+    b.Chest.position.y = 0.178 + 0.0046 * breath
+    b.Chest.rotation.set(-0.014 * breath, this.gaze * 0.151 - walkTwist * 0.85, sway * 0.399 + gait.sway * 0.032)
+    b.Hips.position.x = idleShift + gait.sway * 0.022 - 0.046 * shift
     b.Hips.position.y = 0.876 + gait.lift - drop
-    b.Hips.rotation.y = seated ? 0 : 0.051 + this.gaze * 0.098
+    b.Hips.rotation.y = seated ? 0 : 0.051 + this.gaze * 0.098 + walkTwist
     this.motion.upper(b.Head, b.Chest, b.Hips, eyes)
     const feedback = reaction && senses.kind !== 'wrap' ? 0 : senses.reaction
     if (feedback && !this.motion.fit.touching) {
@@ -502,20 +505,26 @@ export class Body {
       const side = s > 0 ? 'R' : 'L'
       const hi = s < 0 ? wave : 0
       const fold = s < 0 ? this.energy : touch
+      // Keep a slight relaxed asymmetry when idle and bend the forward-swinging
+      // elbow organically instead of swinging straight locked rods.
+      const idleBias = still ? 0 : s < 0 ? 0.035 : -0.012
+      // Opposite-phase arm swing so left arm counters left leg (never pacing same-side).
+      const armSwing = -s * gait.sway * 0.34
+      const elbowLag = Math.max(0, -armSwing) * 0.42
       const upper = b['Upper' + side],
         lower = b['Lower' + side],
         palm = b['Hand' + side]
       upper.rotation.set(
-        -0.017 - s * sway - 0.14 * fold + s * gait.sway * 0.28 - 0.321 * hi,
-        0.077 * s,
-        s * (0.096 + hi * 0.771 + fold * 0.042),
+        -0.025 - s * sway - 0.14 * fold + armSwing - 0.28 * hi,
+        0.065 * s + walkTwist * 0.35,
+        s * (0.128 + 0.012 * breath + hi * 0.66 + fold * 0.042),
       )
       lower.rotation.set(
-        -0.079 - fold * (0.51 + 0.19 * Math.sin(t * 3.4)) - 0.106 * walking,
-        -0.072 * s,
-        s * (-0.06 + fold * 0.032),
+        -0.125 - idleBias - fold * (0.51 + 0.19 * Math.sin(t * 3.4)) - 0.14 * walking - elbowLag,
+        -0.062 * s,
+        s * (-0.048 + fold * 0.032),
       )
-      palm.rotation.set(-0.128, -0.092 * s, -s * fold * 0.136)
+      palm.rotation.set(-0.10 - 0.04 * idleBias, -0.08 * s, -s * fold * 0.136)
       this.gesture.pose(s, this.compact, upper, lower, palm)
       this.tea?.pose(s, upper, lower, palm)
       if (s > 0 && stargazing && this.sky?.point) {
@@ -532,16 +541,20 @@ export class Body {
         palm.rotation.set(-0.128 + 0.321 * rest, 1.665 * s * rest, -0.06 * s * rest)
       }
       if (hi > 0) {
-        // Rotate the palm toward the viewer while the forearm stays upright.
-        waveTarget.set(0.047 + 0.044 * Math.sin(age * 7.43), 0.245, 0.079).normalize()
+        // Lead with the upper arm, lag the forearm and wrist for natural follow-through
+        // while keeping shoulder elevation modest so the sleeve seam stays clean.
+        const wLead = Math.sin(age * 6.8)
+        const wMid = Math.sin(age * 6.8 - 0.55)
+        const wTip = Math.sin(age * 6.8 - 1.05)
+        waveTarget.set(0.052 + 0.038 * wMid, 0.238 + 0.012 * wLead, 0.082).normalize()
         if (this.compact) {
           upper.quaternion.slerp(goal.setFromUnitVectors(shoulder, closeReach), hi)
-          waveTarget.set(0.052 + 0.018 * Math.sin(age * 7.43), 0.222, 0.131).normalize()
+          waveTarget.set(0.052 + 0.018 * wMid, 0.218, 0.131).normalize()
         }
         elbow.setFromUnitVectors(forearm, waveTarget)
         goal.copy(upper.quaternion).invert().multiply(elbow)
         lower.quaternion.slerp(goal, hi)
-        wrist.setFromAxisAngle(front, 0.19 * Math.sin(age * 7.43))
+        wrist.setFromAxisAngle(front, 0.21 * wTip)
         wrist.multiply(goal.setFromAxisAngle(up, Math.PI / 2 + 0.28))
         wrist.multiply(goal.setFromAxisAngle(front, Math.PI))
         goal.copy(elbow).invert().multiply(wrist)
