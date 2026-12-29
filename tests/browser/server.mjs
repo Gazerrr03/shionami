@@ -37,7 +37,6 @@ export async function preview({ secure = true, dev = false, graphics = false } =
         HF_HUB_CACHE: process.env.HF_HUB_CACHE,
         PORT: String(port),
         PREVIEW_TLS_PORT: String(tlsPort),
-        COMPANION_SIZE: process.env.TEST_MODEL_SIZE || '',
         COMPANION_LOCAL: '1',
         LAN_IP: '127.0.0.1',
       },
@@ -120,7 +119,7 @@ export async function probe({ local, remote, code, ca, call }) {
     '.DS_Store',
     '.env',
     '.local/keepsakes.json',
-    '.local/llama/qwen.gguf',
+    '.local/llama/qwen-4b.gguf',
     'server/start.mjs',
     '.work/home-127.0.0.1.key',
   ]) {

@@ -11,7 +11,7 @@ python3 tools/prepare.py
 python3 tools/prepare.py --costume
 ```
 
-- 改体型时打开 `working/Silver.blend`。它来自 [第 15 版](studies/figure-15/Silver-15.blend)。
+- 改体型时打开 `working/Silver.blend`。它来自第 15 版体型研究；该研究的大型 Blender 工程已退出制作包，旧路径为 `studio/characters/silver/studies/figure-15/Silver-15.blend`，来源提交为 `8e7068f1aae7b2a19cce0447c1ea934eb61c1348`。
 - 改服装、发型和原版表情时打开 `working/Silver-Costume.blend`。它来自 [服装母版](source/YeXuan.blend)。
 - 切勿直接覆盖基准。保留下一版时另存到 `studies/` 的新版本目录，附对照、目标和未测项，审核后再更新清单。编辑副本属于未提交工作，删除工作树前要先备份。
 - 两份原工程由 Blender 4.5 保存，已在 5.2.1 禁用自动脚本后分别打开。服装母版 530 个网格、19 根骨骼，第 15 版 134 个网格、19 根骨骼，两者均未检测到缺失的外链。保留原版面部特征，造型取舍由作者复看。
@@ -24,7 +24,7 @@ python3 tools/prepare.py --costume
 
 ## 白银 15 · 体型基准
 
-[Blender 工程](studies/figure-15/Silver-15.blend) · [13 与 15 的八组同机位对照](studies/figure-15/index.html)（下载后在浏览器打开）
+旧 Blender 工程 `studies/figure-15/Silver-15.blend` 已从当前工作树和制作包移除；需要原始工程时，从来源提交 `8e7068f1aae7b2a19cce0447c1ea934eb61c1348` 的原路径 `studio/characters/silver/studies/figure-15/Silver-15.blend` 取回，不能用随包的其他模型替代。[13 与 15 的八组同机位对照](studies/figure-15/index.html)（下载后在浏览器打开）
 
 | 正面 · 长发 | 侧面 · 收起长发 |
 | --- | --- |

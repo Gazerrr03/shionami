@@ -43,6 +43,7 @@ export type Info = {
   revoked?: number
   story: Story
   paired?: boolean
+  graphicsOnly?: boolean
   consolePath?: '/console' | null
   greetingName?: string
   model: string | null
@@ -398,7 +399,7 @@ export class Conversation {
     this.mateStatus = typeof label === 'function' ? label : undefined
     this.hooks.status(
       (typeof label === 'function' ? label(this.mateName) : label) ||
-        (this.live ? (this.paused ? '暂停聆听' : '正在听') : this.info.model ? '在线' : '未接入模型'),
+        (this.live ? (this.paused ? '暂停聆听' : '正在听') : this.info.model ? '在线' : this.info.graphicsOnly ? '画面测试' : '未接入模型'),
       !!this.active,
       this.live,
     )
@@ -867,11 +868,13 @@ export class Conversation {
       if (code === '403' && this.adult) return this.disconnected()
       this.hooks.toast(
         code === 'credentials'
-          ? '模型凭据无效，请检查 Mac 上的控制台或 .env'
+          ? '模型凭据无效，请检查电脑上的 Mate 控制台或 .env'
           : code === 'unstarred'
             ? '这张明信片已取消收藏，刚才的话没有发给模型。'
             : code === 'unconfigured'
-              ? '请在 Mac 上检查对话模型和控制台配置'
+              ? this.info.graphicsOnly
+                ? '画面测试不启用自由对话，请在电脑上从「启动潮间」进入游戏或连接 Quest'
+                : '未配置对话模型，请在电脑的 Mate 控制台检查「路由」'
               : code === '409'
                 ? '另一端正在说话，请稍后重试'
                 : '暂时没有收到回复，请再试一下',

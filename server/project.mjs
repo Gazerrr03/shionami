@@ -1,8 +1,9 @@
 // Only this module resolves authored paths. The browser receives public model
 // metadata, never the prompt, private files, tool policy or local credentials.
-import { readFileSync, realpathSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { scene } from '../src/game/scene.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -71,6 +72,16 @@ export function residentPaths({ residentId, mateId }) {
     config: folder + '/mate-config.json',
     drafts: folder + '/expression-drafts.json',
   }
+}
+
+// The config file may not exist until the first save. Resolve the directory
+// so aliases such as /var and /private/var point to the same household.
+export function workspace(path = localFiles.config) {
+  const folder = dirname(resolve(path))
+  const canonical = existsSync(folder) ? realpathSync(folder) : folder
+  return createHash('sha256')
+    .update(resolve(canonical, basename(path)))
+    .digest('hex')
 }
 
 export const localFiles = residentPaths(active)

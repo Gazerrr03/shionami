@@ -1,6 +1,6 @@
 @echo off
 rem Windows entry point. Double-click this file, or run it from a terminal.
-rem The real logic lives in windows\start.mjs (see windows\README.md).
+rem The real logic lives in server\launch.mjs (see windows\README.md).
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0.."
@@ -19,7 +19,7 @@ if errorlevel 1 (
   )
 )
 
-"%NODE%" "windows\start.mjs" %*
+"%NODE%" "server\launch.mjs" %*
 set "RESULT=%ERRORLEVEL%"
 if not "%RESULT%"=="0" pause
 exit /b %RESULT%

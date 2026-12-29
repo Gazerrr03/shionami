@@ -145,7 +145,7 @@ export function cityChat(st, body, revision, environment) {
     await call.mic()
     if (chat !== call || was === call.live) return
     micNote = !call.live ? '麦克风已关' : call.info.model ? '正在听 · 再按 A 关麦'
-      : location.port === '5175' ? '仅场景问答 · 完整对话请打开 localhost:5174' : '麦克风已开 · 仅场景问答'
+      : call.info.graphicsOnly ? '画面测试 · 用「启动潮间」连接 Quest 可自由对话' : '麦克风已开 · 仅场景问答'
     micUntil = performance.now() + 1900
   }
   bar.onsubmit = event => {
@@ -262,7 +262,7 @@ export function cityChat(st, body, revision, environment) {
       chat = new Conversation(info, body, hooks)
       input.placeholder = '和' + name() + '说话　↵'
       hint.textContent += info.externalProvider ? ' 当前对话模型在外部，文字和地图摘要会随对话发出。' : ''
-      status.textContent = info.model ? name() : location.port === '5175' ? '画面测试 · 对话请用 5174' : '仅场景问答'
+      status.textContent = info.model ? name() : info.graphicsOnly ? '画面测试 · 仅场景问答' : '仅场景问答'
       audio.disabled = !info.chineseVoice
       audio.textContent = info.chineseVoice ? '朗读' : '字幕'
       audio.setAttribute('aria-pressed', String(!!info.chineseVoice))

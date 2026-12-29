@@ -1,24 +1,17 @@
 // Read-only capability bridge exposing mate-console's runtime domains to studio/engine & local Agents.
 // Runtime editing forms remain in mate-console/ so gameplay tweaks stay decoupled from the engine.
 import { resolve } from 'node:path'
+import { gameAddress, probeConsole, probeGame } from '../../server/launch-check.mjs'
 import { CHARACTER_CLIPS } from '../../shared/character-rig.js'
 import { readMateConfig, mateConfigPath, skillCatalog } from '../../server/mate-config.mjs'
 import { readByokConfig, byokConfigPath, maskByok } from '../../server/byok.mjs'
 import { readGlass } from '../../server/vr-glass.mjs'
 import { readExpressions, readMotions } from '../../server/motions.mjs'
+import { workspace } from '../../server/project.mjs'
 
 function safe(fn, fallback) {
   try { return fn() }
   catch (e) { return { ...fallback, error: e.message } }
-}
-
-async function probeUrl(url) {
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(450), redirect: 'error' })
-    return res.ok || res.status === 401 || res.status === 403
-  } catch {
-    return false
-  }
 }
 
 export function createRuntimeBridge(root) {
@@ -100,8 +93,6 @@ export function createRuntimeBridge(root) {
 
   function summary() {
     return {
-      consoleUrl: `http://127.0.0.1:${Number(process.env.MATE_CONSOLE_PORT || 5190)}/`,
-      gameUrl: `http://127.0.0.1:${Number(process.env.PORT || 5173)}/`,
       rigContractClips: CHARACTER_CLIPS,
       config: config(),
       route: route(),
@@ -112,12 +103,48 @@ export function createRuntimeBridge(root) {
   }
 
   async function status() {
-    const base = summary()
-    const [consoleOnline, gameOnline] = await Promise.all([
-      probeUrl(base.consoleUrl + 'api/state'),
-      probeUrl(base.gameUrl),
-    ])
-    return { ...base, consoleOnline, gameOnline }
+    // Checking status never starts a service or hits the lazy /console route.
+    // gameUrl is the game's same-origin navigation entry; consoleOnline
+    // requires a verified Mate console /api/health response on the actual
+    // discovered port (which may be the game's ephemeral fallback port).
+    let gameUrl = null
+    try {
+      const candidate = gameAddress()
+      if (await probeGame(candidate, { configPath: cfgPath })) gameUrl = candidate
+    } catch { /* Invalid PORT or a foreign listener means no owned game. */ }
+
+    let consoleUrl = await probeConsole(undefined, cfgPath)
+    if (!consoleUrl && gameUrl) {
+      // Read the game's own read-only metadata endpoint. Unlike HEAD /console,
+      // this route never calls openConsole() and therefore cannot spawn a new
+      // listener after the standalone console has closed.
+      try {
+        const response = await fetch(gameUrl + 'api/console-status', {
+          headers: { 'X-Mate': '1' },
+          signal: AbortSignal.timeout(1000),
+          redirect: 'error',
+        })
+        if (response.ok && response.headers.get('X-Mate-Workspace') === workspace(cfgPath)) {
+          const info = await response.json()
+          let port = ''
+          try {
+            if (typeof info.consoleUrl === 'string') port = new URL(info.consoleUrl).port
+          } catch { /* Malformed metadata must not break status. */ }
+          if (port) consoleUrl = await probeConsole(Number(port), cfgPath)
+        }
+      } catch { /* An older game or a closed endpoint reports no console. */ }
+    }
+
+    return {
+      ...summary(),
+      gameUrl,
+      gameOnline: Boolean(gameUrl),
+      // Navigation can exist while the separate console process is unhealthy.
+      // This is only a URL for explicit user navigation, never auto-requested.
+      consoleEntryUrl: gameUrl ? gameUrl + 'console' : null,
+      consoleUrl,
+      consoleOnline: Boolean(consoleUrl),
+    }
   }
 
   function inspect(section = 'summary') {

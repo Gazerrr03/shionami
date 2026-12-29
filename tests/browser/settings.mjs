@@ -72,6 +72,8 @@ try {
   const health = () => fetch(consoleUrl + 'api/health', controller)
   const game = await run(port)
   assert.equal((await health()).status, 200)
+  assert.equal((await fetch(consoleUrl + 'api/game')).status, 403)
+  assert.deepEqual(await (await fetch(consoleUrl + 'api/game', controller)).json(), { connected: true })
   const jump = (base) => fetch(base + '/console', { redirect: 'manual' })
   assert.equal((await jump(game)).headers.get('location'), consoleUrl)
   assert.equal((await fetch(game + '/api/config', player)).status, 405)
@@ -106,6 +108,7 @@ try {
   await link.click()
   const editor = await pop
   await editor.waitForSelector('#result .packet')
+  await editor.locator('#gameConnection').filter({ hasText: '游戏已连接' }).waitFor()
   assert.equal(editor.url(), consoleUrl)
   assert.equal(await editor.evaluate(() => window.opener), null)
   await editor.fill('#sp', '你叫{{mate.name}}，喜欢在海边看星星。')
@@ -138,15 +141,30 @@ try {
     await screenshot('settings-' + width)
     await page.click('#close')
   }
+  await page.setViewportSize({ width: 1400, height: 880 })
+  await page.fill('#message', '请用一句话形容海风的味道。')
+  await page.press('#message', 'Enter')
+  await page.locator('#toast').filter({ hasText: 'Mate 控制台检查「路由」' }).waitFor()
   await page.close()
   await stop()
   await assert.rejects(health)
   console.log('Production startup, jump, save, display controls, mobile layout and shutdown passed.')
 
+  // Start with the closed test owner, then simulate a console regaining focus
+  // once a new game is available. Never probe an actual household.
+  process.env.PORT = new URL(game).port
   other = createConsoleServer({ configPath, statePath })
   const standalone = await listen(other)
-  const shared = await run(standalone)
   const target = 'http://localhost:' + standalone + '/'
+  const standalonePage = await browser.newPage()
+  await standalonePage.goto(target)
+  const indicator = standalonePage.locator('#gameConnection')
+  await indicator.filter({ hasText: '仅编辑配置' }).waitFor()
+  const shared = await run(standalone)
+  process.env.PORT = new URL(shared).port
+  await standalonePage.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await indicator.filter({ hasText: '游戏已连接' }).waitFor()
+  await standalonePage.close()
   assert.equal((await jump(shared)).headers.get('location'), target)
   await new Promise((resolve) => other.close(resolve))
   assert.equal((await jump(shared)).headers.get('location'), target)
@@ -164,7 +182,10 @@ try {
 
   const preview = await run(port, true)
   assert.equal((await jump(preview)).status, 404)
-  assert.equal((await (await fetch(preview + '/api/state', player)).json()).consolePath, null)
+  const info = await (await fetch(preview + '/api/state', player)).json()
+  assert.equal(info.consolePath, null)
+  assert.equal(info.graphicsOnly, true)
+  assert.equal((await fetch(preview + '/api/health', player)).headers.has('X-Mate-Workspace'), false)
   await assert.rejects(health)
   const pair = await (
     await fetch(preview + '/api/devices', {
@@ -186,6 +207,11 @@ try {
   assert.equal(await phone.locator('.mate-console').count(), 0)
   assert.equal(await phone.getByText('连接手机或 Quest').count(), 0)
   assert.equal(await phone.locator('#sheet').evaluate((s) => s.scrollWidth <= s.clientWidth), true)
+  await phone.click('#close')
+  await phone.click('#type')
+  await phone.fill('#message', '请用一句话形容海风的味道。')
+  await phone.press('#message', 'Enter')
+  await phone.locator('#toast').filter({ hasText: '画面测试不启用自由对话' }).waitFor()
   assert.deepEqual(errors, [])
   console.log('Preview and paired browser have no admin entry.')
 } finally {

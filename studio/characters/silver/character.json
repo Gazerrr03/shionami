@@ -9,10 +9,15 @@
     "path": "source/YeXuan.blend",
     "sha256": "2d3e7ac7a3b88010721ed34a7e7004463ce00bb4844bc4b6ffacf65fb1b8c073"
   },
-  "study": {
-    "path": "studies/figure-15/Silver-15.blend",
-    "sha256": "185ccd94970aea2865b51b48ceba1d1536ce17e4115b6aed7af8ee0f523f1e0c"
-  },
+  "retiredStudies": [
+    {
+      "id": "figure-15",
+      "path": "studies/figure-15/Silver-15.blend",
+      "sha256": "185ccd94970aea2865b51b48ceba1d1536ce17e4115b6aed7af8ee0f523f1e0c",
+      "sourceCommit": "8e7068f1aae7b2a19cce0447c1ea934eb61c1348",
+      "reason": "The large Blender study is retired from the studio package; retained study images and notes remain as historical reference."
+    }
+  ],
   "working": "working/Silver.blend",
   "studioFiles": [
     "README.md",
@@ -43,7 +48,6 @@
     "reviews/views/visibility.json",
     "source/YeXuan.blend",
     "source/face-views.json",
-    "studies/figure-15/Silver-15.blend",
     "studies/figure-15/front.jpg",
     "studies/figure-15/index.html",
     "studies/figure-15/side.jpg",

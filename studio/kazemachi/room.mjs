@@ -1,6 +1,7 @@
 // Keep one owner of the resident journal, including the in-memory conversation.
 // Only the play launcher opts in. No provider, local path or key reaches the map.
 import { request } from 'node:http'
+import { gameAddress, probeGame } from '../../server/launch-check.mjs'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -42,20 +43,8 @@ export function roomBridge(port) {
 
 export async function connectRoom(port) {
   const bridge = roomBridge(port)
-  async function health() {
-    try {
-      const response = await fetch('http://127.0.0.1:' + port + '/api/health', {
-        headers: { 'X-Mate': '1' }, signal: AbortSignal.timeout(1500), redirect: 'error',
-      })
-      return response.ok && response.headers.get('x-shionami-town') === '1' && await response.text() === 'shionami'
-        ? 'ready' : 'other'
-    } catch (error) {
-      return error.cause?.code === 'ECONNREFUSED' ? 'closed' : 'other'
-    }
-  }
-  const current = await health()
-  if (current === 'ready') return bridge
-  if (current === 'other') throw Error('本机端口已占用或小屋版本较旧，请关闭旧版小屋后重新打开風待町。')
+  const health = () => probeGame(gameAddress(port), { allowTown: true })
+  if (await health()) return bridge
   const child = spawn(process.execPath, ['--env-file-if-exists=.env',
     fileURLToPath(new URL('../../server/start.mjs', import.meta.url)), '--with-town'],
   { stdio: 'inherit', env: { ...process.env, PORT: String(port) } })
@@ -63,7 +52,7 @@ export async function connectRoom(port) {
   process.once('exit', stop)
   for (let i = 0; i < 80 && child.exitCode === null; i++) {
     await delay(150)
-    if (await health() === 'ready') return bridge
+    if (await health().catch(() => null)) return bridge
   }
   stop()
   throw Error('小屋服务启动失败，请检查本机模型与存档设置。')

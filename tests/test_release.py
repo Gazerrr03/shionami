@@ -98,7 +98,10 @@ class Delivery(unittest.TestCase):
         self.assertIn("AGENTS.md", studio)
         self.assertFalse(any(p.endswith((".blend", ".mp4")) for p in player))
         self.assertIn("studio/quest3/home/Kagurazaka.blend", studio)
-        self.assertEqual(len([p for p in show if p.endswith(".mp4")]), 7)
+        self.assertEqual(len([p for p in show if p.endswith(".mp4")]), 5)
+        self.assertNotIn("output/showcase/Shionami.mp4", show)
+        self.assertNotIn("output/showcase/Walk.mp4", show)
+        self.assertNotIn("studio/characters/silver/studies/figure-15/Silver-15.blend", player | studio | show)
         self.assertIn("public/models/quest3/ReActIdle-LICENSE.txt", player)
         for names in (player, studio, show):
             self.assertEqual(problems(ROOT, names, tracked), [])

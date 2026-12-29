@@ -241,7 +241,7 @@ export async function renderTraceBlueprint(host, { signal, onSelectNode }) {
 export async function renderRuntimeBlueprint(host, { signal, onSelectNode }) {
   host.replaceChildren()
   const bar = el(host, 'div', null, 'bpToolbar')
-  el(bar, 'b', 'Mate 运行时能力总线（只读映射）')
+  el(bar, 'b', 'Mate 游戏配置 · 只读')
   const wrap = el(host, 'div', null, 'bpBody')
   el(wrap, 'p', '正在读取 Mate 控制台运行时能力…', 'bpLoading')
   try {
@@ -255,7 +255,7 @@ export async function renderRuntimeBlueprint(host, { signal, onSelectNode }) {
       const openBtn = el(bar, 'button', '打开 Mate 控制台 →', 'bpAction')
       openBtn.onclick = () => window.open(data.consoleUrl, '_blank', 'noopener')
     } else {
-      el(bar, 'small', '控制台离线 · 运行 npm run console 可手动调整游玩态参数')
+      el(bar, 'small', '控制台离线 · 在「启动潮间」里选择「Mate 控制台」编辑配置')
     }
 
     const cfg = data.config ?? {}

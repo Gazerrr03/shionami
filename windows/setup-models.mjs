@@ -3,17 +3,15 @@
 // 下载用 Windows 10+ 自带的 curl，解压用自带的 tar，「校验 → 解压 → 试跑」的流程和 bash 版一致。
 //
 // 默认清单（对应根目录 README「本机模型清单」）：Zipformer CTC、MeloTTS、Paraformer、
-// Qwen3-TTS、GPT-SoVITS v2。不下载默认本地对话模型（Qwen3.5-4B）；
-// 只有显式设置 COMPANION_SIZE=2b 时才补 2B 对话权重。
+// Qwen3-TTS、GPT-SoVITS v2。Qwen3.5-4B 对话权重由用户单独准备。
 //
 // 用法：
 //   node windows/setup-models.mjs                    # 缺什么补什么（默认不含 Qwen 对话权重）
 //   node windows/setup-models.mjs --check            # 只检查，不下载
 //   node windows/setup-models.mjs --only=llama       # 只补 llama.cpp 运行时（--only=speech 只补语音）
-//   set COMPANION_SIZE=2b && node windows/setup-models.mjs   # 额外下载 2B 对话权重（可选）
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -223,7 +221,11 @@ function listing(archive) {
 async function speech() {
   for (const model of SPEECH) {
     const folder = join('.local/speech', model.name)
-    if (existsSync(join(folder, model.file)) && existsSync(join(folder, 'tokens.txt'))) continue
+    const nonEmpty = file => {
+      const info = statSync(file, { throwIfNoEntry: false })
+      return Boolean(info?.isFile() && info.size > 0)
+    }
+    if (nonEmpty(join(folder, model.file)) && nonEmpty(join(folder, 'tokens.txt'))) continue
     if (checkOnly) {
       console.log(`缺少语音模型 ${model.name}`)
       continue
@@ -314,20 +316,6 @@ async function llama() {
         process.exit(1)
       }
       console.log(`llama.cpp ${LLAMA_BUILD} 已就绪。`)
-    }
-  }
-
-  // 默认不下载本地对话权重（Qwen3.5-4B）。只有显式设置 COMPANION_SIZE=2b 时才补 2B。
-  if (process.env.COMPANION_SIZE === '2b') {
-    const weight = {
-      file: '.local/llama/qwen.gguf',
-      label: '对话权重 qwen.gguf（约 1.3 GB）',
-      url: 'https://www.modelscope.cn/models/unsloth/Qwen3.5-2B-GGUF/resolve/master/Qwen3.5-2B-Q4_K_M.gguf',
-      sha: 'aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223',
-    }
-    if (!existsSync(weight.file)) {
-      if (checkOnly) console.log(`缺少权重 ${weight.file}`)
-      else await download(weight.file, weight.url, weight.sha, ` ${weight.label}`)
     }
   }
 }

@@ -49,8 +49,8 @@ SHOWCASE = """
 output/导览.html public/mark.svg public/credits.txt public/audio/record.mp3 public/audio/guitar.mp3
 docs/quest3/references/kagurazaka-overview.jpg docs/quest3/references/kagurazaka-kitchen.png
 docs/quest3/references/kagurazaka-living.png
-output/showcase/Duet.mp4 output/showcase/Evening.mp4 output/showcase/Shionami.mp4
-output/showcase/Stereo.mp4 output/showcase/Call.mp4 output/showcase/Recital.mp4 output/showcase/Walk.mp4
+output/showcase/Duet.mp4 output/showcase/Evening.mp4
+output/showcase/Stereo.mp4 output/showcase/Call.mp4 output/showcase/Recital.mp4
 """
 # Source files may grow with the project. Never recursively collect recordings,
 # generated previews, hidden folders, weights or arbitrary files from public/.
