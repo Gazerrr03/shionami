@@ -1,13 +1,13 @@
 // A separate loopback origin. Never register these routes with the paired game server.
-import { existsSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import { createHash } from 'node:crypto'
 import { once } from 'node:events'
-import { basename, dirname, normalize, resolve, sep } from 'node:path'
+import { dirname, normalize, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { stripTypeScriptTypes } from 'node:module'
 import { mateNameHint, validMateName } from '../src/game/mate.mjs'
-import { localFiles } from './project.mjs'
+import { localFiles, publicSelection, workspace } from './project.mjs'
+import { probeConsole, runningGame } from './launch-check.mjs'
 import { scene } from '../src/game/scene.mjs'
 import { createJournal } from './agent.mjs'
 import { prepareTurn, scriptedReply } from './mate-context.mjs'
@@ -33,7 +33,6 @@ import {
 } from './byok.mjs'
 import { handleGlassApi } from './vr-glass.mjs'
 import { MotionError, readExpressions, readMotions, saveMotions } from './motions.mjs'
-import { publicSelection } from './project.mjs'
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const threeRoot = resolve(repoRoot, 'node_modules/three')
@@ -79,16 +78,6 @@ function rewriteThreeImports(code) {
 function inside(base, rel) {
   const full = resolve(base, normalize(rel))
   return full === base || full.startsWith(base + sep) ? full : null
-}
-
-// The config file may not exist until the first save. Resolve the directory
-// so aliases such as /var and /private/var point to the same household.
-function workspace(path) {
-  const folder = dirname(resolve(path))
-  const canonical = existsSync(folder) ? realpathSync(folder) : folder
-  return createHash('sha256')
-    .update(resolve(canonical, basename(path)))
-    .digest('hex')
 }
 
 async function body(req, limit = 65536) {
@@ -261,6 +250,8 @@ export function createConsoleServer({
         res.setHeader('X-Mate-Workspace', workspace(configPath))
         return send(200, { service: 'mate-console' })
       }
+      if (req.method === 'GET' && path === '/api/game')
+        return send(200, { connected: Boolean(await runningGame(configPath)) })
       if (path === '/api/glass') return handleGlassApi(req, res, { root, host, send })
       if (path === '/api/motions' && req.method === 'GET') return send(200, readMotions(root))
       if (path === '/api/expressions' && req.method === 'GET') return send(200, readExpressions(root))
@@ -326,10 +317,20 @@ export function createConsoleServer({
 
 // A game owns its listener until exit. If the standalone editor already owns
 // the port, recheck it on navigation so closing it doesn't leave a dead link.
-export function gameConsole(port = Number(process.env.MATE_CONSOLE_PORT || 5190)) {
-  let owned, pending
+export function gameConsole(options = {}) {
+  const {
+    port = Number(process.env.MATE_CONSOLE_PORT || 5190),
+    allowEphemeralFallback = true,
+    configPath,
+  } = typeof options === 'number' ? { port: options } : options
+  let owned, pending, activeServer
+  // Read-only snapshot for status endpoints. Never starts the console and
+  // never waits on a pending start, so a HEAD /api/console-status cannot
+  // trigger a listener.
+  const currentUrl = () => owned ?? null
   async function start() {
-    const server = createConsoleServer()
+    const server = createConsoleServer(configPath ? { configPath } : {})
+    activeServer = server
     async function listen(target) {
       server.listen(target, '127.0.0.1')
       await once(server, 'listening')
@@ -341,24 +342,32 @@ export function gameConsole(port = Number(process.env.MATE_CONSOLE_PORT || 5190)
     } catch (err) {
       if (err.code !== 'EADDRINUSE') throw err
       // Another checkout or an unrelated app must never receive this link.
-      const response = await fetch('http://127.0.0.1:' + port + '/api/health', {
-        headers: { 'X-Mate-Console': '1' },
-        redirect: 'error',
-        signal: AbortSignal.timeout(750),
-      }).catch(() => null)
-      await response?.body?.cancel()
-      if (response?.ok && response.headers.get('X-Mate-Workspace') === workspace(mateConfigPath))
-        return 'http://localhost:' + port + '/'
+      const editor = await probeConsole(port, configPath)
+      if (editor) return editor
+      // A separately launched editor cannot be discovered through the game's
+      // /console redirect. Fail with an actionable port instead of creating an
+      // invisible ephemeral instance. The game itself retains the fallback.
+      if (!allowEphemeralFallback) {
+        throw Error('默认控制台端口 ' + port + ' 已被其他应用占用。请设置 MATE_CONSOLE_PORT=<空闲端口> 后重试；若它是本工程控制台，会被自动复用。')
+      }
       return listen(0)
     }
   }
-  return () => {
+  const getEditor = () => {
     if (owned) return Promise.resolve(owned)
     pending ??= start().finally(() => {
       pending = undefined
     })
     return pending
   }
+  getEditor.stop = async () => {
+    if (!activeServer) return
+    await new Promise(resolve => activeServer.close(() => resolve()))
+    activeServer = null
+    owned = undefined
+  }
+  getEditor.currentUrl = currentUrl
+  return getEditor
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

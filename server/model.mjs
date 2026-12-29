@@ -16,13 +16,10 @@ export function provider(env = process.env) {
       key: env.DEEPSEEK_API_KEY,
     }
   }
-  const large =
-    existsSync('.local/llama/qwen-4b.gguf') &&
-    (env.COMPANION_SIZE !== '2b' || !existsSync('.local/llama/qwen.gguf'))
-  const file = large ? '.local/llama/qwen-4b.gguf' : '.local/llama/qwen.gguf'
+  const file = '.local/llama/qwen-4b.gguf'
   if (existsSync(file) && existsSync(LLAMA_SERVER)) {
     return {
-      name: 'Qwen 本地 ' + (large ? '4B' : '2B'),
+      name: 'Qwen 本地 4B',
       local: true,
       file,
       model: 'local',
@@ -46,7 +43,7 @@ export async function startModel(config) {
     LLAMA_SERVER,
     [
       '-m',
-      config.file || '.local/llama/qwen.gguf',
+      config.file || '.local/llama/qwen-4b.gguf',
       '--host',
       '127.0.0.1',
       '--port',

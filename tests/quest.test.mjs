@@ -10,6 +10,7 @@ function headset({
   different = false,
   check = false,
   town = false,
+  open = true,
 } = {}) {
   const commands = [],
     notes = []
@@ -29,7 +30,7 @@ function headset({
     }
     return ''
   }
-  const undo = forward(run, (line) => notes.push(line), check ? 'check' : town ? 'town' : 'play')
+  const undo = forward(run, (line) => notes.push(line), check ? 'check' : town ? 'town' : 'play', open)
   undo?.()
   return { commands: commands.join('\n'), notes: notes.join('\n') }
 }
@@ -38,6 +39,12 @@ test('relaunch reuses an identical forward, opens the town and leaves its owner 
   const { commands } = headset({ occupied:true, town:true })
   assert.match(commands, /android.intent.action.VIEW -d http:\/\/localhost:5174\/\?town=1/)
   assert.doesNotMatch(commands, /--remove/)
+})
+
+test('--no-open forwards only the game port without replacing a headset page', () => {
+  const { commands } = headset({ open: false })
+  assert.match(commands, /reverse --no-rebind tcp:5174 tcp:5174/)
+  assert.doesNotMatch(commands, /am start|5175/)
 })
 
 test('the paired USB player can go directly into the installed town', () => {

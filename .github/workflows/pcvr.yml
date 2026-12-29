@@ -2,11 +2,21 @@ name: Windows PCVR startup
 on:
   push:
     branches: [main]
-    paths:
+    paths: &pcvr_paths
       - '.github/workflows/pcvr.yml'
       - 'windows/**'
       - 'server/launch.mjs'
+      - 'server/launch-check.mjs'
+      - 'server/game-route.mjs'
+      - 'server/start.mjs'
+      - 'server/mate-console.mjs'
+      - 'tests/launch.test.mjs'
       - 'tests/pcvr*.test.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  pull_request:
+    branches: [main]
+    paths: *pcvr_paths
 permissions:
   contents: read
 
@@ -22,6 +32,14 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      # The launcher unit tests use temporary fixtures and ephemeral loopback ports;
+      # they neither download maps/models nor launch a real game server. Install deps
+      # first because launch.test.mjs imports server modules that resolve packages.
+      - run: npm ci --no-fund --no-audit
+      - run: node --test tests/launch.test.mjs
+      # Runs the real setup-models.mjs --check inside copied temp trees with
+      # overridden USERPROFILE/HOME; fixtures are empty/placeholder files, no downloads.
+      - run: node --test tests/windows-setup-models.test.mjs
       - run: node --test tests/pcvr.test.mjs tests/pcvr-install.test.mjs
       - name: Start the real launcher without a headset, browser or speech weights
         shell: pwsh

@@ -2,27 +2,34 @@
 // numbers and a paired headset has no access to the owner's port.
 import { execFileSync, spawn } from 'node:child_process'
 import { homedir } from 'node:os'
+import { delimiter, join } from 'node:path'
+import { gameAddress, probeGame } from '../server/launch-check.mjs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 
 const address = 'http://localhost:5174'
-const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT || homedir() + '/Library/Android/sdk'
-// A Finder launch can omit both the SDK and Homebrew's private tools path.
+const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT ||
+  (process.platform === 'win32' ? join(process.env.LOCALAPPDATA || homedir(), 'Android', 'Sdk') : join(homedir(), 'Library/Android/sdk'))
+// Finder can omit the SDK and Homebrew's private tools path.
 const search = [
   process.env.PATH,
-  sdk + '/platform-tools',
-  '/opt/homebrew/share/android-commandlinetools/platform-tools',
-  '/usr/local/share/android-commandlinetools/platform-tools',
-]
-  .filter(Boolean)
-  .join(':')
+  join(sdk, 'platform-tools'),
+  ...(process.platform === 'darwin' ? [
+    '/opt/homebrew/share/android-commandlinetools/platform-tools',
+    '/usr/local/share/android-commandlinetools/platform-tools',
+  ] : []),
+].filter(Boolean).join(delimiter)
 
 function adb(...args) {
   // In particular, don't pass model credentials or an alternate ADB server.
   // On macOS, ADB 37.x's default libusb backend can drop large 17+ MB reverse
   // transfers (AdbUsbConnection: write terminated); disable libusb on darwin.
   return execFileSync('adb', args, {
-    env: { HOME: homedir(), PATH: search, ...(process.platform === 'darwin' ? { ADB_LIBUSB: '0' } : {}) },
+    env: {
+      HOME: homedir(), PATH: search,
+      ...(process.platform === 'darwin' ? { ADB_LIBUSB: '0' } : {}),
+      ...(process.platform === 'win32' ? { SystemRoot: process.env.SystemRoot, USERPROFILE: homedir() } : {}),
+    },
     encoding: 'utf8',
     stdio: 'pipe',
     timeout: 6000,
@@ -38,13 +45,13 @@ export async function waitForUsb(run = adb, stop = () => false, log = console.lo
       return
     } catch (error) {
       if (!String(error.stderr).includes('unauthorized')) return
-      if (i === 0) log('请戴上头显，确认这台 Mac 的 USB 调试请求。正在等待头显回应…')
+      if (i === 0) log('请戴上头显，确认这台电脑的 USB 调试请求。正在等待头显回应…')
       await pause(1000)
     }
   }
 }
 
-export function forward(run = adb, log = console.log, purpose = 'play') {
+export function forward(run = adb, log = console.log, purpose = 'play', open = true) {
   // The isolated graphics check has its own port, never the owner API.
   const port = purpose === 'check' ? 5175 : 5174
   const socket = 'tcp:' + port
@@ -81,12 +88,14 @@ export function forward(run = adb, log = console.log, purpose = 'play') {
       return
     }
   }
-  log(reuse ? '沿用头显已有的 ' + port + ' 连接。' : '已将头显的 ' + port + ' 连接到这台 Mac。')
-  try {
-    const result = target('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', page)
-    if (/^Error:/m.test(result)) throw Error()
-  } catch {
-    log('请在头显浏览器手动打开 ' + page)
+  log(reuse ? '沿用头显已有的 ' + port + ' 连接。' : '已将头显的 ' + port + ' 连接到这台电脑。')
+  if (open) {
+    try {
+      const result = target('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', page)
+      if (/^Error:/m.test(result)) throw Error()
+    } catch {
+      log('请在头显浏览器手动打开 ' + page)
+    }
   }
   return () => {
     if (reuse) return
@@ -98,9 +107,10 @@ export function forward(run = adb, log = console.log, purpose = 'play') {
   }
 }
 
-async function owner(action) {
-  const port = Number(process.env.PORT || 5173)
-  const response = await fetch('http://127.0.0.1:' + port + '/api/devices', {
+async function owner(action, watching = false) {
+  const url = gameAddress()
+  if (!watching && !await probeGame(url)) throw Error('请先启动潮间。')
+  const response = await fetch(url + 'api/devices', {
     redirect: 'error',
     headers: { 'X-Mate': '1', ...(action && { 'X-Link': action }) },
     method: action ? 'POST' : 'GET',
@@ -110,8 +120,8 @@ async function owner(action) {
   return { ...await response.json(), town: response.headers.get('X-Shionami-Map') === 'kazemachi' }
 }
 
-async function main() {
-  const child = process.argv.includes('--start')
+export async function connectQuest({ start, open }) {
+  const child = start
     ? spawn(process.execPath, ['--env-file-if-exists=.env', 'server/start.mjs'], { stdio: 'inherit' })
     : null
   let stopping = false,
@@ -133,13 +143,16 @@ async function main() {
         await delay(250)
       }
     }
-    if (stopping) return
+    if (stopping) {
+      if (child?.exitCode) throw Error('潮间启动失败，请检查上方提示。')
+      return
+    }
     if (state?.enabled === false) {
       state = await owner('usb')
       if (state.usb) ownCode = state.code
     }
     if (!state?.enabled) throw Error('请先启动潮间。')
-    if (!state.usb) throw Error('家庭 Wi-Fi 连接正在使用。要改用 USB，请在 Mac 的连接设置中先关闭它。')
+    if (!state.usb) throw Error('家庭 Wi-Fi 连接正在使用。要改用 USB，请在电脑的连接设置中先关闭它。')
     if (state.address !== address || !/^\d{8}$/.test(state.code))
       throw Error('没有找到潮间的 USB 配对页。')
     if (stopping) return
@@ -147,26 +160,26 @@ async function main() {
     if (stopping) return
     const current = await owner()
     if (current.code !== state.code) return
-    undo = forward(adb, console.log, current.town ? 'town' : 'play')
+    undo = forward(adb, console.log, current.town ? 'town' : 'play', open)
     if (!undo)
       console.log(
-        'Mac Chrome 打开 chrome://inspect/#devices，设置 Port forwarding，设备端填 5174，目标填 localhost:5174。手动转发用完请自行移除。',
+        '在电脑的 Chrome 打开 chrome://inspect/#devices，设置 Port forwarding，设备端填 5174，目标填 localhost:5174。手动转发用完请自行移除。',
       )
     console.log('头显浏览器地址  ' + address + (current.town ? '/?town=1' : '/') + '\n本次配对码  ' + state.code)
     console.log('保持这个窗口打开，用完在这里按 Control + C。')
-    if (!ownCode) console.log('沿用已开启的 USB 配对，用完请在 Mac 页面关闭它。')
+    if (!ownCode) console.log('沿用已开启的 USB 配对，用完请在电脑页面关闭它。')
     let watching = true
     while (!stopping) {
       await delay(1000)
       if (stopping || !watching) continue
-      const active = await owner().catch(() => null)
+      const active = await owner(undefined, true).catch(() => null)
       if (!active && child) continue
       if (active?.code !== state.code) {
         undo?.()
         undo = ownCode = undefined
         if (!child) break
         watching = false
-        console.log('本次 USB 配对已结束。Mac 上的小屋仍在运行，按 Control + C 关闭它。')
+        console.log('本次 USB 配对已结束。电脑上的小屋仍在运行，按 Control + C 关闭它。')
       }
     }
   } finally {
@@ -179,7 +192,7 @@ async function main() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
-  main().catch((e) => {
-    console.error(e.message === 'fetch failed' ? '没有连上潮间的 Mac 服务。' : e.message)
+  connectQuest({ start: process.argv.includes('--start'), open: !process.argv.includes('--no-open') }).catch((e) => {
+    console.error(e.message === 'fetch failed' ? '没有连上潮间的电脑服务。' : e.message)
     process.exitCode = 1
   })

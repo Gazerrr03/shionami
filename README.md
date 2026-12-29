@@ -2,7 +2,7 @@
 
 一座能从玄关走到阳台的小屋，一位会停下来听你说话的成年 AI 伙伴。你可以讲今天发生的事，也可以在海边和她一起待着，一句话都不说。
 
-这是一套 **Mac 在家运行、浏览器负责画面和输入** 的单人游戏。头显用 WebXR，手机默认是竖屏通话，电脑能用键鼠自由走动。三端用同一个对话和故事存档。当前没有独立 APK、商店版、多人账户或远程中继。
+这是一套 **电脑在家运行、浏览器负责画面和输入** 的单人游戏。头显用 WebXR，手机默认是竖屏通话，电脑能用键鼠自由走动。三端用同一个对话和故事存档。当前没有独立 APK、商店版、多人账户或远程中继。
 
 先看 [小屋导览](output/导览.html)，可以离线观看游戏录屏、Blender 动画和住宅参考图，听客厅里的唱片和原声吉他。也可以直接打开[回家](output/showcase/Evening.mp4)、[手机通话](output/showcase/Call.mp4)或[模拟双眼视角](output/showcase/Stereo.mp4)。
 
@@ -10,9 +10,22 @@
 
 ## 第一次打开
 
-在这台 Mac 上双击 [启动潮间.command](./启动潮间.command)，保持终端窗口打开。已安装完整本机地图时会打开 [風待町](http://127.0.0.1:5173/?town=1)，其余情况进入 [海边小屋](http://127.0.0.1:5173/)。想直接回家可执行 `./启动潮间.command --home`。建议用 Chrome。停止时在启动窗口按 Control + C。关掉网页不会关闭 Mac 服务。
+Mac 双击 [启动潮间.command](./启动潮间.command)，Windows 双击 [启动潮间.cmd](windows/启动潮间.cmd)。也可以在项目根目录运行 `npm run launch`。选一个目标，直接按回车进入游戏。保持启动服务的窗口打开，按 Control + C 停止。关掉网页不会停止服务。
 
-在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖、语音模型和本地对话程序。要在本机生成回答，可用 `npm run models:small` 安装 2B 对话模型后重启，或按[本机模型清单](#本机模型清单)放好已有的 4B 权重。
+| 现在想做什么 | 菜单 | 直达参数 |
+| --- | --- | --- |
+| 在电脑上玩 | 进入游戏，装好地图后进[風待町](http://127.0.0.1:5173/?town=1)，否则进[小屋](http://127.0.0.1:5173/) | `--game`，直接回小屋用 `--home` |
+| 在头显聊天 | 连接 Quest，USB 5174 和电脑共用对话 | `--quest` |
+| 用电脑显卡渲染 VR | PCVR，仅 Windows，需 Link 和完整地图 | `--pcvr` |
+| 调整游戏使用的配置 | Mate 控制台，编辑人设、路由、动作库和 VR 界面 | `--console`，直接调腕表和字幕用 `--vr-ui` |
+| 勘测地图、检查资产、比较动作草稿和调试召回 | 制作引擎，仅源码或制作包 | `--engine` |
+| 改前端并刷新查看 | 前端开发，使用已有模型，默认跳过下载和 VR 缓存生成 | `--dev` |
+
+例如 `npm run launch -- --quest` 会直接连接头显。加 `--no-open` 保持现有页面，加 `--skip-models` 跳过模型安装。非交互环境无参数默认进入游戏。`npm run launch -- --help` 列出可用参数。原有的 Quest、PCVR、控制台和 VR 组件库快捷方式仍可直达对应目标。
+
+游戏会带起 Mate 控制台。单独打开控制台或引擎时只启动编辑工具，想在 Quest 对话请选择「连接 Quest」。同项目、同住户的游戏可复用。若检测到旧版服务，先收藏要保留的对话，再关闭旧服务并重新启动。其他工作树、制作预览和画面测试不会被当成当前游戏。前端开发在电脑上使用 Vite，配对设备读取 `dist/`，连 Quest 时会按需构建。
+
+在另一台 Apple Silicon Mac 上解压源码后，请先装 Node.js 24、[uv](https://docs.astral.sh/uv/) 和支持 WebGL 2 的浏览器。第一次启动会联网安装依赖、语音模型和本地对话程序。要在本机生成回答，请按[本机模型清单](#本机模型清单)放好已有的 4B 权重。
 
 初始角色随项目提供[中日两版少女音色](docs/architecture/content.md#为团队准备声音)。Mac 安装对应推理模型后即可使用。`npm run voice:status` 显示当前来源和就绪状态，缺少语音依赖时仍可读字幕。头显和手机使用 Mac 服务。
 
@@ -20,7 +33,7 @@
 
 ### 在風待町游玩
 
-**Quest 和 Windows 电脑**　装有完整地图时，启动器首次运行会从 `.work/kaze/town/` 生成按地图版本区分的 VR 缓存。Quest 浏览器进入城镇自动选用它。常规桌面保留原始模型。Windows 换机后双击 [启动PCVR.cmd](windows/启动PCVR.cmd) 即可自动下载并安装缺失的地图，已有地图会保留。在 Windows 上，`windows/启动潮间.cmd` 打开桌面游戏，`windows/启动PCVR.cmd` 打开电脑浏览器的 PCVR 画质档，保留原精度伙伴和更远的立体树冠。头显浏览器通过 `连接Quest` 访问时，画面仍由头显绘制。详见 [Windows 启动与连接](windows/README.md)。
+**Quest 和 Windows 电脑**　装有完整地图时，启动器首次运行会从 `.work/kaze/town/` 生成按地图版本区分的 VR 缓存。Quest 浏览器进入城镇自动选用它。常规桌面保留原始模型。Windows 换机后可在「启动潮间」中选「PCVR」，由旧版 [启动PCVR.cmd](windows/启动PCVR.cmd) 调用地图安装流程：缺失地图会自动下载安装，已有地图会保留并校验版本，不覆盖现有地图。在 Windows 的统一菜单中选「PCVR」会打开电脑浏览器的 PCVR 画质档，也仍可直接双击 `windows/启动PCVR.cmd`；保留原精度伙伴和更远的立体树冠。选「连接 Quest」或旧版 [连接Quest.cmd](windows/连接Quest.cmd) 时，画面仍由头显绘制。详见 [Windows 启动与连接](windows/README.md)。
 
 需要手动生成时运行 `npm run town:prepare`。同版地图首次生成缓存后刷新游戏即可载入。更换地图版本需要重启服务。已安装同版缓存时会跳过。没有地图时仍可进小屋。访问 `/?town=1&vista=0` 可对照原画面。常规桌面和头显浏览器在 VR 缓存不可用时可回到常规路径。Windows 的「启动PCVR」会检查地图版本与服务缓存，缺少文件会提示修复并停止。用 `npm run test:town-vr` 复核完整地图、双眼剔除与游玩流程。用 `npm run test:town-pcvr` 验证 PC 档缺缓存提示、长椅交互和渔港击掌。随后可用 `node tests/browser/vista-profile.mjs` 比较缘侧、车站和鱼市的双眼绘制量。浏览器模拟数据不能用来推断头显帧率。
 
@@ -33,7 +46,7 @@
 - 可以左手拿手柄走路、右手空手转向，也可以反过来。浏览器必须同时提供两侧的追踪数据。动作方向以捏合时的视线为准，坐着或躺着都可以把手肘搁在支撑面上。换姿势后在風待町腕表「设置 → 校准视高」重新对准正前方。
 - 腕表「同行 → 来击个掌」或说「来击个掌」，等她站稳举掌，再用手掌或手柄靠近她举起的那只手。桌面可点她的手掌。选「伸出手」或说「牵手」发起牵手，接触后稍停，移开就松手。可选「收回手」或说「松开手」取消。挥手、碰到垂下的手、追踪刚恢复时手已经重叠，都不会触发击掌。
 - 手柄和裸手使用随包提供的 [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets) 模型。朝可用座位或家中纪念物指向，出现浮标时对准它按扳机或捏合，松开确认。移开后松开会取消。起身时可点面前的「起身」或按 B。长椅最远 2.4 米，影院座椅最远 1.6 米，还会检查高差、朝向和是否有人。
-- 「启动潮间」与「连接Quest」会启动或复用本机游戏和 Mate 控制台。电脑端从腕表「设置 → Mate 控制台」检查模型。在「对话」区分模型、收音和朗读状态。头显通过 USB 使用 `http://localhost:5174/?town=1`。单独的 5175 画面测试服务使用隔离存档，只提供场景问答。
+- 选择「进入游戏」或「连接 Quest」会启动或复用本机游戏和 Mate 控制台。电脑端从腕表「设置 → Mate 控制台」检查模型。在「对话」区分模型、收音和朗读状态。头显通过 USB 使用 `http://localhost:5174/?town=1`。单独的 5175 画面测试服务使用隔离存档，只提供场景问答。
 - Quest 默认按运行时推荐分辨率绘制双眼。小屋与風待町均关闭固定注视点渲染，避免抬头低头时眼睛和细线跨过画质分区。进入 VR 前，可在小屋「设置 → VR 全分辨率」或風待町平面腕表「设置 → VR 分辨率」切换。两个场景共用这一偏好，下一次进入 VR 生效。降档时小屋用推荐尺寸的 72%，風待町用 82%，整幅画面均匀降采样。小屋的「轻量画面」另管模型、投影和普通页面分辨率。
 - 城镇网址加 `&quality=fast` 可临时锁定低负载档并缩短树木细节距离，刷新后重新进入 VR。`quality=pc` 锁定推荐分辨率。用 `node tests/browser/town-point.mjs` 在完整地图上测试模拟手柄指向、取消、落座和起身。
 - 进入風待町 VR 时，以当前自然姿势校准到和桌面相同的 1.61 米眼高，保留之后探身和蹲下的位移。换坐姿、站姿或躺姿后，在腕表「设置」选择「校准视高」。平躺或侧躺时请朝舒适的正前方看，校准会一起调整视线、手柄和腕表的参考方向。
@@ -72,7 +85,7 @@
 
 ## 用自己的手机或 Quest 3
 
-**头显有开发者模式和 USB 线时**，接上自己的 Quest 3 双击 [连接Quest.command](./连接Quest.command)。它会启动或复用潮间，只在本机开放配对端口。有 ADB 和设备授权时，它会尝试把头显 5174 端口转发到 Mac 的 5174，再打开头显浏览器。没有 ADB 时按窗口提示在 Mac Chrome 里手动转发。在头显浏览器打开 `http://localhost:5174` 并输入配对码。不要转发 Mac 的管理端口 5173。详见[两种连接方法](docs/设备与验收.md)。
+**头显有开发者模式和 USB 线时**，接上自己的 Quest 3，在「启动潮间」中选「连接 Quest」。它会启动或复用潮间，只在本机开放配对端口。有 ADB 和设备授权时，它会尝试把头显 5174 端口转发到电脑的 5174，再打开头显浏览器。没有 ADB 时按窗口提示在电脑的 Chrome 里手动转发。在头显浏览器打开 `http://localhost:5174` 并输入配对码。不要转发电脑的管理端口 5173。详见[两种连接方法](docs/设备与验收.md)。
 
 **使用家庭 Wi-Fi 时**，按下面的步骤连接。
 
@@ -124,7 +137,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 - **语音识别**　[识别服务](server/speech.mjs)优先使用 Zipformer。仅当它的模型文件缺失时才会尝试已有的 Paraformer，安装脚本不会下载这个备用模型。
 - **流式字幕**　Mac 安装脚本还会尝试安装约 25 MiB 的[增量识别模型](docs/architecture/listen-stream.md)。已有安装可在仓库根目录执行 `bash scripts/setup-models.sh --streaming` 后重启。缺少增量模型时，字幕在说话期间分几次更新，仍保留停顿复核和整句识别。
-- **切换对话模型**　本地对话由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。`npm run models:small` 会把 Qwen3.5-2B 下载到 `.local/llama/qwen.gguf`，保留 4B。两个版本共存时，在 `.env` 设置 `COMPANION_SIZE=2b` 并重启即可[切换到 2B](docs/对话与行为.md#选择本机或云端)。
+- **本地对话**　将 Qwen3.5-4B 的 Q4_K_M 权重放在 `.local/llama/qwen-4b.gguf` 后重启。详见[选择本机或云端](docs/对话与行为.md#选择本机或云端)。
 - **角色音色**　`whale-01` 的中文和日语定稿、配套文字与校验值随源码、玩家包和制作包提供。`npm run models` 和 `npm run models:ja` 分别安装中文和日语模型，并各自合成一句话检查输出。语音权重留在设备上。个人覆盖的备份与团队共享方式见[声音管理](docs/architecture/content.md#为团队准备声音)。
 
 ### 运行内存实测
@@ -151,7 +164,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 
 ## 对话与私密数据
 
-- 本机默认用 [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) 的 [Q4 量化版](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)，由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。录音片段只传给 Mac 识别，应用不保存用户录音。合成的固定台词可以缓存。内存紧张时可以换较小的 2B 模型。详见[本机模型选择](docs/对话与行为.md#选择本机或云端)。
+- 本机默认用 [Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B) 的 [Q4 量化版](https://huggingface.co/unsloth/Qwen3.5-4B-GGUF)，由 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) 运行。录音片段只传给 Mac 识别，应用不保存用户录音。合成的固定台词可以缓存。详见[本机模型选择](docs/对话与行为.md#选择本机或云端)。
 - 语音用 [sherpa-onnx Zipformer CTC](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/offline-ctc/icefall/zipformer.html) 和 [Qwen3-TTS](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit)。外放时默认轮流说话，戴耳机可开启语音打断。设备或环境噪声可能造成误识别。
 - 伴侣名字保存在同一份存档。最近 12 轮只存在 Mac 服务的内存里。模型每次最多看到最近 6 轮和 3 条相关收藏摘录。收藏和进度变化会同步到已连接的页面。原伙伴的收藏和故事进度存在 `.local/keepsakes.json`，其他住户使用[各自的存档](docs/architecture/content.md#旧存档与恢复)。挂断不删除收藏。取消收藏后，原话可能还留在最近对话里。
 - **只想删一轮**，在「聊天与收藏」点该轮旁的垃圾桶，核对后确认。它会同时从最近对话和收藏里移除，其他轮次和海玻璃进度保留。删除和清空都会让已连接的页面关麦并丢弃未发出的语音草稿。其他轮次复述过的内容需要单独删除。
@@ -177,7 +190,7 @@ Quest 初次默认轻量画面。可在进入 VR 前切换，退出后在设置�
 | 客户端共享模块 | `shared/` | 游戏与各轻量端共用同一份正式 GLB 绑定契约，体验层各自拥有动作和交互策略。[`shared/character-rig.js`](shared/character-rig.js) 是无体验依赖的绑定核心：接收已解析 GLTF，统一解析 `Face`、描线节点（兼容 `Head | Line`/`Head_|_Line`）、111 根骨骼的唯一命名契约和 `idle/dance/kick/run` 动画片段索引，并提供 Face/描线绑定入口。[`shared/presentation-rig.js`](shared/presentation-rig.js) 的 `PresentationRig` 是手机原型、控制台动作预览和桌宠共用的轻量呈现核心：Mixer 片段播放、表情/口型、基础眨眼/视线、呼吸与次级弹簧、可选裙摆解算和预览重置。[`shared/rig.js`](shared/rig.js) 的 `PetRig` 只在其上保留桌宠专属的触摸热区与分类、拖拽拎起、落地回弹和触摸偏移；手机竖屏构图/视线意图在 `mobile/stage.js`，控制台试演/擦洗在 `mate-console/motion-stage.mjs`，游戏的坐姿/姿态 IK/行走互动/昼夜材质/热替换协调仍在 `src/game/deepseek.ts` 与 `body.ts`。不使用 `isVR`/`isPet` 端开关。控制台和服务端从 `shared/motions.js` 读取动作库规则。两端的静态服务、WAV 写入和语音 worker 协议分别放在 [`server/static.mjs`](server/static.mjs)、[`server/wav.mjs`](server/wav.mjs)、[`server/tts-worker-client.mjs`](server/tts-worker-client.mjs)。只放真正跨端复用的代码；各端从这里 import，不互相引用私有目录 |
 | 团队实验 | `experiments/` | 可以独立复现的资产或玩法研究。仅在 Git 开发工作区使用，三个交付包均排除。见[实验管理](#实验与正式代码的边界) |
 | 自动化检查 | `.github/workflows/` | PR 和主线检查使用空白环境，不需要私人声音、存档、密钥或真机 |
-| 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | 分别放 Mac 启动器、Windows 支持文件和原生组件源码。保留依赖许可，编译产物留在本机 |
+| 平台支持 | 根目录 `*.command`、`windows/`、按需使用的 `native/` | Mac 与 Windows 快捷方式共用 `server/launch.mjs`，平台目录保留系统适配和原生组件源码。保留依赖许可，编译产物留在本机 |
 | 制作源文件和工具 | `studio/`、`scripts/`、`.agents/skills/` | 可共享的母版与制作工程放在 `studio/`。只读工程浏览器与本机 Agent 工具在 `studio/engine/`。其中 `city*.mjs`、`city.css`、`walk.mjs`、`terrain.mjs` 同时供玩家端和制作预览调用，玩家包仅带这些共享运行代码。風待町的建城规则、构件、天空与环境声在 `studio/kazemachi/`，本机地图、Blender 导出和渲染底片在 `.work/kaze/`。重复操作写成脚本，可复用的制作判断整理成 Skill |
 | 浏览器运行资产 | `public/` | 角色 GLB 由构建工具按角色清单单独导出。这里放可公开的场景模型、贴图、音频、界面配置和许可。浏览器可直接访问这里的文件。同一成品只存一份，各清单引用其公开路径 |
 | 测试与文档 | `tests/`、`docs/` | 可重复的测试与测试样本放在 `tests/`。设计决策、操作说明和可分享的研究记录放在 `docs/` |
@@ -244,7 +257,7 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 
 | 要做的事 | 入口 |
 | --- | --- |
-| 走进地图、查模型材质、试跑 Agent | [制作引擎试用说明](studio/engine/README.md) · 在源码或制作包中运行 `node studio/engine/cli.mjs serve` 打开只读工程浏览器，运行 `node studio/engine/cli.mjs tools` 查询本机工具 |
+| 走进地图、查模型材质、试跑 Agent | [制作引擎试用说明](studio/engine/README.md) · 在源码或制作包中运行 `npm run launch -- --engine` 打开制作引擎，运行 `node studio/engine/cli.mjs tools` 查询本机工具 |
 | 了解选择和参考 | [体验设计](docs/体验设计.md) |
 | 自己改角色、住宅或镜头 | [美术与动画管线](docs/美术管线.md) · [三份图像提示词](docs/art-prompts.md) |
 | 调整模型、语音和记忆 | [对话与行为](docs/对话与行为.md) |
@@ -252,7 +265,7 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 | 查看 Mate 设计提案 | [架构](docs/Mate架构.md) · [架构图](docs/Mate架构图.html) · [控制台原型](docs/Mate控制台.html) · [动作与玩法](docs/Mate动作与玩法.md) |
 | 复查角色制作 | [人物工坊](.agents/skills/character-workshop/SKILL.md) · [头身装配](studio/quest3/deepseek/assembly/README.md) · [发束测试](studio/quest3/deepseek/hair/README.md) |
 | 检查运行结果、在设备验收 | [设备与验收](docs/设备与验收.md) · [Quest 独立语音调研](docs/本地语音延迟调研.md) |
-| 微调 VR 玻璃、字幕和腕表 | 双击 [打开VR组件库.command](打开VR组件库.command)，在 Mate 控制台的[「VR 界面」](http://localhost:5190/#vr-ui)里预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
+| 微调 VR 玻璃、字幕和腕表 | 用 `npm run launch -- --vr-ui` 进入 Mate 控制台的「VR 界面」预览。点「应用到游戏」后，腕表和字幕一起更新。详见[组件库说明](src/ui/README.md) |
 | 迁移、打包和核对素材来源 | [资源与交付](docs/资源与交付.md) · [组件鸣谢](public/credits.txt) |
 | 试用桌面宠物（仅源码工作区） | 在源码目录双击 [启动桌宠.command](./启动桌宠.command)，说明见 [桌宠](pet/README.md) · [Live2D 对照](pet/docs/live2d.md)。不进交付包 |
 | 试用手机端界面（仅源码工作区） | 双击 [启动手机界面.command](./启动手机界面.command)，说明见 [手机端界面](mobile/README.md)。不进交付包 |
@@ -260,11 +273,11 @@ node studio/quest3/deepseek/assembly/pack-fitting.mjs
 | 漫游与扩建風待町 | [滨海小城制作说明](studio/kazemachi/README.md) · 日常游玩请双击根目录的「启动潮间」。制作端预览可运行 `node studio/kazemachi/open.mjs --open` 与当前角色从主角家「橘の屋敷」的缘侧出发。按 Enter 打字，B 开关麦克风，Q 转向她打招呼。「回忆」与小屋共用对话和收藏，点击「同行中」可独自散步。按 M 选择住户和步行图册，V 乘车，F 登船，K 进影院。扩建可用 Blender 曲线街道与组件库 |
 | 编辑住宅 | [神乐坂住宅](studio/quest3/home/Kagurazaka.blend) · [制作脚本](studio/quest3/home/) |
 
-在新的 Apple Silicon Mac 上，可从项目根目录执行下列命令，使用本机 2B 模型进行对话。已有 4B 权重或使用外部对话服务时，把第二行换成 `npm run models`。运行应用不需要安装 Blender。
+在新的 Apple Silicon Mac 上，可从项目根目录执行下列命令，安装运行环境。对话需另备 4B 权重或配置云端服务。运行应用不需要安装 Blender。
 
 ```sh
 npm ci
-npm run models:small
+npm run models
 npm run build
 npm start
 ```
@@ -293,13 +306,15 @@ npm start
 
 ### 本机 Mate 控制台
 
-正常启动游戏会同时启动 Mate 控制台。点 Mac 游戏页面的 **控制与设置 → Mate 控制台**，在新标签页编辑人设、记忆和技能。默认游戏地址对应的[控制台入口](http://127.0.0.1:5173/console)会跳到本机控制台。手机和 Quest 的配对页面没有这个入口。
+正常启动游戏会同时启动 Mate 控制台。控制台顶部显示「游戏已连接」或「仅编辑配置」。页面可见时每 8 秒检查一次，切回控制台也会立即检查。「游戏已连接」只说明同一工程的游戏服务在线，头显是否配对请看游戏的连接设置。点电脑游戏页面的 **控制与设置 → Mate 控制台**，在新标签页编辑人设、记忆和技能。默认游戏地址对应的[控制台入口](http://127.0.0.1:5173/console)会跳到本机控制台。手机和 Quest 的配对页面没有这个入口。
 
-在[动作库](http://localhost:5190/#motions)里编辑、试演和保存动作。⌘S 只保存当前编辑页。动作保存在 `public/motions.json`，已有构建时也更新 `dist/motions.json`。库内「已发布」和端适配视图只供工作台检查，游戏、手机原型和桌宠尚未接入这份数据。表情库从游戏读取微表演词条，试演不会发布草稿。
+在控制台的「动作库」里编辑、试演和保存动作。⌘S 只保存当前编辑页。动作保存在 `public/motions.json`，已有构建时也更新 `dist/motions.json`。库内「已发布」和端适配视图只供工作台检查，游戏、手机原型和桌宠尚未接入这份数据。表情库从游戏读取微表演词条，试演不会发布草稿。
 
 控制台默认使用 [localhost:5190](http://localhost:5190/)。可以用 `MATE_CONSOLE_PORT` 指定端口。若端口被其他应用占用，游戏自动换用空闲端口，设置入口仍可用。退出游戏会关闭由它启动的控制台，请先保存草稿。
 
-也可以双击 [启动Mate控制台.command](启动Mate控制台.command) 或运行 `npm run console` 单独编辑，无需启动游戏或模型。游戏会复用同一项目已单独启动的控制台，并在退出时保留它。
+也可以从「启动潮间」选择「Mate 控制台」或运行 `npm run console` 单独编辑，无需启动游戏或模型。游戏会复用同一项目已单独启动的控制台，并在退出时保留它。
+
+控制台负责保存正式配置和动作库。制作引擎只读查看这些配置，Playground 用于离线召回、动作草稿和 A/B 对比。要改正式配置，从引擎的运行时蓝图进入同一工程的控制台。
 
 1. 编辑人设 SP、记忆和技能。在「玩家说」里填一句话，看当前草稿会让游戏选中哪些内容。切换到「配置 JSON」可以查看或复制完整草稿。
 2. 点击「保存配置」或按 ⌘S。原伙伴首次保存创建 `.local/mate-config.json`，没有文件时使用内置默认值。正常游戏启动和每轮自由对话开始时都会读取它，关闭控制台后依然有效。正在进行的对话沿用该轮开始时的配置。

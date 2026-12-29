@@ -140,12 +140,12 @@ function renderSettingsHelp(host: SheetHost) {
     '左摇杆行走，右摇杆转身。右摇杆前推后松开可移到绿色圆环处，橙色表示无法到达。保持前推并拨向一侧可取消。',
   ])
   const external = info.externalProvider
-  more('对话与隐私', info.model || '未接入模型', [
+  more('对话与隐私', info.model || (info.graphicsOnly ? '画面测试' : '未接入模型'), [
     external
       ? '对话、人设、名字、场景、选中的记忆和工具结果会发送至所选模型接口，可能产生费用。'
       : info.model
         ? '对话在 Mac 上处理。'
-        : '未连接对话模型。',
+        : info.graphicsOnly ? '画面测试只提供场景问答。请从「启动潮间」进入游戏或连接 Quest。' : '未连接对话模型。',
     (info.speech ? '录音片段交给 Mac 识别，不保存录音。' : '语音识别未安装。') +
       '麦克风默认关闭，配对设备共享会话。',
     '最近 12 轮只留在内存。名字、收藏和海玻璃进度保存在 Mac。清空对话与收藏会移除表情草稿，保留名字及控制台里的常驻记忆。',

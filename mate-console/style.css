@@ -59,6 +59,9 @@ header {position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid
 .eyebrow {font-size:11px;font-weight:600;letter-spacing:.14em;color:#b1dcd3}
 h1 {font-size:29px;margin:5px 0 6px;letter-spacing:.015em;overflow-wrap:anywhere}
 .profile p {font-size:13px;line-height:1.55;color:#e6f4f2;max-width:66%;text-shadow:0 1px 4px #124e51}
+#gameConnection {display:flex;align-items:baseline;gap:7px;width:fit-content;max-width:100%;margin-top:10px;padding:4px 9px;border-radius:8px;background:#082f36c9;color:#fff;font-size:12px;line-height:1.6;text-wrap:pretty}
+#gameConnection:before {content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#ffd78b}
+#gameConnection[data-connected=true]:before {background:#79dfbd}
 nav {gap:24px;padding:0 28px;border-bottom:1px solid var(--line)}
 nav button {border:none;position:relative;border-radius:0;padding:16px 3px;gap:6px;color:var(--muted);font-size:15px;line-height:1.5}
 nav small {font-weight:450;color:inherit}

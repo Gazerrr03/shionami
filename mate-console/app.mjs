@@ -36,6 +36,30 @@ async function api(path, method = 'GET', data) {
   return result
 }
 
+let checkingGame = false
+async function updateGameConnection() {
+  if (document.hidden || checkingGame) return
+  checkingGame = true
+  const label = $('#gameConnection')
+  try {
+    const { connected } = await api('game')
+    if (label.dataset.connected === String(connected)) return
+    label.dataset.connected = String(connected)
+    label.textContent = connected
+      ? '游戏已连接'
+      : '仅编辑配置 · 未连接游戏。头显对话请从「启动潮间」连接 Quest。'
+  } catch {
+    if (label.dataset.connected === 'unknown') return
+    label.dataset.connected = 'unknown'
+    label.textContent = '暂时无法确认游戏连接'
+  } finally {
+    checkingGame = false
+  }
+}
+window.addEventListener('focus', updateGameConnection)
+document.addEventListener('visibilitychange', updateGameConnection)
+setInterval(updateGameConnection, 8000)
+
 function notice(text) {
   clearTimeout(toastTimer)
   $('#toast').textContent = text
@@ -634,6 +658,7 @@ async function saveByok() {
 }
 
 async function load() {
+  void updateGameConnection()
   try {
     const [data, byok] = await Promise.all([api('config'), api('byok')])
     snapshot = data

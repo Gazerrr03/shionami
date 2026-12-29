@@ -98,7 +98,10 @@ class Delivery(unittest.TestCase):
         self.assertIn("AGENTS.md", studio)
         self.assertFalse(any(p.endswith((".blend", ".mp4")) for p in player))
         self.assertIn("studio/quest3/home/Kagurazaka.blend", studio)
-        self.assertEqual(len([p for p in show if p.endswith(".mp4")]), 7)
+        self.assertEqual(len([p for p in show if p.endswith(".mp4")]), 5)
+        self.assertNotIn("output/showcase/Shionami.mp4", show)
+        self.assertNotIn("output/showcase/Walk.mp4", show)
+        self.assertNotIn("studio/characters/silver/studies/figure-15/Silver-15.blend", player | studio | show)
         self.assertIn("public/models/quest3/ReActIdle-LICENSE.txt", player)
         for names in (player, studio, show):
             self.assertEqual(problems(ROOT, names, tracked), [])
@@ -149,6 +152,28 @@ class Delivery(unittest.TestCase):
             (base / "master.blend").write_bytes(b"edited")
             with self.assertRaisesRegex(ValueError, "Changed character baseline"):
                 source_files("studio", tracked, root)
+
+    def test_windows_cmd_blocks_have_no_trailing_double_colon_comments(self):
+        # Review 5086241893: inside a CMD batch block, `command :: note` on the same
+        # line passes `::` and the note as arguments to the program (it is only a
+        # comment at the start of a line / as a label). Explanations must live on
+        # standalone REM lines or outside the fenced block.
+        readme = (ROOT / "windows" / "README.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"^```(?:cmd|bat|batch)\s*\n(.*?)^```", readme, re.M | re.S | re.I)
+        self.assertTrue(blocks, "windows/README.md should contain CMD example blocks")
+        offenders = []
+        for block in blocks:
+            for raw in block.splitlines():
+                line = raw.strip()
+                if not line or line.upper().startswith("REM "):
+                    continue
+                # A label like `:loop` or a standalone `:: comment` is valid CMD syntax;
+                # the bug is `executable args :: trailing note` on a command line.
+                if line.startswith(":"):
+                    continue
+                if re.search(r"\s::(?:\s|$)", line):
+                    offenders.append(raw)
+        self.assertEqual(offenders, [], "CMD 示例不得在命令行尾部用 :: 注释")
 
     def test_guide_links_in_source(self):
         for name in ("README.md", "AGENTS.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",

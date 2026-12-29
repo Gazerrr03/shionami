@@ -445,8 +445,8 @@
             playsinline
             controls
             preload="metadata"
-            src="showcase/Shionami.mp4"
-            aria-label="桌面实录"
+            src="showcase/Call.mp4"
+            aria-label="手机通话"
           ></video>
         </div>
         <div class="intro">
@@ -456,11 +456,11 @@
             <p id="description"></p>
           </div>
           <div class="clips" aria-label="选择影片">
-            <button data-id="0" aria-pressed="true"><i>01</i>桌面实录<small>实时互动</small></button>
-            <button data-id="1" aria-pressed="false"><i>02</i>竖屏通话<small>手机视口</small></button>
-            <button data-id="2" aria-pressed="false"><i>03</i>走进小屋<small>双眼模拟</small></button>
-            <button data-id="3" aria-pressed="false"><i>04</i>黄昏时分<small>Blender 短片</small></button>
-            <button data-id="4" aria-pressed="false"><i>05</i>最后一拍<small>有声小故事</small></button>
+            <button data-id="0" aria-pressed="true"><i>01</i>竖屏通话<small>手机视口</small></button>
+            <button data-id="1" aria-pressed="false"><i>02</i>走进小屋<small>双眼模拟</small></button>
+            <button data-id="2" aria-pressed="false"><i>03</i>黄昏时分<small>Blender 短片</small></button>
+            <button data-id="3" aria-pressed="false"><i>04</i>最后一拍<small>有声小故事</small></button>
+            <button data-id="4" aria-pressed="false"><i>05</i>吉他独奏<small>桌面实录</small></button>
           </div>
         </div>
       </section>
@@ -483,7 +483,6 @@
     <footer>
       <div class="instructions">想亲自进去，先在 Mac 上双击「启动潮间.command」。</div>
       <a href="showcase/Recital.mp4">吉他独奏</a>
-      <a href="showcase/Walk.mp4">海边散步</a>
       <a href="../public/audio/guitar.mp3">听吉他</a>
       <a href="../public/credits.txt">制作鸣谢</a>
     </footer>
@@ -498,39 +497,39 @@
     <script>
       const films = [
         [
-          'Shionami',
-          'playwright/desktop-wave',
-          'REALTIME  /  01',
-          '回来啦，今天好吗？',
-          '在真实运行的小屋里，和deepseek说起今天的事，一起坐坐，再去捡一颗海玻璃。操作由脚本驱动，自由对话使用这台 Mac 的本地模型。',
-        ],
-        [
           'Call',
           'playwright/mobile-portrait',
-          'CALL  /  02',
+          'CALL  /  01',
           '那就打个电话吧。',
           '跟deepseek说说晚归的感受，握一会儿手，再关麦等流星。录自 Chrome 的手机视口，男声是虚拟麦克风送入的合成语音，deepseek在本机实时回应。',
         ],
         [
           'Stereo',
           'playwright/xr-stereo',
-          'WEBXR  /  03',
+          'WEBXR  /  02',
           '隔着一臂的距离',
           '挥挥手，歪一下头，看看deepseek的回应。左右眼的画面录自浏览器。头显、控制器和手势由 IWER 模拟，实际帧率和舒适度需要戴上头显体验。',
         ],
         [
           'Evening',
           'renders/turn',
-          'BLENDER  /  04',
+          'BLENDER  /  03',
           '天黑前，来喝杯茶。',
           '从街角望向二楼客厅，听她说话，在沙发上喝茶，最后去阳台看海。六个镜头采用游戏动作和本机配音，逐帧离线渲染。',
         ],
         [
           'Duet',
           'playwright/story-look',
-          'DUET  /  05',
+          'DUET  /  04',
           '换你说一会儿。',
           '今天只想听她说说自己的事。把声音打开，听听谁来接最后一拍。配音、吉他和风铃都来自游戏里的这一小段演出。',
+        ],
+        [
+          'Recital',
+          'playwright/recital',
+          'RECITAL  /  05',
+          '风停以前。',
+          '坐在客厅听她弹奏原创器乐曲《风停以前》。这段桌面实录保留游戏内的演奏动作、琴声和房间环境。',
         ],
       ]
       // Authors with the original 18 local stills can open 导览.html?renders.

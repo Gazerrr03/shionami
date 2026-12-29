@@ -121,7 +121,7 @@ export function watchModel(p, vr, change, close) {
     } else if (page === '对话') {
       const mic = talk.info.speech ? (talk.live ? '麦克风已开' : '麦克风已关') : '语音输入未就绪'
       const mode = talk.info.model ? (talk.info.externalProvider ? '外部对话模型' : '本机对话模型')
-        : location.port === '5175' ? '画面测试 · 对话请用 5174' : '仅场景问答'
+        : talk.info.graphicsOnly ? '画面测试 · 仅场景问答' : '仅场景问答'
       detail = [mode, mic, talk.info.chineseVoice && !talk.muted ? '朗读' : '字幕'].join(' · ')
       if (!vr) add('打字聊天', done(chat.focus))
       if (talk.info.speech) add(talk.live ? '关闭麦克风' : '打开麦克风', done(chat.listen))

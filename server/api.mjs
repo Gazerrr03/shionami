@@ -38,7 +38,8 @@ async function read(req, limit) {
 
 export function api({
   statePath = localFiles.journal,
-  config = provider(),
+  graphicsOnly = false,
+  config = graphicsOnly ? null : provider(),
   settingsPath = statePath === localFiles.journal ? mateConfigPath : null,
   byokPath = statePath === localFiles.journal ? byokConfigPath : null,
   desire = createDesire(),
@@ -113,6 +114,7 @@ export function api({
         const { config: profile } = readSettings()
         return send(200, {
           paired,
+          graphicsOnly,
           selection: publicSelection,
           avatarRevision: await publishedAvatar.revision(),
           consolePath: !paired && settingsPath ? '/console' : null,
