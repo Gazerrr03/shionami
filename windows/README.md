@@ -54,27 +54,40 @@ Qwen3-TTS 和 GPT-SoVITS 是开发版实验权重，未接入默认服务端；�
 
 附带参数时跳过交互菜单。旧版 [启动PCVR.cmd](启动PCVR.cmd) 和 [连接Quest.cmd](连接Quest.cmd) 仍可直达。单独打开 Mate 控制台或制作引擎不会启动游戏或模型。控制台负责保存配置，引擎负责空间检查和离线对比。要在头显对话，选择「连接 Quest」。
 
+下面每条命令都可在 CMD 中原样复制执行；行尾不能用 `::` 写注释（同一命令行里的 `::` 会被当成参数传给程序），因此说明统一放在命令上方的独立 `REM` 行或代码块外。
 
 ```bat
 windows\启动潮间.cmd --help
-windows\启动潮间.cmd --quest        :: 头显端渲染，使用 5174
-windows\启动潮间.cmd --pcvr         :: 电脑端渲染
-windows\启动潮间.cmd --console      :: 编辑游戏配置
-windows\启动潮间.cmd --vr-ui        :: 直达 VR 界面
-windows\启动潮间.cmd --engine       :: 制作引擎，仅源码或制作包
-windows\启动潮间.cmd --dev          :: 电脑前端开发，不下载模型
-windows\启动潮间.cmd --lan          :: 开启同一 Wi-Fi 连接（8443 端口，会弹防火墙授权）
-windows\启动潮间.cmd --no-open      :: 不自动打开浏览器
-windows\启动潮间.cmd --skip-models  :: 这次不下载模型（先用云端或只看屋子）
+REM 头显端渲染，使用 5174
+windows\启动潮间.cmd --quest
+REM 电脑端渲染
+windows\启动潮间.cmd --pcvr
+REM 编辑游戏配置
+windows\启动潮间.cmd --console
+REM 直达 VR 界面
+windows\启动潮间.cmd --vr-ui
+REM 制作引擎，仅源码或制作包
+windows\启动潮间.cmd --engine
+REM 电脑前端开发，不下载模型
+windows\启动潮间.cmd --dev
+REM 开启同一 Wi-Fi 连接（8443 端口，会弹防火墙授权）
+windows\启动潮间.cmd --lan
+REM 不自动打开浏览器
+windows\启动潮间.cmd --no-open
+REM 这次不下载模型（先用云端或只看屋子）
+windows\启动潮间.cmd --skip-models
 set PORT=5199 && windows\启动潮间.cmd
 ```
 
-模型是分开装的，也可以单独补：
+模型是分开装的，也可以单独补。`--only=llama` 只补 llama.cpp 运行时，不包含对话权重；Qwen3.5-4B 等权重仍由用户按上文说明自行放置：
 
 ```bat
-node windows\setup-models.mjs --check          :: 只体检，不下载
-node windows\setup-models.mjs --only=speech    :: 只补语音模型
-node windows\setup-models.mjs --only=llama     :: 只补 llama.cpp + 权重
+REM 只体检，不下载
+node windows\setup-models.mjs --check
+REM 只补语音模型
+node windows\setup-models.mjs --only=speech
+REM 只补 llama.cpp 运行时（权重由用户自行提供）
+node windows\setup-models.mjs --only=llama
 ```
 
 ## 不想用 Launcher 时的手动等价命令

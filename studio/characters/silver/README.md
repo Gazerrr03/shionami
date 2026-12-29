@@ -6,13 +6,23 @@ Villalla 的[原始快照](https://github.com/Gazerrr03/shionami/tree/1accba38be
 
 在本目录执行以下命令。两个副本都只在本地创建，已有文件会原样保留。
 
+服装母版仍随制作包交付，可直接准备：
+
 ```sh
-python3 tools/prepare.py
 python3 tools/prepare.py --costume
 ```
 
-- 改体型时打开 `working/Silver.blend`。它来自第 15 版体型研究；该研究的大型 Blender 工程已退出制作包，旧路径为 `studio/characters/silver/studies/figure-15/Silver-15.blend`，来源提交为 `8e7068f1aae7b2a19cce0447c1ea934eb61c1348`。
-- 改服装、发型和原版表情时打开 `working/Silver-Costume.blend`。它来自 [服装母版](source/YeXuan.blend)。
+默认的体型准备需要第 15 版体型研究的原始工程；该大型 Blender 文件已退出干净制作包，工具不会联网或自动恢复它。先在保留 Git 历史的检出中取回（旧路径为 `studio/characters/silver/studies/figure-15/Silver-15.blend`，来源提交为 `8e7068f1aae7b2a19cce0447c1ea934eb61c1348`）：
+
+```sh
+git show 8e7068f1aae7b2a19cce0447c1ea934eb61c1348:studio/characters/silver/studies/figure-15/Silver-15.blend > /本地/恢复路径/Silver-15.blend
+python3 tools/prepare.py --restore /本地/恢复路径/Silver-15.blend
+```
+
+也可用环境变量 `SILVER_FIGURE15_RESTORE` 代替 `--restore`。工具会按 [character.json](character.json) 的 `retiredStudies` 记录校验恢复文件的 SHA-256（期望 `185ccd94970aea2865b51b48ceba1d1536ce17e4115b6aed7af8ee0f523f1e0c`），不匹配时停止且不复制、不覆盖任何目标。
+
+- 改体型时打开 `working/Silver.blend`。它只能来自上面从 Git 历史恢复并通过校验的第 15 版体型研究；不能用随包的服装母版替代体型基线。未传 `--restore` 时默认命令会报出旧路径与来源提交完整 SHA，并给出恢复步骤。
+- 改服装、发型和原版表情时打开 `working/Silver-Costume.blend`。`--costume` 行为不变，仍直接读取 manifest 中的 [服装母版](source/YeXuan.blend)。
 - 切勿直接覆盖基准。保留下一版时另存到 `studies/` 的新版本目录，附对照、目标和未测项，审核后再更新清单。编辑副本属于未提交工作，删除工作树前要先备份。
 - 两份原工程由 Blender 4.5 保存，已在 5.2.1 禁用自动脚本后分别打开。服装母版 530 个网格、19 根骨骼，第 15 版 134 个网格、19 根骨骼，两者均未检测到缺失的外链。保留原版面部特征，造型取舍由作者复看。
 

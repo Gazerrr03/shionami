@@ -11,20 +11,14 @@
 //   node windows/setup-models.mjs --only=llama       # 只补 llama.cpp 运行时（--only=speech 只补语音）
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream, existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import {
+  createReadStream, existsSync, mkdirSync, renameSync, rmSync, statSync, writeFileSync,
+} from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-if (process.platform !== 'win32') {
-  console.error('这是 Windows 用的模型安装脚本。macOS 请用 npm run models。')
-  process.exit(1)
-}
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-process.chdir(root)
-mkdirSync('.local/speech', { recursive: true })
-mkdirSync('.local/llama', { recursive: true })
+const moduleRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const argv = process.argv.slice(2)
 // --only 用来只补一类模型，省掉另一类不必要的下载。
@@ -120,6 +114,55 @@ const QWEN_TTS_FILES = [
   },
 ]
 
+// 普通模型/token 文件必须是非空常规文件；目录与可执行文件沿用 existsSync 语义。
+export function nonEmptyFile(file) {
+  const info = statSync(file, { throwIfNoEntry: false })
+  return Boolean(info?.isFile() && info.size > 0)
+}
+
+// 统一的就绪判定：speech() 的补缺判断、最终 complete 和 --check 退出码都走这里，
+// 避免「一边警告零字节/缺词表，一边输出模型齐全并返回 0」。
+//
+// root 与 home 可注入，测试全部使用临时目录，绝不触碰真实 .local 或用户缓存。
+export function readiness(options = {}) {
+  const root = options.root ?? moduleRoot
+  const home = options.home ?? homedir()
+  const qwenTtsDir = join(
+    home,
+    '.cache',
+    'huggingface',
+    'hub',
+    'models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-8bit',
+  )
+  const speechDir = join(root, '.local', 'speech')
+  const missing = []
+
+  for (const model of SPEECH) {
+    const folder = join(speechDir, model.name)
+    for (const [label, name] of [['模型', model.file], ['词表 tokens.txt', 'tokens.txt']]) {
+      if (!nonEmptyFile(join(folder, name))) {
+        missing.push(`语音模型 ${model.name} 缺少非空${label}：${name}`)
+      }
+    }
+  }
+  for (const model of SOVITS_FILES) {
+    if (!nonEmptyFile(join(speechDir, 'gpt-sovits', 'weights', model.path))) {
+      missing.push(`缺少 GPT-SoVITS v2 权重 ${model.path}`)
+    }
+  }
+  const qwenSnapshot = join(qwenTtsDir, 'snapshots', QWEN_TTS_REV)
+  for (const model of QWEN_TTS_FILES) {
+    if (!nonEmptyFile(join(qwenSnapshot, model.path))) missing.push(`缺少 Qwen3-TTS 文件 ${model.path}`)
+  }
+  const llamaExe = join(root, '.local', 'llama', 'llama-server.exe')
+  // Windows 可执行文件按「存在的常规文件」判定（.exe），不要求 POSIX 可执行位。
+  if (!statSync(llamaExe, { throwIfNoEntry: false })?.isFile()) {
+    missing.push('缺少 .local/llama/llama-server.exe')
+  }
+
+  return { ready: missing.length === 0, missing }
+}
+
 function run(command, args, options = {}) {
   const done = spawnSync(command, args, { stdio: 'inherit', ...options })
   if (done.error) return false
@@ -155,8 +198,9 @@ function modelSources(repo, revision, path, scopeRepo = repo) {
 
 async function download(file, url, sha, label) {
   const part = file + '.part'
-  // 已经下好的文件直接复用（下载时已校验过），重跑脚本不会重复拉一遍。
-  if (existsSync(file)) return
+  // 已经下好的非空文件直接复用（下载时已校验过），重跑脚本不会重复拉一遍。
+  // 零字节/残缺目标不能挡住重新下载；无 sha 的小配置文件沿用 existsSync。
+  if (sha ? nonEmptyFile(file) : existsSync(file)) return
   mkdirSync(dirname(file), { recursive: true })
   console.log(`正在下载${label}…`)
   const sources = Array.isArray(url) ? url : mirrors(url)
@@ -221,13 +265,13 @@ function listing(archive) {
 async function speech() {
   for (const model of SPEECH) {
     const folder = join('.local/speech', model.name)
-    const nonEmpty = file => {
-      const info = statSync(file, { throwIfNoEntry: false })
-      return Boolean(info?.isFile() && info.size > 0)
-    }
-    if (nonEmpty(join(folder, model.file)) && nonEmpty(join(folder, 'tokens.txt'))) continue
+    // 与最终 readiness() 完全一致：模型和 tokens.txt 都必须是非空常规文件。
+    const modelReady = nonEmptyFile(join(folder, model.file))
+    const tokensReady = nonEmptyFile(join(folder, 'tokens.txt'))
+    if (modelReady && tokensReady) continue
     if (checkOnly) {
-      console.log(`缺少语音模型 ${model.name}`)
+      if (!modelReady) console.log(`缺少语音模型 ${model.name} 的非空模型文件 ${model.file}`)
+      if (!tokensReady) console.log(`缺少语音模型 ${model.name} 的非空词表 tokens.txt`)
       continue
     }
     const archive = join('.local', model.archive + '.tbz2')
@@ -320,32 +364,45 @@ async function llama() {
   }
 }
 
-if (only !== 'llama') {
-  await speech()
-  await sovits()
-  await qwenTts()
-}
-if (only !== 'speech') await llama()
+async function main() {
+  if (process.platform !== 'win32') {
+    console.error('这是 Windows 用的模型安装脚本。macOS 请用 npm run models。')
+    process.exit(1)
+  }
 
-const complete =
-  SPEECH.every((model) => existsSync(join('.local/speech', model.name, model.file))) &&
-  SOVITS_FILES.every((model) => existsSync(join(SOVITS_DIR, model.path))) &&
-  QWEN_TTS_FILES.every((model) =>
-    existsSync(join(QWEN_TTS_DIR, 'snapshots', QWEN_TTS_REV, model.path)),
-  ) &&
-  existsSync('.local/llama/llama-server.exe')
+  process.chdir(moduleRoot)
+  mkdirSync('.local/speech', { recursive: true })
+  mkdirSync('.local/llama', { recursive: true })
 
-if (checkOnly) {
-  console.log(complete ? '模型齐全。' : '模型还没齐，去掉 --check 再运行一次即可补全。')
+  if (only !== 'llama') {
+    await speech()
+    await sovits()
+    await qwenTts()
+  }
+  if (only !== 'speech') await llama()
+
+  // 与所有分项使用同一套非空/存在判定；缺词表或零字节模型绝不能判为 complete。
+  const { ready: complete, missing } = readiness({ root: moduleRoot, home: homedir() })
+
+  if (checkOnly) {
+    if (!complete) for (const item of missing) console.log(item)
+    console.log(complete ? '模型齐全。' : '模型还没齐，去掉 --check 再运行一次即可补全。')
+    process.exit(complete ? 0 : 1)
+  }
+
+  if (only) {
+    console.log(`已安装 --only=${only} 的部分。`)
+    process.exit(0)
+  }
+
+  // 与 bash 版最后一步相同：预生成固定的台词和提示音资源。
+  if (complete) run(process.execPath, ['--experimental-strip-types', 'scripts/prepare-lines.mjs'])
+  console.log(complete ? '模型已就绪。' : '以上步骤已结束，但仍有缺项，请重新运行一次。')
   process.exit(complete ? 0 : 1)
 }
 
-if (only) {
-  console.log(`已安装 --only=${only} 的部分。`)
-  process.exit(0)
+// 仅在直接执行时运行主流程；被测试 import 时只导出纯判定函数，不 chdir、不建目录、不退出。
+const invokedPath = process.argv[1] ? resolve(process.argv[1]) : ''
+if (invokedPath === fileURLToPath(import.meta.url)) {
+  main()
 }
-
-// 与 bash 版最后一步相同：预生成固定的台词和提示音资源。
-if (complete) run(process.execPath, ['--experimental-strip-types', 'scripts/prepare-lines.mjs'])
-console.log(complete ? '模型已就绪。' : '以上步骤已结束，但仍有缺项，请重新运行一次。')
-process.exit(complete ? 0 : 1)

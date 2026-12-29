@@ -153,6 +153,28 @@ class Delivery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Changed character baseline"):
                 source_files("studio", tracked, root)
 
+    def test_windows_cmd_blocks_have_no_trailing_double_colon_comments(self):
+        # Review 5086241893: inside a CMD batch block, `command :: note` on the same
+        # line passes `::` and the note as arguments to the program (it is only a
+        # comment at the start of a line / as a label). Explanations must live on
+        # standalone REM lines or outside the fenced block.
+        readme = (ROOT / "windows" / "README.md").read_text(encoding="utf-8")
+        blocks = re.findall(r"^```(?:cmd|bat|batch)\s*\n(.*?)^```", readme, re.M | re.S | re.I)
+        self.assertTrue(blocks, "windows/README.md should contain CMD example blocks")
+        offenders = []
+        for block in blocks:
+            for raw in block.splitlines():
+                line = raw.strip()
+                if not line or line.upper().startswith("REM "):
+                    continue
+                # A label like `:loop` or a standalone `:: comment` is valid CMD syntax;
+                # the bug is `executable args :: trailing note` on a command line.
+                if line.startswith(":"):
+                    continue
+                if re.search(r"\s::(?:\s|$)", line):
+                    offenders.append(raw)
+        self.assertEqual(offenders, [], "CMD 示例不得在命令行尾部用 :: 注释")
+
     def test_guide_links_in_source(self):
         for name in ("README.md", "AGENTS.md", "docs/资源与交付.md", "docs/设备与验收.md", "docs/美术管线.md",
                      "docs/对话与行为.md", "docs/architecture/README.md", "docs/architecture/agent.md",
