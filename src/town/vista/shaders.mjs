@@ -72,6 +72,22 @@ export function programs(program, multi, mv, atlas = {}) {
    if(abs(tint.a-27./255.)<.0001)gl_Position.z-=gl_Position.w*.00000072;
    #endif
    tex=uv;ink=tint;shadow=(light*vec4(pos+origin,1.)).xyz*.5+.5;
+   // Metric repeating tiles. UV contains the other two components of a plane normal,
+   // normalized to 1 on the major axis. No dependence on camera or world translation.
+   if(materialId>=64. && materialId<112.){
+      int major=int(floor(materialId/16.))-4;
+      materialId=mod(materialId,16.);
+      // Preserve the original frame marker in ink.a for the fragment stage.
+      vec3 sz=max(vec3(.00001),sqrt(a.xyz*a.xyz+b.xyz*b.xyz+c.xyz*c.xyz));
+      vec3 localN=major==0 ? vec3(1.,uv) : (major==1 ? vec3(uv.x,1.,uv.y) : vec3(uv,1.));
+      vec3 normalM=normalize(localN/sz);
+      vec3 along=major==0 ? vec3(0.,1.,0.) : vec3(1.,0.,0.);
+      along=normalize(along-normalM*dot(normalM,along));
+      vec3 across=cross(normalM,along)*(major==1 ? -1. : 1.);
+      vec3 coord=point*sz;
+      const float stepM[16]=float[16](3.,4.8,2.5,6.,3.3,3.8,3.25,2.4,3.6,6.,7.,6.,1.82,3.6,4.,4.6);
+      tex=vec2(dot(coord,along),dot(coord,across))/stepM[int(materialId)];
+   }
    baseLit=vec3(point.x,point.z,length((eye-origin)-pos));
    #endif
  }`
@@ -127,7 +143,17 @@ export function programs(program, multi, mv, atlas = {}) {
   if((tag==18.||tag==23.)&&!gl_FrontFacing&&d<16.)discard;
   #endif
   if(tag<16.&&d<112.){
-   vec3 tc=vec3(.003+.994*fract(tex),tag);
+   vec2 tileSpace=fract(tex);
+   if(ink.a>63.5/255.&&(tag==13.||tag==2.||tag==6.||tag==5.)){
+      // Mirror at noisy tile borders rather than stepping between unrelated edge colours.
+      // Each sample keeps unit UV scale, and the mip footprint follows the signed derivative.
+      vec2 phase=mod(tex+vec2(.411,.323),2.);
+      vec2 dir=1.-2.*step(vec2(1.),phase);
+      tileSpace=1.-abs(phase-1.);
+      a*=dir;
+      b*=dir;
+   }
+   vec3 tc=vec3(.003+.994*tileSpace,tag);
    col*=mix(textureGrad(swatch,tc,a*.994,b*.994).rgb*1.056,vec3(1.),smoothstep(74.,112.,d));
   }
   float slope=abs(dFdx(shadow.z))+abs(dFdy(shadow.z));

@@ -132,6 +132,36 @@ node studio/kazemachi/open.mjs --open
 
 数据没有写进空白地形沙盒或原来的公寓存档。生成包、声音原件、续作数据、预览、EXR、Blender 导出和工程缓存均不随 Git 源码分发。请将需要继续编辑的 Blender 文档另存到自己的目录。
 
+## 可选的建筑构件与纹理校正
+
+从完整的漫游版生成一份新地图。用干净的开发工作区运行下列命令，把第一条命令的 `../original/town` 换成原地图目录，里面应有 `map.json`、`world.json` 和全部构件包。输出路径必须尚未存在，并且位于原地图目录之外。原版已装在当前工作区时，可以另建工作树执行，保留原版用于对照。
+
+```sh
+uv run studio/kazemachi/refine_components.py ../original/town .work/kaze/town
+npm run town:prepare -- --verify
+uv run studio/kazemachi/check_component_uv.py .work/kaze/town --strict
+npm run test:town-pcvr
+```
+
+用本分支构建的播放器打开 `/?town=1&vista=1&quality=pc`。回到原工作区即可查看原版。默认建城、正式下载版本和现有地图目录不会因为安装此分支而自动改变。不要把本分支生成的图形缓存交给旧播放器使用。
+
+| 模型范围 | 母件 | 9fa05a710e96 中的摆放 | 造型与材质 |
+| --- | ---: | ---: | --- |
+| `joinery/track-doma`、`joinery/veranda-frame` | 2 | 1,046 | 门套、轨道支座、护脚、柱础 |
+| `roji/screen/0..1`、`roji/shutter/0..3` | 6 | 1,054 | 木格截面、横竖纹向、扣件及底板 |
+| `roji/vent/0..2`、`roji/cap/0..1` | 5 | 2,085 | 排风叶片、卷边、檐篷和布料厚度 |
+| `prop/bench`、`prop/lamp` | 2 | 440 | 座面倒角、支脚、弯臂与发光罩 |
+
+保留模型键、摆放变换、门扇轨迹、导航和原图集。模型文件使用常规二维 UV。新版本的 `world.json` 用 `metricTileMeshes` 标出需要补偿实例缩放的平铺材质模型，随地图摘要一起更新。Vista 编译时复用现有 20 字节顶点记录，渲染时按实例各轴的米制长度投影。没有该字段的旧版地图仍使用原有采样路径。普通桌面路径读取静态 UV，不做逐实例补偿。
+
+### 检查范围
+
+检查器读取 `vista-2` 缓存的近景索引、半精度属性和实际摆放缩放，统计关联房屋的 2,469 个模型在全镇的使用。其中 2,360 个有平铺面。用每个三角面两个主方向的纹理缩放倍率之比检查拉伸，超过 1.25 计为超标，UV 塌缩也计入。按摆放后的三角面次数计数，不能等同于屏幕面积或帧率。玻璃、招牌、发光等专用材质不参与该阈值统计。
+
+在原版 `9fa05a710e96` 的缓存上运行检查器时去掉 `--strict`。原版 12,783,565 个建筑平铺面次中有 5,013,662 个超标。优化版为 15,505,411 个面次，超标 0 个。全图独立三角面增加 9,870 个，完整展开所有摆放后增加约 1.57%。这些数值针对该基线，其他版本请重新测量。
+
+无需地图即可运行 `uv run tests/test_kazemachi_components.py` 和 `node --test tests/vista-tiles.test.mjs`。前者检查 15 个母件、接缝拆分和缩放复算，后者检查半精度编码、材质还原和特殊表面。
+
 ## 植栽与悬灯净空
 
 漫游版用 [nursery.py](nursery.py) 在 Blender 后台读取 Sapling Tree Gen 1.3.4 的七种预设，按九种游戏树种分别生长公园树、行道树、庭院树、巷树、坡地树、山林树、幼树和幼苗。使用插件自带的分枝高度、分叉角、干径、根张、曲率和修剪包络。改动种植参数后运行 `prepare.py --detail`。制作目录 `.work/kaze/dev/saplings/` 的 `Kazemachi-Sapling.blend` 保留可编辑的 Sapling 节点和各株生成设置，`settings.json` 记录种子和参数。拍摄底版仍使用原来的树木。

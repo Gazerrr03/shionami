@@ -3,6 +3,7 @@
 import { openSync, readSync, readFileSync, writeFileSync, closeSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
+import { surfaceTag } from './tile-frames.mjs'
 
 export function screens(P, town) {
   const file = k => join(P, k)
@@ -61,7 +62,7 @@ export function screens(P, town) {
         const bot = Math.min(xyz[a + 2], xyz[b + 2], xyz[c + 2]),
           top = Math.max(xyz[a + 2], xyz[b + 2], xyz[c + 2])
         if (H - L < 1.05 || top - bot < 1.15 || (H - L) * (top - bot) < 2.4) continue
-        const type = buf[a * 4 + 19]
+        const type = surfaceTag(buf[a * 4 + 19])
         if (type === 21 || type === 39 || type >= 40) continue
         let wind = 0,
           ok = true,
@@ -75,7 +76,7 @@ export function screens(P, town) {
             xyz[v + axis] !== xyz[a + axis] ||
             (x !== L && x !== H) ||
             (h !== bot && h !== top) ||
-            buf[v * 4 + 19] !== type
+            surfaceTag(buf[v * 4 + 19]) !== type
           ) {
             ok = false
             break

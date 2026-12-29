@@ -3,12 +3,14 @@ import { bake } from './groves.mjs'
 import { readFileSync, writeFileSync, openSync, closeSync, writeSync } from 'node:fs'
 import { join } from 'node:path'
 import { MeshoptSimplifier as S } from 'meshoptimizer'
+import { encodeTileFrames } from './tile-frames.mjs'
 
 export async function cook(P, town) {
   const src = x => readFileSync(join(town, x))
   const world = JSON.parse(src('world.json')),
     map = JSON.parse(src('map.json'))
   await S.ready
+  const metric = new Set(world.metricTileMeshes)
   const groups = Object.create(null),
     geo = {}
   const layers = {}
@@ -194,6 +196,8 @@ export async function cook(P, town) {
         if (t === 18 || t === 23 || t === 28) kind = 2
         else if (t >= 16 && t !== 17 && t !== 22 && t !== 24) kind = Math.max(kind, 1)
       }
+      // Only pack projection frames after material classification, before welding.
+      if (metric.has(id)) encodeTileFrames(v, orig, a)
       const packed = weld(a, n)
       writeSync(fd, raw.subarray(0, packed.count * 20))
       const slot = id.startsWith('address/') ? signs.findIndex(h => id === 'address/' + h.id) : -1
